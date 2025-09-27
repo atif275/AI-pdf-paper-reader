@@ -1,0 +1,5 @@
+5,
+pp. 63–68, 2005. [11] R. N. Horspool and N. Marovac, “An Approach to the Problem of
+Detranslation of Computer Programs,” Computer Journal, vol. 23, no. 3,
+pp. 223–229, 1980. J. Kinder, “Static Analysis of x86 Executables,” Ph.D. dissertation,
+2010.

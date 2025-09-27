@@ -1,0 +1,5 @@
+[46] R. Wartell, Y. Zhou, K. W. Hamlen, M. Kantarcioglu,
+and B. Thuraisingham, “Differentiating code from data
+in x86 binaries,” in Proceedings of the European Con-
+ference on Machine Learning and Knowledge Discovery
+in Databases, 2011, pp. 522–536.

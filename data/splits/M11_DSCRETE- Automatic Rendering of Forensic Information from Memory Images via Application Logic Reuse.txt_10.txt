@@ -1,0 +1,67 @@
+14. (a) Program code and dependence. (b) Cross-state execution. Figure 3: Example for cross-state execution. on the right, it shows the state of the new address space
+right before the execution of line 11. Note that the pages
+of the old address space are mapped inside the new ad-
+dress space. Each executed statement in the trace is col-
+ored based on the address space it operates on. Partic-
+ularly, lines 4 and 5 execute before the pointer w is re-
+placed at line 8, and hence belong to the new space. In
+contrast, lines 8 and 9 belong to the old space, as their
+values are loaded from locations derived from the re-
+placed w. Line 10 is a confounded instruction, as the
+array color cache belongs to the new space while i
+belongs to the old space. As a result, an invalid color is
+loaded, leading to a crash. However, observe that lines
+10 and 11 are not in the data dependence of B, as such
+we could potentially skip them. Therefore, given a closure point candidate C and its
+termination point F, DSCRETE scans the original exe-
+cution trace from C to F during the candidate identiﬁ-
+cation phase. For each address dereference it encoun-
+ters, it tests if the address is exclusively dependent on
+the pointer parameter at C. If not, it is a confounded
+dereference. DSCRETE further tests if the dereference
+is in the data-dependence graph of B, and if not, marks
+the instruction as an irrelevant dereference to be skipped
+during test execution and later scanning executions. In
+practice, we observed confounded memory dereferences
+in only one of the cases we studied. Handling trespassing instructions is relatively easier. Given a closure point candidate C and its termination
+point F, DSCRETE scans the original execution trace
+from C to F and marks each address dereference that it
+encounters and is dependent on the pointer parameter at
+C. At runtime, if a marked dereference accesses a loca-
+tion in the new space, it is a trespassing access and can
+be skipped. 4 Evaluation
+
+DSCRETE leverages the PIN binary analysis platform
+[19] to perform instrumentation. Since PIN executes be-
+fore the subject binary is loaded, this allows us to map
+the memory image into the new process’s address space
+before the operating system’s loader can claim stack and
+heap regions. DSCRETE relies on minimal OS-speciﬁc
+knowledge (i.e., system call and application binary inter-
+face deﬁnitions), thus DSCRETE can easily be ported to
+any operating system that PIN supports. In the remain-
+der of this section, we present results from evaluating
+DSCRETE with a number of real-world applications and
+focus on a subset which highlight the use of DSCRETE
+and a few critical observations. 4.1 Experimental Setup
+
+Our evaluation used a Ubuntu 12.10 Desktop system as
+the “suspect” machine. Each application was installed
+on the machine and interacted with by the authors to
+generate sufﬁcient allocations and deallocations of data
+structures. We used gdb to capture memory images from
+the application periodically during the system’s use. To
+attain ground truth, we manually instrumented the ap-
+plications to log allocations and deallocations for data
+structures corresponding to the output of forensic inter-
+est (i.e., B in Section 3.1). This log was later processed
+to measure false positives (FP) and false negatives (FN). For analysis, we employed a Ubuntu 12.10 virtual ma-
+chine. To recreate the suspect machine’s running envi-
+ronment, we copied the applications and needed conﬁg-
+uration ﬁles from the suspect machine’s hard disk. We
+then performed all forensic investigation within the vir-
+tual machine. 262  23rd USENIX Security Symposium 
+
+USENIX Association
+
+4.5.8.9.10.11.12.13.

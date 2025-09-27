@@ -1,0 +1,12 @@
+Yerraballi. Cobra: Fine-
+grained malware analysis using stealth localized-
+executions. In 2006 IEEE Symposium on Security
+and Privacy (SP), 2006. [44] Z. Wang, X. Jiang, W. Cui, X. Wang, and M. Grace. Reformat: Automatic reverse engineering of en-
+In Proceedings of 14th Euro-
+crypted messages. pean Symposium on Research in Computer Security
+(ESORICS), 2009. [45] Z. Wang, R. Johnson, R. Murmuria, and A. Stavrou. Exposing security risks for commercial mobile de-
+vices. In Proceedings of the 6th international con-
+ference on Mathematical Methods, Models and Ar-
+chitectures for Computer Network Security: com-
+puter network security (MMM-ACNS), pages 3–21,
+2012. [46] J.

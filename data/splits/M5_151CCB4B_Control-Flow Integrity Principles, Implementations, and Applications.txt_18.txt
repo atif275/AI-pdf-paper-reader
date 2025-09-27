@@ -1,0 +1,37 @@
+2005; Tuck et al. 2004], we do not favor this CFI variant and do not discuss it further. We believe
+that CFI should be supported by either hardware or software NXD; Section 5
+shows how CFI enforcement can be integrated with one particular software
+implementation of NXD. The assumptions can be somewhat problematic in the presence of self-
+modifying code, runtime code generation, and the unanticipated dynamic
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:13
+
+loading of code. Fortunately, most software is rather static—either statically
+linked or with a statically declared set of dynamic libraries. For example, al-
+though the Apache Web server is a complex, extensible software system, conﬁg-
+uration ﬁles bound the set of its loadable modules prior to the start of execution. Similarly, for the Outlook email client, the Windows registry bounds the set of
+loadable components. Nevertheless, we have considered expanding inlined CFI
+enforcement with the goal of handling runtime code generation and other dy-
+namic additions of code. The implementation of IDs and ID-checks relies on a few registers, and re-
+quires that the values contained in those registers are not subject to tampering. This requirement is compatible with kernel-based multithreading, since one
+program thread cannot affect the registers of other program threads. Further-
+more, this requirement is straightforwardly met as long as preemptive user-
+level context switching does not read those register values from data memory
+and as long as the program in question cannot make system calls that arbi-
+trarily change system state. This restriction on system calls is necessary for
+excluding system calls that make data memory executable—in contradiction
+with NXD—and that change code memory—in contradiction with NWC and
+possibly also in violation of UNQ.1
+
+In general, assumptions are often vulnerabilities. When assumptions are in-
+validated somehow, security guarantees are diminished or void. It is, therefore,
+important to justify assumptions (as we do for NXD, for instance) or, at the
+very least, to make them explicit, to the extent possible. Of course, we recog-
+nize that, in security, any set of assumptions is likely to be incomplete. We focus
+on the assumptions that we consider most relevant on the basis of analysis and
+past experience, but, for example, neglect the possibility that transient hard-
+ware faults might affect instruction semantics in arbitrary ways (e.g., Oh et al. [2002], Reis et al. [2005], and Venkatasubramanian et al.

@@ -1,0 +1,8 @@
+Kaafar. On the
+
+eﬀectiveness of dynamic taint analysis for protecting
+against private information leaks on android-based devices. In SECRYPT, 2013. [46] E. J. Schwartz, T. Avgerinos, and D. Brumley. All you ever
+
+wanted to know about dynamic taint analysis and forward
+symbolic execution (but might have been afraid to ask). In
+S&P, 2010. 342

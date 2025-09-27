@@ -1,0 +1,429 @@
+This example illustrates some of the challenges faced
+by both static and symbolic/concolic analysis. In static
+analysis, it is difﬁcult to determine that the object re-
+trieved at line 12 is the one inserted at line 7 because
+the abstract domain has to precisely model the behav-
+ior of the hash table put/get operations and the con-
+dition that y==x, which requires context-sensitive and
+path-sensitive analysis, and disambiguating the mem-
+ory bucket[i] and bucket[i+4] in table get() and
+table put(). The approximations made by many static
+analysis techniques often determine the object at line 12
+could be the one put at line 7 or 10. Performed solely at
+the binary level, such an analysis is actually much more
+In symbolic/concolic
+challenging than described here.
+analysis, one can model the input at line 2 as a symbolic
+variable such that, by solving the symbolic constraints
+corresponding to path conditions, the hidden payload
+might be reached. However, the dictionary read at line 21
+will be difﬁcult to handle if the ﬁle is unavailable. Mod-
+eling the ﬁle as symbolic often causes scalability issues
+if it has nontrivial format and size, because the generated
+symbolic constraints are often complex and the search
+space for acquiring syntactically correct inputs may be
+extremely large.
+
+In X-Force, the binary is ﬁrst executed as usual by pro-
+viding random inputs. Note that X-Force does not need
+to know the input format a priori as its exception recov-
+ery mechanism prevents any crashes/exceptions. In other
+words, the supply of random input values is merely to
+allow the execution to proceed, not to drive the execu-
+tion along different paths.
+In the ﬁrst normal run, as-
+sume that the false branches of the conditionals at lines
+3, 5 and 13 are taken, yielding an uninteresting execu-
+
+830  23rd USENIX Security Symposium 
+
+USENIX Association
+
+Figure 1: Motivating Example.
+
+tion. X-Force will then try to force-set branch outcomes
+at a small number (say, 1 or 2) of predicates by perform-
+ing systematic search. Assume that the branch outcome
+at line 5 is force-set to “true”. The malicious payload
+will be forced to activate. Note that pointer p has a null
+value at line 6, which will normally crash the execution
+at line 22. X-Force tolerates such invalid accesses by al-
+locating memory on demand, right before line 22. Also,
+even if the dictionary ﬁle at line 21 is absent, X-Force
+will force it through by supplying random input values.
+As such, some random integer and domain are inserted
+into the table (line 7) and retrieved later (line 12). Even-
+tually, the random domain name is redirected at line 14,
+exposing the DNS hijacking operation. We argue that the
+domain name itself is not important as long as the hidden
+hijacking logic is exposed.
+
+3 High Level Design
+
+3.1 Forced Execution Semantics
+
+This section explains the basics of how a single forced
+execution proceeds. The goal is to have a non-crashable
+execution. For readability, we focus on explaining how
+to detect and recover from memory errors in this subsec-
+tion, and then gradually introduce the other aspects of
+forced execution such as path exploration and handling
+libraries and threads in later sections.
+
+Program
+Stmt
+
+Operator
+Expr
+Register
+Const
+Addr
+PC
+
+P ::= s
+s ::= s1; s2 |
+W(cid:31)(ra, rv)
+jmp(cid:31)(r)
+|
+free(cid:31)(r)
+
+nop
+
+|
+
+r :=(cid:31) e
+|
+jmp(cid:31)((cid:31)1)
+|
+|
+r := malloc(cid:31)(rs)
+call(cid:31)((cid:31)1)
+>
+/
+
+r :=(cid:31) R(ra)
+if (r(cid:31)) then jmp((cid:31)1)
+
+|
+
+|
+
+|
+call(cid:31)(r)
+...
+
+<
+
+ret(cid:31)
+
+|
+
+|
+
+|
+
+|
+
+|
+
+op ::= +
+e ::= c
+r ::=
+c ::=
+a ::=
+(cid:31) ::=
+
+|
+| − | ∗ |
+r1 op r2
+a
+|
+esp, eax, ebx, ...
+{
+true, f alse, 0, 1, 2, ...
+{
+0, MIN ADDR, MIN ADDR + 1, ..., MAX ADDR
+{
+}
+(cid:31)1, (cid:31)2, (cid:31)3, ...
+{
+
+}
+
+}
+
+}
+
+|
+
+Language. Due to the complexity of the x86 instruction
+set, we introduce a simple low-level language that mod-
+els x86 binary executables to facilitate discussion. We
+only model a subset that is sufﬁcient to illustrate the key
+ideas. Fig. 2 shows the syntax.
+
+Memory reads and writes are modeled by R(ra) and
+W(ra, rv) with ra holding the address and rv the value.
+Since it is a low-level language, we do not model con-
+ditional or loop statements, but rather guarded jumps;
+malloc() and free() represent heap allocation and deal-
+location. Function invocations and returns are modeled
+by call() and ret. In our language, stack/heap memory
+addresses are modeled as a range of integers and a special
+value 0 to denote the null pointer value. Program coun-
+ters (or instruction addresses) are explicitly modeled by
+the PC set. Observe that each instruction is labeled with
+a PC, denoting its instruction address. Direct jumps/calls
+are parameterized with explicit PC values whereas indi-
+rect jumps/calls are parameterized with a register.
+
+RegLinearSet
+MemLinearSet
+
+LSet
+SR
+∈
+SM
+∈
+accessible
+recovery (r) ::=
+
+AddrAccessible
+
+∈
+
+::= P (Addr)
+::= Register
+::= Addr
+::= Addr
+
+(cid:25)→
+(cid:25)→
+
+&LSet
+
+(cid:25)→
+&LSet
+boolean
+
+}
+
+←
+
+{∗
+
+←
+
+S do
+
+VS +
+
+∈
+(a)
+
+← {}
+
+SM(r)
+
+1: S
+2: VS
+3: for each address a
+VS
+4:
+5: end for
+6: min
+7: max
+8: t
+9: accessible[t,t + max
+−
+S do
+10: for each address a
+∈
+(a)
+offset
+min
+11:
+−
+t + offset
+(a)
+12:
+13: end for
+
+←
+←
+malloc(max
+
+← ∗
+←
+
+←
+
+−
+
+∗
+
+the minimal value in VS
+the maximum value in VS
+
+min + BLOCKSIZE)
+
+min + BLOCKSIZE
+
+1] = true
+
+−
+
+Figure 3: Deﬁnitions.
+
+Figure 2: Language.
+
+In X-Force, we ensure that an execution is not crash-
+
+USENIX Association  
+
+23rd USENIX Security Symposium  831
+
+L-READ
+
+ra}
+
+L-WRITE
+
+− {
+
+Table 1: Linear Set Computation Rules.
+Rule
+L-INIT
+
+Statement
+initially
+
+Action1,2
+foreach (global address t)
+if (isAddr(
+t)) SM(t) =
+∗
+nil;
+
+SR(“r”)
+→
+if(SM(ra)) SR(“r”)
+SM(ra);
+if (SM(ra)) SM(ra) =SM (ra)
+SM(ra)
+nil;
+if (SR(“rv”))
+
+→
+
+→
+
+}
+
+{
+
+t
+
+;
+
+SR(“rv”) =SR (“rv”)
+SR(“rv”);
+SM(ra)
+
+;
+
+ra}
+
+∪ {
+
+SR(“r”)
+SR(“r”)
+
+→
+→ {}
+nil
+→
+
+if (!(isAddr(r1)&&isAddr(r2)))
+SR(“r”)
+nil
+if (isAddr(r1)) SR(“r”)
+if (isAddr(r2)) SR(“r”)
+
+→
+
+SR(“r1”);
+SR(“r2”);
+
+→
+→
+
+nil
+
+SR(“r”)
+t = r;
+while (accessible(t))
+
+→
+
+r := R(ra)
+
+W(ra, rv)
+
+r := a
+r := c
+/*!isAddr(c)*/
+r := r1 + /
+r2
+
+−
+
+r := r1 ∗
+free(r)
+
+/... r2
+
+L-ADDR
+L-CONST
+
+L-LINEAR
+
+L-NON-LNR
+L-FREE
+
+if (SM(t)) SM(t) =SM (t)
+t + +;
+
+t
+− {
+
+}
+
+;
+
+1. The occurrence“r” denotes the symbolic name of register r, the
+occurrence of r denotes the value stored in r.
+2. Operator “=” means set update, “
+
+” means pointer update.
+
+→
+
+able by allocating memory on-demand. However, when
+we replace a pointer pointing to an invalid address a with
+the allocated memory, we need to update all the other
+pointer variables that have the same address value or a
+value denoting an offset from the address. We achieve
+this through the linear set tracing semantics, which is
+also the basic semantics for forced executions2. Its goal
+is to identify the set of variables (i.e. memory locations
+and registers at the binary level), whose values have lin-
+ear correlations. In this paper, we say two variables are
+linearly correlated if the value of one variable is com-
+puted from the value of the other variable by adding or
+subtracting a value. Note that it is simpler than the tradi-
+tional deﬁnition of linear correlation, which also allows
+a scaling multiplier. It is however sufﬁcient in this work
+as the goal of linear set tracing is to identify correlated
+pointer variables, which are induced by address offset-
+tings that are exclusively additions and subtractions.

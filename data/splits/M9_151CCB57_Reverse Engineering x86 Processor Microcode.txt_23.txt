@@ -1,0 +1,3 @@
+C. Timing Attacks on Implementations of Difﬁe-
+Hellman, RSA, DSS, and Other Systems. In CRYPTO (1996),
+pp. 104–113. [35] LIBSODIUM.

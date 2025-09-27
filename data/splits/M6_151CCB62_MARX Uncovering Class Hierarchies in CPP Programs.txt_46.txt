@@ -1,0 +1,3 @@
+Holz. Counterfeit Object-oriented Programming: On the Difﬁculty
+In IEEE
+of Preventing Code Reuse Attacks in C++ Applications. Symposium on Security and Privacy (S&P), 2015.

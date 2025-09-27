@@ -1,0 +1,27 @@
+igniteui-cli, uasn1,
+
+gemsploit
+restclient, multijson, awesomeprint, coffeescript, netssh, awssdk, concurren-
+truby, miniportile, awssdkcore, mimetypes, netscp, threadsafe, awssdkresources,
+rbinotify, rubygemsupdate,
+jqueryrails, sassrails, coffeescriptsource, racktest,
+rubygemsbundler, coffeerails, httpcookie, multixml, rspecexpectations, method-
+source, multipartpost, unfext, domainname, rspeccore, rbfsevent, rspecsupport,
+railsdeprecatedsanitizer, rspecmocks, rackprotection, railshtmlsanitizer, mime-
+typesdata, railsdomtesting, sprocketsrails,
+
+Reason
+The Npm maintainers stated that they currently don’t have a policy
+to define user tracking versus information stealing and therefore
+they didn’t remove these packages. In fact, one of the reported
+packages, botbait, is developed by the Npm team and used for
+bot tracking.
+Removed by the RubyGems maintainers on May 15, 2020.
+These gems are proof-of-concept packages from third-party that
+claim to be typo-guards without proof of their own innocence.
+The RubyGems maintainers didn’t remove them because they
+these packages don’t have explicit malicious
+mentioned that
+behaviors.
+
+17

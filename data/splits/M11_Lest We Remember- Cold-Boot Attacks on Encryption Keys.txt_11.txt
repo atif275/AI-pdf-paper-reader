@@ -1,0 +1,69 @@
+7.3. Physical defenses
+It may be possible to physically defend memory chips from 
+being  removed  from  a  machine,  or  to  detect  attempts  to 
+open a machine or remove the chips and respond by erasing 
+memory. In the limit, these countermeasures approach the 
+methods used in secure coprocessors7 and could add con-
+siderable cost to a PC. However, a small amount of memory 
+soldered to a motherboard would provide moderate defense 
+for sensitive keys and could be added at relatively low cost. 7.4. architectural changes
+Some  countermeasures  involve  changes  to  the  computer’s 
+architecture that might make future machines more secure. DRAM systems could be designed to lose their state quickly, 
+though this might be difficult, given the need to keep the prob-
+ability  of  decay  within  a  DRAM  refresh  interval  vanishingly 
+small. Key-store  hardware  could  be  added—perhaps  inside 
+the CPU—to store a few keys securely while erasing them on 
+power-up, reset, and shutdown. Some proposed architectures 
+would routinely encrypt the contents of memory for security 
+purposes6, 12; these would prevent the attacks we describe as 
+long as the keys are reliably destroyed on reset or power loss. 7.5. encrypting in the disk controller
+Another approach is to perform encryption in the disk con-
+troller rather than in software running on the main CPU and 
+to  store  the  key  in  the  controller’s  memory  instead  of  the 
+PC’s DRAM. In a basic form of this approach, the user sup-
+plies a secret to the disk at boot, and the disk controller uses 
+this secret to derive a symmetric key that it uses to encrypt 
+and decrypt the disk contents. For  this  method  to  be  secure,  the  disk  controller  must 
+erase  the  key  from  its  memory  whenever  the  computer  is 
+rebooted. Otherwise,  an  attacker  could  reboot  into  a  mali-
+cious kernel that simply reads the disk contents. For similar 
+reasons, the key must also be erased if an attacker attempts 
+to transplant the disk to another computer. While we leave an in-depth study of encryption in the disk 
+controller to future work, we did perform a cursory test of two 
+hard disks with this capability, the Seagate Momentus 5400 
+FDE.2 and the Hitachi 7K200. We found that they do not appear 
+to defend against the threat of transplantation. We attached 
+both disks to a PC and confirmed that every time we powered 
+on the machine, we had to enter a password via the BIOS in 
+order to decrypt the disks. However, once we had entered the 
+password, we could disconnect the disks’ SATA cables from 
+the motherboard (leaving the power cables connected), con-
+nect them to another PC, and read the disks’ contents on the 
+second PC without having to re-enter the password. 7.6. trusted computing
+Though useful against some attacks, most Trusted Computing 
+hardware deployed in PCs today does not prevent the attacks 
+described  here. Such  hardware  generally  does  not  perform 
+bulk data encryption itself; instead, it monitors the boot pro-
+cess to decide (or help other machines decide) whether it is 
+safe to store a key in RAM. If a software module wants to safe-
+guard  a  key,  it  can  arrange  that  the  usable  form  of  that  key 
+will not be stored in RAM unless the boot process has gone as 
+expected. However, once the key is stored in RAM, it is subject 
+to our attacks. Today’s Trusted Computing devices can pre-
+vent a key from being loaded into memory for use, but they 
+cannot prevent it from being captured once it is in memory. In  some  cases,  Trusted  Computing  makes  the  problem 
+worse. BitLocker,  in  its  default  “basic  mode,”  protects  the 
+disk  keys  solely  with  Trusted  Computing  hardware. When 
+the machine boots, BitLocker automatically loads the keys 
+into  RAM  from  the  Trusted  Computing  hardware  without 
+requiring  the  user  to  enter  any  secrets. Unlike  other  disk 
+encryption systems we studied, this configuration is at risk 
+even if the computer has been shut down for a long time—
+the attacks only needs to power on the machine to have the 
+keys loaded back into memory, where they are vulnerable to 
+our attacks. 8. PReVious WoRk
+We owe the suggestion that DRAM contents can survive cold 
+boot  to  Pettersson,15  who  seems  to  have  obtained  it  from 
+Chow  et  al.5  Pettersson  suggested  that  remanence  across 
+cold boot could be used to acquire forensic memory images 
+and  cryptographic  keys. Chow  et  al.

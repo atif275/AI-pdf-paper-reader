@@ -1,0 +1,38 @@
+Over-approximations only cause some addi-
+tional linear set tracing. For a memory read operation,
+the SR mapping of the destination register points to the
+SM set of the value in the address register if the SM set
+exists, which implies the value is an address, otherwise it
+is set to nil (rule L-READ). Note that in the rule we use
+“r” to denote the symbolic name of r and ra to denote the
+value stored in ra. SR(“r”)
+SM(ra) means that we set
+→
+SR(“r”) to point to the SM(ra) set. For a memory write,
+we ﬁrst eliminate the destination address from its linear
+set. Then, the address is added to the linear set of the
+value register as the address essentially denotes a new
+linearly correlated variable. Finally, the SM mapping of
+the address is updated (rule L-WRITE). Note that oper-
+”
+ation “=” means set update, which is different from “
+→
+meaning set reference update. For a simple address as-
+signment, the SR set is set to pointing to an empty linear
+set, which is different from a nil value (rule L-ADDR). The empty set is essentially an LSet object that could be
+pointed to by multiple registers to denote their linear cor-
+relation. A nil value cannot serve this purpose. For a lin-
+ear operator, the SR mapping of the destination register
+is set to pointing to the SR mapping of the register hold-
+ing an address value (rule L-LINEAR). Intuitively, this
+is because we are only interested in the linear correla-
+tion between address values (for the purpose of memory
+error recovery). For heap de-allocation, we have to re-
+move each de-allocated address from its linear set (rule
+L-FREE). Table 2 presents the set of memory error detection and
+
+832  23rd USENIX Security Symposium 
+
+USENIX Association
+
+recovery rules. The relevant deﬁnitions are in Fig.

@@ -1,0 +1,143 @@
+Table 2 shows that many of the subject data structures
+are smaller than the resulting application output (B from
+Table 1). Our manual analysis of these structures reveals
+that 10 of the 12 data structures contain several point-
+ers to other data structures used by P. This conﬁrms our
+intuition that, in order to recover usable evidence from a
+memory image, numerous data structures must be uncov-
+ered and interpreted. Note that an investigator never ac-
+tually sees any of these structures, but rather is presented
+only the application output rendered from the structures’
+contents. Figure 1a in Section 1 is one such example. Another metric to report is the time taken to scan,
+which varies depending on: 1) the complexity of the ren-
+dering function P and 2) the size of the memory image
+being scanned. Figure 5 shows the scanning speed in
+bytes-per-second for each scanner function in our eval-
+uation. During our experiments, the size of the appli-
+cations’ heaps ranged from 400KB to about 5MB, and
+total heap scanning time ranged between 15 minutes to
+just over 2 hours, with most taking about 30 to 45 min-
+utes. Admittedly the scanning and rendering of evidence
+is slower than typical signature-based memory scanners,
+but still well within the typical time taken to process dig-
+ital evidence, with the added beneﬁt that evidence is pre-
+sented in a human-understandable form. Ayers [1] points
+out that it may take “several hours or even days when
+processing average volumes of evidential data,” which is
+conﬁrmed by our collaborators in digital forensics prac-
+tice. False Positive and False Negative Analysis. We no-
+tice that only the gThumb and Firefox VdbeOp experi-
+ments experienced any negative results. Manual inves-
+
+Figure 5: Observed throughput of each scanner. tigation into these two experiments’ false negative re-
+sults (i.e., true data structure instances not discovered
+by DSCRETE) revealed that those structures were allo-
+cated, but did not contain enough data to be rendered by
+P. They were either in the process of initialization or
+deletion or being used as empty templates by the appli-
+cation. Interestingly, the Firefox VdbeOp case study (SQLite’s
+operations log structure) represents a counter-example to
+our hope that P be well deﬁned. In this case, P performs
+little parsing and no sanity checks on its input. A VdbeOp
+structure is essentially a set of seven integer values, and
+SQLite3 uses these integers as indices in a global string
+table, without any sanity checks. Since this P function
+performs such trivial parsing, a large number of false in-
+puts produce typical SQLite3 Shell output. We consider
+this a worst-case scenario for DSCRETE, and believe it is
+also the case for many other memory forensic techniques
+when facing such a trivial data structure. In Section 1 we introduced one example of forensic
+
+USENIX Association  
+
+23rd USENIX Security Symposium  265
+
+data which would be uninterpretable without data struc-
+ture content reverse engineering. The complex multi-
+level data structure representing a PDF ﬁle requires non-
+trivial processing to locate the ﬁelds which contain any
+usable PDF content. Further, many ﬁelds are encoded,
+compressed, or computed only when outputting the PDF
+ﬁle. In the remainder of this section, we present several
+other application case studies with DSCRETE. 4.3.1 Case Study: convert
+
+This case study highlights DSCRETE’s content reverse
+engineering capability for image data structures. The
+convert utility is used to apply various transformations
+to an image ﬁle. The source image ﬁle is processed and
+converted into internal data structures, (i.e., an _Image
+and array of _PixelPacket structures). Various trans-
+formations (such as scaling, blurring, etc.) are applied,
+and the pixels are re-composed into an image and written
+to a ﬁle. It would be considerably difﬁcult to reconstruct
+the image from its in-memory representation, even with
+a deep understanding of these structures’ syntax and se-
+mantics. However, DSCRETE is able to overcome this
+challenge by identifying and reusing the image output
+component (function WriteImage) which constructs an
+output image ﬁle from an input _Image structure. As shown in Row 2 of Table 1, B (the image’s con-
+tent) was seen as an argument to the fwrite function. Using this, DSCRETE identiﬁed 18 closure point candi-
+dates in the bottom 9% of the data dependence graph. Of these candidates, 16 clustered around the handling
+of _PixelPacket structures in the image reconstruction
+routine, and the remaining 2 candidates handled the input
+_Image structure at the entry to the WriteImage func-
+tion. The DSCRETE candidate tester component elim-
+inated 16 candidates which handled _PixelPacket
+structures. For the remaining two candidates, DSCRETE
+produced the log and application output shown in Fig-
+ure 6. From Figure 6 we see that Candidates 1 and 2
+successfully executed P (ending with fwrite). More
+importantly, DSCRETE accurately rendered the _Image
+data structure’s content – presenting proof that both can-
+didates form valid P functions which can reconstruct the
+image seen previously. As Table 2 shows, this P func-
+tion was well-deﬁned and the resulting scanner located
+and rendered the “image of interest” in the memory im-
+age with no false positives or false negatives. 4.3.2 Case Study: Xfig
+
+The second case study is with Xfig, in which data con-
+tent reverse engineering is essential to uncovering usable
+evidence from data structure instances. Xfig is a Linux-
+
+(a) Candidate test result log. (b) Output image ﬁle for Candidate 1. Figure 6: Candidate testing output. (a) Each P function
+is shown, similar to the Linux strace utility, with parame-
+ters seen during invocation. If the tester component is set
+for ﬁle output, the ﬁle name is also printed. (b) Shows
+the output ﬁle for Candidate 1. based vector graphics editor which deﬁnes several types
+of data structures for different drawable shapes (i.e., el-
+lipse, spline, etc.). From Xfig, we intended to build
+a scanner+renderer tool to reveal the ﬁgure a suspect
+was drawing. Referring back to Table 1, DSCRETE lo-
+cated 9 closure point candidates in the bottom 1% of the
+data dependence graph. DSCRETE tested these 9 can-
+didates and decided that 3 of them which rendered out-
+put were valid closure points. One of those was chosen
+(DSCRETE prefers the closure point highest in the de-
+pendence graph) to build a scanner+renderer for Xfig’s
+f_compound data structure. An f_compound structure is a container for several
+shape structures. Each shape structure stores its di-
+mensions, coordinates, color, etc. In order to recon-
+struct a ﬁgure, each of these shape structures must be
+recovered from a memory image, interpreted, and shape-
+speciﬁc rendering functions must be invoked. Existing
+signature-based memory scanners could present an in-
+vestigator with a list of shape data structures instances
+from a memory image, but without the interpretation
+logic and shape-speciﬁc rendering, the investigator can-
+not see what the ﬁgure looks like. By comparison, the
+DSCRETE-generated scanner+renderer can locate the
+ﬁgure’s f_compound structure, traverse all the contained
+shape structures (in the P function), and output Xfig’s
+original ﬁgure content. Table 2 shows that this P function
+is well-deﬁned and recovered the ﬁgure’s content with
+100% accuracy from the target memory image. 266  23rd USENIX Security Symposium 
+
+USENIX Association
+
+Candidate 1 ===== Scanning from 0x6a16c0:  fwrite@libc ( 0x6ba360 ["<89>PNG<0d0a>"...], 1, 81902, 0x6b7320 [data] )    Arg 1 written to file "c1_0x6ba360.out"  Candidate 2 ===== Scanning from 0x6a5c90:  fwrite@libc ( 0x6ba360 ["<89>PNG<0d0a>"...], 1, 81902, 0x6b7320 [data] )    Arg 1 written to file "c2_0x6ba360.out"4.3.3 What You Get Is More Than What You See
+
+We observe that some applications will construct more
+data structures than they intend to display. Without
+content reverse engineering, these extra data structures
+would all need to be manually interpreted for investiga-
+tion.

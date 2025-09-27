@@ -1,0 +1,3 @@
+Yang. Leakminer: Detect information
+leakage on Android with static taint analysis. In
+WCSE’12.

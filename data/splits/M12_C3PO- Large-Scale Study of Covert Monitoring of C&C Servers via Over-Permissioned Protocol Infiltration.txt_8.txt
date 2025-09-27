@@ -1,0 +1,3 @@
+23–34. D. Andriesse, C. Rossow, and H. Bos, “Reliable Recon in Adversarial Peer-to-
+peer Botnets,” in Proceedings of the Internet Measurement Conference (IMC),
+Tokyo, Japan, Oct. 2015, pp.

@@ -1,0 +1,10 @@
+[76] O. Katz, “Detecting remote ﬁle inclusion attacks,” White
+
+Paper. Breach Security Inc., May, 2009. [77] A. K. Kyaw, F. Sioquim, and J. Joseph, “Dictionary attack
+on wordpress: Security and forensic analysis,” in 2015
+Second International Conference on Information Security
+and Cyber Forensics (InfoSec), 2015. [78]
+
+J. Ruohonen, “A demand-side viewpoint to software
+vulnerabilities in wordpress plugins,” in Evaluation and
+Assessment on Software Engineering, 2019. [79] O.

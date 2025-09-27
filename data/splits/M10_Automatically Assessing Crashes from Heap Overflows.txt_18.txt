@@ -1,0 +1,5 @@
+Hao, and D. Brumley, “AEG:
+the 18th Annual
+
+Automatic Exploit Generation,” in Proceedings of
+Network and Distributed System Security Symposium, 2011. [25] A.

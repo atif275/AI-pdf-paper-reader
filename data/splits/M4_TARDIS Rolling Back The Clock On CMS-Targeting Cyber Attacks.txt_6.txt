@@ -1,0 +1,3 @@
+[4] S. Ma, J. Zhai, F. Wang, K. H. Lee, X. Zhang, and
+D. Xu, “MPI: Multiple perspective attack investigation
+with semantic aware execution partitioning,” in Proc. 26th USENIX Sec., Vancouver, BC, Canada, Aug.

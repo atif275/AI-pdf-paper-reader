@@ -1,0 +1,24 @@
+Tip. Aggregate structure
+identiﬁcation and its application to program analysis. In
+Proceedings of the Symposium on Principles of Program-
+ming Languages, 1999. TIE. At the core of our system was a novel type recon-
+struction algorithm for binary code. Unlike previous ap-
+proaches in research such as REWARDS [12], which are
+limited to dynamic analysis of a single execution trace, we
+handle control ﬂow and thus are amenable to both a static
+and dynamic analysis setting. We do so while providing a
+more precise yet conservative type than REWARDS. Our
+implementation also shows that TIE is about signiﬁcantly
+more precise than the leading industry product (the Hex-
+rays decompiler). We conclude that our type reconstruction
+techniques and approach is a promising alternative over cur-
+rent methods in research and practice. 11 Acknowledgements
+
+We thank Zhiqiang Lin and Dongyan Xu for the RE-
+WARDS code and their helpful comments. We also thank
+William Lovas for his advise and our anonymous review-
+ers for their useful comments and suggestions. This work
+was supported by the National Research Foundation of Ko-
+rea Grant funded by the Korean Government [NRF-2009-
+352-D00282]. This material is also based upon work sup-
+ported by the National Science Foundation under Grant No. 0953751.

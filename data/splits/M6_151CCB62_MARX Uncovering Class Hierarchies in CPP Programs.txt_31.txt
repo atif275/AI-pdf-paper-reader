@@ -1,0 +1,3 @@
+Franz. It’s a TRaP: Table
+Randomization and Protection against Function-Reuse Attacks. In ACM
+Conference on Computer and Communications Security (CCS), 2015.

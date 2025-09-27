@@ -1,0 +1,5 @@
+Falliere. Inside the jaws of Trojan.Clampi. Technical
+
+report, Symantec Corp., Nov. 2009. [7] N. D. Jones, C. K. Gomard, and P. Sestoft. Partial Evaluation
+
+and Automatic Program Generation. Prentice Hall, 1993. [8] A. Lakhotia, E. U. Kumar, and M.

@@ -1,0 +1,275 @@
+A Unix domain socket is a data communications endpoint
+for exchanging data between processes executing within the
+same host operating system. It supports transmission of a
+reliable stream of bytes (SOCK_STREAM, similar to TCP). In
+addition, it supports ordered and reliable transmission of
+datagrams (SOCK_SEQPACKET), or unordered and unreliable
+transmission of datagrams (SOCK_DGRAM, similar to UDP).
+
+Unix domain sockets diﬀer from Internet sockets in that
+(1) rather than using an underlying network protocol, all
+communication occurs entirely within the operating system
+kernel; and (2) servers listen on addresses in Unix domain
+socket namespaces, instead of IP addresses with port num-
+bers. Traditionally, there are two Unix domain socket ad-
+dress namespaces, as shown in Table 1.
+
+Table 1: Unix domain socket namespaces.
+
+Namespace
+
+FILESYSTEM
+ABSTRACT
+
+Has socket
+ﬁle
+YES
+NO
+
+Security enforcement
+SELinux File permission
+
+YES
+YES
+
+YES
+N/A
+
+FILESYSTEM. An address in this namespace is asso-
+ciated with a ﬁle on the ﬁlesystem. When the server binds
+to an address (pathname), a socket ﬁle is automatically cre-
+ated. Socket ﬁle permissions are enforced through Linux’s
+discretionary access control (DAC) system. The server must
+have privilege to create the ﬁle with the given pathname,
+otherwise binding fails. Other processes who want to com-
+municate with the server must have read/write privileges for
+the socket ﬁle. By setting permissions of the socket ﬁle prop-
+erly, the server can prevent unauthorized connections. The
+Android framework introduces a new namespace called RE-
+SERVED, which is in essence a sub-namespace of FILESYS-
+TEM. Socket ﬁles are located under a particular directory,
+/dev/socket/, reserved for system use.
+
+ABSTRACT. This namespace is completely indepen-
+dent of the ﬁlesystem. No ﬁle permissions can be applied
+to sockets under this namespace.
+In native code, an AB-
+STRACT socket address is distinguished from a FILESYS-
+TEM socket by setting sun_path[0] to a null byte ‘\0’.
+
+The Android framework provides APIs for using Unix do-
+main sockets from both Java code and native code. These
+APIs use ABSTRACT as the default namespace, unless de-
+velopers explicitly specify a preferred namespace. All Unix
+domain socket addresses are publicly accessible from ﬁle
+/proc/net/unix/.
+SELinux supports ﬁne-grained access
+control for both FILESYSTEM and ABSTRACT sockets,
+so does SEAndroid. Compared to FILESYSTEM sockets,
+ABSTRACT sockets are less secure as DAC does not ap-
+ply. However, they are more reliable; communication over a
+
+81Table 2: Types of attacks malware can carry out by exploiting Unix domain sockets.
+
+Role
+
+Prerequisite(s)
+
+Attacks
+
+Malicous Server
+
+Malicous Client
+
+1) Start running ahead of the real server
+2) Client has no/weak authentication of server
+Server has no/weak authentication of client
+
+Data Leakage/Injection, DoS
+
+Privilege Escalation, Data Leakage/Injection, DoS
+
+FILESYSTEM socket could be interrupted if the socket ﬁle
+is somehow deleted.
+
+2.3 Threat Model and Assumptions
+
+Unix domain sockets are designed for local communica-
+tions only, which means the client and server processes must
+be on the same host OS. Therefore, they are inaccessible for
+remote network-based attackers. Our threat model assumes
+a malicious app that attempts to exploit exposed Unix do-
+main socket channels is installed on the user device. This is
+realistic since calling Unix domain socket APIs only requires
+the INTERNET permission, which is so commonly used [2] that
+the attacker can easily repackage malicious payloads into
+popular apps and redistribute them. The attacker may also
+build a standalone exploit app which evades anti-malware
+products due to its perceived low privilege.
+
+We summarize attacks malware can launch in Table 2. It
+is able to impersonate either a client or a server to talk to the
+reciprocal host. A rogue Unix domain socket server could
+obtain sensitive data from clients or feed clients fake data
+to impact client functionality. A mock Unix domain socket
+client could access server data or leverage the server as a
+confused deputy [24]. In general, we classify a Unix domain
+socket as vulnerable if the server accepts valid commands
+through its socket channel without performing any authen-
+tication or similarly a client connects to a server without
+properly authenticating the server. This allows a nefarious
+user to retrieve sensitive information or access otherwise re-
+stricted resources through the Unix domain socket server/-
+client it communicates with. Moreover, an ABSTRACT ad-
+dress can only be bound to by one thread/process. Apps us-
+ing ABSTRACT namespace are vulnerable to DoS because
+their addresses could be occupied by the malware.
+
+3. DESIGN AND IMPLEMENTATION
+
+The goal of SInspector is to examine the use of Unix do-
+main socket in apps and system daemons, and identify those
+that are most likely vulnerable for validation. In this section,
+we describe our design and implementation of SInspector.
+
+An ideal solution is to analyze all program paths in a pro-
+gram starting from the point of accepting a Unix domain
+socket connection, and then identify whether critical func-
+tions (end points) can be invoked without encountering any
+security checks. However, it is not practical for us to deﬁne
+a comprehensive list of end points and use dependencies be-
+tween entry and end points to reason whether an app is vul-
+nerable. First of all, apps may contain native libraries/exe-
+cutables, in which they make system calls to implement cer-
+tain functionality, but there is no mapping between Android
+permissions and Linux system calls. It is imprecise to iden-
+tify app behaviors based on system calls they make. Second,
+in our threat model, the malware runs on the same device
+as the vulnerable app/system daemon to be exploited, thus
+any data leaked from the target app/system daemon can
+possibly be a building block for more sophisticated attacks.
+
+However, it unknown to us which end points are potentially
+related to data leakage. More importantly, an incomplete
+list of end points would result in signiﬁcant false negatives.
+Therefore, to evaluate which apps/system daemons are
+vulnerable, we choose to conservatively ﬁlter out apps and
+system daemons that are deﬁnitely not vulnerable (denoted
+by Snv) — the others are considered to be potentially vul-
+nerable (denoted by Spv) — instead of directly identifying
+Snv, where S represents
+vulnerable apps. We have Spv = S
+the whole set of apps/system daemons.
+
+−
+
+3.1 Our Approach
+
+Due to diﬀerent characteristics of apps and system dae-
+mons, we adopt diﬀerent techniques to analyze them. Fig-
+ure 1 shows the modules and overall analysis steps of SIn-
+spector. Each step rules out a subset of apps/system dae-
+mons that are not vulnerable.
+
+3.1.1 App Analysis
+
+Given a set of apps, SInspector ﬁrst employs API-based
+Filter to ﬁlter out those not using Unix domain sockets
+or having insuﬃcient permission to use Unix domain sock-
+ets. Then, Address Analyzer ﬁnds out Unix domain socket
+address(es) each app uses, and discards apps whose ad-
+dresses are under protection. They are not vulnerable be-
+cause proper socket ﬁle permissions are able to prevent unau-
+thorized accesses to a ﬁlesystem-based Unix domain socket
+channel. Next, the apps left are further examined by Au-
+thentication Detector. It detects and categorizes authenti-
+cation mechanisms apps implement. Those adopting strong
+checks are considered to be not vulnerable. After that,
+Reachability Analyzer checks whether the vulnerable code
+that uses Unix domain socket will be executed or not at
+runtime. If not, that code is not reachable and will never be
+triggered, thus the app is not vulnerable. It ends up with a
+relatively small set of apps that are potentially vulnerable.
+Manual eﬀorts are ﬁnally required to conﬁrm the existence
+of vulnerabilities.
+
+API-based Filter. This module ﬁlters out apps that
+are not in our analysis scope. For each app, it checks (1)
+Android permissions the app declares, (2) Java APIs the
+app calls, and (3) Linux system calls if the app has native
+code. Since using Unix domain sockets requires the IN-
+TERNET permission, apps without this permission are surely
+not vulnerable, neither are apps that do not invoke related
+APIs or system calls. APIs called through Java reﬂection
+are currently not considered, because (1) all socket APIs are
+available in Android SDK, unlike some private or hidden
+APIs which can only be called via Java reﬂection; and (2)
+Unix domain sockets just require a common, non-dangerous
+permission and therefore apps have little intention to hide
+the relevant logic.
+
+Address Analyzer. This module identiﬁes socket ad-
+dresses each app uses and determines if their corresponding
+Unix domain socket channels are protected. Dalvik byte
+
+82Apps
+AppApp
+
+API-based
+Filter
+
+System
+System
+System
+Daemons
+Daemon
+Daemon
+
+Socket Usage
+Collector
+
+Address Analyzer
+
+DEX
+code
+
+Native
+code
+
+App-layer
+Analyzer
+
+Native-layer
+Analyzer
+
+Connection
+Tester
+
+Authentication
+Detector
+
+App-layer
+Detector
+
+Reachability
+Analyzer
+
+Native-layer
+Detector
+
+Potentially 
+vulnerable
+daemons
+
+Potentially 
+vulnerable
+apps
+
+Manual
+Analysis
+
+Figure 1: Overview of our approach to identifying potentially vulnerable apps and system daemons.
+
+code and native code are analyzed by Address Analyzer’s
+two submodules, App-layer Analyzer and Native-layer An-
+alyzer, respectively.

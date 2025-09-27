@@ -1,0 +1,3 @@
+2006. XFI: Software guards
+for system address spaces. In Proceedings of the 7th USENIX Symposium on Operating Systems
+Design and Implementation. USENIX, Berkeley, CA, 75–88. ERLINGSSON, ´U. AND SCHNEIDER, F. B.

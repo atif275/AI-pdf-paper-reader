@@ -1,0 +1,11 @@
+Abadi et al. does not modify the computed jump destination but, instead, effectively inserts
+label ID at the start of the destination—using a side-effect-free x86 prefetch
+instruction to synthesize the label ID instruction. Section 4 describes machine-code sequences that build on these two alterna-
+
+tives. 3.3 Assumptions
+
+In our design, CFI enforcement provides protection even against powerful ad-
+versaries that control the data memory of the executing program. The machine-
+code instruction sequences that implement ID-checks and IDs do not rely on
+the integrity of data memory. It is, however, critical that three assumptions
+hold.

@@ -1,0 +1,52 @@
+1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:35
+
+(1) If n is the length of dom(Mc), then the instruction at n − 1 is illegal. (2) If w0 ∈ dom(Mc) is a destination, then the instruction at w0 is label w,
+where w is w0’s ID. Conversely, if w0 ∈ dom(Mc) holds a label instruction,
+then w0 is a destination. (3) If w0 ∈ dom(Mc) holds at a st instruction, then this instruction is st r0(0), rs
+
+and it is preceded by a speciﬁc sequence of instructions, as follows:
+
+addi r0, rd , w
+movi r1, max(Md )
+movi r2, min(Md )
+bgt r0, r1, HALT
+bgt r2, r0, HALT
+st r0(0), rs,
+
+where rd is some register, w is some offset (a word), and HALT is the address
+of the illegal instruction speciﬁed in Condition (1). This code constrains a
+store to memory, with address initially given by R(rd ) + w, to be between
+min(Md ) and max(Md ). This constraint is imposed by two dynamic compar-
+isons. When these two comparisons succeed, the store proceeds; otherwise,
+the program halts. (4) If w0 ∈ dom(Mc) holds a jmp instruction, then this instruction is jmp r0,
+
+and it is preceded by a speciﬁc sequence of instructions, as follows:
+
+addi r0, rs, 0
+movi r1, max(Mc)
+movi r2, min(Mc)
+bgt r0, r1, HALT
+bgt r2, r0, HALT
+ld r1, r0(0)
+movi r2, IMM
+bgt r1, r2, HALT
+bgt r2, r1, HALT
+jmp r0,
+
+where rs is some register, HALT is the address of the illegal instruction
+speciﬁed in Condition (1), and IMM is the word w, such that Dc (w) =
+label dst(w0). This code is a combination of the code for jmp described in
+Section 6.4 with an analogue of the code for st described earlier. As in the
+code for st, an address is constrained to be within a range; here, the range is
+the domain of code memory, and the address is the dynamic target of a jump,
+held in rs. Then, as in the code for jmp in Section 6.4, that dynamic target is
+compared with the label instruction expected statically. The program halts
+unless all checks succeed. (5) If bgt rs, rt, w or jd w appear anywhere in Mc, then the target address w
+is in code memory (i.e., w ∈ dom(Mc)), and w does not hold st instructions
+or any of the preceding instructions listed in (3), or jmp instructions or any
+of the preceding instructions listed in (4), except possibly the ﬁrst of these
+instructions, namely addi r0, rd , w and addi r0, rs, 0, respectively. ACM Transactions on Information and System Security, Vol.

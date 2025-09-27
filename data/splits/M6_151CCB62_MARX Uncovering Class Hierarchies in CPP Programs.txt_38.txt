@@ -1,0 +1,3 @@
+Narasimhan. Recovering C++ Objects From Binaries
+In ACM SIGPLAN Pro-
+Using Inter-Procedural Data-Flow Analysis. gram Protection and Reverse Engineering Workshop (PPREW), 2014.

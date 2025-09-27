@@ -1,0 +1,220 @@
+3
+3
+3
+3
+3
+3
+3
+3
+3
+3
+
+4
+4
+4
+5
+3
+4
+5
+4
+4
+4
+
+1: BPS = Broswer Pwd Stealing, VP = Victim ID, FE = File Exfiltration, LM = Live Monitoring, CE = Code Execution (see Table 7)
+
+and Live Monitoring account for the majority of capabilities, at 56%
+and 27% with 249,051 and 120,290 identifications, respectively. It
+follows that the majority of over-permissioned bots use techniques
+that can be applied more broadly to information stealing, which
+Victim Profiling and Live Monitoring provide. File Exfiltration is the
+next commonly used (i.e., 69,041 capabilities), 15% of all capabilities
+identified.
+
+Of all 16 capabilities, 375,946 or 88% and 43,222 or 10% of them oc-
+cur in FTP and IRC protocols, respectively. C3PO’s ability to extract
+IVs for these protocols alone allows the authorities to covertly mon-
+itor over 85% of over-permissioned bots in our dataset, which we
+believe is representative of the larger malware landscape. Another
+observation is that although password stealers capture sensitive
+victim information, their tactics are tailored for a limited number
+of applications or services, reducing the scale of their impact ex-
+plaining the low numbers in the password stealing categories at
+5,095 or 0.01%. Overall, C3PO reveals the composition and content
+of C&C servers through C&C monitoring capabilities identification
+allowing it to provide targeted monitoring post infiltration.
+
+5.4 Ranking Over-Permissioned Bot Families
+Table 8 presents the protocols and the C&C monitoring capabilities
+identified in the top 10 malware families of our study. The Dinwod
+malware family ranks the highest with 9,713 over-permissioned
+bots. Dinwod only uses FTP and has remained consistent, even in
+the analysis of capabilities that include Browser Password Steal-
+ing (BPS), Victim Profiling (VP), File Exfiltration (FE), and Live
+Monitoring (LM), averaging 3 capabilities per sample.
+
+Another observation from Table 8: FTP is used in 9 of the top 10
+malware families as expected since it is the most prominent over-
+permissioned protocol in our dataset. About half of the families
+in Table 8 maintain a generally consistent number of protocols
+used, with the exception of Delf, Sivis, and Virut, with 3 maximum
+protocols used each, attributing to the spikes in Column Evolution
+of Protocol Use.
+
+Lastly, the top capabilities — File Exfiltration, Live Monitoring,
+and Victim Profiling — appear in all 10 families. However, we did
+not expect Browser Password Stealing in 9 families since it accounts
+for 1.26% of all C&C monitoring capabilities (ref. Table 7). From this
+study, we can infer that while the majority of over-permissioned
+bots can be considered Information Stealers, many of the top mal-
+ware families are Password Stealers.
+
+5.5 Packed Malware
+C3PO uses a hybrid approach to analyze packed malware (subsec-
+tion 3.1). We present the most common packers encountered in
+our study in Table 9 and use the packer taxonomy proposed by
+Ugarte-Pedrero et al. [29]. Column 1 lists these packer types, and
+Column 3 shows the number of packed malware that use the pack-
+ers3 presented in Column 2. The packer types range from Type-I
+to Type-VI, which also represent their order of complexity [29].
+
+For clarity, Type-I packers are the easiest to unpack only using
+a single unpacking routine before transferring control to the mal-
+ware payload. Type-II packers use multiple layers of packing, only
+transferring control after the last layer is complete. Like Type-II
+packers, Type-III is multi-layered but does not unpack in a top-
+down manner and instead uses complex layer organization. While
+Type-IV packing can use single or multi-layers, the unpacking rou-
+tine is interwoven with the malware payload switching control back
+and forth. Type-V and Type-VI are quite similar to Type-IV, except
+more and more malware payload code is interwoven increasing the
+complexity of the unpacking routine.
+
+From Table 9, we see that C3PO can unpack and analyze samples
+packed with Armadillo (Row 3), i.e., it can handle the most complex
+category of packers. Of the 62,202 over-permissioned bots, C3PO
+unpacked 10,237 malware. The remainder of the samples were not
+packed. In our dataset, C3PO did not encounter any malware packed
+with Type-II, Type-IV, and Type V packers. But given its ability to
+handle Type-VI packers, we believe that C3PO is robust enough to
+enable a large-scale study of modern malware.
+
+6 C3PO APPLIED
+We present two over-permissioned bot case studies to illustrate the
+efficacy of our techniques. We focus on the cases that use the most
+prevalent FTP over-permissioned protocol. We redact the C&C
+server information because the servers are still active as of this
+
+3Packers are identified using PackerID [54]
+
+Table 9: Packers Encountered in our Dataset.
+
+Packer Type [29] Packer
+
+# Malware
+
+Type-I
+
+Type-III
+
+UPX
+BobSoft Mini Delphi
+
+ASPack
+ASProtect
+
+Type-VI
+
+Armadillo
+
+Total
+
+9,372
+86
+
+48
+22
+
+709
+
+10,237
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3360writing, but present the monitoring outputs we extracted adhering
+to ethical practices, which we describe next.
+Ethical Considerations. We follow the precedence established
+in previous works [16], [25], [55], [56] while exposing the weak-
+nesses that make C&C servers vulnerable to infiltration. Besides,
+Burnstein [57] provides legal and ethical conduct for cybersecurity
+research, arguing that injecting traffic into C&C servers can be
+considered consent when using the communication channel the bot
+orchestrators provided to the enslaved systems. Similarly, we use
+the bot-to-C&C channel and the authentication details provided
+to us through the malware. Moreover, after verifying access per-
+missions we (1) only retrieve the metadata (e.g. file quantity, table
+schema, etc.) of the service being investigated (FTP, MongoDB, etc.)
+and (2) perform no write operations. We emphasize that we do not
+exploit, disrupt, or attempt takedown of C&C servers, avoiding any
+claim of tortious interference as described in Mouton vs. VC3 [58].
+
+6.1 Case Study 1: Steam
+The Steam malware is a Remote Access Trojan (RAT) [59] first
+discovered in 2016 and persists today. C3PO identified FTP in Steam
+and extracted IVs and C&C monitoring capabilities (Table 10, Rows
+1-3). Leveraging the IVs, C3PO covertly monitored the Steam C&C
+server resulting in the identification of approximately 50 MB of data
+(522 files in 5 directories). Of the files, 27% of them have “game”-
+related names like matchroom and tournament confirming that our
+sample is indeed tailored for the Steam platform.
+
+C3PO identified Victim Profiling and File Exfiltration, so we ex-
+pected to find a large number of files on the C&C server containing
+stolen victim information. Since this malware is relatively new, it is
+not surprising that we only found less than 20% of these files, but we
+expect it to grow as the malware spreads. However, C3PO identified
+two data files whose filenames began with ssfn. The authorization
+files for the Steam online gaming platform also begin with ssfn.
+These files are likely encrypted since their entropy values are 7.90
+and 7.92 (on a scale of 0.0 - 8.0), respectively. These authorization
+files could either be stolen files for authentication to the Steam
+platform (as suggested by C3PO’s File Exfiltration C&C monitoring
+capabilities), or they belong to the bot orchestrator. For the latter
+case, an incident responder can use these files to pursue attribution
+since it provides access to the bot orchestrator’s account.
+
+C3PO also revealed filenames that piqued our interest. Specif-
+ically, several files are named in the Russian language, the C&C
+server’s likely country of origin. Furthermore, C3PO discovered a
+JavaScript file containing code that looked for cross-site scripting
+
+(XSS) vulnerabilities. This suggests further malicious intent to per-
+petrate additional cybercrimes. Our findings are further confirmed
+by a Steam analysis report [59] validating C3PO’s effectiveness in
+covert monitoring and extracting valuable insights.
+
+6.2 Case Study 2: Detplock
+The Detplock malware is another RAT first seen in 2016 and is
+still active today. This malware allows the bot orchestrator to ex-
+ecute commands on the infected machines. Table 11 summarizes
+C3PO’s covert monitoring results by analyzing the DeptLock mal-
+ware. C3PO extracted IVs such as the username, password, server
+address, and port, as shown in Table 11, Row 1. Based on the sever
+address suffix .ko.cr, the C&C server is likely located in South
+Korea. This C&C server responds to FTP queries, which we used to
+only catalog file metadata, enumerating directories, keeping count
+of the number of directories and files as well as file extensions
+and file sizes. Overall, we identified approximately 640MB of data
+including over 2,500 files across 47 directories. Of the 31 file exten-
+sions found, the most common extensions were PNG (44%), HTML
+(34%), TXT (8%), and EXE (6%).
+
+C3PO also identified Victim Profiling, Live Monitoring, and File
+Exfiltration capabilities (Table 11, Row 2). From covert monitor-
+ing, C3PO discovered many PNG files, which was expected since
+its analysis showed that Detplock performed Live Monitoring by
+taking PNG screenshots. This confirms the effectiveness of C3PO’s
+C&C monitoring capabilities towards covert monitoring. C3PO also
+located the userData directory which is used to store victim infor-
+mation, corresponding to the Victim Profiling malware capability
+(Table 11, Row 3). While this directory was empty upon infiltra-
+tion, convert monitoring allows us to regularly monitor for added
+infected systems to understand the scope of infection and enable
+peer disclosure.

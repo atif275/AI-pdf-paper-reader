@@ -1,0 +1,259 @@
+search are those checking if the program has been pro-
+vided the needed parameters, if ﬁles are properly opened,
+and if certain environmental conﬁgurations are correctly
+set-up; (3) In X-Force, taint analysis is used to identify
+predicates that are affected by inputs and only such pred-
+icates are eligible for switching.
+
+Moreover, X-Force allows users to (1) rapidly explore
+the behaviors of any (unknown) binary as it simply exe-
+cutes the binary (without solving constraints); (2) handle
+binaries in a much broader spectrum (e.g., large, packed,
+or obfuscated binaries); (3) easily port or develop dy-
+namic analysis on X-Force as the executions in X-Force
+are no different from regular concrete executions.
+
+Future Work. We believe this paper is just an initial step
+in developing a unique type of program analysis different
+from the traditional static, dynamic, and symbolic anal-
+ysis. We have a number of tasks in our future research
+agenda.
+
+•
+
+•
+
+•
+
+•
+
+While X-Force simply forces the branch outcomes
+of a few predicates without considering their feasi-
+bility, we suspect that there is a chance in practice
+the forced paths are indeed feasible in many cases.
+Note that the likelihood of infeasibility is not high if
+the forced predicates are not closely correlated. We
+plan to use a symbolic analysis engine that mod-
+els the path conditions along the forced paths to ob-
+serve how often they are infeasible.
+
+We develop 3 exploration algorithms in this pa-
+per. From the evaluation data on the SPECINT2000
+programs, there are cases (e.g., perlbmk) that the
+current exploration algorithms cannot handle well.
+More effective algorithms, for example, based on
+modeling functions behaviors and caching previous
+exploration choices, will be developed.
+
+We currently handle multi-threaded programs by se-
+rializing their executions. In the future, we will ex-
+plore forcing real concurrent executions. We envi-
+sion this has to be integrated with ﬂipping sched-
+ule decisions, which is a standard technique in ex-
+ploring concurrent execution state. How to handle
+the enlarged state space and the potentially intro-
+duced infeasible thread schedules will be the new
+challenges.
+
+The current system is implemented as a tool on
+top of PIN. To build a tool that makes use of X-
+Force, for example REWARDS, the implementation
+of the additional tool is currently mixed with X-
+Force. They are compiled together to a single PIN-
+tool. We aim to make X-Force transparent to dy-
+namic analysis developers by providing an PIN-like
+interface. Ideally, existing PIN-tools can be easily
+
+USENIX Association  
+
+23rd USENIX Security Symposium  841
+
+ported to X-Force to beneﬁt from the large number
+of executions provided by the X-Force engine.
+
+•
+
+We also plan to port the core X-Force engine to
+other platforms such as mobile and HTML5 plat-
+forms.
+
+7 Related Work
+
+Researchers proposed to force branch outcomes for
+patching software failures in [51]. Hardware support was
+proposed to facilitate path forcing in [31]. Both require
+source code and concrete program inputs. Branch out-
+comes are forced to explore paths of binary programs
+in [48] to construct control ﬂow graphs. The technique
+does not model any heap behavior. Moreover, it skips all
+library calls. Similar techniques are proposed to expose
+hidden behavior in Android apps [22, 45]. These tech-
+niques randomly determine each branch’s outcome, pos-
+ing the challenge of excessive infeasible paths. Forced
+execution was also proposed to identify kernel-level
+rootkits [46]. It completely disregards branch outcomes
+during execution and performs simple depth-ﬁrst search.
+None of these techniques performs exception recovery
+and instead simply terminates executions when excep-
+tions arise. Constraint solving was used in exploring
+execution paths to expose malware behavior in [33, 6].
+They require concrete inputs to begin with and then mu-
+tate such inputs to explore different paths.
+
+X-Force is related to static binary analysis [21, 3, 25,
+42, 41], dynamic binary analysis [30, 39, 24] and sym-
+bolic binary analysis [10, 40]. We have discussed their
+differences from X-Force in Section 6, which are also
+supported by our empirical results in Section 5. X-Force
+is also related to failure oblivious computing [36] and
+on-the-ﬂy exception recovery [34], which are used for
+failure tolerance and debugging and require source code.
+
+8 Conclusion
+
+We develop a novel binary analysis engine X-Force,
+which forces a binary to execute without any inputs or the
+needed environment. It systematically forces the branch
+outcomes at a small number of predicates to explore dif-
+ferent paths. It can recover from exceptions by allocat-
+ing memory on-demand and ﬁxing correlated pointers
+accordingly. Our experiments on three security applica-
+tions show that X-Force has similar precision as dynamic
+analysis but much better coverage due to the capability of
+exploring many paths with any inputs.
+
+Acknowledgements
+
+part by the earlier research of Dr. Vinod Yegneswaran
+on brute-force malware execution and analysis. His in-
+ﬂuence and support is gratefully acknowledged. This
+research has been supported, in part, by DARPA under
+Contract 12011593 and by a gift from Cisco Systems.
+Any opinions, ﬁndings, and conclusions in this paper are
+those of the authors only and do not necessarily reﬂect
+the views of the sponsors.
+
+References
+
+[1] Exposing the password secrets of internet ex-
+http://securityxploded.com/
+
+plorer.
+iepasswordsecrets.php.
+
+[2] G. Balakrishnan, R. Gruian, T. Reps, and T. Teit-
+elbaum. Codesurfer/x86–a platform for analyzing
+In Proceedings of International
+x86 executables.
+Conference on Compiler Construction (CC), 2005.
+
+[3] G. Balakrishnan and T. Reps. Analyzing mem-
+ory accesses in x86 executables. In Proceedings of
+Intenational Conference on Compiler Construction
+(CC), 2004.
+
+[4] D. Balzarotti, M. Cova, C. Karlberger, E. Kirda,
+C. Kruegel, and G. Vigna. Efﬁcient detection of
+In Proceedings of
+split personalities in malware.
+Network and Distributed System Security Sympo-
+sium (NDSS), 2010.
+
+[5] R. R. Branco, G. N. Barbosa, and P. D. Neto. Scien-
+tiﬁc but not academical overview of malware anti-
+debugging, anti-disassembly and anti-vm technolo-
+gies. Blackhat USA’12.
+
+[6] D. Brumley, C. Hartwig, Z. Liang, J. Newsome,
+D. Song, and H. Yin. Automatically identifying
+trigger-based behavior in malware. In Botnet De-
+tection. 2008.
+
+[7] J. Caballero and D. Song. Polyglot: Automatic ex-
+traction of protocol format using dynamic binary
+analysis. In Proceedings of the 14th ACM Confer-
+ence on Computer and and Communications Secu-
+rity (CCS), 2007.
+
+[8] C. Cadar, D. Dunbar, and D. Engler. Klee: unas-
+sisted and automatic generation of high-coverage
+In Proceed-
+tests for complex systems programs.
+ings of the 8th USENIX conference on Operating
+systems design and implementation (OSDI), 2008.
+
+We would like to thank the anonymous reviewers for
+their insightful comments. This work was motivated in
+
+[9] M. I. Center. Apt1: Exposing one of chinas cyber
+
+espionage units. Technical report, 2013.
+
+842  23rd USENIX Security Symposium 
+
+USENIX Association
+
+[10] V. Chipounov, V. Kuznetsov, and G. Candea. S2e: a
+platform for in-vivo multi-path analysis of software
+systems. In Proceedings of the 16th international
+conference on Architectural support for program-
+ming languages and operating systems (ASPLOS),
+2011.
+
+[11] C. Csallner and Y. Smaragdakis. DSD-Crasher: A
+In Proceed-
+hybrid analysis tool for bug ﬁnding.
+ings of International Symposium on Software Test-
+ing and Analysis (ISSTA), pages 245–254, 2006.
+
+[12] W. Cui, J. Kannan, and H. J. Wang. Discoverer:
+Automatic protocol reverse engineering from net-
+In Proceedings of the 16th USENIX
+work traces.
+Security Symposium (Security), 2007.
+
+[13] W. Cui, M. Peinado, K. Chen, H. J. Wang, and
+L. Irun-Briz. Tupni: Automatic reverse engineering
+of input formats. In Proceedings of the 15th ACM
+Conference on Computer and Communications Se-
+curity (CCS), 2008.
+
+[14] Z. Deng, X. Zhang, and D. Xu. Bistro: Bi-
+nary component extraction and embedding for soft-
+ware security applications. In 18th European Sym-
+posium on Research in Computer Security (ES-
+ORICS), 2013.
+
+[15] A. Dinaburg, P. Royal, M. Sharif, and W. Lee.
+Ether: malware analysis via hardware virtualiza-
+In Proceedings of the 15th ACM
+tion extensions.
+conference on Computer and Communications Se-
+curity (CCS), 2008.
+
+[16] N. Falliere, L. Murchu, and E. Chien. W32. stuxnet
+dossier. White paper, Symantec Corp., Security Re-
+sponse, 2011.
+
+[17] P. Ferrie. Attacks on virtual machine emulators.
+Symantec Advanced Threat Research, 2006.
+
+[18] P. Ferrie. Attacks on more virtual machine emula-
+tors. Symantec Technology Exchange, 2007.
+
+[19] FireEye. Advanced targeted attacks: How to pro-
+tect against the new generation of cyber attacks. In
+White Paper, 2013.
+
+[20] P. Godefroid, N. Klarlund, and K. Sen. Dart: Di-
+In Proceedings
+rected automated random testing.
+of the ACM SIGPLAN 1991 Conference on Pro-
+gramming Language Design and Implementation
+(PLDI), 2005.
+
+[21] Hex-Rays.
+
+Ida pro disassembler. http://www.
+
+hex-rays.com/products/ida/index.shtml.

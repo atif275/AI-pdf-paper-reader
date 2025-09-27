@@ -1,0 +1,212 @@
+RETracer uses Windows libraries (MSDIA and MSDIS) for ex-
+tracting debug information from Windows symbol (.pdb) ﬁles and
+for disassembling machine instructions in Windows portable exe-
+cutable (PE) ﬁles. MSDIA and MSDIS are released in Microsoft
+Visual Studio [25]. Given an offset in a PE ﬁle, RETracer imple-
+ments its own logic based on MSDIA and MSDIS to identify the
+function containing that offset, ﬁnd the code ranges of the func-
+tion, disassemble them into instructions, and construct a control
+ﬂow graph of basic blocks.
+
+RETracer currently relies on the debug information stored in
+PDB ﬁles to reliably disassemble binaries. There exist good dis-
+assemblers such as IDA [18] that can disassemble a binary with-
+out the debug information based on heuristics. Although perfect
+disassemly may not be achievable without the debug information,
+RETracer can potentially work well with such disassemblers if they
+can correctly disassemble most binaries. Such integration is for a
+future exploration.
+
+For each instruction, RETracer parses it into an intermediate rep-
+resentation that speciﬁes the opcode and the source and destination
+operands. RETracer can parse all x86/x86-64 instructions. This
+allows RETracer to apply its default operations in its analysis to all
+instructions. The default operation for the backward taint analysis
+is to clear the taint of the destination operand and propagate it to the
+source operand. The default operation for the concrete reverse exe-
+cution is to set the value of the destination operand to be unknown.
+The default operation in the forward static analysis is to invalidate
+all the value relations based on the destination operand.
+
+In Figure 2, we show the x86/x86-64 instructions that individu-
+ally handled by RETracer based on their special semantics. Recall
+that the main goal of RETracer is to recover how a corrupted pointer
+or array index was derived. This is why RETracer only applies the
+default operations to bit and ﬂoating-point instructions (e.g., SAL
+and FLD).
+
+Some instructions like CMOV are conditional. We handle such
+
+825
+
+Category
+Copy
+Arithmetic
+Logic
+Stack
+Exchange
+Control
+Misc
+
+Instructions
+MOV, LEA, MOVSX, MOVZX, CMOV, MOVS
+ADD, SUB, MUL, DIV, INC, DEC, SBB
+AND, OR, XOR, NEG
+PUSH, POP, PUSHA, POPA, PUSHF, POPF
+XCHG, CMPXCHG
+CALL, RET
+CLD, STD, SETcc
+
+Figure 2: Instructions individually handled by RETracer based on
+their special semantics.
+
+instructions in a way similar to branches. We assume both con-
+ditions are possible, analyze the instruction under each condition,
+and merge their results. In the case of CMOV, we take the following
+actions. For the backward taint analysis, we keep the taint of the
+destination operand and propagate the taint to the source operand
+if the destination operand is tainted. For the concrete reverse ex-
+ecution, we set the destination operand to be unknown and do not
+update the source operand. For the static forward analysis, we mark
+the destination operand’s value to be invalid.
+
+For function calls that follow the stdcall calling convention [44],
+we need to unwind the stack on behalf of the callee if we do not
+analyze it. This is critical for correctly keeping track of the stack.
+To unwind the stack, we need the call site information to know if we
+need to unwind the stack and, if so, how much we should adjust the
+stack pointer. However, PDB ﬁles do not contain this information
+for all indirect calls. To mitigate this problem, we developed the
+following heuristics to infer the stack size to unwind. First, for an
+indirect call to a function in a different module, we identify the
+module that implements the function and use that module’s PDB
+ﬁle to retrieve the function information. Second, for an indirect call
+to a virtual function, we construct the virtual function table based
+on the debug information in the PDB ﬁle, and use binary analysis
+to infer which function in the virtual function table is being called.
+Third, if both approaches fail, we analyze the PUSH instructions
+right before the indirect call to infer the stack size to unwind.
+
+Tail call [46] is a common compiler optimization to avoid adding
+a new stack frame to the call stack. The simple stack walk based
+on the frame pointers cannot recognize tail calls correctly. If tail
+calls are not recognized, RETracer’s backward analysis will miss
+the important data ﬂow of parameter passing before the jump to the
+called subroutine. In RETracer, we detect tail calls by checking
+if the callee function based on the call instruction in the caller is
+matched with the callee function on the stack. If not, we further
+check if the ﬁrst callee function has a JMP instruction at the end of
+the function or the ﬁrst and second callee functions are contiguous
+(even the JMP instruction is saved in this case). If so, we recognize
+it as a tail call and analyze the two callee functions together.
+
+In RETracer, we currently whitelist eleven Windows modules
+and all the functions in the namespace std since they are stati-
+cally linked into each module. This is far less than the hundreds
+of whitelisted modules and functions used by !analyze. More im-
+portantly, RETracer handles whitelists conditionally as described in
+Section 3.2.2, which allows us to catch rare bugs in the whitelisted
+modules.
+
+5. EVALUATION
+
+In this section, we evaluate RETracer. We ﬁrst present the results
+on its accuracy. After presenting the results on its performance, we
+report results from its deployment on Windows Error Reporting
+(WER) [15] as well as two case studies.
+
+5.1 Accuracy
+
+5.1.1
+
+Identiﬁed Blamed Functions
+
+To evaluate RETracer’s accuracy in identifying blamed functions,
+we searched for ﬁxed bugs to use the bug ﬁx as a ground truth.
+We exhaustively searched the bug databases of Windows 8, Win-
+dows 8.1, and Ofﬁce 2013 and the database of WER to identify
+all ﬁxed bugs with associated crash reports that meet the following
+conditions: (1) The crash was an access violation in native x86 or
+x86-64 code. (2) The crash was not caused by a stack overﬂow, an
+unloaded module or a bit ﬂip [29]. (3) The crash report as well as
+the PE and PDB ﬁles for the module in which the crash occurred are
+available. Conditions (1) and (2) restrict the search to the domain
+that our prototype is designed to handle. Condition (3) accounts for
+the fact that RETracer needs the crash report as well as the PE and
+PDB ﬁles to operate.
+
+Our search identiﬁed 140 bugs. This is only a small fraction of
+the total number of bugs in the databses we searched because our
+search only includes bugs that were ﬁled due to crash reports and
+that were ﬁxed. More importantly, WER retains crash reports only
+for a short period of time. PE and PDB ﬁles will also be missing
+if the crash occurred in a third-party module. Thus, condition (3)
+eliminates a very large fraction of the eligible bugs.
+
+Figure 3 shows the evaluation results for the 140 bugs. The ﬁgure
+also lists the number of different modules in which these bugs were
+ﬁxed. The large module count shows that these bugs cover a broad
+set of code bases. The total module count in Figure 3 is less than
+the sum of the line items due to overlap.
+
+We manually evaluated the correctness of the blamed functions
+identiﬁed by RETracer and !analyze for each of the 140 bugs using
+the following criterion. An identiﬁed blamed function is correct if
+the bug ﬁx modiﬁed the function or another member function of
+its class or its callee function. We take into account member func-
+tions in the same class because they are usually owned by the same
+developer. A bug ﬁled on the identiﬁed blamed function would
+have been sent to the same developer who made the bug ﬁx. We
+consider callee functions because caller functions reveal more in-
+formation from which a developer can decide to ﬁx the bug in the
+caller or callee.
+
+It is worth noting that !analyze handles a wider range of software
+failures than RETracer. For instance, !analyze analyzes program
+hangs. Our comparison between RETracer and !analyze is focused
+on the kind of crashes supported by RETracer.
+
+We list the number of bugs for which the identiﬁed blamed func-
+tions are either correct (by function or class or callee) or wrong in
+Figure 3. RETracer is signiﬁcantly more accurate than !analyze. It
+reduces the number of triage errors by two thirds. We also evalu-
+ated the impact of our static forward analysis by running RETracer
+without it. This conﬁguration made 36 triage errors, 9 (or 33%)
+more than full RETracer.
+
+We examined the 22 bugs for which RETracer failed to identify
+a correct function. For 11 of them, the bug ﬁxes are in functions
+that are not on the crash stack. Most of these 11 bug ﬁxes corrected
+errors in the global program logic. For 9 of the bugs, the ﬁxes are
+in functions below the identiﬁed function on the stack (i.e., higher
+frame levels). Higher dereference levels and loss of taint were the
+main reasons for RETracer’s failure in these cases. For the remain-
+ing two bugs, the ﬁxes are in functions above the function blamed
+by RETracer. In both cases, a pointer check was added right before
+the bad pointer dereference.
+
+In Figure 4, we show the histogram of the frame levels of func-
+tions blamed by !analyze and RETracer. The function at the top of
+a stack has frame level 0. We can see that !analyze blames the crash
+
+826
+
+Software
+
+#Bugs
+
+#Modules
+
+Windows 8 (user mode)
+Windows 8.1 (user mode)
+Ofﬁce 2013
+Windows 8 (kernel mode)
+Windows 8.1 (kernel mode)
+Total
+
+52
+47
+21
+10
+10
+140

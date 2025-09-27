@@ -1,0 +1,3 @@
+Chernov. Automatic reconstruction of
+data types in the decompilation problem. Programming and
+Computer Software, 35(2):105 – 119, Mar. 2009.

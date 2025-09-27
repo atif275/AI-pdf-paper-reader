@@ -1,0 +1,2 @@
+of IEEE S&P, 2016. [22] C. Gibler, J. Crussell, J. Erickson, and H. Chen. AndroidLeaks: automatically detecting potential
+privacy leaks in android applications on a large scale. Springer, 2012.

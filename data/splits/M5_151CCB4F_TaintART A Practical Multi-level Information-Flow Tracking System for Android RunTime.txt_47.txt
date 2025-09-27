@@ -1,0 +1,7 @@
+[38] W. Meng, R. Ding, S. P. Chung, S. Han, and W. Lee. The
+price of free: Privacy leakage in personalized mobile in-app
+ads. In NDSS, 2016. [39] Pendragon Software Corporation. CaﬀeineMark 3.0. http://www.benchmarkhq.ru/cm30/. [40] T. Petsas, G. Voyatzis, E. Athanasopoulos,
+
+M. Polychronakis, and S. Ioannidis. Rage against the
+virtual machine: hindering dynamic analysis of android
+malware. In EuroSec, 2014.

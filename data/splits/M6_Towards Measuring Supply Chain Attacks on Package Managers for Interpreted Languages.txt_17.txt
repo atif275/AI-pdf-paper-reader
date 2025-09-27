@@ -1,0 +1,4 @@
+Arzt and E. Bodden, “Stubdroid: Automatic inference of precise
+data-flow summaries for the android framework,” in Proc. 38th Inter-
+national Conference on Software Engineering (ICSE), Austin, Texas,
+May 2016.

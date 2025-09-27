@@ -1,0 +1,170 @@
+Figure 7: Distribution of Android support v4 SDK versions
+for the current top apps on Play.
+
+libraries on the set of earliest app releases and most current
+app releases. Between these two sets, LibScout reports a
+slight increase of 3.4 on the average library count, i.e. there
+is a trend to include more libraries.
+
+7. STUDY OF THIRD-PARTY LIBRARIES
+Lastly, we conduct a longitudinal study of third-party
+libraries in our app set to investigate important security-
+relevant questions such as “How up-to-date are libraries used
+in top apps?”, “How quickly do app developers react to dis-
+covered vulnerabilities in their included libraries?”, and “How
+prevalent is misuse of security APIs in third-party libs?”.
+
+7.1 Up-to-dateness of Libraries in Top Apps
+
+For the most recent versions of all apps in our data set,
+we checked whether included third-party libs are up-to-date
+or outdated with respect to the app release date. Figure 6
+summarizes our results. In almost three-quarter of the cases
+(23,245 lib inclusions or 70.40%) the app developer included
+an outdated lib version, where the delta to the most recent
+library version is one in only 7.99% of all cases and in the
+most extreme case 81 versions. In terms of time diﬀerence
+between library version release and adaption by apps, the
+apps in our data set required 324 ± 1 days on average to
+include a new library version. This is a rather poor adaption
+of newly released lib versions, particularly when considering
+that app developers release new versions on average almost
+twice as frequent as lib developers (see Section 5). Thus,
+we were interested in what potential factors could inﬂuence
+the adaption of a library. In particular, we investigated the
+library distribution channel, app popularity, and the libraries’
+public API compatibility.
+
+Distribution channel and app popularity.
+
+A ﬁrst potential factor is the distribution channel of the
+library (cf. Section 5). Two popular libraries, Android sup-
+port v4 and Facebook (see Table 3), are employing opposing
+strategies: Android support v4 is shipped with Android IDEs
+
+0%20%40%60%80%100%Older version (23245)Latest version (9775)Library up-to-dateness70.40% / 29.60%0100200300400500600Number packages4.x6.x8.x9.x10.x11.x12.x13.x18.0.x19.0.x19.1.x20.0.x21.0.x22.0.x22.1.x22.2.x23.0.x23.1.x23.2.x23.3.x23.4.x24.0.x24.1.xAndroid support v4 SDK version15118143919188416785159227736131730656520215831913234363Figure 8: Distribution of Facebook SDK versions for the
+current top apps on Play.
+
+Figure 9: Daily releases of packages with a vulnerable or
+patched Facebook library between 04/2014 and 07/2016
+
+(e.g., Android Studio and ADT) and is automatically added
+to apps based on their supported Android API levels, while
+Facebook prior to version 3.23.0 had to be manually down-
+loaded from the developer pages and can since version 3.23.0
+be retrieved via the Maven central repository. For Android
+support v4 we found that there is a clear bias towards newer
+library versions among the top apps (see Figure 7), while the
+majority of the top apps contain a (highly) outdated version
+of the Facebook SDK (see Figure 8). This indicates that
+app developers attend more carefully to the up-to-dateness
+of their IDE and its shipped packages than to manually
+retrieving external libraries (even from a central repository).
+As a potential second factor we considered the app popu-
+larity measured in the app’s number of downloads. However,
+we could not discover any eﬀect (Kendall’s τ = 0.01 with
+p = 0.8 ⋅ 10−7) of an app’s download rank (e.g., “1K”, “50K”,
+“10M”) and the time required to adapt a new library version.
+
+Public API compatibility.
+
+Further, we were interested in whether the compatibility
+of the libraries’ public APIs, through which app developers
+integrate libs, inﬂuences lib adaption. For quick adaption
+of a new library version, a stable public library interface for
+consecutive versions is helpful. Addition of new methods to
+the API is less problematic in this regard, while deletion of
+methods or changes in the signature (parameter or return
+types) might force app developers to adapt their code.
+
+We analyzed all libraries in our database with at least
+ten consecutive versions for which we also have the release
+dates. This comprises in total 70 distinct libraries. We deﬁne
+the public API to be stable between consecutive versions,
+if there are at most additions of public methods but no
+deletions or modiﬁcations of existing signatures. The public
+API compatibility ranges from 7% (Crittercism lib) to 87%
+(Amazon Analytics lib). For this data set, we could not
+detect any statistically signiﬁcant correlation between the
+adaption rate of new lib versions and a lib’s API compatibility
+(Kendall’s τ = −0.29 with p = 0.2401) or the changes in
+the lib’s public API (Pearson’s r = 0.01 with p = 0.7637),
+respectively. This warrants further investigation into the
+motivation for app developers to adopt lib updates and
+potentially other factors, such as library documentation (e.g.,
+both Facebook and Android’s support v4 only have slightly
+above 50% compatibility on average between updates and
+
+they release detailed changelogs and even upgrade guides to
+support developers, but have quite diﬀerent rates of adaption
+of their updates among the top apps).
+
+7.2 Detecting Vulnerable Library Versions
+
+We use LibScout to investigate the presence of vulnerable
+third-party libraries within our app repository. In particular,
+we use two highly severe vulnerabilities from the recent past
+as case studies: an account hijacking vulnerability in the
+Facebook SDK v3.15 [36] and CVE-2014-8889 of the Drop-
+box SDK versions 1.5.4–1.6.1 [8] that allowed attackers to
+capture the user’s Dropbox ﬁles via vulnerable apps. For
+each incident, we investigated the number of aﬀected pack-
+ages/apps, their user-base, as well as vulnerability window
+and time-to-ﬁx for the aﬀected apps.
+
+Facebook account hijacking.
+
+Facebook released their SDK v3.15 for Android, which
+contained an account hijacking vulnerability, on 06/11/2014.
+In the histories of our sample set apps, we discovered, in
+total, 394 aﬀected packages from 51 distinct apps, when
+only considering packages with exact matches of the vulner-
+able lib version. For 18 of those apps, we knew the number
+of downloads from Play and are able to estimate a lower
+bound of 69M downloads of vulnerable packages. For 356
+aﬀected packages, our data set contained the release dates
+and enabled us to investigate the vulnerability windows and
+times-to-ﬁx of those packages. Figure 9 illustrates the re-
+leases of vulnerable and ﬁxed packages in our data set, where
+we also consider removal of the Facebook lib from the app
+as a ﬁx. Most noticeably, the majority of the vulnerable
+packages (338, in the middle facet of the ﬁgure) were re-
+leased after Facebook released the ﬁxed SDK v3.16, in some
+cases even still in July 2016, i.e., more than 1.5 years after
+the patched SDK. Of the aﬀected apps, 13 apps never re-
+leased a ﬁxed version and even their latest version on Play
+is still vulnerable. For 33 of the remaining apps, we can
+calculate the average vulnerability window and time-to-ﬁx
+with absolute certainty (i.e., no gap in release dates and
+version history) and their average time-to-ﬁx is 188 ± 55 days
+and average vulnerability window is 190 ± 55 days. Those
+are worrisomely high numbers that expose the end-users
+to unnecessary long vulnerability periods when considering
+
+020406080100120140Number packages3.0.x3.5.x3.6.x3.7.x3.8.x3.14.x3.15.x3.16.x3.17.x3.18.x3.19.x3.20.x3.21.x3.22.x3.23.x4.0.x4.1.x4.2.x4.3.x4.4.x4.5.x4.6.x4.7.x4.8.x4.9.x4.10.x4.11.x4.12.x4.13.x4.14.xFacebook SDK version13201411833134929397163381274459201233784458883749732849260246Packages with patched/removed Facebook SDK0246Released packages / dayPackages with vulnerable Facebook SDK (released after patched SDK version)JulOctJan2015AprJulOctJan2016AprJul0246Patched SDK v3.16 released (18 Jul 2014)Vulnerable SDK v3.15 released (12 Jun 2014)Packages with vulnerable Facebook SDK (released before patched SDK version)364Property
+
+#Libs/Ver Veriﬁed
+
+R1: ECB mode for encryption
+R2: constant IV for CBC
+R3: constant symmetric keys
+R4: static salts for PBE
+R5: <1000 iterations for PBE
+R6: static seed for SecureRandom
+
+5/25
+7/32
+13/60
+2/2
+2/2
+3/7
+
+5/25
+4/20
+3/7
+2/2
+2/2
+2/5
+
+Table 4: Results for crypto API analysis of ad libs showing
+candidate and verified libs/versions in our library set.

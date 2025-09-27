@@ -1,0 +1,251 @@
+Further optimization. As mentioned earlier, HSOMINER is
+meant to be efﬁcient, performing only lightweight code analysis
+for feature extraction. Our current implementation, however,
+still involves some heavyweight techniques. Particularly, build-
+ing global subgraph, which requires analyzing ICC, is expensive.
+In practice, however, we found that in the most cases, features
+identiﬁed locally (without ICC mapping) are sufﬁcient for
+catching HSO branches. Future research may look into the
+potential to extract features from Intent construction and ICC
+components for behavior classiﬁcation, to avoid the expensive
+mapping of ICC, and other alternatives to further improve the
+scalability of our approach.
+
+VII. CONCLUSION
+
+Hidden sensitive operations (HSO) have long been used
+by malware to evade detection. Today, the techniques of
+this kind gain new traction in the mobile PHA community.
+With the reports about various anti-emulation apps against
+the vetting process of app markets [17], [43] and other
+HSO strategies, little is known about the pervasiveness of
+the threat, their technical trends and impacts, due largely to
+the challenges in systematically discovering and analyzing
+real-world HSO instances. Although effort has been made to
+detect such activities statically, existing techniques are tuned
+toward speciﬁc trigger conditions or hidden behaviors, and also
+pretty heavyweight, rendering them less effective in detecting
+previously unknown HSO apps on a large scale.
+
+In this paper, we report an innovative technique that
+makes it possible to analyze and discover unknown HSO
+instances across a large number of real-world Android apps.
+Our approach, HSOMINER, is built upon a set of unique
+observations about an HSO condition, its paths and the relations
+between them. Particularly, we found that such a condition
+tends to involve system inputs, but is less likely to link to its
+branch paths through data ﬂows or shared resources. Further
+the behaviors between a hidden path and the counterpart
+that covers it are often very different. Features summarized
+over these observations were found to be easy to extract and
+highly effective when used collectively. In our research, we
+implemented a prototype system that runs a classiﬁer to detect
+HSO instances with these features. It was designed to be general,
+well-equipped to catch previously unknown HSO instances.
+Our study shows that the new technique achieved over 98%
+precision and over 94% coverage. It is also efﬁcient, enabling
+us to perform a large measurement study over 330K recent
+apps. This study sheds new light on Android HSO activities
+in the wild, and reveals the pervasiveness of HSO behaviors
+and new techniques deployed by the HSO authors, including
+the extensive use of UIs, system events and services as trigger
+conditions and surprising hidden behaviors. Our new technique,
+together with the new understanding, contributes to the better
+protection against this emerging threat to the mobile ecosystem.
+
+ACKNOWLEDGMENT
+
+We thank anonymous reviewers for their insightful com-
+ments. This work was supported in part by the National
+Science Foundation under grant 1223477, 1223495, 1527141,
+1618493, 1664315, U.S. Army Research Ofﬁce under grant
+W911NF1610127, Air Force Research Lab under grant FA8750
+-15-2-0106, and DARPA under grant FA8750-16-C-0044. We
+would also like to thank VirusTotal for granting us the privilege
+for the large scale query and app downloading.
+
+REFERENCES
+
+360 security. http://www.360securityapps.com/en-us.
+
+[1]
+[2] Android
+
+malware
+
+evasion
+
+techniques-emulator
+
+detection.
+
+http://www.oguzhantopgul.com/2014/12/android-malware-evasion-
+techniques.html.
+[3] Android malware
+
+july 4 carries political message.
+
+for
+
+set
+
+https://blogs.mcafee.com/consumer/android-malware-set-for-july-
+4-carries-political-message/.
+
+[4] Android security: Adding tampering detection to your
+
+app.
+https://www.airpair.com/android/posts/adding-tampering-detection-to-
+your-android-app#4-1-emulator.
+
+[5] Android.hehe: Malware
+
+now
+https://www.ﬁreeye.com/blog/threat-research/2014/01/android-hehe-
+malware-now-disconnects-phone-calls.html.
+
+disconnects
+
+phone
+
+calls.
+
+[6] Apktool-a tool for reverse engineering android apk ﬁles.
+
+https:
+
+//ibotpeaches.github.io/Apktool/.
+
+[7] Application security. https://source.android.com/security/overview/app-
+
+security.html.
+
+[8] Average cpi per country. http://www.appbrain.com/stats/android-cpi-per-
+
+country.
+
+[9] Detecting
+
+malware
+
+and
+
+sandbox
+
+evasion
+
+techniques.
+
+https://www.sans.org/reading-room/whitepapers/forensics/detecting-
+malware-sandbox-evasion-techniques-36667.
+
+[10] Dex education 201: Anti-emulators. http://hitcon.org/2013/download/
+
+Tim%20Strazzere%20-%20DexEducation.pdf.
+
+[11] Fireeye multi-vector virtual execution (mvx) engine.
+
+http://www.
+
+threatprotectworks.com/MVX-engine.asp.
+
+14
+
+[12] Mobile threat report-mcafee.
+
+http://www.mcafee.com/us/resources/
+
+reports/rp-mobile-threat-report-2016.pdf.
+
+30th Annual Computer Security Applications Conference, pages 216–225.
+ACM, 2014.
+
+[13] monkeyrunner. https://developer.android.com/studio/test/monkeyrunner/
+
+index.html.
+
+[14] Programmers united develop net. http://en.pudn.com.
+[15] Soot, a framework for analyzing and transforming java and android
+
+applications. https://sable.github.io/soot/.
+
+[16] Virustotal-free online virus, malware and url scanner. https://www.
+
+virustotal.com.
+
+[17] Blackhat usa 2012 - adventures in bouncer land. http://www.securitytube.
+
+net/video/8880, November 2013.
+
+[18] Virtual machines and how malware authors know when they are being
+https://securityintelligence.com/virtual-machines-malware-
+
+watched.
+authors-being-watched/, October 2013.
+
+[19] Does malware still detect virtual machines? http://www.symantec.com/
+connect/blogs/does-malware-still-detect-virtual-machines, August 2014.
+[20] Hacking team rcs android source code. https://github.com/hackedteam/
+core-android/blob/master/RCSAndroid/src/com/android/dvci/Core.java,
+December 2014.
+
+[21] Mindmac/hideandroidemulator.
+
+https://github.com/MindMac/
+
+HideAndroidEmulator, October 2014.
+
+[22] Hacking team rcsandroid spying tool listens to calls; roots devices to get
+in. http://blog.trendmicro.com/trendlabs-security-intelligence/hacking-
+team-rcsandroid-spying-tool-listens-to-calls-roots-devices-to-get-in/,
+July 2015.
+
+[23] The google android security team’s classiﬁcations for potentially
+harmful applications. https://static.googleusercontent.com/media/source.
+android.com/en//security/reports/Google Android Security PHA
+classiﬁcations.pdf, April 2016.
+
+[24] Xposed module repository. http://repo.xposed.info/, August 2016.
+[25] S. Arzt, S. Rasthofer, and E. Bodden. Susi: A tool for the fully automated
+classiﬁcation and categorization of android sources and sinks. University
+of Darmstadt, Tech. Rep. TUDCS-2013-0114, 2013.
+
+[26] K. W. Y. Au, Y. F. Zhou, Z. Huang, and D. Lie. Pscout: analyzing
+the android permission speciﬁcation. In Proceedings of the 2012 ACM
+conference on Computer and communications security, pages 217–228.
+ACM, 2012.
+
+[27] D. Balzarotti, M. Cova, C. Karlberger, E. Kirda, C. Kruegel, and G. Vigna.
+Efﬁcient detection of split personalities in malware. In NDSS. Citeseer,
+2010.
+
+[28] D. Brumley, C. Hartwig, Z. Liang, J. Newsome, D. Song, and H. Yin.
+Automatically identifying trigger-based behavior in malware. In Botnet
+Detection, pages 65–88. Springer, 2008.
+
+[29] X. Chen, J. Andersen, Z. M. Mao, M. Bailey, and J. Nazario. Towards
+an understanding of anti-virtualization and anti-debugging behavior in
+modern malware. In 2008 IEEE International Conference on Dependable
+Systems and Networks With FTCS and DCC (DSN), pages 177–186.
+IEEE, 2008.
+J. R. Crandall, G. Wassermann, D. A. de Oliveira, Z. Su, S. F. Wu, and
+F. T. Chong. Temporal search: Detecting hidden malware timebombs
+with virtual machines. In ACM Sigplan Notices, volume 41, pages 25–36.
+ACM, 2006.
+
+[30]
+
+[31] W. Diao, X. Liu, Z. Li, and K. Zhang. Evading android runtime analysis
+through detecting programmed interactions. In Proceedings of the 9th
+ACM Conference on Security & Privacy in Wireless and Mobile Networks
+(WiSec), 2016.
+
+[32] A. Dinaburg, P. Royal, M. Sharif, and W. Lee. Ether: malware analysis
+via hardware virtualization extensions. In Proceedings of the 15th ACM
+conference on Computer and communications security, pages 51–62.
+ACM, 2008.
+
+[33] Y. Feng, S. Anand, I. Dillig, and A. Aiken. Apposcopy: Semantics-based
+detection of android malware through static analysis. In Proceedings of
+the 22nd ACM SIGSOFT International Symposium on Foundations of
+Software Engineering, pages 576–587. ACM, 2014.

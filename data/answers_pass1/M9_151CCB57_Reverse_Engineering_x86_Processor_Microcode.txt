@@ -1,0 +1,8 @@
+```json
+{
+  "1. What problem is the paper focused on?": "The paper addresses the challenge of understanding and reverse engineering the microcode and update mechanisms of x86 CPUs, specifically targeting AMD's K8 and K10 microarchitectures. It highlights the proprietary nature of microcode and the lack of detailed public information about its functionality and the mechanisms for updating it.",
+  "2. What solutions/techniques are proposed?": "The authors propose a novel technique for reverse engineering the microcode of x86 CPUs. They develop custom microcode updates and demonstrate the use of these updates through various applications, including CPU-assisted instrumentation and security attacks like microcoded Trojans. The paper also introduces a framework for performing this reverse engineering in a semi-automated manner.",
+  "3. How did they evaluate their work?": "The evaluation involved applying the reverse engineering techniques on AMD's K8 and K10 CPUs and demonstrating the ability to modify CPU behavior through microcode updates. The authors presented various applications of their technique, including the implementation of microprograms that can perform tasks like binary instrumentation and the introduction of security vulnerabilities.",
+  "4. What future research opportunities can you think of?": "Future research could explore extending these reverse engineering techniques to other microarchitectures and newer CPU models, potentially including those with stronger cryptographic protections. Additionally, research could focus on developing more robust defenses against malicious microcode updates and exploring the potential for beneficial applications of microcode modifications in enhancing CPU performance or security."
+}
+```

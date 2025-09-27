@@ -1,0 +1,7 @@
+Lui. Droidray: a security
+
+evaluation system for customized android ﬁrmwares. In
+ASIACCS, 2014. [66] Y. Zhou and X. Jiang. Dissecting android malware:
+Characterization and evolution. In S&P, 2012. [26] Google. Ui/application exerciser monkey. https://developer.android.com/studio/test/monkey.html. [27] M. I. Gordon, D. Kim, J. H. Perkins, L. Gilham,
+
+N. Nguyen, and M. C.

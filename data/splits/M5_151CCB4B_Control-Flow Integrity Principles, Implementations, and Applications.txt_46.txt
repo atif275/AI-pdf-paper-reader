@@ -1,0 +1,5 @@
+2003. Address obfuscation: An efﬁcient approach to
+combat a broad range of memory error exploits. In Proceedings of the USENIX Security Sympo-
+sium. USENIX, Berkeley, CA, 105–120. BISHOP, M. AND DILGER, M. 1996. Checking for race conditions in ﬁle access. Comput. Syst. 9, 2,
+
+131–152. BRUMLEY, D. AND SONG, D.

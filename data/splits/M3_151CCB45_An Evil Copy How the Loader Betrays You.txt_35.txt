@@ -1,0 +1,7 @@
+Goktas, E. Athanasopoulos, H. Bos, and G. Portokalidis, “Out of
+control: Overcoming control-ﬂow integrity,” in Proceedings of the 35th
+IEEE Symposium on Security and Privacy, May 2014. [24] N. Hardy, “The confused deputy,” Operating Systems Review, vol. 22,
+
+pp. 36–38, 1988. [25] E. Hiroaki and Y. Kunikazu, “ProPolice: Improved stack-smashing
+
+attack detection,” IPSJ SIG Notes, pp. 181–188, 2001.

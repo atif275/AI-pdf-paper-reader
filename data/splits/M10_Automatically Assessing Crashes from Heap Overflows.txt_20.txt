@@ -1,0 +1,5 @@
+Stancescu, and H. Bos, “Body Armor for Binaries:
+preventing buffer overﬂows without recompilation,” in Proceedings of
+the Usenix Technical Conference, 2012. View publication stats
+
+279

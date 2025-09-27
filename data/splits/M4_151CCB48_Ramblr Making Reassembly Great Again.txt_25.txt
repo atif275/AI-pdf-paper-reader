@@ -1,0 +1,6 @@
+Andriesse, X. Chen, V. van der Veen, A. Slowinska, and H. Bos, “An
+In-Depth Analysis of Disassembly on Full-Scale x86/x64 Binaries,” in
+25th USENIX Security Symposium (USENIX Security ’16). Austin,
+TX: USENIX Association, 2016, pp. 583–600. [2] G. Balakrishnan and T. Reps, “Analyzing Memory Accesses in x86
+Executables,” in International Conference on Compiler Construction,
+2004, pp. 5–23.

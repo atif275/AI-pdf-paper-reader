@@ -1,0 +1,7 @@
+A. Oprea, Z. Li, R. Norris, and K. Bowers, “Made: Security Analytics for Enter-
+prise Threat Detection,” in Proceedings of the 34th Annual Computer Security
+Applications Conference (ACSAC), 2018. New Chrome Password Stealer Sends Stolen Data to a MongoDB Database, https:
+/ / www . bleepingcomputer . com / news / security / new - chrome - password -
+stealer-sends-stolen-data-to-a-mongodb-database/, [Accessed: 2020-02-06]. X. Lin, Expiro malware is back and even harder to remove, https://www.mcafee. com / blogs / other - blogs / mcafee - labs / expiro - infects - encrypts - files - to -
+complicate-repair/, [Accessed: 2020-08-14]. Packerid, [Accessed: 2021-04-03]. [Online]. Available: https://www.aldeid.com/
+wiki/Packerid. T.

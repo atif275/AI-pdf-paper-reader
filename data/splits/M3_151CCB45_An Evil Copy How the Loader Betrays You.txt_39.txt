@@ -1,0 +1,4 @@
+Niu and G. Tan, “RockJIT: Securing just-in-time compilation using
+modular control-ﬂow integrity,” in Proceedings of the 2014 ACM SIG-
+PLAN Conference on Computer and Communications Security. ACM,
+2014, p.

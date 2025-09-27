@@ -1,0 +1,4 @@
+[7] S. Bhatkar, R. Sekar, and D. C. DuVarney, “Efﬁcient
+techniques for comprehensive protection from memory
+error exploits,” in USENIX Security Symposium, 2005,
+pp. 17–17.

@@ -1,0 +1,38 @@
+Abadi et al. reported in the literature for protected shadow call stacks ranges from 729%
+(for gzip) to 1,900% (for gcc) [Chiueh and Hsu 2001; Gifﬁn et al. 2002]. While
+the dramatic improvement that we obtain is partly due to the use of segments,
+this use of segments is possible only because of CFI. Once we have a protected shadow call stack, further restrictions on control
+ﬂow become possible. For example, the control-ﬂow policy could require that ev-
+ery call from a certain function g to another function h be immediately preceded
+by a call from a third function f to g. (Analogous restrictions often appear in the
+literature on intrusion detection.) Even further restrictions become possible if
+we keep a protected computation history that records all control transfers. For
+example, the control-ﬂow policy could then require that a certain function f
+is called at most as often as another function g. Such restrictions may some-
+times be desirable; for instance, they might prevent some “confused deputy”
+attacks [Hardy 1988]. On the other hand, we believe that even the simplest
+kind of CFI enforcement is quite effective at thwarting external attacks that
+aim to control software behavior. 6. FORMAL STUDY
+
+In this section, we present our formal study of CFI. We view this study as
+central to our work, as a major difference with literature on previous mitigation
+tools, and as an important similarity with research on type-safe languages. We
+have found it helpful for clarifying hypotheses and guarantees. We have also
+found it helpful as a guide: In our research, we rejected several techniques that
+were based on unclear assumptions or that would have provided hard-to-deﬁne
+protections. This section begins with a high-level overview of our formal models and
+results (Section 6.1). This overview should be sufﬁcient for casual readers. Sections 6.2 and 6.3 give details of our models of programs and attackers. Section 6.4 concerns CFI, and Section 6.5 further considers CFI with SMAC. The Appendix availabe in the ACM Digital Library contains the corresponding
+proofs. 6.1 Overview
+
+Our formal study includes a semantics for programs, deﬁnitions for program
+instrumentation, and results about the behavior of instrumented programs. The semantics allows for the possibility that an attacker controls data memory. The program instrumentation has two variants, with and without SMAC; the
+latter addresses a machine model with weaker assumptions. In this section, we
+focus on the variant without SMAC, except where otherwise noted. Our main
+theorems establish that CFI holds for instrumented programs. The machine model and the programs that we employ are typical of research
+on the principles of programming languages. They enable us to consider CFI but
+exclude virtual memory, dynamic linking, threading, and other sophisticated
+features found in actual systems. In the machine model, an execution state
+consists of a code memory Mc, a data memory Md , an assignment of values
+to registers R, and a program counter pc. Here, Mc and Md map addresses
+
+ACM Transactions on Information and System Security, Vol. 13, No.

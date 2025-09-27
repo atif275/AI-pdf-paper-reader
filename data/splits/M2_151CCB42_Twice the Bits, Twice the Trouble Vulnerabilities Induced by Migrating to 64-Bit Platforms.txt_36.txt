@@ -1,0 +1,2 @@
+Kaashoek. Improving integer security for systems with KINT. In Proc. of USENIX Symposium on Operating Systems Design and
+Implementation (OSDI), pages 163–177, 2012. [44] C. Zhang, T. Wang, T. Wei, Y. Chen, and W.

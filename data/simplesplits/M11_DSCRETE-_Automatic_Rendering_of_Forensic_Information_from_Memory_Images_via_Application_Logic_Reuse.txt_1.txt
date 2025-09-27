@@ -1,0 +1,252 @@
+DSCRETE: Automatic Rendering of Forensic 
+Information from Memory Images  
+via Application Logic Reuse
+Brendan Saltaformaggio, Zhongshu Gu, Xiangyu Zhang,  
+and Dongyan Xu, Purdue University
+
+https://www.usenix.org/conference/usenixsecurity14/technical-sessions/presentation/saltaformaggio
+
+This paper is included in the Proceedings of the 23rd USENIX Security Symposium.August 20–22, 2014 • San Diego, CAISBN 978-1-931971-15-7Open access to the Proceedings of  the 23rd USENIX Security Symposium is sponsored by USENIXDSCRETE: Automatic Rendering of Forensic Information from Memory
+Images via Application Logic Reuse
+
+Brendan Saltaformaggio, Zhongshu Gu, Xiangyu Zhang, Dongyan Xu
+Department of Computer Science and CERIAS
+Purdue University, West Lafayette, IN 47907
+bsaltafo, gu16, xyzhang, dxu
+
+@cs.purdue.edu
+
+{
+
+}
+
+Abstract
+
+State-of-the-art memory forensics involves signature-
+based scanning of memory images to uncover data struc-
+ture instances of interest to investigators. A largely unad-
+dressed challenge is that investigators may not be able to
+interpret the content of data structure ﬁelds, even with a
+deep understanding of the data structure’s syntax and se-
+mantics. This is very common for data structures with
+application-speciﬁc encoding, such as those represent-
+ing images, ﬁgures, passwords, and formatted ﬁle con-
+tents. For example, an investigator may know that a
+buffer ﬁeld is holding a photo image, but still can-
+not display (and hence understand) the image. We call
+this the data structure content reverse engineering chal-
+In this paper, we present DSCRETE, a system
+lenge.
+that enables automatic interpretation and rendering of in-
+memory data structure contents. DSCRETE is based on
+the observation that the application in which a data struc-
+ture is deﬁned usually contains interpretation and render-
+ing logic to generate human-understandable output for
+that data structure. Hence DSCRETE aims to identify
+and reuse such logic in the program’s binary and create
+a “scanner+renderer” tool for scanning and rendering in-
+stances of the data structure in a memory image. Differ-
+ent from signature-based approaches, DSCRETE avoids
+reverse engineering data structure signatures. Our evalu-
+ation with a wide range of real-world application binaries
+shows that DSCRETE is able to recover a variety of ap-
+plication data — e.g., images, ﬁgures, screenshots, user
+accounts, and formatted ﬁles and messages — with high
+accuracy. The raw contents of such data would otherwise
+be unfathomable to human investigators.
+
+1
+
+Introduction
+
+Traditionally, digital investigations have aimed to re-
+cover evidence of a cyber-crime or perform incident re-
+sponse via analysis of non-volatile storage. This routine
+
+involves powering down a workstation, preserving im-
+ages of any storage devices (e.g., hard disks, thumb drive,
+etc.), and later analyzing those images to recover eviden-
+tiary ﬁles. However, this procedure results in a signiﬁ-
+cant loss of live evidence stored in the system’s RAM —
+executing processes, open network connections, volatile
+IPC data, and OS and application data structures.
+
+Increasingly, forensic investigators are looking to ac-
+cess the wealth of actionable evidence stored in a sys-
+tem’s memory. Typically, this requires that an investiga-
+tor have access to a suspected machine, prior to it being
+powered down, to capture an image of its volatile mem-
+ory. Further, memory acquisition (both hardware [6] and
+software [25] based) must be as minimally invasive as
+possible since they operate directly on the machine under
+investigation. The resulting memory image is then ana-
+lyzed ofﬂine using memory analysis tools. Therefore, the
+goal of memory analysis tools (like the work presented in
+this paper) is to recreate, in the forensics lab, the system’s
+previously observable state based on the memory image.
+Uncovering evidence from memory images is now
+an essential capability in modern computer forensics.
+Most state-of-the-art solutions locate data structure in-
+stances in a memory image via signature-based scan-
+ning.
+Currently these signatures are either value-
+invariant based [2, 3, 9, 21, 23, 26], where data struc-
+ture ﬁelds are expected to have known value patterns,
+or structural-invariant based [5, 16, 17, 24], which rely
+on points-to invariants between data structures. In both
+cases, data structure signatures will ﬁrst be derived by
+analyzing the corresponding programs. Then the signa-
+tures will be used to scan memory images and identify
+instances of the data structures. Contents of the identi-
+ﬁed instances will be presented to forensic investigators
+as potential evidence.
+
+A signiﬁcant challenge, not addressed in existing
+memory forensics techniques, is that investigators may
+not be able to interpret the content of data structure
+ﬁelds, even with the data structure’s syntax and seman-
+
+USENIX Association  
+
+23rd USENIX Security Symposium  255
+
+XRefWriter @ 0xf5e7c0 {
+ ...
+ std::string pdfVersion {
+  int length = 3
+  char* s = 0xcfc660 "1.4"
+ }
+ uint* streamEnds = 0x0 
+ int streamEndsLen = 0 
+ ObjectStream* objStr = 0x0
+ bool useEncrypt = 0
+ bool encrypted = 0
+ ...
+ ChangedStorage {
+  std::map<K, V> Mapping 
+ }
+ ...
+}
+
+ObjectStorage @ 0xfd51c0 {
+  const ::Ref K {
+   int num = 8
+   int gen = 0
+  }     
+  ObjectEntry* V = 0xfbf4b0
+}
+
+ObjectStorage @ 0xfcf710 {
+  const ::Ref K {
+   int num = 5
+   int gen = 0
+  }     
+  ObjectEntry* V = 0xfcb840
+}
+
+ObjectEntry @ 0xfbf4b0 {
+  Object* object = 0xd403a0
+}
+
+ObjectEntry @ 0xfcb840 {
+  Object* object = 0xfccfb0
+}
+
+Object @ 0xd403a0 {
+  ObjType = objStream
+  union {
+   ...
+   Stream* stream = 0xfce3a8 
+   ...
+  }
+}
+
+Object @ 0xfccfb0 {
+  ObjType = objDict
+  union {
+   ...
+   Dict* dict = 0xfcdd40 
+   ...
+  }
+}
+
+Stream @ 0xfce3a8 {
+  void* _vptr = 0x7f3140
+  int ref = 1
+}
+
+Dict @ 0xfcdd40 = {
+ XRef* xref = 0xf56e50
+ DictEntry* entries =0xfceff0
+ int size = 8
+ int length = 7  
+ int ref = 1
+}
+
+(a) Signature-based scanner output.
+
+(b) DSCRETE-based scanner output.
+
+Figure 1: Illustration of content reverse engineering challenge.
+(a) Raw content of an in-memory data structure
+instance representing a PDF ﬁle. (b) The same data structure after applying DSCRETE’s scanner based on content
+reverse engineering.
+
+tics. This is very common for data structures with
+application-speciﬁc encoding, such as those represent-
+ing images, passwords, messages, or formatted ﬁle con-
+tents (e.g., PDF), all of which are potential evidence in
+a forensic investigation. For example, an investigator
+may know that a buffer ﬁeld is holding a photo image
+(through existing data structure reverse engineering and
+scanning techniques [9, 15–17, 24, 26]), but still cannot
+display (and hence understand) the image. Similarly, a
+message_body ﬁeld may hold an instant message, but
+the message is encoded, and hence it cannot be readily
+interpreted. We call this the data structure content re-
+verse engineering challenge.
+
+To enable automatic data structure content reverse en-
+gineering, we present DSCRETE1, a system that auto-
+matically interprets and renders contents of in-memory
+data structures. DSCRETE is based on the following
+observation: The application, in which a data structure
+is deﬁned, usually contains interpretation and rendering
+logic to generate human-understandable output for that
+data structure. Hence the key idea behind DSCRETE
+is to identify and reuse such interpretation and render-
+ing logic in a binary program — without source code —
+to create a “scanner+renderer” tool. This tool can then
+identify instances of the data structure in a memory im-
+age and, most importantly, render them in the applica-
+tion’s original output format to facilitate human percep-
+tion and avoid the overhead of reverse engineering data
+structure signatures required by signature-based memory
+image scanners.
+
+To illustrate the challenge of data structure content re-
+
+1DSCRETE stands for “Data Structure Content Reverse Engineer-
+
+ing via execuTable rEuse,” pronounced as “discrete.”
+
+verse engineering, we present a concrete example (from
+Section 4). Figure 1a shows the raw content of an in-
+memory data structure graph representing a PDF ﬁle.
+This is the output produced by existing signature-based
+scanners. For comparison, Figure 1b shows the same
+data structure content after applying DSCRETE’s scan-
+ner with content reverse engineering capability.
+It is
+quite obvious that the reverse-engineered content would
+be far more helpful to investigators than the raw data
+structure content.
+
+We have performed extensive experimentation with
+DSCRETE using a wide range of real-world commodity
+application binaries. Our results show that DSCRETE is
+able to recover a variety of application data — e.g., im-
+ages, ﬁgures, screenshots, user accounts, and formatted
+ﬁles and messages — with very high accuracy. The raw
+contents of such data would otherwise be unfathomable
+to human investigators.

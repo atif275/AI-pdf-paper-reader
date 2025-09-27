@@ -1,0 +1,5 @@
+Ristenpart, E. Tromer, H. Shacham, and S. Savage, “Hey,
+you, get off of my cloud: Exploring information leakage
+in third-party compute clouds,” in Proceedings of the 16th
+ACM Conference on Computer and Communications Secu-
+rity (CCS), Chicago, Illinois, Nov. 2009.

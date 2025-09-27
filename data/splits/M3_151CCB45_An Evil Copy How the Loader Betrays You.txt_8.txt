@@ -1,0 +1,5 @@
+2, Spring 1996. [10] D. Bounov, R. Kici, and S. Lerner, “Protecting c++ dynamic dispatch
+through vtable interleaving,” in Network and Distributed System Secu-
+rity Symposium (NDSS), 2016. 13
+
+[34] M.

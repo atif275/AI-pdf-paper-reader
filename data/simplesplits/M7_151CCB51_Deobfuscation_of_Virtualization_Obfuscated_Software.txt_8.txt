@@ -1,0 +1,288 @@
+281original instructions are stored in memory. In those cases where
+their code is applicable, they are able to recover most or all of the
+original instructions. Since we identify relevant instructions, con-
+trol ﬂow graphs of our results will not show the structure resulting
+from things like dead code, or branches not taken.
+
+To further complicate this idea, there is no guarantee that the ob-
+fuscator will use the same instructions from the original program.
+We have seen how VMProtect and CodeVirtualizer rewrite call’s as
+other semantically equivalent instructions. It is possible that obfus-
+cators may rewrite other instructions. For example, the obfuscator
+may unroll some loops to hide part of the control ﬂow graph, or
+it may rewrite a multiply operation as a loop of adds so that new
+control ﬂow structure is found in the obfuscated code. Quantifying
+these differences likely will be impractical.
+
+Unfortunately, we do not have a perfect solution to the problem,
+so we present an imperfect solution that we try to tune to what we
+know about the current state of virtualization-obfuscated code. Our
+approach is to treat the traces and relevant subtraces as sequences.
+We can then use known sequence matching algorithms to compare
+one trace to another. This approach is robust to the idea that we
+cannot recover the original code precisely. Matching will give us
+a score for our deobfuscation, regardless of how good our results
+are. These scores can be compared on a relative basis. While still
+imprecise, a score that is signiﬁcantly higher than another should
+correspond to better matching.
+
+This approach is also fairly ﬂexible, and allows us to handle sev-
+eral of the issues presented by program equivalence. First of all,
+we know that the current virtualization programs that we examined
+rewrite library calls and some conditional branches using semanti-
+cally equivalent instructions. It is a simple matter to replace library
+call implementations with a call statement at the appropriate place
+in the trace. Similarly, conditional branch implementations can be
+replaced with a generic jcc instruction that will match any condi-
+tional branch from the original code. Since the original code is
+compiled by a commercial compiler and will typically use a these
+standard instructions, this is a reasonable step, and provides good
+results. This approach also allows us to handle other instances of
+semantically equivalent instructions. For example, it is possible
+that an increment instruction could be rewritten as an add instruc-
+tion. We can build equivalency classes into our matching algo-
+rithm as appropriate, so that an increment matches an instruction
+that adds one.
+In doing so, we are moving closer to the idea of
+comparing the behavior of two traces, and not their actual imple-
+mentation. This idea is more robust and matches the intent behind
+program equivalence, since these cases truly are equivalent.
+
+In addition to considering instruction operation equivalences, we
+must also consider how instruction operands are handled. This is-
+sue is especially relevant in the context of virtualization-obfuscated
+code. Due to the nature of the stack based approach used in the
+obfuscation programs we examined, it is possible, even likely, that
+the operands of the instructions will be different than in the original
+program. For example, in the sample ﬁles that we tested, VMPro-
+tect uses the esi register as the virtual machine instruction pointer.
+In CodeVirtualizer, the addresses of virtual instructions are always
+loaded into the al register. In both cases, the values to be operated
+on are stored on the virtual stack, and popped into machine reg-
+isters when needed. There is no technical reason why the virtual
+machine would try to move these operands into the same registers
+that were used in the original code. To handle this, we cannot in-
+clude the operands in the matching algorithm. Instead, we use only
+the opcode (add, call, etc.) to represent the instruction.
+
+Next, we must consider to what we will match our results. We
+need to generate a trace of the original program on the same in-
+
+puts. In order to present an unbiased representation of the original
+program, we must limit the amount of processing and analysis that
+is done to this trace. At the same time, we do not want to include
+instructions that may taint our results. As a result, we eliminate
+all instructions that result from library calls from both the original
+trace and the obfuscated trace. There are also a number of instruc-
+tions that are part of the operating system initialization, and are
+included in every execution trace. We eliminate these instructions
+from both the original and obfuscated traces.
+
+The matching algorithm itself is straightforward. Like our analy-
+sis, we use the knowledge of system calls as a guide. The traces are
+broken into segments, where a segment includes all instructions up
+to and including the next system call, or the end of the trace. In the
+case where the system calls between traces do not match exactly,
+we use the subset of calls that form a one-to-one correspondence
+between the two traces. Segments are then matched, and all seg-
+ments are aggregated. A matching provides a score representing
+how many instructions from the original trace appear in either the
+obfuscated subtrace or our relevant subtrace.
+
+As a ﬁnal step, we wish to calculate how effective our analysis
+has been. To do this, we must take into account two competing
+factors. First, our analysis is trying to identify as many instructions
+from the original trace as possible. At the same time, we are trying
+to eliminate as many virtual machine instructions as we can. To
+this end, we present two numbers for each test. The ﬁrst, which
+we call the relevance score, is the percentage of the instructions
+from the original trace that are included in the relevant subtrace.
+The second, which we call the obfuscation score, is the percentage
+of instructions added by the obfuscator that are correctly excluded
+from the relevant subtrace. It is easy to optimize either of these
+values individually, but achieving good (i.e., close to 100%) scores
+for both is difﬁcult, and will provide a fair evaluation of our work.
+
+Taking into account the above discussion and concerns, we present
+
+the following methodology for evaluating our analysis:
+
+1. Original source code of a test program is compiled into an
+
+executable.
+
+2. A dynamic trace is generated for the original executable on
+
+some input set.
+
+3. An original subtrace is generated by including only instruc-
+
+tions from the executable module.
+
+4. The executable ﬁle is protected using an available virtualization-
+
+obfuscation technique.
+
+5. A dynamic trace is generated for the obfuscated version of
+
+the executable.
+
+6. We perform our analysis per Section 2 on the obfuscated sub-
+
+trace, and generate a relevant subtrace.
+
+7. The obfuscated subtrace is matched to the original subtrace,
+
+and scores are produced.
+
+8. The relevant subtrace is matched to the original subtrace, and
+
+scores are produced.
+
+9. The relevance score and obfuscation score are calculated.
+10. The process is repeated for all combinations of virtualization-
+
+obfuscation techniques and input test ﬁles.
+
+3.2 Experimental Results
+
+To evaluate our analysis, we tested three toy programs simple
+enough that results could be checked by hand–an iterative facto-
+rial implementation, a matrix multiplaction program with double
+nested loops, and a recursive ﬁbonacci implementation. We also
+tested two samples of malicious code–BullMoose and hunatcha–
+whose C source code was available from the VX Heavens web
+
+282Name
+factorial
+matrx_mult
+ﬁbonacci
+BullMoose
+hunatcha
+md5
+
+Name
+factorial
+matrx_mult
+ﬁbonacci
+BullMoose
+hunatcha
+md5
+
+Table 1: Results for programs obfuscated with VMProtect
+
+Original trace size Obfuscated trace size Relevant trace size
+15365
+138798
+16438
+6900
+3327
+77219
+
+92
+651
+151
+94
+2226
+2257
+
+222
+597
+167
+376
+1347
+5347
+
+relevant matching
+54
+345
+63
+36
+1347
+1700
+
+Rel. Score Obf. Score
+
+58.7%
+53.0%
+41.7%
+38.3%
+60.5%
+75.3%
+
+99.0%
+99.8%
+99.4%
+95.0%
+100.0%
+95.1%
+
+Table 2: Results for programs obfuscated with CodeVirtualizer
+
+Original trace size Obfuscated trace size Relevant trace size
+172249
+1571686
+223053
+120982
+3881611
+5732714
+
+48720
+270143
+18560
+32817
+1066993
+2613431
+
+92
+651
+151
+94
+2226
+2257
+
+relevant matching
+56
+454
+102
+67
+1524
+2099
+
+Rel Score Obf Score
+
+60.9%
+69.7%
+67.5%
+71.3%
+68.5%
+93.0%
+
+71.7%
+82.8%
+91.7%
+72.9%
+72.5%
+54.4%
+
+site [1]. Finally, we tested a simple benchmark utility that performs
+the md5 checksum. The results of our analysis on VMProtect ob-
+fuscated code are shown in Table 1 and the results of our analysis
+on CodeVirtualizer obfuscated code are shown in Table 2.
+
+Table 1 shows that for most of our test programs, our analysis
+is able to identify better than half of the original programs instruc-
+tions, while in all cases eliminating over 90% of the obfuscation
+introduced by VMProtect. Similarly, Table 2 shows even better
+results, identifying on average about 70% of original program in-
+structions from CodeVirtualizer obfuscated code. However, our
+analysis fairs worse, eliminating about 75% of obfuscation instruc-
+tions on average. Overall, these results are encouraging, since our
+approach only identiﬁes those instructions that affect the behavior
+of the program. We anticipate that many of the “missed” instruc-
+tions are performing functions like allocating memory or initializ-
+ing data structures, and will not be caught by our analysis under any
+conditions. Hand analysis reveals that some of the missed instruc-
+tions result from instruction implementations whose equivalences
+(see Section 3.1) were not anticipated. For example, some push
+and pop instructions were replaced with mov.

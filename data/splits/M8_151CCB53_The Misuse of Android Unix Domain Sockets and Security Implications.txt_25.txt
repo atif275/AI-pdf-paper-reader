@@ -1,0 +1,2 @@
+[23] M. Grace, Y. Zhou, Z. Wang, and X. Jiang. Systematic detection of capability leaks in stock
+android smartphones. In Proc. of ISOC NDSS, 2012. [24] N.

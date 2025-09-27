@@ -1,0 +1,43 @@
+Next, we elaborate on some of the pieces of work most closely related
+to ours. In short, we believe that the distinguishing features of CFI are its
+simplicity, its trustworthiness and amenability to formal analysis, its strong
+guarantees even in the presence of a powerful adversary with full control
+over data memory, and its deployability, efﬁciency, and scalability. Like many
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:5
+
+language-based security techniques, but unlike certain systems for intrusion
+detection, CFI enforcement applies even to the inner workings of user-level
+programs (not just at the system call boundary). SFI and Inlined Reference Monitors. IRMs are a general technique for en-
+forcing ﬁne-grained security policies through inlined checks [Erlingsson and
+Schneider 2000, 1999]. SFI is an important, special IRM that performs dy-
+namic checks for the purposes of memory protection [Erlingsson and Schneider
+1999; McCamant and Morrisett 2005; Small 1997; Wahbe et al. 1993]. SFI and
+other IRMs operate by adding code for security checks into the programs whose
+behavior is the subject of security enforcement. IRM implementations must consider that a subject program may attempt
+to circumvent the added checks—for example, by jumping around them. As a result, IRM implementations typically impose restrictions on control
+ﬂow [McCamant and Morrisett 2005; Winwood and Chakravarty 2005]. The
+necessary restrictions are weaker than CFI. Those difﬁculties are compounded on hardware architectures that use
+variable-length sequences of opcode bytes for encoding machine-code instruc-
+tions. For example, on x86 Linux, the machine code for a system call is encoded
+using a 2-byte opcode sequence, CD 80, in hexadecimal, while the 5-byte opcode
+sequence 25 CD 80 00 00 corresponds to the arithmetic operation and eax, 80CDh. Therefore, on x86 Linux, if this particular and instruction is present in a pro-
+gram, then jumping to its second opcode byte is one way of performing a system
+call. Similarly, other x86 instructions, such as those that read or write memory,
+may be executed through jumps into the middle of opcode byte sequences. As a result, existing implementations of IRMs for the x86 architecture re-
+strict control ﬂow so that it can go only to the start of valid instructions
+of the subject programs. In particular, control ﬂow to the middle of check-
+ing sequences or directly to the instructions that those sequences protect is
+prohibited. The performance of IRMs has been problematic in large measure be-
+cause of the need for control-ﬂow checks, particularly on the x86 architecture
+[Erlingsson and Schneider 1999; McCamant and Morrisett 2005; Small 1997]. CFI offers an alternative, attractive implementation strategy; its guarantees,
+while stronger than strictly necessary for IRMs, imply the required control-
+ﬂow properties, and thereby CFI can serve as a foundation for efﬁcient IRM
+implementation. We elaborate on some of these points in Section 5. Vulnerability Mitigation Techniques with Secrets. PointGuard [Cowan et al. 2003] stores code addresses in an encrypted form in data memory. The intent is
+that even if attackers can change data memory, they cannot ensure that control
+ﬂows to a code address of their choice: For this, they would have to know the
+corresponding decryption key. Several other techniques [Bhatkar et al.

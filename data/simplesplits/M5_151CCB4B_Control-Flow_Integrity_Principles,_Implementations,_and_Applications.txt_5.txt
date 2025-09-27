@@ -1,0 +1,175 @@
+The implementation of IDs and ID-checks relies on a few registers, and re-
+quires that the values contained in those registers are not subject to tampering.
+This requirement is compatible with kernel-based multithreading, since one
+program thread cannot affect the registers of other program threads. Further-
+more, this requirement is straightforwardly met as long as preemptive user-
+level context switching does not read those register values from data memory
+and as long as the program in question cannot make system calls that arbi-
+trarily change system state. This restriction on system calls is necessary for
+excluding system calls that make data memory executable—in contradiction
+with NXD—and that change code memory—in contradiction with NWC and
+possibly also in violation of UNQ.1
+
+In general, assumptions are often vulnerabilities. When assumptions are in-
+validated somehow, security guarantees are diminished or void. It is, therefore,
+important to justify assumptions (as we do for NXD, for instance) or, at the
+very least, to make them explicit, to the extent possible. Of course, we recog-
+nize that, in security, any set of assumptions is likely to be incomplete. We focus
+on the assumptions that we consider most relevant on the basis of analysis and
+past experience, but, for example, neglect the possibility that transient hard-
+ware faults might affect instruction semantics in arbitrary ways (e.g., Oh et al.
+[2002], Reis et al. [2005], and Venkatasubramanian et al. [2003]).
+
+3.4 On CFG Precision and Destination Equivalence
+
+Preferably, control-ﬂow enforcement should be as precise as possible. However,
+even the reliance of CFI on a ﬁnite CFG implies a lack of precision. In particular,
+a ﬁnite CFG does not capture the dynamic execution call stack; we address this
+limitation in Section 5.4. Furthermore, without some care, schemes based on
+IDs and ID-checks may be more permissive than necessary.
+
+Section 3.1 assumes that if the CFG contains edges to two destinations from
+a common source, then the destinations are equivalent. This assumption need
+not always hold. For instance, in a program compiled from a language with
+subtyping, one may have a type T and a supertype T (cid:3) that both implement a
+method toString; a toString invocation on T may have a single destination m,
+
+1Most software security enforcement mechanisms adopt restrictions of this sort even for single-
+threaded programs, since system calls that arbitrarily change system state invalidate many as-
+sumptions of those mechanisms, and can even turn off those mechanisms. Nevertheless, the re-
+strictions are usually left unstated because, in practice, they are difﬁcult to satisfy without support
+from the operating system. CFI makes it easier to enforce the restrictions by allowing system calls
+and their arguments to be constrained without any operating system modiﬁcation (see Section 5).
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:14
+
+•
+
+M. Abadi et al.
+
+while a toString invocation on T (cid:3) may have the destination m but also a second
+destination m(cid:3). In this case, m and m(cid:3) are not equivalent, but an imprecise CFI
+enforcement technique may allow control to ﬂow from a toString invocation on
+T to m(cid:3).
+
+One strategy for increasing precision is code duplication. For instance, two
+separate copies of the function strcpy can target two different destination sets
+when they return. In general, code duplication can be used for eliminating the
+possibility of overlapping but different destination sets. (Speciﬁcally, we can
+prove that a simple construction that splits CFG nodes into multiple nodes al-
+ways yields graphs in which overlapping destination sets are identical.) This
+approach, in the limit, amounts to complete function inlining, apart from re-
+cursive calls; it has been used in several intrusion detection implementations
+(e.g., Gopalakrishna et al. [2005]).
+
+Alternatively, reﬁning the instrumentation is also a good option for increas-
+ing precision. For example, more than one ID can be inserted at certain desti-
+nations, or ID-checks can sometimes compare against only certain bits of the
+destination IDs. We have implemented such a scheme as part of an exploration
+of architectural support for security [Budiu et al. 2006].
+
+Of course, the assumption of Section 3.1 can also be made true by adding
+edges to the CFG, thus losing precision. In practice, this alternative can often
+be satisfactory: Even a coarse CFI instrumentation with only one ID value—or
+with one ID value for the start of functions and another ID value for valid des-
+tinations for function returns—will yield signiﬁcant guarantees. For instance,
+that instrumentation will prevent jumps into the middle of functions, which
+are necessary for some exploits.
+
+3.5 Phases of Inlined CFI Enforcement
+
+Inlined CFI enforcement can proceed in several distinct phases. The bulk of
+the CFI instrumentation, along with its register liveness analysis and other
+optimizations, can be separated from the CFG analysis on which it depends,
+and from install-time adjustments and veriﬁcations.
+
+The ﬁrst phase, the construction of the CFGs used for CFI enforcement, may
+give rise to tasks that can range from program analysis to the speciﬁcation
+of security policies. Fortunately, a practical implementation may use standard
+control-ﬂow analysis techniques (e.g., Aho et al. [1985], Atkinson [2002], and
+Wagner and Dean [2001]), for instance, at compile time. Section 4 describes how
+our x86 implementation applies these techniques by analyzing binaries (rather
+than source code).
+
+After CFI instrumentation (perhaps at installation time), another mecha-
+nism can establish the UNQ assumption. Whenever software is installed or
+modiﬁed, IDs can be updated to remain unique, as is done with prebinding
+information in some operating systems [Apple Computer 2003].
+
+Finally (e.g., when a program is loaded into memory and assembled from
+components and libraries), a CFI veriﬁcation phase can statically validate di-
+rect jumps and similar instructions, the proper insertion of IDs and ID-checks,
+and the UNQ property. This last veriﬁcation step has the signiﬁcant beneﬁt of
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:15
+
+making the trustworthiness of inlined CFI enforcement be independent of the
+complexity of the previous processing phases. The veriﬁcation can be seen as
+a special case of PCC proof checking, where the instrumentation obviates the
+need for explicit logical proofs. Only the veriﬁcation is required for establishing
+CFI; design or implementation ﬂaws in the instrumentation do not compromise
+security.
+
+4. A PRACTICAL CFI IMPLEMENTATION
+
+This section reports on our implementation of inlined CFI enforcement as well
+as on measurements and experiments.
+
+4.1 The Implementation
+
+We have implemented inlined CFI enforcement for Windows on the x86 archi-
+tecture. Our implementation relies on Vulcan [Srivastava et al. 2001], a mature,
+state-of-the-art instrumentation system for x86 binaries that requires neither
+recompilation nor source-code access. This system addresses the challenges of
+machine-code rewriting in a practical fashion—as evidenced by its regular ap-
+plication to software produced by Microsoft. Thereby, despite being only a pro-
+totype, our implementation of inlined CFI enforcement is both practical and
+realistic.
+
+Our implementation uses Vulcan for building a CFG of the program be-
+ing instrumented. This CFG construction correctly handles x86 instructions
+that perform computed control-ﬂow transfers—including function returns, calls
+through function pointers, and instructions emitted for switch statements and
+dynamic dispatch like that of C++ vtables. Our CFG is conservative in that
+each computed call instruction may go to any function whose address is taken;
+we discover those functions with a ﬂow-insensitive analysis of relocation entries
+in the binary. (Thus, our implementation can deal even with programs that per-
+sist function pointers in ﬁles but cannot deal with programs such as interactive
+debuggers that turn arbitrary strings into addresses.) Our implementation is
+simpliﬁed by certain Windows particulars: Threads are implemented by the
+kernel, there are no signals like those of Unix, and Windows binaries provide
+a “SafeSEH” static list of all possible runtime exception handlers. Other CFG
+intricacies, such as setjmp and longjmp, are addressed using techniques from
+the programming languages and the intrusion-detection literatures [Atkinson
+2002; Feng et al. 2003; Gopalakrishna et al. 2005; Wagner and Dean 2001].
+
+Figures 4 and 5 show how our CFI implementation rewrites the x86 machine
+code for an indirect function call and a corresponding function return, respec-
+tively. The destination of the call instruction is stored in memory at address
+ebx+8; the argument 10h makes the ret instruction also pop 16 bytes of pa-
+rameters off the stack. Next, we explain some of the details of the rewritten
+code. On x86, CFI instrumentation can implement IDs in various ways (e.g.,
+by successive opcodes that add and subtract the same constant). Our proto-
+type, like alternative (b) of Section 3.2, uses prefetch instructions for IDs. Our
+ID-checks, however, take after the other alternative of Section 3.2: a cmp in-
+struction directly compares against the destination ID bit pattern—and hence,
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:16
+
+•
+
+M. Abadi et al.
+
+Fig. 4. Our CFI implementation of a call through a function pointer.
+
+Fig. 5. Our CFI implementation of a function return.

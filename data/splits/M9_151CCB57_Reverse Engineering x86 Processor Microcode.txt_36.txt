@@ -1,0 +1,10 @@
+SARANGI et al. Patching Processor Design Errors with
+Programmable Hardware. IEEE Micro 27, 1 (2007), 12–25. [28] INTEL CORPORATION. i960 VH Processor Developer’s Manual,
+
+[50] SCHAUMONT, P. R. A Practical Introduction to Hardware/Soft-
+
+1998. ware Codesign. Springer, 2010. [29] INTEL CORPORATION. 6th Generation Intel® Processor Family
+
+[51] SINTSOV, A. Jit-spray attacks & advanced shellcode. HITBSec-
+
+Speciﬁcation Update, 2016. Conf Amsterdam (2010). [52] SKOROBOGATOV, S.

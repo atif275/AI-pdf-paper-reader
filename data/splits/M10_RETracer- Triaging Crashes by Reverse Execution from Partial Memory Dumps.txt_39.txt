@@ -1,0 +1,2 @@
+Weiser. Programmers use slices when debugging. Communications of the ACM, 25(7):446–452, July 1982. [43] Wikipedia. Call stack. http://en.wikipedia.org/wiki/Call_stack. [44] Wikipedia. Calling convention. http://en.wikipedia.org/wiki/Calling_convention. http://en.wikipedia.org/wiki/Core_dump. [46] Wikipeida. Tail Call. http://en.wikipedia.org/wiki/Tail_call. [47] Windows Dev Center. Slim reader/writer locks. https://msdn.microsoft.com/en-us/library/windows/desktop/
+aa904937(v=vs.85).aspx. [48] R.

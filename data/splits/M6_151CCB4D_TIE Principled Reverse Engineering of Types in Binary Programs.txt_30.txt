@@ -1,0 +1,8 @@
+Any opinions, ﬁndings, and conclusions or rec-
+ommendations expressed in this material are those of the
+authors and do not necessarily reﬂect the views of the Na-
+tional Science Foundation. References
+
+[1] Binary analysis platform (BAP). http://bap.ece. cmu.edu. [2] The IDA Pro disassembler and debuger. http://www. hex-rays.com/idapro/. [3] BitBlaze binary analysis project. http://bitblaze. cs.berkeley.edu, 2007. [4] A. Appel. Modern Compiler Implementation in ML. Cam-
+
+bridge University Press, 1998. [5] G.

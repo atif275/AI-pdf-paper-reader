@@ -1,0 +1,3 @@
+Yin. Automatically identifying
+trigger-based behavior in malware. In Botnet De-
+tection. 2008. [7] J. Caballero and D.

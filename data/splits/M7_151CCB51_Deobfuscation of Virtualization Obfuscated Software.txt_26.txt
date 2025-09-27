@@ -1,0 +1,3 @@
+Lau. Dealing with virtualization packer. In Second CARO
+
+Workshop on Packers, Decryptors, and Obfuscators, May 2008. [10] A.

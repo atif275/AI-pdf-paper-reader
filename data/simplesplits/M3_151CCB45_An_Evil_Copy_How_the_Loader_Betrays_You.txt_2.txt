@@ -1,0 +1,207 @@
+future defenses that protect against control-ﬂow hijacking by
+overwriting code pointers that are assumed to be read-only
+and therefore not checked. In total, we have found 69,098
+copy relocations that change the original memory protection.
+These include 24 format strings, 44 ﬁle and path names, 711
+function pointers and 28,497 vtables. Our evaluation under
+approximates the total attack surface and shows the severity of
+COREV. These dangerous copy relocations may not directly
+lead to successful exploitations, however, because adversaries
+must additionally ﬁnd a memory corruption vulnerability to
+modify the relocated variables, but the prevalence of COREVs
+provides adversaries with more opportunities for bypassing
+defenses and/or launching attacks.
+
+We propose a set of three mitigations against COREV.
+First, for existing binaries, the best we can do is to detect
+such malicious relocations and prohibit execution (or at least
+warn the user). Second, if compiler ﬂags can be changed, we
+propose to recompile dynamic executables using -fPIC which
+compiles dynamic executables using the same indirection for
+references as used for dynamic libraries, removing the need for
+copy relocations. Third, if the binary cannot be compiled as
+position independent code, we propose to change the toolchain
+to make the constraints that are only available at the source
+code and compiler level explicit and preserved along the
+toolchain, so that both linker and loader are aware of the read-
+only nature of individual symbols. The loader can then update
+the permissions accordingly after initial relocation.
+
+This paper presents the following contributions:
+
+1)
+
+2)
+
+3)
+
+Discussion of a new attack vector called COREV
+based on copy relocations that allow attackers to
+violate memory integrity assumptions.
+An evaluation of the prevalence of COREV by ex-
+amining copy relocations for all packages of Ubuntu
+16.04. We show that 4,570 packages have unexpected
+copy relocations that change memory protections.
+A presentation of three possible mitigations of this
+new attack vector.
+
+II. BACKGROUND
+
+A. Dynamic Linking and Loading
+
+Modern operating systems adopt dynamic linking and
+loading to enable modularity. Dynamic linking has two major
+advantages over the traditional static linking. First, the library
+code can be shared among processes, so that a system needs
+only one physical copy in memory per binary. Second, once a
+bug is found in a library implementation, ﬁxing the bug and
+distributing the updated library sufﬁces if it is dynamically
+linked; otherwise, rebuilding every single binary that statically
+linked the vulnerable library is required. As a result, all major
+operating systems (e.g., Windows, Linux, and macOS) rely
+on dynamic linking by default. For the rest of the paper, we
+focus, without loss of generality, on the dynamic linking im-
+plementation in GNU/Linux. In Section VII-E, we discuss how
+other operating systems implement dynamic linking regarding
+COREV attacks.
+
+Most Linux systems use a uniﬁed format called Executable
+and Linkable Format (ELF) for executables, dynamic libraries
+(*.so) and object ﬁles (*.o) [19]. Conceptually, an ELF ﬁle
+
+2
+
+Fig. 1: An overview of compilation, static linking and dynamic loading.
+
+contains a set of sections. Some sections are required for
+execution and will be mapped into the process address space at
+runtime (e.g., code and data), while others may store optional
+descriptive information (e.g., symbol table and debug infor-
+mation). Each mapped section is associated with a memory
+permission. For example, code sections and read-only data
+sections are mapped as non-writable while the other data
+sections are mapped as writable (but not executable). A special
+section called the relocation section stores a list of unresolved
+references (i.e., absolute/relative addresses) that require further
+attention at a later time (i.e., link time and/or runtime). For
+example, an object ﬁle may have a relocation entry on the
+operand of a direct call instruction. At link time, the relocation
+entry will be resolved so that the call goes to the right function.
+Each relocation entry contains necessary information to help
+determine how it should be resolved.
+
+Dynamically-linked programs require runtime support to
+reference code and/or data that reside in different modules
+(e.g., a library). A program does not statically know (1) which
+module provides the required code/data and (2) where in the
+address space of the process the module is loaded at runtime.
+Consequently, modern systems rely on a small runtime called
+dynamic loader (ld.so) to handle both issues. The dynamic
+loader is responsible for loading libraries into the address space
+and resolving necessary inter-module references so that the
+program runs correctly.
+
+In addition, dynamically-linked programs require coopera-
+tion from the compiler toolchain (including the static linker) so
+that the dynamic loader may resolve inter-module references at
+runtime without modifying their code sections. On Linux, this
+is achieved through the use of another level of indirection: the
+Global Offset Table (GOT). Each module has its own GOT
+section. The GOT contains the addresses used for external
+references needed by the module. Each address is ﬁlled by
+the dynamic loader at runtime, as a result of resolving the
+corresponding relocation entry. For example, to invoke the
+printf function in libc, an executable ﬁrst makes a direct
+call to a local trampoline in the Procedure Linkage Table
+(PLT), which in turn jumps to the actual address of printf
+stored in the corresponding GOT entry. However, as we will
+show in Section III, not all external references use the GOT
+
+in practice, which creates security issues.
+
+We present an overview of how a program is compiled,
+linked, and loaded in Figure 1. A program often consists
+of multiple source ﬁles. First, the compiler compiles each
+source ﬁle into an object ﬁle. A typical object ﬁle contains
+a code section, multiple data sections and necessary relocation
+information. Second, the static linker takes as input the object
+ﬁles, resolves references that can be done statically based on
+the relocation information, allocates GOT entries for references
+that need to be resolved by the dynamic loader at runtime, and
+outputs an executable or a library. Third, when executing a
+program, the dynamic loader loads its dependent libraries into
+the process, performs dynamic linking by resolving remaining
+references that require runtime relocation (e.g., ﬁlling GOT
+to the
+entries of each module), and transfers the control
+entry point (i.e., main function) of the program. Note that
+dynamic linking can be done lazily, resolving individual targets
+whenever ﬁrst needed.
+
+B. The Importance of Read-Only Data
+
+It
+
+is now widely accepted that code sections must be
+read-only and executable while data sections must be non-
+executable to prevent attacks. Solutions like PaX [32] and
+DEP [5] prevent the execution of writable memory to prevent
+code injection attacks. If adversaries ﬁnd a way to modify
+executable code, then they can attack the process by injecting
+and executing code of their choosing. PaX and DEP aim
+to partition the process into immutable and executable code
+sections and mutable but non-executable data sections to
+prevent such attacks. Researchers even argue that code sections
+should be execute-only [7], [15].
+
+In addition, processes often include a variety of data
+that must be read-only. To enable the memory protection,
+the compiler toolchain produces the information necessary to
+inform the dynamic loader that certain program data should
+be restricted to read-only memory. Typically, an ELF ﬁle
+often includes a section for read-only data, namely .rodata.
+When the compiler detects constant variables in the program
+source, it adds those variables to the .rodata section of
+the generated object ﬁles. The linker then combines individ-
+ual .rodata sections of the object ﬁles to form a single
+
+3
+
+a.cb.cx.cy.ca.ob.ox.oy.oa.outlibtest.soa.outlibtest.sold.sosource ﬁleobject ﬁleexecutable/libraryrunning processcompilelinkingloading.rodata section for the executable or library binary. Finally,
+the dynamic loader maps the ELF ﬁle’s .rodata section into
+read-only memory to enable memory protection.
+
+The security of the processes often depend on the read-
+only memory protection. The read-only data section in an
+ELF ﬁle consists of static constants and variables that are
+used by the program. Note that the compiler may also choose
+to place such read-only data in the code section to reduce
+the number of required memory pages. Such constants may
+include ﬁxed strings (e.g., format strings or ﬁlenames), ﬁxed
+data values (e.g., structured data, arrays, or IP addresses), and
+ﬁxed code information (e.g., arrays of function pointers, C++
+virtual tables, or jump tables). Programmers assume the values
+of static constant variables are stored in read-only memory and
+remain immutable after initialization. Failing to adhere to the
+assumption can lead to security breaches [42].
+
+Program security often leverages read-only data. While
+normal program data may be maliciously modiﬁed when a
+memory corruption error is exploited by an adversary, read-
+only data cannot be modiﬁed. As a result, security experts
+encourage the use of read-only data to prevent attacks and
+sometimes apply read-only data in their defenses. For example,
+researchers have proposed that a solution to format string
+vulnerabilities is to hard-code format strings [14], [27]. If printf
+invocations leverage adversary-controlled format strings, then
+the call can be used to create a Turing-complete exploit envi-
+ronment [12]. As another example, some control-ﬂow defenses
+for C++ programs depend on an adversary not being capable
+of modifying virtual tables [41]. These defenses assume the
+integrity of virtual tables and simply check if an intended
+virtual table is used during a virtual method invocation to
+restrict the possible targets and prevent code reuse attacks.
+While using the C++ virtual table to identify targets is not the
+only way to restrict control ﬂow targets for C++ virtual method
+invocations, it presents performance advantages, as discussed
+in Section IV-A.

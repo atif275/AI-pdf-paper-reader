@@ -1,0 +1,9 @@
+Kuznetsov, and G. Candea. S2e: a
+platform for in-vivo multi-path analysis of software
+systems. In Proceedings of the 16th international
+conference on Architectural support for program-
+ming languages and operating systems (ASPLOS),
+2011. [11] C. Csallner and Y. Smaragdakis. DSD-Crasher: A
+In Proceed-
+hybrid analysis tool for bug ﬁnding. ings of International Symposium on Software Test-
+ing and Analysis (ISSTA), pages 245–254, 2006. [12] W.

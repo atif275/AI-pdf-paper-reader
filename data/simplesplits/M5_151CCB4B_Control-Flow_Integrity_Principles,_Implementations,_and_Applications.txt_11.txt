@@ -1,0 +1,199 @@
+Here, we give a simple but fundamental result that expresses integrity of
+control ﬂow. The following theorem states that every execution step of an in-
+strumented program is either an attack step in which the program counter
+does not change or a normal step to a state with a valid successor program
+counter. Thus, despite attack steps, the program counter always follows the
+CFG.
+
+THEOREM 1. Let S0 be a state (Mc|Md , R, pc), such that pc = 0 and I (Mc, G),
+where G is a CFG for Mc, and let S1, . . . , Sn be states, such that S0 → S1 →
+· · · → Sn. Then, for all i ∈ 0..(n − 1), either Si →a Si+1 and Si+1.pc = Si.pc, or
+Si+1.pc ∈ succ(S0.Mc, G, Si.pc).
+
+The proof of this theorem, which we present in Appendix A.1 available in the
+ACM Digital Library, consists in a fairly classical induction on executions, with
+an invariant. In particular, the proof constrains the values of the distinguished
+registers within the instrumentation sequences but puts no restrictions on the
+use of these registers elsewhere in the program.
+
+The basic technique for CFI enforcement described in this section depends
+on NXD. More speciﬁcally, Theorem 1 depends on the formal version of NXD,
+which says that during execution, the targets of code transfers are always in
+the domain of code memory. Without this property, the theorem would fail, since
+data memory may well contain label w instructions that look like the expected
+destinations of jmp instructions.
+
+6.5 CFI Enforcement with SMAC
+
+CFI enforcement with SMAC eliminates the need for NXD and allows program
+execution steps to modify code memory, with the semantics of Section 6.2.4.
+While it may be viewed as a reﬁnement of our basic technique (perhaps via a
+simulation relation), in this section, we present it and study it on its own, as a
+complete and separate mechanism.
+
+6.5.1 CFI Enforcement by Instrumentation with SMAC. We assume that
+the minimum and maximum addresses of code and data memory are known
+at instrumentation time, and let min(M ) and max(M ), respectively, return the
+minimum and maximum addresses in the domain of memory M .
+
+The SMAC-based veriﬁcation steps consist in ensuring that a code memory
+
+Mc and a CFG G for Mc satisfy the following conditions.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:35
+
+(1) If n is the length of dom(Mc), then the instruction at n − 1 is illegal.
+(2) If w0 ∈ dom(Mc) is a destination, then the instruction at w0 is label w,
+where w is w0’s ID. Conversely, if w0 ∈ dom(Mc) holds a label instruction,
+then w0 is a destination.
+
+(3) If w0 ∈ dom(Mc) holds at a st instruction, then this instruction is st r0(0), rs
+
+and it is preceded by a speciﬁc sequence of instructions, as follows:
+
+addi r0, rd , w
+movi r1, max(Md )
+movi r2, min(Md )
+bgt r0, r1, HALT
+bgt r2, r0, HALT
+st r0(0), rs,
+
+where rd is some register, w is some offset (a word), and HALT is the address
+of the illegal instruction speciﬁed in Condition (1). This code constrains a
+store to memory, with address initially given by R(rd ) + w, to be between
+min(Md ) and max(Md ). This constraint is imposed by two dynamic compar-
+isons. When these two comparisons succeed, the store proceeds; otherwise,
+the program halts.
+
+(4) If w0 ∈ dom(Mc) holds a jmp instruction, then this instruction is jmp r0,
+
+and it is preceded by a speciﬁc sequence of instructions, as follows:
+
+addi r0, rs, 0
+movi r1, max(Mc)
+movi r2, min(Mc)
+bgt r0, r1, HALT
+bgt r2, r0, HALT
+ld r1, r0(0)
+movi r2, IMM
+bgt r1, r2, HALT
+bgt r2, r1, HALT
+jmp r0,
+
+where rs is some register, HALT is the address of the illegal instruction
+speciﬁed in Condition (1), and IMM is the word w, such that Dc (w) =
+label dst(w0). This code is a combination of the code for jmp described in
+Section 6.4 with an analogue of the code for st described earlier. As in the
+code for st, an address is constrained to be within a range; here, the range is
+the domain of code memory, and the address is the dynamic target of a jump,
+held in rs. Then, as in the code for jmp in Section 6.4, that dynamic target is
+compared with the label instruction expected statically. The program halts
+unless all checks succeed.
+
+(5) If bgt rs, rt, w or jd w appear anywhere in Mc, then the target address w
+is in code memory (i.e., w ∈ dom(Mc)), and w does not hold st instructions
+or any of the preceding instructions listed in (3), or jmp instructions or any
+of the preceding instructions listed in (4), except possibly the ﬁrst of these
+instructions, namely addi r0, rd , w and addi r0, rs, 0, respectively.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:36
+
+•
+
+M. Abadi et al.
+
+We let the predicate Is(Mc, G) mean that Mc and its CFG G satisfy the con-
+junction of the conditions described earlier.
+
+6.5.2 A Theorem about CFI with SMAC. With the relaxed semantics of Sec-
+tion 6.2.4 and the instrumentation of Section 6.5, we obtain a direct analogue
+to Theorem 1.
+
+THEOREM 2. Let S0 be a state (Mc|Md , R, pc), such that pc = 0 and
+Is(Mc, G), where G is a CFG for Mc, and let S1, . . . , Sn be states, such that
+S0 → S1 → · · · → Sn. Then, for all i ∈ 0..(n − 1), either Si →a Si+1 and
+Si+1.pc = Si.pc, or Si+1.pc ∈ succ(S0.Mc, G, Si.pc).
+
+The proof of this theorem, which we present in Appendix A.2 available in the
+ACM Digital Library, is analogous to that of Theorem 1.
+
+Because SMAC is implemented by inline checks, it could be circumvented by
+computed control-ﬂow transfers into or around the code sequences that perform
+the checks. Therefore, SMAC is intimately tied to CFI, which prevents such
+subversive ﬂows of control. Accordingly, our theorem is not about SMAC in
+isolation, but rather it is about the combination of SMAC and CFI.
+
+7. CONCLUSION
+
+The use of high-level programming languages has, for a long time, implied that
+only certain control ﬂow should be expected during software execution. Even so,
+at the machine-code level, relatively little effort has been spent on guaranteeing
+that control actually ﬂows as expected. The absence of runtime control-ﬂow
+guarantees has a pervasive impact on all software analysis, processing, and
+optimization—and it enables many of today’s exploits.
+
+CFI instrumentation aims to change this situation by embedding within
+software executables both a control-ﬂow policy to be enforced at runtime and
+the mechanism for that enforcement. Indeed, CFI can align low-level behavior
+with high-level intent, as speciﬁed in a CFG. In this respect, CFI is reminiscent
+of the use of typed low-level languages, such as TAL [Morrisett et al. 1999], and
+of efforts to bridge the gaps between high-level languages and actual behavior
+(e.g., Abadi [1998] and Kennedy [2005]).
+
+CFI is simple, veriﬁable, and amenable to formal analysis, yielding strong
+guarantees even in the presence of a powerful adversary. Moreover, inlined CFI
+enforcement is practical on modern processors, is compatible with most existing
+software, and has little performance overhead. Finally, CFI provides a useful
+foundation for the efﬁcient enforcement of security policies.
+
+ACKNOWLEDGMENTS
+
+Discussions with Greg Morrisett and Ilya Mironov were helpful to this article’s
+development and improved its exposition. John Wilander kindly provided us
+with source code that was a basis for some of our security experiments. Milenko
+Drini´c and Andrew Edwards of the Vulcan team assisted our implementation
+efforts.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+REFERENCES
+
+Control-Flow Integrity
+
+•
+
+4:37
+
+ABADI, M. 1998. Protection in programming language translations. In Proceedings of the 25th
+International Colloquium on Automata, Languages and Programming. Springer-Verlag, Berlin,
+868–883.
+
+ABADI, M., BUDIU, M., ERLINGSSON, ´U., AND LIGATTI, J. 2005. A theory of secure control ﬂow. In
+Proceedings of the 7th International Conference on Formal Engineering Methods. Springer-Verlag,
+Berlin, 111–124.
+
+ABADI, M., BUDIU, M., ERLINGSSON,
+
+´U., AND LIGATTI, J. 2005. Control-ﬂow integrity: Principles,
+implementations, and applications. In Proceedings of the ACM Conference on Computer and
+Communications Security. ACM, New York, 340–353.
+
+AHO, A. V., SETHI, R., AND ULLMAN, J. D. 1985. Compilers: Principles, Techniques, Tools. Addison-
+
+Wesley, Reading, MA.
+
+APPLE COMPUTER. 2003. Prebinding Notes.
+
+http://developer.apple.com/releasenotes/DeveloperTools/Prebinding.html.
+
+ATKINSON, D. C. 2002. Call graph extraction in the presence of function pointers. In Proceedings
+of the 2nd International Conference on Software Engineering Research and Practice. ACM, New
+York.

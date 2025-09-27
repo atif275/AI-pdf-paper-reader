@@ -1,0 +1,20 @@
+B. Virtual Function Tables
+
+On the binary level, polymorphism is implemented with
+the help of what is called a virtual function table (vtable for
+short). It contains the addresses of all virtual functions a class
+provides. Each object of such a class contains a pointer to the
+corresponding vtable. In the following, we refer to this pointer
+as vtblptr. In the Itanium C++ ABI [3], two metadata ﬁelds in the
+vtable are speciﬁed: Runtime Type Identiﬁcation (RTTI) and
+Offset-to-Top. The RTTI ﬁeld holds a pointer to a data structure
+in which metadata about the class resides, i. e., the name of
+the class and its base classes. Even though this information
+is useful for type reconstruction,
+it may not be available
+in compiled binaries. It only has to be included if, e. g.,
+dynamic_cast or type_info is used, which requires
+precise type information at runtime. The Offset-to-Top ﬁeld
+holds an offset that is required when implementing multiple
+inheritance. To this end, it is used to adjust an object pointer,
+as discussed in a later section.

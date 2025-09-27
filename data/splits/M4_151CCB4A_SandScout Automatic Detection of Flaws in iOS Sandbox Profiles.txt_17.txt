@@ -1,0 +1,6 @@
+Dai Zovi. Apple ios 4 security evaluation. Black
+
+Hat USA, 2011. [26] L. Davi, A. Dmitrienko, M. Egele, T. Fischer, T. Holz,
+R. Hund, S. N¨urnberger, and A.-R. Sadeghi. Mocﬁ: A
+framework to mitigate control-ﬂow attacks on
+smartphones. In NDSS, 2012.

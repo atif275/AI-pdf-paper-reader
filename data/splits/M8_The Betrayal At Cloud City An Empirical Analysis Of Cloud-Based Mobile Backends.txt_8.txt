@@ -1,0 +1,4 @@
+[11] C. Zuo, Q. Zhao, and Z. Lin, “Authscope: Towards automatic
+discovery of vulnerable authorizations in online services,” in
+Proceedings of the 24th ACM Conference on Computer and
+Communications Security (CCS), Dallas, TX, Oct. 2017.

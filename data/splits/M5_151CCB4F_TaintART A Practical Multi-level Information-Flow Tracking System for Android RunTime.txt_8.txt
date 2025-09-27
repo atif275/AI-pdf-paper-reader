@@ -1,0 +1,2 @@
+[3] M. Backes, S. Bugiel, E. Derr, S. Gerling, and C. Hammer. R-droid: Leveraging android app analysis with static slice
+optimization. In ASIACCS, 2016.

@@ -1,0 +1,434 @@
+Test Cases. Both Coreutils and CGC binaries come with
+abundant test cases, making them well-suited for evaluating
+the functionality of reassembled binaries. We run test cases on
+every reassembled binary, and mark a binary as broken if any
+test case fails.
+
+C. Pre-evaluation
+
+The authors of Uroboros [25] open-sourced their prototype
+implementation to the community [19]. We used their code
+for evaluating their approach in our comparative evaluation.
+However, we had to make several augmentations and bug ﬁxes
+
+1
+2
+3
+4
+5
+6
+
+Add around 20 unsupported instruction opcodes
+Remove duplicated labels in generated assembly ﬁle 6
+Change input parsing logic to support output from newer readelf
+Fix a bug in function alignments ﬁltering
+Add “-ocamlopt opt” to build script
+Make some changes to support statically-linked binaries
+
+TABLE III: Changes we made to Uroboros prototype
+
+to perform a comparative evaluation on the Coreutils dataset
+and on CGC binaries. To the best of our knowledge, these
+changes and bug ﬁxes, as listed in Table III, do not change the
+behavior and expected output of Uroboros. We will push these
+improvements upstream to the original Uroboros repository on
+GitHub.
+
+Uroboros allows for the deactivation of some of its assump-
+tions, which, as discussed previously, are overly restrictive for
+real-world cases. As we discussed previously in Section III-A,
+assumption 2 would prevent any modiﬁcation of data sections.
+Therefore during evaluation, we enable assumptions 1 and 3
+and disable assumption 2 (by specifying arguments -a 3) in
+order to obtain a comparative result.
+
+For Uroboros, we use non-stripped binaries as input, as
+they rely on symbols in non-stripped binaries for function
+identiﬁcation. Ramblr directly takes stripped binaries as input
+and carries out its own analyses to recover the necessary data.
+
+D. Symbolization Correctness
+
+First, we evaluate the correctness of Ramblr’s symboliza-
+tion step on our dataset, with and without the use of its Fast
+Workarounds (implemented in Ramblr Fast). To do this,
+we collect the ground truth of mappings between labels and
+addresses from the linker ld during the original compilation
+the
+of the binary, and compare this ground truth against
+immediate values Ramblr symbolizes. It is important to note
+that Ramblr does not utilize the ground truth during its
+operation – it is only used for evaluation purposes. As we
+are interested in the potential damage to reassembled binaries,
+binaries that the tools opted out of reassembling were not
+included in this evaluation.
+
+The mis-classiﬁcations represented by these results are
+roughly a measure of how likely the approach is to break
+the binary, as each mis-classiﬁcation could result in a broken
+reference. When there are no mis-classiﬁcations in a given
+binary, the reassembled binary is guaranteed to work, except
+for in the scenarios described in Section VII-B. We could not
+make this evaluation comparative to Uroboros, as we were
+unable to extract this information from the Uroboros prototype.
+
+The results are shown in Table IV. While both Ramblr and
+Ramblr Fast achieves an extremely low mis-classiﬁcation
+rate, the former performs better than the latter, as expected.
+
+E. Comparative Evaluation - Correctness
+
+We compare Ramblr against Uroboros by evaluating
+both tools (plus Ramblr with Fast Workarounds) against our
+datasets. We run Uroboros, Ramblr, and Ramblr Fast on
+
+6Clang displays error messages and terminates at duplicated labels, while
+GCC does not seem to care as long as duplicated labels do not reference
+different addresses.
+
+12
+
+Arch
+
+Dataset
+
+Opt. Level
+
+i386
+
+CGC
+
+i386
+
+Coreutils
+
+x86 64
+
+Coreutils
+
+O0
+
+O1
+
+O2
+
+O3
+
+Os
+
+Ofast
+
+O0
+
+O1
+
+O2
+
+O3
+
+Os
+
+Ofast
+
+O0
+
+O1
+
+O2
+
+O3
+
+Os
+
+Ofast
+
+Solution
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+Ramblr
+Ramblr Fast
+
+Total References
+
+False Negatives
+
+False Negative % False Positives
+
+False Positive %
+
+500682
+500682
+501613
+501613
+505409
+505409
+505813
+505813
+469512
+469512
+505828
+505828
+128065
+128065
+124555
+124555
+122215
+122215
+192863
+192863
+83600
+83600
+193317
+193317
+125005
+125005
+123156
+123156
+113651
+113651
+171302
+171302
+82592
+82592
+171849
+171849
+
+0
+0
+0
+0
+0
+12112
+0
+12120
+3
+12064
+0
+12120
+0
+0
+0
+0
+0
+0
+0
+4
+1
+1
+0
+0
+4
+4
+4
+4
+4
+4
+4
+4
+4
+4
+8
+12
+
+0
+0
+0
+0
+0
+2.39
+0
+2.39
+0.0006
+2.56
+0
+2.39
+0
+0
+0
+0
+0
+0
+0
+0.0021
+0.0012
+0.0012
+0
+0
+0.00319
+0.00319
+0.0032
+0.0032
+0.0035
+0.0035
+0.0023
+0.0023
+0.0048
+0.0048
+0.0047
+0.0070
+
+0
+0
+0
+0
+0
+15
+0
+15
+0
+15
+0
+15
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+0
+0
+0
+0
+0
+0.02
+0
+0.02
+0
+0.02
+0
+0.02
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+TABLE IV: Symbolization ground truth for different approaches across different datasets. Since reassembly failures are caused
+by mis-classiﬁcation of symbols, we measure the rate at which symbols are mis-classiﬁed against ground truth provided by the
+linker during compilation.
+
+each binary, and then run test cases against the reassembled
+binary to see if it still functions correctly. Using this data, we
+compile the rate of failures, which we present in Table V.
+
+We evaluate both ﬂavors of Ramblr on all optimization
+levels. However, Uroboros’ failure rates increase to meaning-
+less levels for optimizations above O1, so we only present O0
+and O1 results. Furthermore, the Uroboros prototype that we
+initially used completely fails to reassemble 64-bit binaries7.
+Regardless of the reason, we were only able to carry out the
+comparative evaluation on 32-bit binaries. For CGC binaries,
+we evaluate all optimization levels on all tools.
+
+As demonstrated in Table V, both Ramblr and Ramblr
+Fast are strictly better than Uroboros. With optimizations
+disabled, Uroboros breaks 22.64% of the Coreutils binaries,
+which is signiﬁcantly worse than Ramblr and Ramblr
+Fast, which break none. Enabling optimization, this goes up
+to 56.61% for Uroboros and still none for Ramblr.
+
+On the CGC dataset, Uroboros breaks 15% to 25% op-
+timized binaries, which means that, when applied on real-
+world binaries, one out of four binaries will require manual
+inspection, intervention, and repair. For larger binaries, this is
+infeasible. By comparison, Ramblr achieves a success rate of
+over 98% across all levels, over 99% for optimization levels
+below O3, and 100% for unoptimized binaries.
+
+7Upon contact, authors of Uroboros conﬁrmed that there was a bug in their
+prototype, which causes misalignment of data sections in generated x86-64
+assembly. Commit 45f018a was made to address this issue.
+
+Correctness of Uroboros. The fact that Uroboros breaks
+many Coreutils binaries is unexpected, as it contradicts the
+claim in the Uroboros paper that no broken Coreutils binary
+was generated by Uroboros under any assumption. We investi-
+gated the issue, and found out the culprit was differing versions
+of GCC. Uroboros was evaluated on all Coreutils binaries
+compiled by the GCC version shipped with Ubuntu 12.04 LTS,
+which was GCC 4.6. Our Coreutils binaries are compiled by
+GCC 5.4.1. The prototype of Uroboros has trouble dealing
+with some memory references (e.g. __JCR_LIST__) in some
+binaries, and those references do not exist in ones generated by
+GCC 4.6. Additionally, GCC 5 introduces new optimizations
+that were not present in GCC 4, such as inter-procedural op-
+timizations [9]. These optimizations more frequently produce
+hard-to-handle folded constants.
+
+We reran the evaluation on Coreutils 8.15 compiled by
+GCC 4.6 shipped in Ubuntu 12.04 with the default opti-
+mization level (O2), and were able to reproduce their results.
+However, this reveals the fragility of the Uroboros approach.
+For instance, when running the evaluation on Coreutils 8.25
+with O0 under the same setting, we found out that factor
+was broken due to an incorrect symbolization in data.

@@ -1,0 +1,314 @@
+2. chaRacteRiZing Remanence
+A DRAM cell is essentially a capacitor that encodes a single 
+bit  when  it  is  charged  or  discharged.10  Over  time,  charge 
+leaks out, and eventually the cell will lose its state, or, more 
+precisely, it will decay to its ground state, either zero or one 
+depending on how the cell is wired. To forestall this decay, 
+each cell must be refreshed, meaning that the capacitor must 
+be  recharged  to  hold  its  value—this  is  what  makes  DRAM 
+“dynamic.”  Manufacturers  specify  a  maximum  refresh 
+interval—the time allowed before a cell is recharged—that 
+is typically on the order of a few milliseconds. These times 
+are chosen conservatively to ensure extremely high reliabil-
+ity for normal computer operations where even infrequent 
+bit errors can cause problems, but, in practice, a failure to 
+refresh any individual DRAM cell within this time has only a 
+tiny probability of actually destroying the cell’s contents. To characterize DRAM decay, we performed experiments 
+on  a  selection  of  recent  computers,  listed  in  Figure  1. We 
+filled  representative  memory  regions  with  a  pseudoran-
+dom test pattern, and read back the data after suspending 
+refreshes for varying periods of time by cutting power to the 
+machine. We  measured  the  error  rate  for  each  sample  as 
+
+figure 1: test systems. We experimented with six systems  (designated 
+a–f) that encompass a range of recent DRam  architectures and circuit 
+densities. Density 
+
+type 
+
+system 
+
+a 
+B 
+C 
+D 
+E 
+F 
+
+128mB 
+512mB 
+256mB 
+512mB 
+512mB 
+512mB 
+
+SDRam 
+DDR 
+DDR 
+DDR2 
+DDR2 
+DDR2 
+
+Dell Dimension 4100 
+Toshiba Portégé R100 
+Dell Inspiron 5100 
+IBm Thinkpad T43p 
+IBm Thinkpad x60 
+lenovo 3000 n100 
+
+Year
+
+1999
+2001
+2003
+2006
+2007
+2007
+
+92    co mmunic atio ns  of   the ac m   |   May 2009  |   V ol. 52  |   no. 5
+
+the  number  of  bit  errors  (the  Hamming  distance  from  the 
+pattern we had written) divided by the total number of bits. Fully decayed memory would have an error rate of approxi-
+mately 50%, since half the bits would match by chance. 2.1. Decay at operating temperature
+Our  first  tests  measured  the  decay  rate  of  each  machine’s 
+memory  under  normal  operating  temperature,  which 
+ranged  from  25.5°C  to  44.1°C. We  found  that  the  decay 
+curves  from  different  machines  had  similar  shapes,  with 
+an initial period of slow decay, followed by an intermediate 
+period of rapid decay, and then a final period of slow decay, 
+as shown in Figure 2. The dimensions of the decay curves varied considerably 
+between  machines,  with  the  fastest  exhibiting  complete 
+data loss in approximately 2.5 s and the slowest taking over 
+a minute. Newer machines tended to exhibit a shorter time 
+to  total  decay,  possibly  because  newer  chips  have  higher 
+density circuits with smaller cells that hold less charge, but 
+even  the  shortest  times  were  long  enough  to  enable  some 
+of  our  attacks. While  some  attacks  will  become  more  dif-
+ficult  if  this  trend  continues,  manufacturers  may  attempt 
+to  increase  retention  times  to  improve  reliability  or  lower 
+power consumption. We observed that the DRAMs decayed in highly nonuni-
+form  patterns. While  these  varied  from  chip  to  chip,  they 
+were very stable across trials. The most prominent pattern is 
+a gradual decay to the ground state as charge leaks out of the 
+memory cells. In the decay illustrated in Figure 3, blocks of 
+cells alternate between a ground state of zero and a ground 
+state  of  one,  resulting  in  the  horizontal  bars. The  fainter 
+vertical bands in the figure are due to manufacturing varia-
+tions that cause cells in some parts of the chip to leak charge 
+slightly faster than those in others. figure 2: measuring decay. We measured memory decay after 
+ various intervals without power. the memories were running at 
+normal operating temperature, without any special cooling. curves 
+for machines a and c would be off the scale to the right, with rapid 
+decay at around 30 and 15 s, respectively. )
+
+%
+
+(
+
+y
+a
+c
+e
+D
+
+55
+
+50
+
+45
+
+40
+
+35
+
+30
+
+25
+
+20
+
+15
+
+10
+
+5
+
+0
+
+0
+
+B Data
+
+B Fit
+
+D Data
+
+D Fit
+
+E Data
+
+E Fit
+
+F Data
+
+F Fit
+
+2
+
+4
+
+6
+
+8
+
+10
+
+Seconds without power
+
+ 
+ 
+ 
+figure 3: Visualizing memory decay. We loaded a bitmap image into memory on test machine a, then cut power for varying intervals. after 
+5 s (left), the image is nearly indistinguishable from the original; it gradually becomes more degraded, as shown after 30, 60 s, and 5 min. the chips remained close to room temperature. even after this longest trial, traces of the original remain. the decay shows prominent 
+ patterns caused by regions with alternating ground states (horizontal bars) and by physical  variations in the chip (fainter vertical bands). 2.2. Decay at reduced temperature
+Colder temperatures are known to increase data retention 
+times. We  performed  another  series  of  tests  to  measure 
+these  effects. On  machines  A–D,  we  loaded  a  test  pattern 
+into  memory,  and,  with  the  computer  running,  cooled 
+the memory module to approximately −50°C. We then cut 
+power  to  the  machine  and  maintained  this  temperature 
+until  power  and  refresh  were  restored. As  expected,  we 
+observed  significantly  slower  rates  of  decay  under  these 
+reduced  temperatures  (see  Figure  4). On  all  of  our  test 
+systems, the decay was slow enough that an attacker who 
+cut  power  for  1 min  would  recover  at  least  99.9%  of  bits 
+correctly. We  were  able  to  obtain  even  longer  retention  times  by 
+cooling  the  chips  with  liquid  nitrogen. After  submerging 
+the memory modules from machine A in liquid nitrogen for 
+60 min,  we  measured  only  14,000  bit  errors  within  a  1MB 
+test region (0.13% decay). This suggests that data might be 
+recoverable for hours or days with sufficient cooling. 3. tooLs anD attacks
+Extracting  residual  memory  contents  requires  no  special 
+equipment. When  the  system  is  powered  on,  the  memory 
+controller  immediately  starts  refreshing  the  DRAM,  read-
+ing  and  rewriting  each  bit  value. At  this  point,  the  values 
+are fixed, decay halts, and programs running on the system 
+can  read  any  residual  data  using  normal  memory-access 
+instructions. One challenge is that booting the system will necessar-
+ily overwrite some portions of memory. While we observed 
+in  our  tests  that  the  BIOS  typically  overwrote  only  a  small 
+fraction of memory, loading a full operating system would 
+be very destructive. Our solution is to use tiny special-pur-
+pose  programs  that,  when  booted  from  either  a  warm  or 
+cold reset state, copy the memory contents to some external 
+
+figure 4: colder temperatures slow decay. We measured memory  
+errors for machines a–D after intervals without power, first at 
+normal operating temperatures (no cooling) and then at a reduced 
+temperature of −50°c. Decay occurred much more slowly under the 
+colder conditions. average Bit errors
+
+seconds without Power 
+
+no cooling (%) 
+
+a 
+
+B 
+
+C 
+
+D 
+
+60 
+300 
+
+360 
+600 
+
+120 
+360 
+
+40 
+80 
+
+41 
+50 
+
+50 
+50 
+
+41 
+42 
+
+50 
+50 
+
+-50∞c (%)
+
+[no errors]
+0.000095
+
+[no errors]
+0.000036
+
+0.00105
+0.00144
+
+0.025
+0.18
+
+medium with minimal disruption to the original state. Most  modern  PCs  support  network  booting  via  Intel’s 
+Preboot Execution Environment (PXE), which provides rudi-
+mentary  start-up  and  network  services. We  implemented 
+a  tiny  (9KB)  standalone  application  that  can  be  booted 
+directly via PXE and extracts the contents of RAM to another 
+machine  on  the  network. In  a  typical  attack,  a  laptop  con-
+nected to the target machine via an Ethernet crossover cable 
+would  run  a  client  application  for  receiving  the  data. This 
+tool takes around 30 s to copy 1GB of RAM. Some recent computers, including Intel-based Macintosh 
+systems,  implement  the  Extensible  Firmware  Interface 
+(EFI) instead of a PC BIOS. We implemented a second mem-
+ory  extractor  as  an  EFI  netboot  application. Alternatively, 
+most  PCs  can  boot  from  an  external  USB  device  such  as  a 
+USB  hard  drive  or  flash  device. We  created  a  third  imple-
+mentation in the form of a 10KB plug-in for the SYSLINUX 
+
+May 20 09  |   V ol. 52  |   no. 5  |   communications of the  acm     93
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+research highlights 
+
+bootloader. It can be booted from an external USB device or 
+a regular hard disk. itself, and we can use this structure to perform efficient error 
+correction. An attacker could use tools like these in a number of ways, 
+depending on his level of access to the system and the coun-
+termeasures employed by hardware and software. The sim-
+plest attack is to reboot the machine and configure the BIOS 
+to  boot  the  memory  extraction  tool. A  warm  boot,  invoked 
+with the operating system’s restart procedure, will normally 
+ensure that refresh is not interrupted and the memory has 
+no chance to decay, though software will have an opportu-
+nity to wipe sensitive data. A cold boot, initiated using the 
+system’s  restart  switch  or  by  briefly  removing  power,  may 
+result in a small amount of decay, depending on the memory’s 
+retention  time,  but  denies  software  any  chance  to  scrub 
+memory before shutting down. Even if an attacker cannot force a target system to boot 
+memory  extraction  tools,  or  if  the  target  employs  coun-
+termeasures  that  erase  memory  contents  during  boot,  an 
+attacker  with  sufficient  physical  access  can  transfer  the 
+memory modules to a computer he controls and use it to 
+extract their contents. Cooling the memory before power-
+ing it off slows the decay sufficiently to allow it to be trans-
+planted  with  minimal  data  loss. As  shown  in  Figure  5, 
+widely available “canned air” dusting spray can be used to 
+cool the chips to −50°C and below. At these temperatures 
+data can be recovered with low error rates even after several 
+minutes.

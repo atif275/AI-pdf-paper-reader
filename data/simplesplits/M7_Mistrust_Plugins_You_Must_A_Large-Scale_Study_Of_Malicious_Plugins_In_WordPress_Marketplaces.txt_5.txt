@@ -1,0 +1,325 @@
+160
+
+278
+
+728 2,060
+
+1: #W where the plugin exactly matches the ground truth plugin.
+2: #W with customized plugins correctly identiﬁed by YODA.
+3: #W with customized plugins incorrectly identiﬁed by YODA.
+
+Table 3: Plugin Detection Evaluation.
+
+4.1 Plugin Detection Evaluation
+
+Ground Truth. We ﬁrst evaluate YODA’s plugin
+detection. As mentioned in §3.1, website owners often
+customize their plugins, either using conﬁguration ﬁles
+or explicitly modifying the PHP code. Thus, it is diﬃcult
+to verify that a detected plugin matches a known plugin
+from the marketplace. To evaluate YODA, we need to
+determine if each plugin that YODA detected is either:
+(1) an exact match (EM), (2) a true positive match with
+customization (C), (3) a false positive (FP), i.e., YODA
+labeled a non-existent plugin, or (4) a false negative (FN),
+i.e., YODA missed labeling a group of ﬁles as a plugin.
+We used YODA to identify an initial list of plugins
+in all 120 website backups. This list contained EMs, Cs,
+or FPs (per above). To determine which, we created a
+ground truth plugin set by downloading these plugins
+from the plugin marketplaces. We also contacted the
+authors of paid plugins found in our dataset and received
+all versions of these plugins as well. We compared all
+the ﬁles (via MD5 hash) for each plugin detected by
+YODA against the ﬁles for the same version of the plugin
+within the ground truth set. If 100% of the ﬁles from
+the ground truth plugin matched those in the detected
+plugin, we classify it as an EM (Table 3 Column 3).
+Greater than 90% match is considered a true positive
+with customization (C, Column 4). If the comparison
+led to a less than 90% match, we classiﬁed this plugin
+as an FP (Column 5). In fact, customized plugins rarely
+diﬀer by more than one ﬁle (we found only 8 instances
+of multi-ﬁle customization in our dataset), thus a 90%
+match is so strict that it is less favorable to YODA,
+
+but we aim to aggressively ﬂag any FPs. We manually
+investigated all mismatches.
+
+To check for the FNs, we pulled every version of all
+freely available plugins from the WordPress SVN5 plugin
+repository. We also added all versions of the free and paid
+plugins from above. We then compared all ﬁle hashes
+from the downloaded plugins against the ﬁles in each
+website. If 90% or more of the plugin’s ﬁles match ﬁles
+in the website and YODA did not mark the group of
+ﬁles as a plugin, we count this is as an FN.
+In the 120 websites, YODA
+Detection Results.
+found a total of 3,168 plugin instances (#Y). Table 3
+summarizes the results for all plugins and drills down
+into these results for the top 15 plugins based on their
+popularity in our dataset. Of the 3,168 plugin instances
+in Table 3, YODA correctly detected 3,129 (i.e., 2,240
++ 889) plugins. 2,240 of these plugins exactly matched
+the ground truth dataset, and 889 plugins were
+customized — a TP rate of 98.7%.
+
+We manually veriﬁed all the plugins marked as FP
+and found that only 11 of the 39 plugins were actually
+FPs (i.e., a group of ﬁles incorrectly identiﬁed as a
+plugin). Here, the website owner copied the plugin root
+ﬁle (containing plugin APIs and missing referenced ﬁles)
+to their home directory (likely part of customization or
+backup), misleading YODA into identifying a group of
+ﬁles as a plugin. The remaining 28 of the 39 plugins
+either redeﬁned the base WordPress APIs or replaced
+them entirely with custom APIs;
+such heavy
+customization in a single ﬁle put them below the strict
+90% match. Thus, despite using a strict measure for
+FPs, the FP rate is reasonable (1.2%). The 3 FNs we
+found were due to the website owners deleting the
+plugin header as part of customization. Since the header
+holds the highest weight for determining a plugin group,
+YODA missed identifying these plugins.
+
+We now use this dataset and the plugin version
+extracted by YODA to understand if CMS-users keep
+their plugins updated to the latest version. Columns 7
+and 8 show the number of websites that had the plugins
+at the latest minor version (LVm) and the latest major
+version (LVM ). For example, if the latest plugin version
+on the marketplace is 4.3.6 and it matches our dataset
+plugin version, we count it as LVm. If our dataset
+plugin version is 4.3.2, since the major version (i.e., 4.3)
+is still up to date, we count this as LVM .6 Only 40%
+(160 of 398) of the top 15 plugins and 23% (728 of
+3,168) of all plugins were updated to the latest minor
+version. From Column 8, we ﬁnd that about 70% (278
+of 398) of the top 15 plugins and 65% (2,060 of 3,168)
+of all plugins are updated to the latest major version.
+Over 35% of all plugins used are clearly outdated.
+
+5WordPress uses SVN to maintain version-controlled plugins.
+6Latest major version includes all latest minor versions.
+
+Total #Websites: 120
+
+Total #Plugins: 3,132
+
+Malicious Behavior
+
+#W #GT #Y
+
+TP FP FP
+
+Code Obfuscation
+Webshell
+Function Reconstruction
+Downloader
+Library Function Exists
+Input Gating
+Fake Plugin
+Spam Injection
+Malvertising
+Insert User
+Blackhat SEO
+Post Injection
+SSO Backdoor
+Cryptominer
+
+Total Malicious Plugins1
+
+15
+19
+7
+7
+10
+4
+3
+3
+2
+2
+1
+1
+1
+1
+
+61
+
+28
+23
+16
+12
+13
+13
+7
+6
+5
+3
+2
+2
+2
+1
+
+84
+
+28
+26
+18
+14
+14
+13
+7
+6
+5
+3
+2
+2
+2
+1
+
+89
+
+28
+23
+16
+12
+13
+13
+7
+6
+5
+3
+2
+2
+2
+1
+
+84
+
+Total Benign Plugins
+
+120 3,048 3,043
+
+3,043
+
+0
+3
+2
+2
+1
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+5
+
+0
+
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+0
+
+5
+
+1: This is not the sum of the columns, but the total #websites
+and #plugins in the evaluation dataset with malicious behaviors.
+
+Table 4: Evaluation of the Malicious Behavior Detection.
+
+4.2 Malicious Behavior Evaluation
+
+Ground Truth. After establishing conﬁdence in
+YODA’s plugin detection, we now evaluate the
+accuracy of identifying malicious plugins. We eliminated
+the 39 FP and included the 3 FN plugins from the same
+3,168 plugins from above, and our team manually
+veriﬁed the server-side code ﬁles in all 3,132 plugins and
+tagged them with corresponding malicious behavior
+labels.7 We then ran YODA’s malicious behavior
+detection on all of these plugins and compared the
+labels assigned by YODA with the manually derived
+labels. The results are presented in Table 4.
+Detection Results.
+In our dataset of 3,168 plugins
+across 120 websites, YODA reported 61 websites (#W)
+containing 89 plugin instances (#Y) that exhibit
+malicious behaviors whereas our manually labelled
+ground truth (#GT) showed that only 84 plugins across
+these websites were malicious. Recall, our dataset has
+60 websites with known-compromises (i.e., web attacks
+detected), and 58 of these websites contained malicious
+In addition, YODA found 3 websites
+plugins.
+containing malicious plugins in the 60 randomly chosen
+websites. The malicious behaviors reported by YODA
+matched our ground truth for plugins from these 61
+websites (i.e., TP). Based on our manual veriﬁcation,
+we did not ﬁnd any plugins that contained malicious
+behaviors missed by YODA, thus showing zero FNs.
+
+instances
+
+Table 4 shows YODA produced FP detections for 8
+behavior
+5 plugins. Our manual
+investigation revealed that 4 of these plugins used a
+combination of behaviors that resembled webshells (i.e.,
+executing decoded content) and checking if the library
+
+in
+
+7YODA did not have access to our manually derived labels.
+
+activity, but
+
+function base64_decode exists and redeﬁning it if not.
+Our investigation conﬁrmed that these plugins did not
+show any outright malicious
+this
+rarely-benign code implementation misled YODA.
+Also, 2 plugins were falsely labeled as downloaders, due
+to VirusTotal falsely blacklisting the extracted URLs as
+malicious. This gives us conﬁdence that YODA
+accurately detects plugins and malicious behaviors.
+Table 4 also summarizes the benign plugins in this
+dataset that we veriﬁed were not malicious.
+
+5 Deploying YODA
+
+#Websites
+
+410,122
+
+102 days
+Min. Duration
+Avg. Duration
+406 days
+Max. Duration 3,259 days
+
+Min. #Plugins 1
+Avg. #Plugins 49
+Max. #Plugins 68
+
+Table 5: Dataset Summary.

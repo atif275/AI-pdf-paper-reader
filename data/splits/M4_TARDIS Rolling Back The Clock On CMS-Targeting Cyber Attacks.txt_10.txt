@@ -1,0 +1,5 @@
+2013. [9] S. Ma, K. H. Lee, C. H. Kim, J. Rhee, X. Zhang, and
+low cost and instrumentation-free
+D. Xu, “Accurate,
+security audit logging for windows,” in Proc. 31st
+ACSAC, 2015.

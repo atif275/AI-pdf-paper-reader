@@ -1,0 +1,3 @@
+2–23. V. Chipounov, V. Georgescu, C. Zamfir, and G. Candea, “Selective Symbolic Exe-
+cution,” in Proceedings of the 5th Workshop on Hot Topics in System Dependability
+(HotDep), Estoril, Portugal, Jun. 2009.

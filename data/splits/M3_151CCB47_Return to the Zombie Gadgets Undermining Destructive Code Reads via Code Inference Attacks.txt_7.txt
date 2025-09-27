@@ -1,0 +1,8 @@
+[4] M. Backes, T. Holz, B. Kollenda, P. Koppe,
+S. N¨urnberger, and J. Pewny, “You can run but
+in
+you can’t
+executable code,” in ACM Conference on Computer and
+Communications Security, 2014, pp. 1342–1353. read: Preventing disclosure exploits
+
+[5] A. Barresi, K. Razavi, M. Payer, and T.

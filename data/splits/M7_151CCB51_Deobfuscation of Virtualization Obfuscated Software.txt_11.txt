@@ -1,0 +1,9 @@
+Returning to our example in Fig-
+ure 5, we calculate all simpliﬁed expressions for memory access
+and get the results shown in Figure 7. Here we see the conditional
+dependence that we expect, and can mark the indirect jump of in-
+struction I20 as implementing conditional control ﬂow. LOC_500019 = address +((Flag(ebx4 cmp ecx3) & 0x1) *4)
+target20 = index1 * 4 + 0x10000
+
+Figure 7: Result of target address simpliﬁcation from Figure 5. To handle multiple layers of indirection, we must account for
+all dependencies.

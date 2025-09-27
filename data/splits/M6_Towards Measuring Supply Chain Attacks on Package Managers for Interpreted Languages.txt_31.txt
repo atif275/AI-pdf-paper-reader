@@ -1,0 +1,5 @@
+Kirat, G. Vigna, and C. Kruegel, “Barecloud: Bare-metal analysis-
+based evasive malware detection,” in Proc. 23rd USENIX Sec., San
+Diego, CA, Aug. 2014. [59] D. Kirat and G. Vigna, “Malgene: Automatic extraction of malware
+analysis evasion signature,” in Proc. 22nd ACM CCS, Denver, Col-
+orado, Oct.

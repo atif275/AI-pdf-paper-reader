@@ -1,0 +1,157 @@
+4
+
+Control-Flow Integrity
+Principles, Implementations, and Applications
+
+MART·IN ABADI
+University of California, Santa Cruz and Microsoft Research
+MIHAI BUDIU
+Microsoft Research
+·ULFAR ERLINGSSON
+Reykjav·ık University and Microsoft Research
+and
+JAY LIGATTI
+University of South Florida
+
+Current software attacks often build on exploits that subvert machine-code execution. The enforce-
+ment of a basic safety property, control-ﬂow integrity (CFI), can prevent such attacks from arbitrar-
+ily controlling program behavior. CFI enforcement is simple and its guarantees can be established
+formally, even with respect to powerful adversaries. Moreover, CFI enforcement is practical: It is
+compatible with existing software and can be done efﬁciently using software rewriting in commod-
+ity systems. Finally, CFI provides a useful foundation for enforcing further security policies, as we
+demonstrate with efﬁcient software implementations of a protected shadow call stack and of access
+control for memory regions.
+
+Categories and Subject Descriptors: D.4.6 [Operating Systems]: Security and Protection; D.3.4
+[Programming Languages]: Processors; D.2.4 [Software Engineering]: Software/Program Ver-
+iﬁcation
+
+General Terms: Security, Languages, Veriﬁcation
+
+Additional Key Words and Phrases: Binary rewriting, control-ﬂow graph, inlined reference moni-
+tors, vulnerabilities
+
+Parts of this work were presented, in preliminary form, at the 12th ACM Conference on Computer
+and Communications Security [Abadi et al. 2005] and at the 7th International Conference on Formal
+Engineering Methods [Abadi et al. 2005].
+M. Abadi and J. Ligatti participated in this work while at Microsoft Research, Silicon Valley.
+Authors’ addresses: M. Abadi, Computer Science Department, University of California, 1156 High
+Street, Santa Cruz, CA 95064, and Microsoft Corporation, 1065 La Avenida, Mountain View, CA
+94043; email: abadi@cs.ucsc.edu; M. Budiu and ´U. Erlingsson, Microsoft Corporation, 1065 La
+Avenida, Mountain View, CA 94043; email: {mbudiu,ulfar}@microsoft.com; J. Ligatti, Department
+of Computer Science and Engineering, University of South Florida, 4202 E Fowler Ave., ENB 118,
+Tampa, FL 33620; email: ligatti@cse.usf.edu.
+Permission to make digital or hard copies of part or all of this work for personal or classroom use
+is granted without fee provided that copies are not made or distributed for proﬁt or commercial
+advantage and that copies show this notice on the ﬁrst page or initial screen of a display along
+with the full citation. Copyrights for components of this work owned by others than ACM must be
+honored. Abstracting with credit is permitted. To copy otherwise, to republish, to post on servers,
+to redistribute to lists, or to use any component of this work in other works requires prior speciﬁc
+permission and/or a fee. Permissions may be requested from Publications Dept., ACM, Inc., 2 Penn
+Plaza, Suite 701, New York, NY 10121-0701 USA, fax +1 (212) 869-0481, or permissions@acm.org.
+C(cid:2) 2009 ACM 1094-9224/2009/10-ART4 $10.00
+DOI 10.1145/1609956.1609960 http://doi.acm.org/10.1145/1609956.1609960
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Publication date: October 2009.
+
+4:2
+
+•
+
+M. Abadi et al.
+
+ACM Reference Format:
+Abadi, M., Budiu, M., Erlingsson, ´U., Ligatti, J. 2009. Control-ﬂow integrity principles, implemen-
+tations, and applications. ACM Trans. Info. Syst. Sec. 13, 1, Article 4 (October 2009), 40 pages.
+DOI = 10.1145/1609956.1609960 http://doi.acm.org/10.1145/1609956.1609960
+
+1. INTRODUCTION
+
+Computers are often subject to external attacks that aim to control software
+behavior. Typically, such attacks arrive as data over a regular communication
+channel and, once resident in program memory, trigger pre-existing software
+ﬂaws. By exploiting such ﬂaws, the attacks can subvert execution and gain
+control over software behavior. For instance, a buffer overﬂow in an application
+may result in a call to a sensitive system function, possibly a function that the
+application was never intended to use. The combined effects of these attacks
+make them one of the most pressing challenges in computer security.
+
+In recent years, many ingenious vulnerability mitigations have been pro-
+posed for defending against these attacks; these include stack canaries [Cowan
+et al. 1998], runtime elimination of buffer overﬂows [Ruwase and Lam 2004],
+randomization and artiﬁcial heterogeneity [PaX Project 2004; Xu et al. 2003],
+and tainting of suspect data [Suh et al. 2004]. Some of these mitigations are
+widely used, while others may be impractical, for example, because they rely on
+hardware modiﬁcations or impose a high performance penalty. In any case, their
+security beneﬁts are open to debate: Mitigations are usually of limited scope,
+and attackers have found ways to circumvent each deployed mitigation mech-
+anism [Pincus and Baker 2004; Shacham et al. 2004; Wilander and Kamkar
+2003].
+
+The limitations of these mechanisms stem, in part, from the lack of a realistic
+attack model and the reliance on informal reasoning and hidden assumptions.
+In order to be trustworthy, mitigation techniques should—given the ingenuity
+of would-be attackers and the wealth of current and undiscovered software
+vulnerabilities—be simple to comprehend and to enforce, yet provide strong
+guarantees against powerful adversaries. On the other hand, in order to be
+deployable in practice, mitigation techniques should be applicable to existing
+code (preferably even to legacy binaries) and incur low overhead.
+
+This article describes and studies one mitigation technique, the enforcement
+of Control-Flow Integrity (CFI), that aims to meet these standards for trust-
+worthiness and deployability. The article introduces CFI enforcement, presents
+a formal analysis and an implementation for Windows on the x86 architecture,
+gives results from experiments, and suggests applications.
+
+The CFI security policy dictates that software execution must follow a path
+of a Control-Flow Graph (CFG) determined ahead of time. The CFG in question
+can be deﬁned by analysis—source-code analysis, binary analysis, or execution
+proﬁling. For our experiments, we focus on CFGs derived by a static binary
+analysis. CFGs can also be deﬁned by explicit security policies, for example,
+written as security automata [Schneider 2000].
+
+A security policy is of limited value without an attack model. In our design,
+CFI enforcement provides protection even against powerful adversaries that
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:3
+
+have full control over the entire data memory of the executing program. This
+model of adversaries may seem rather pessimistic. On the other hand, it has
+a number of virtues. First, it is clear and amenable to formal deﬁnition and
+analysis. It also allows for the real possibility that buffer overﬂows or other
+vulnerabilities (e.g., Govindavajhala and Appel [2003]) would lead to arbitrary
+changes in data memory, even before control ﬂow is subverted. Finally, it applies
+even when an attacker is in active control of a module or thread within the same
+address space as the program being protected.
+
+Whereas CFI enforcement can potentially be done in several ways, we rely
+on a combination of lightweight static veriﬁcation and machine-code rewriting
+that instruments software with runtime checks. The runtime checks dynami-
+cally ensure that control ﬂow remains within a given CFG. Previous work has
+relied on similar instrumentation for other security policies (e.g., Erlingsson
+and Schneider [1999], Evans and Twyman [1999], and Bauer et al. [2005]).
+As we demonstrate, machine-code rewriting results in a practical implemen-
+tation of CFI enforcement. This implementation applies to existing user-level
+programs on commodity systems, and yields efﬁcient code even on irregular ar-
+chitectures with variable-length instruction encodings. Furthermore, although
+machine-code rewriting can be rather elaborate, it is simple to verify the proper
+use of instrumentation in order to ensure inlined CFI enforcement.
+
+CFI enforcement is effective against a wide range of common attacks, since
+abnormal control-ﬂow modiﬁcation is an essential step in many exploits—
+independently of whether buffer overﬂows and other vulnerabilities are being
+exploited [Pincus and Baker 2004; Wilander and Kamkar 2003]. We have ex-
+amined many concrete attacks and found that CFI enforcement prevents most
+of them. These include both classic, stack-based buffer-overﬂow attacks and
+newer, heap-based “jump-to-libc” attacks. They also include recently described
+“pointer subterfuge” attacks, which foil many previous mitigation techniques.
+Of course, CFI enforcement is not a panacea: exploits within the bounds of the
+allowed CFG (e.g., Chen et al. [2005]) are not prevented. These include, for ex-
+ample, certain exploits that rely on incorrect argument-string parsing to cause
+the improper launch of a dangerous executable.

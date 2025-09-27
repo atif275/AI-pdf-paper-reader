@@ -1,0 +1,46 @@
+1, Article 4, Publication date: October 2009. 4:2
+
+•
+
+M. Abadi et al. ACM Reference Format:
+Abadi, M., Budiu, M., Erlingsson, ´U., Ligatti, J. 2009. Control-ﬂow integrity principles, implemen-
+tations, and applications. ACM Trans. Info. Syst. Sec. 13, 1, Article 4 (October 2009), 40 pages. DOI = 10.1145/1609956.1609960 http://doi.acm.org/10.1145/1609956.1609960
+
+1. INTRODUCTION
+
+Computers are often subject to external attacks that aim to control software
+behavior. Typically, such attacks arrive as data over a regular communication
+channel and, once resident in program memory, trigger pre-existing software
+ﬂaws. By exploiting such ﬂaws, the attacks can subvert execution and gain
+control over software behavior. For instance, a buffer overﬂow in an application
+may result in a call to a sensitive system function, possibly a function that the
+application was never intended to use. The combined effects of these attacks
+make them one of the most pressing challenges in computer security. In recent years, many ingenious vulnerability mitigations have been pro-
+posed for defending against these attacks; these include stack canaries [Cowan
+et al. 1998], runtime elimination of buffer overﬂows [Ruwase and Lam 2004],
+randomization and artiﬁcial heterogeneity [PaX Project 2004; Xu et al. 2003],
+and tainting of suspect data [Suh et al. 2004]. Some of these mitigations are
+widely used, while others may be impractical, for example, because they rely on
+hardware modiﬁcations or impose a high performance penalty. In any case, their
+security beneﬁts are open to debate: Mitigations are usually of limited scope,
+and attackers have found ways to circumvent each deployed mitigation mech-
+anism [Pincus and Baker 2004; Shacham et al. 2004; Wilander and Kamkar
+2003]. The limitations of these mechanisms stem, in part, from the lack of a realistic
+attack model and the reliance on informal reasoning and hidden assumptions. In order to be trustworthy, mitigation techniques should—given the ingenuity
+of would-be attackers and the wealth of current and undiscovered software
+vulnerabilities—be simple to comprehend and to enforce, yet provide strong
+guarantees against powerful adversaries. On the other hand, in order to be
+deployable in practice, mitigation techniques should be applicable to existing
+code (preferably even to legacy binaries) and incur low overhead. This article describes and studies one mitigation technique, the enforcement
+of Control-Flow Integrity (CFI), that aims to meet these standards for trust-
+worthiness and deployability. The article introduces CFI enforcement, presents
+a formal analysis and an implementation for Windows on the x86 architecture,
+gives results from experiments, and suggests applications. The CFI security policy dictates that software execution must follow a path
+of a Control-Flow Graph (CFG) determined ahead of time. The CFG in question
+can be deﬁned by analysis—source-code analysis, binary analysis, or execution
+proﬁling. For our experiments, we focus on CFGs derived by a static binary
+analysis. CFGs can also be deﬁned by explicit security policies, for example,
+written as security automata [Schneider 2000]. A security policy is of limited value without an attack model. In our design,
+CFI enforcement provides protection even against powerful adversaries that
+
+ACM Transactions on Information and System Security, Vol. 13, No.

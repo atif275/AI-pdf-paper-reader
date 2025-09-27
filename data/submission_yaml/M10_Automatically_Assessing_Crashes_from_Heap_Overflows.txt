@@ -1,0 +1,117 @@
+00_ttl_: Automatically Assessing Crashes from Heap Overflows
+03_ttl_: M10_Automatically_Assessing_Crashes_from_Heap_Overflows.txt
+05_ath_: He, Liang and Cai, Yan and Hu, Hong and Su, Purui and Liang, 
+  Zhenkai and Yang, Yi and Huang, Huafeng and Yan, Jia and Jia, 
+  Xiangkun and Feng, Dengguo
+1:
+  10_Q___: What problem is the paper focused on?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The paper addresses the challenge of assessing the exploitability of crashes
+    caused by heap overflows, which are common and severe security vulnerabilities
+    in software. It aims to determine whether a crash due to a heap overflow can be
+    turned into an exploit, helping prioritize resources for fixing severe vulnerabilities.
+  70_Aref: The paper addresses the challenge of evaluating the exploitability of heap
+    overflow-induced crashes. It introduces a novel method and metrics to determine
+    if such crashes can be exploited, aiding in prioritizing fixes for critical vulnerabilities.
+  80_expl: The excerpts clearly indicate that the paper focuses on the problem of
+    assessing the exploitability of crashes caused by heap overflows. It discusses
+    the importance of determining whether such crashes can be turned into exploits
+    and proposes a method (HCSIFTER) and metrics for this assessment. This supports
+    the answer provided, as it aligns with the paper's aim to prioritize fixing severe
+    vulnerabilities by assessing their exploitability.
+  90_excr:
+  - Heap overflow is one of the most widely exploited vulnerabilities, with a large
+    number of heap overflow instances reported every year. It is important to decide
+    whether a crash caused by heap overflow can be turned into an exploit.
+  - Efficient and effective assessment of exploitability of crashes facilitates to
+    identify severe vulnerabilities and thus prioritize resources.
+  - In this paper, we propose the first metrics to assess heap overflow crashes based
+    on both the attack aspect and the feasibility aspect.
+  - We further present HCSIFTER, a novel solution to automatically assess the exploitability
+    of heap overflow instances under our metrics.
+2:
+  10_Q___: What solutions/techniques are proposed?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The paper introduces a set of metrics to assess the exploitability of heap
+    overflow crashes and presents a novel framework called HCSIFTER. HCSIFTER uses
+    dynamic program analysis to detect heap overflows, recover corrupted data to continue
+    program execution, and assess exploitability based on identified exploit points
+    and feasibility metrics.
+  70_Aref: The paper introduces metrics for assessing the exploitability of heap overflow
+    crashes and presents HCSIFTER, a framework that utilizes dynamic program analysis
+    to detect heap overflows, recover corrupted data, and evaluate exploitability
+    using these metrics.
+  80_expl: The excerpts from the paper clearly support the answer provided. They outline
+    the introduction of metrics to assess heap overflow crashes and detail the functionality
+    of HCSIFTER, which aligns with the answer's description of the framework's capabilities
+    in dynamic program analysis, data recovery, and exploitability assessment based
+    on specific metrics.
+  90_excr:
+  - In this paper, we propose the first metrics to assess heap overflow crashes based
+    on both the attack aspect and the feasibility aspect.
+  - We further present HCSIFTER, a novel solution to automatically assess the exploitability
+    of heap overflow instances under our metrics.
+  - Given a heap-based crash, HCSIFTER accurately detects heap overflows through dynamic
+    execution without any source code or debugging information.
+  - Then it uses several novel methods to extract program execution information needed
+    to quantify the severity of the heap overflow using our metrics.
+3:
+  10_Q___: How did they evaluate their work?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The authors evaluated HCSIFTER by applying it to nine real-world programs
+    with known heap overflow vulnerabilities. They compared its performance and effectiveness
+    in exploitability assessment against the !exploitable tool, demonstrating that
+    HCSIFTER can accurately identify heap overflow points and assess exploitability
+    efficiently.
+  70_Aref: The authors evaluated HCSIFTER by applying it to nine real-world programs
+    with known heap overflow vulnerabilities, assessing its performance and effectiveness.
+    The evaluation demonstrated HCSIFTER's capability to accurately identify and assess
+    heap overflow exploitability, comparing favorably against the !exploitable tool.
+  80_expl: The provided answer is supportable based on the excerpt from the paper.
+    The excerpt explicitly mentions the application of HCSIFTER to nine real-world
+    programs with known heap overflow vulnerabilities, aligning with the answer's
+    claim. It also confirms the comparison of exploitability assessment, demonstrating
+    HCSIFTER's ability to identify and assess heap overflow points efficiently and
+    effectively.
+  90_excr:
+  - We have implemented a prototype HCSIFTER and applied it to assess nine programs
+    with heap overflow vulnerabilities. HCSIFTER successfully reports that five heap
+    overflow vulnerabilities are highly exploitable and two overflow vulnerabilities
+    are unlikely exploitable. It also gave quantitatively assessments for other two
+    programs. On average, it only takes about two minutes to assess one heap overflow
+    crash. The evaluation result demonstrates both effectiveness and efficiency of
+    HCSIFTER.
+4:
+  10_Q___: What future research opportunities can you think of?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: Future research could explore improving the accuracy and efficiency of
+    exploitability assessments for heap overflows in more complex application scenarios.
+    Additionally, extending the framework to cover other types of vulnerabilities
+    and integrating it with automated patching tools to provide end-to-end vulnerability
+    management could be valuable.
+  70_Aref: Future research should focus on refining exploitability assessment methods
+    for heap overflows, as demonstrated by the development of HCSIFTER, which uses
+    novel metrics for more accurate and efficient evaluations. Expanding these frameworks
+    to include other vulnerability types and integrating with automated systems for
+    comprehensive vulnerability management would also be beneficial.
+  80_expl: The excerpts from the paper support the answer by detailing the development
+    of a novel solution, HCSIFTER, which enhances the assessment of exploitability
+    for heap overflows. The paper discusses the creation of specific metrics for evaluating
+    heap overflow crashes, which aligns with the idea of improving accuracy and efficiency
+    in exploitability assessments. Additionally, the mention of extracting program
+    execution information for severity quantification suggests potential integration
+    with other systems like automated patching tools, supporting the second part of
+    the answer.
+  90_excr:
+  - In this paper, we propose the first metrics to assess heap overflow crashes based
+    on both the attack aspect and the feasibility aspect.
+  - We further present HCSIFTER, a novel solution to automatically assess the exploitability
+    of heap overflow instances under our metrics.
+  - Given a heap-based crash, HCSIFTER accurately detects heap overflows through dynamic
+    execution without any source code or debugging information.
+  - Then it uses several novel methods to extract program execution information needed
+    to quantify the severity of the heap overflow using our metrics.

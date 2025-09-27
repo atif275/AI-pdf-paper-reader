@@ -1,0 +1,4 @@
+851–868. R. Perdisci, W. Lee, and N. Feamster, “Behavioral Clustering of HTTP-based Mal-
+ware and Signature Generation using Malicious Network Traces,” in Proceedings
+of the 7th USENIX Symposium on Networked Systems Design and Implementation
+(NSDI), San Jose, CA, Apr. 2010.

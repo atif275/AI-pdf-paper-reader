@@ -1,0 +1,4 @@
+BRUMLEY et al.. Practical Realisation and Elimination
+In CT-RSA (2012),
+
+of an ECC-Related Software Bug Attack. pp.

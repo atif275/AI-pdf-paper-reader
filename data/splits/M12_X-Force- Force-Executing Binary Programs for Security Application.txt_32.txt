@@ -1,0 +1,4 @@
+Stavrou. Forced-path execution
+for android applications on x86 platforms. Tech-
+nical report, Technical Report, Computer Science
+Department, George Mason University, 2013.

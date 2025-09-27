@@ -1,0 +1,2 @@
+Vigna. Triggerscope: Towards
+detecting logic bombs in android applications. In Proc.

@@ -1,0 +1,217 @@
+Driller: Augmenting
+Fuzzing Through Selective Symbolic Execution
+
+Nick Stephens, John Grosen, Christopher Salls, Audrey Dutcher, Ruoyu Wang,
+Jacopo Corbetta, Yan Shoshitaishvili, Christopher Kruegel, Giovanni Vigna
+UC Santa Barbara
+{stephens,jmg,salls,dutcher,ﬁsh,jacopo,yans,chris,vigna}@cs.ucsb.edu
+
+Abstract—Memory corruption vulnerabilities are an ever-
+present risk in software, which attackers can exploit to obtain
+information. As products
+unauthorized access to conﬁdential
+with access to sensitive data are becoming more prevalent, the
+number of potentially exploitable systems is also increasing,
+resulting in a greater need for automated software vetting tools.
+DARPA recently funded a competition, with millions of dollars
+to further research focusing on automated
+in prize money,
+vulnerability ﬁnding and patching, showing the importance of
+research in this area. Current techniques for ﬁnding potential
+bugs include static, dynamic, and concolic analysis systems,
+which each having their own advantages and disadvantages. A
+common limitation of systems designed to create inputs which
+trigger vulnerabilities is that they only ﬁnd shallow bugs and
+struggle to exercise deeper paths in executables.
+
+We present Driller, a hybrid vulnerability excavation tool
+which leverages fuzzing and selective concolic execution in
+a complementary manner,
+to ﬁnd deeper bugs. Inexpensive
+fuzzing is used to exercise compartments of an application, while
+concolic execution is used to generate inputs which satisfy the
+complex checks separating the compartments. By combining the
+strengths of the two techniques, we mitigate their weaknesses,
+avoiding the path explosion inherent in concolic analysis and the
+incompleteness of fuzzing. Driller uses selective concolic execution
+to explore only the paths deemed interesting by the fuzzer and to
+generate inputs for conditions that the fuzzer cannot satisfy. We
+evaluate Driller on 126 applications released in the qualifying
+event of the DARPA Cyber Grand Challenge and show its
+efﬁcacy by identifying the same number of vulnerabilities, in
+the same time, as the top-scoring team of the qualifying event.
+
+I.
+
+INTRODUCTION
+
+Despite efforts to increase the resilience of software
+against security ﬂaws, vulnerabilities in software are still
+the occurrence of
+commonplace. In fact,
+security vulnerabilities has increased to an all-time high [28].
+Furthermore, despite the introduction of memory corruption
+and execution redirection mitigation techniques, such software
+ﬂaws account for over a third of all vulnerabilities discovered
+in the last year [14].
+
+in recent years,
+
+Permission to freely reproduce all or part of this paper for noncommercial
+purposes is granted provided that copies bear this notice and the full citation
+on the ﬁrst page. Reproduction for commercial purposes is strictly prohibited
+without the prior written consent of the Internet Society, the ﬁrst-named
+author (for reproduction of an entire paper only), and the author’s employer
+if the paper was prepared within the scope of employment.
+NDSS ’16, 21-24 February 2016, San Diego, CA, USA
+Copyright 2016 Internet Society, ISBN 1-891562-41-X
+http://dx.doi.org/10.14722/ndss.2016.23368
+
+Whereas such vulnerabilities used to be exploited by
+independent hackers who wanted to push the limits of
+security and expose ineffective protections, the modern world
+has moved to nation states and cybercriminals using such
+vulnerabilities for strategic advantage or proﬁt. Furthermore,
+with the rise of the Internet of Things, the number of devices
+run potentially vulnerable software has skyrocketed,
+that
+and vulnerabilities are increasingly being discovered in the
+software running these devices [29].
+
+While many vulnerabilities are discovered by hand,
+manual analysis is not a scalable method for vulnerability
+assessment. To keep up with the amount of software that
+must be vetted for vulnerabilities, an automated approach
+is required. In fact, DARPA has recently lent
+its support
+to this goal by sponsoring two efforts: VET, a program on
+developing techniques for the analysis of binary ﬁrmware,
+and the Cyber Grand Challenge (CGC), in which participants
+design and deploy automated vulnerability scanning engines
+that will compete against each other by exploiting binary
+software. DARPA has funded both VET and the Cyber Grand
+Challenge with millions of dollars in research funding and
+prize money, demonstrating the strong interest in developing
+a viable approach to automated binary analysis.
+
+Naturally, security researchers have been actively designing
+automated vulnerability analysis systems. Many approaches
+exist, falling into three main categories: static, dynamic, and
+concolic analysis systems. These approaches have different
+advantages and disadvantages. Static analysis systems can
+provide provable guarantees – that is, a static analysis system
+can show, with certainty, that a given piece of binary code
+is secure. However, such systems have two fundamental
+drawbacks: they are imprecise, resulting in a large amount
+of false positives, and they cannot provide “actionable input”
+(i.e., an example of a speciﬁc input that can trigger a detected
+vulnerability). Dynamic analysis systems, such as “fuzzers”,
+monitor the native execution of an application to identify ﬂaws.
+When ﬂaws are detected, these systems can provide actionable
+inputs to trigger them. However, these systems suffer from
+the need for “input test cases” to drive execution. Without
+an exhaustive set of test cases, which requires considerable
+manual effort to generate, the usability of such systems is
+limited. Finally, concolic execution engines utilize program
+interpretation and constraint solving techniques to generate
+inputs to explore the state space of the binary, in an attempt
+to reach and trigger vulnerabilities. However, because such
+systems are able to trigger a large number of paths in the binary
+(i.e., for a conditional branch, they often create an input that
+
+causes the branch to be taken and another that does not), they
+succumb to “path explosion”, greatly limiting their scalability.
+
+Because of these drawbacks, most bug-triggering input
+produced by modern automated analysis systems represents
+“shallow” bugs in the software. In the case of fuzzers, this
+is because fuzzers randomly generate new inputs to an
+application and they likely fail to successfully pass through
+input-processing code. Concolic execution engines, on the
+other hand, are often able to recreate properly formatted input
+to pass through input processing code, but tend to succumb to
+path explosion, limiting the “depth” of code that they can an-
+alyze. Thus, ﬂaws that lie in the deeper logic of an application
+tend to be missed by these tools, and are usually discovered
+through manual analysis by human experts [3], [9], [13].
+
+The difference between the types of bugs that can be
+found by fuzzing and concolic execution can also be viewed
+in terms of the way in which an application processes user
+input. We propose two different categories of user input:
+general input, which has a wide range of valid values (e.g.,
+the name of a user) and speciﬁc input, which has a limited set
+of valid values (e.g., the hash of the aforementioned name).
+An application’s checks for particular values of speciﬁc input
+effectively split an application into compartments, separated
+by such checks. Fuzzing is proﬁcient at exploring possible
+values of general input, within a compartment, but struggles
+to identify the precise values needed to satisfy checks on
+speciﬁc input and drive execution ﬂow between compartments.
+On the other hand, selective concolic execution is proﬁcient
+at determining the values that such speciﬁc checks require
+and, if the path explosion problem were solved, can push
+execution between compartments.
+
+For example, consider an application that processes
+commands from the user: the application reads a command
+name from the user, compares it against a list of commands,
+and passes user-supplied parameters to the appropriate com-
+mand handler. In this case, the complex check would be the
+comparison of the command name: a fuzzer randomly mutating
+input would have a very small chance of sending the correct
+input. On the other hand, a concolic execution engine would
+be well-suited for recovering the correct command name, but
+might suffer a path explosion in the parameter-processing
+code. Once the correct command name is determined, a fuzzer
+is better-suited for exploring the different command parameters
+that could be sent, without encountering a path explosion.
+
+We realized that this observation can be used to combine
+multiple analysis techniques, leveraging their strengths while
+mitigating their weaknesses. For example, a fuzzer can be
+used to explore the initial compartment of an application
+and, when it is unable to go further, a concolic execution
+engine can be leveraged to guide it to the next compartment.
+Once there, the fuzzer can take over again, exploring the
+possible inputs that can be provided to the new compartment.
+When the fuzzer stops making progress again, the concolic
+execution engine can resume and direct the analysis to the
+next compartment, and so on. By doing this repeatedly,
+execution is driven deeper and deeper into the program,
+limiting the path explosion inherent to concolic execution and
+ameliorating the incompleteness of dynamic analysis.
+
+Guided by this intuition, we created a system, called
+
+that
+
+Driller,
+is a novel vulnerability excavation system
+combining a genetic input-mutating fuzzer with a selective
+concolic execution engine to identify deep bugs in binaries.
+Combining these two techniques allows Driller to function in
+a scalable way and bypass the requirement of input test cases.
+In this paper, we will describe the design and implementation
+of Driller and evaluate its performance on 126 applications
+released as part of the qualifying event of the DARPA Cyber
+Grand Challenge.
+
+Driller is not the ﬁrst work to combine different types
+of analyses. However, existing techniques either support very
+speciﬁc types of vulnerabilities (while Driller currently detects
+any vulnerability that can lead to a program crash) [21],
+[25], do not take full advantage of the capabilities offered
+by dynamic analysis (and, speciﬁcally, fuzzing) [19], or are
+affected by the path explosion problem [4], [8], [10], [20].
+We show that Driller identiﬁes more vulnerabilities in these
+binaries than can be recovered separately by either fuzzing
+or concolic execution, and demonstrate the efﬁcacy of our
+approach by discovering the same number of vulnerabilities,
+within the same amount of time, on the same dataset, as the
+winning team of the Cyber Grand Challenge qualifying event.
+Furthermore, we perform additional evaluations to show that
+this would not be possible without Driller’s contribution (i.e.,
+using traditional fuzzing or symbolic execution approaches).
+
+In summary, this paper makes the following contributions:

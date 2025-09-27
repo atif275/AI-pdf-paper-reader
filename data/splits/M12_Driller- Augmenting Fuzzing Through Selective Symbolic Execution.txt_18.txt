@@ -1,0 +1,13 @@
+Brumley. Unleashing
+Mayhem on binary code. In Proceedings of the IEEE Symposium on
+Security and Privacy, 2012. [9] Y. Chen, A. Groce, C. Zhang, W.-K. Wong, X. Fern, E. Eide,
+the
+and J. Regehr. Taming compiler fuzzers. ACM SIGPLAN Conference on Programming Language Design and
+Implementation (PLDI), volume 48. ACM, 2013. In Proceedings of
+
+[10] V. Chipounov, V. Kuznetsov, and G. Candea. S2E: A platform for
+In Proceedings of
+in-vivo multi-path analysis of software systems. the Sixteenth International Conference on Architectural Support for
+Programming Languages and Operating Systems, ASPLOS XVI, pages
+265–278. ACM, 2011. [11] DARPA. Cyber Grand Challenge. http://cybergrandchallenge.com. [12] DARPA. Cyber Grand Challenge Challenge Repository. https://github
+.com/CyberGrandChallenge/samples/tree/master/cqe-challenges. J.

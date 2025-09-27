@@ -1,0 +1,3 @@
+Payer, A. Barresi, and T. R. Gross, “Fine-grained control-ﬂow
+integrity through binary hardening,” in Detection of Intrusions and
+Malware, and Vulnerability Assessment. Springer, 2015, pp.

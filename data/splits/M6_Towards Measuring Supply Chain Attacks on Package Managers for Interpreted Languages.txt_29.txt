@@ -1,0 +1,6 @@
+2019. [Online]. Available: https:
+//airflow.apache.org/. [56] CeleryProject, Celery: Distributed Task Queue, 2019. [Online]. Avail-
+
+[57]
+
+able: http://www.celeryproject.org. Z. Buhman, Ptpb.pw permanent shutdown, Mar. 2019.

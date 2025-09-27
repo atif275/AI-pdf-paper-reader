@@ -1,0 +1,35 @@
+They are not suit-
+able for triaging crashes in a large-scale crash reporting service. 7.3 Failure Reproduction
+
+Reproducing failures is important for software debugging. Ex-
+isting failure reproduction techniques [20, 50, 34, 7, 10] cannot be
+directly used for failure classiﬁcation on practical services because
+of path explosion and their overhead on normal execution. Zamﬁr et al. [51] proposed reverse execution synthesis to ad-
+dress the limitation of path explosion faced by execution synthe-
+sis [50]. Instead of ﬁnding an input, reverse execution synthesis
+aims at constructing intermediate memory state near the failure site
+that can lead to the failure. It does not do instruction-level reverse
+execution as RETracer. Instead, it analyzes basic blocks backwards
+and uses forward symbolic execution to analyze each basic block. Evaluations of reverse execution synthesis on three small synthetic
+concurrency bugs are reported in [49]. It is not clear if it can scale
+to large programs for crash analysis and triaging. 8. CONCLUSION
+
+We have presented RETracer, the ﬁrst system that triages crashes
+based on program semantics extracted from a memory dump. With-
+out requiring an execution trace, RETracer performs backward taint
+analysis to ﬁnd out how a bad value such as a corrupted pointer
+was derived and use it to identify a blamed function for triaging. It combines concrete reverse execution with static forward analysis
+to track concrete values of registers and memory locations for taint
+propagation. We have implemented RETracer and deployed it on
+Windows Error Reporting. Our experiments show that RETracer
+reduces triage errors by two thirds and triages crashes in just six
+seconds on average. 9. ACKNOWLEDGMENTS
+
+We thank the anonymous reviewers for their helpful feedback. We are grateful to Graham McIntyre for his tremendous help and
+support in implementing and evaluating RETracer and deploying
+it into production. We thank Galen Hunt for introducing us to the
+triaging problem and giving us selﬂess help throughout the project. We thank Gloria Mainar-Ruiz for helping us collect bug informa-
+tion. We thank Reuben Olinsky for answering numerous ques-
+tions we had during development. We thank Andrew Baumann and
+Barry Bond for their help with the case studies. We thank the !ana-
+lyze team for helping us with the integration and deployment. 10.

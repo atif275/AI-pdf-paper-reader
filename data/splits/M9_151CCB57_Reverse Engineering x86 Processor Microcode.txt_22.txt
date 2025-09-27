@@ -1,0 +1,11 @@
+REIS et al.. Conﬁgurable Transient Fault Detection via
+Dynamic Binary Translation. In Workshop on Architectural Relia-
+bility (2006). [27] HABIB, S. Microprogrammed Enhancements to Higher Level
+Languages - an Overview. In Workshop on Microprogramming
+(1974), pp. 80–84. [30] INTEL CORPORATION. Pentium® Pro Processor Speciﬁcation
+
+Update, 2016. [31] JACOB, B., NG, S., AND WANG, D. Memory Systems: Cache,
+
+DRAM, Disk. Morgan Kaufmann Publishers Inc., 2007. [32] JONES, L. H. A Survey of Current Work in Microprogramming. Computer 8, 8 (Aug. 1975), 33–38. [33] K. SHIRRIFF. Reverse engineering the ARM1 processor’s mi-
+croinstructions . [Online]. Available: http://www.righto.com/
+2016/02/reverse-engineering-arm1-processors.html. [34] KOCHER, P.

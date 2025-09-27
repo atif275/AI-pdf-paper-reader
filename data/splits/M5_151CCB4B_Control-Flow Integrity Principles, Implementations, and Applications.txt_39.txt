@@ -1,0 +1,82 @@
+15. Normal steps (assuming less memory protection). 6.3 The CFG
+
+Our instrumentation of a program relies on a CFG for the program, as speciﬁ-
+cation of a CFI policy. Next, we discuss this CFG. The nodes of the CFG are words that represent program addresses. Given
+a graph G for Mc and w ∈ dom(Mc), we let succ(w) be the set of words w(cid:3) ∈
+dom(Mc), such that G has an edge from w to w(cid:3). We say that w(cid:3) is a destination
+if there exists w, such that Dc (Mc(w)) is a computed jump instruction (jmp rs)
+and w(cid:3) ∈ succ(w). We need not constrain how the CFG is obtained or how it matches the exe-
+
+cutions of the program before instrumentation. We do require:
+
+(1) if Dc (Mc(w0)) = label w, or add rd , rs, rt, or addi rd , rs, w, or movi rd , w, or
+
+ld rd , rs(w), or st rd (w), rs, then succ(w0) = {w0 + 1} ∩ dom(Mc);
+(2) if Dc (Mc(w0)) = bgt rs, rt, w, then succ(w0) = {w0 + 1, w} ∩ dom(Mc);
+(3) if Dc (Mc(w0)) = jd w, then succ(w0) = {w} ∩ dom(Mc);
+(4) if Dc (Mc(w0)) = jmp rs, then succ(w0) (cid:8)= ∅;
+(5) Dc (Mc(w0)) = illegal, then succ(w0) = ∅;
+(6) if w0, w1 ∈ dom(Mc), then succ(w0) ∩ succ(w1) = ∅ or succ(w0) = succ(w1). When these properties hold, we say that the graph in question is a CFG for Mc. These properties hold by deﬁnition for many graphs that arise from code analy-
+sis. Only the last one (6) is nontrivial; its signiﬁcance is discussed in Section 3.4. Because of Property 6, we can put destinations into equivalence classes. We
+give each equivalence class an identiﬁer, called an ID. We represent these IDs
+by words. For a jmp instruction at address w in Mc, we let dst(w) be the ID of
+all successors of w. Thus, dst(w) is the ID of any element of succ(w). We write succ(Mc, G, w) and dst(Mc, G, w), instead of succ(w) and dst(w),
+
+respectively, when we wish to be explicit on Mc and G. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:33
+
+6.4 CFI Enforcement (without SMAC)
+
+In this section, we present and analyze a basic technique for CFI enforcement
+(without SMAC), using the semantics of Section 6.2.3. 6.4.1 CFI Enforcement by Instrumentation. For the sake of trustworthi-
+ness, as suggested in Section 3.5, CFI enforcement should preferably depend
+only on simple, ﬁnal, static veriﬁcation steps that check that instrumenta-
+tion has produced an acceptable result. These steps, but not the machine-code
+rewriting, will be part of the “trusted computing base.”
+
+For the present purposes, the veriﬁcation steps consist in ensuring that a
+
+code memory Mc and a CFG G for Mc satisfy the following conditions. (1) If n is the length of dom(Mc), then the instruction at n − 1 is illegal. (In
+
+other words, the ﬁnal instruction is illegal.)
+
+(2) If w0 ∈ dom(Mc) is a destination, then the instruction at w0 is label w,
+where w is w0’s ID. Conversely, if w0 ∈ dom(Mc) holds a label instruction,
+then w0 is a destination. (In other words, label instructions can be used only
+for inline tagging with IDs. This requirement applies to code memory, but
+not to data memory. In fact, the attacker may, at any time, write label w
+into any location in data memory.)
+
+(3) If w0 ∈ dom(Mc) holds a jmp instruction, then this instruction is jmp r0 and
+
+it is preceded by a speciﬁc sequence of instructions, as follows:
+
+addi r0, rs, 0
+ld r1, r0(0)
+movi r2, IMM
+bgt r1, r2, HALT
+bgt r2, r1, HALT
+jmp r0,
+
+where rs is some register, HALT is the address of the illegal instruction
+speciﬁed in Condition (1), and IMM is the word w, such that Dc (w) =
+label dst(w0). This code compares the dynamic target of a jump, which is
+initially in register rs, to the label instruction that is expected to be the
+target statically. When the comparison succeeds, the jump proceeds. When
+it fails, the program halts. (4) If bgt rs, rt, w or jd w appear anywhere in Mc, then the target address w
+does not hold a jmp instruction or the occurrences of the instructions
+
+ld r1, r0(0)
+movi r2, IMM
+bgt r1, r2, HALT
+bgt r2, r1, HALT,
+
+that precede a jmp instruction according to Condition (3). The target ad-
+dress may hold addi r0, rs, 0. (Note that (2) removes the possibility that a
+jmp instruction can jump to another jmp instruction or to any of the pre-
+ceding instructions considered here.)
+
+ACM Transactions on Information and System Security, Vol. 13, No.

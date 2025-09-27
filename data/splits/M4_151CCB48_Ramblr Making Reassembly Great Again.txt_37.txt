@@ -1,0 +1,4 @@
+Zhang, and D. Xu, “Obfuscation
+Resilient Binary Code Reuse through Trace-oriented Programming,” in
+Proceedings of the 2013 ACM SIGSAC Conference on Computer &
+Communications Security (CCS ’13), 2013, pp. 487–498.

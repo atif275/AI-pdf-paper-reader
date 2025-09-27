@@ -1,0 +1,6 @@
+Kim. CrashLocator:
+
+Locating crashing faults based on crash stacks. In
+Proceedings of the 2014 International Symposium on
+Software Testing and Analysis (ISSTA), 2014. [49] C. Zamﬁr. Execution Synthesis: A Technique for Automating
+the Debugging of Software. PhD thesis, EPFL, 2013.

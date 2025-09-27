@@ -1,0 +1,3 @@
+Payer, and T. Jaeger, “JIGSAW: Protecting
+resource access by inferring programmer expectations,” in 23rd USENIX
+Security Symposium (USENIX Security), 2014, pp. 973–988.

@@ -1,0 +1,15 @@
+Zhang. Auto-
+matic protocol format reverse engineering through
+In Proceed-
+context-aware monitored execution. ings of the 15th Annual Network and Distributed
+System Security Symposium (NDSS), 2008. [29] Z. Lin and X. Zhang. Deriving input syntactic
+In Proceedings of the
+structure from execution. 16th ACM SIGSOFT International Symposium on
+Foundations of Software Engineering (FSE), 2008. [30] Z. Lin, X. Zhang, and D. Xu. Automatic reverse en-
+gineering of data structures from binary execution. In Proceedings of the 17th Annual Network and
+Distributed System Security Symposium (NDSS),
+2010. [31] S. Lu, P. Zhou, W. Liu, Y. Zhou, and J. Torrellas. Pathexpander: Architectural support for increasing
+the path coverage of dynamic bug detection. In Pro-
+ceedings of the 39th Annual IEEE/ACM Interna-
+tional Symposium on Micro-architecture (MICRO),
+2006. [32] J.

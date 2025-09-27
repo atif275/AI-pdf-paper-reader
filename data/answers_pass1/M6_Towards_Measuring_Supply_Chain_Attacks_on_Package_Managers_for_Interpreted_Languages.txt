@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper addresses the issue of package managers for interpreted languages being exploited by attackers to distribute malware through supply chain attacks, posing significant risks to developers and end-users.",
+  "2": "The authors propose a comparative framework to assess the security and functional features of package managers. They also develop a custom pipeline named MALOSS, which uses metadata, static, and dynamic analysis to identify and evaluate malicious packages in registries.",
+  "3": "The evaluation involved applying the MALOSS pipeline to study over one million packages from PyPI, Npm, and RubyGems, identifying 339 new malicious packages. The effectiveness of their approach was confirmed as the package manager maintainers removed 278 of these packages based on their reports.",
+  "4": "Future research could explore the development of more sophisticated detection techniques that can counteract advanced evasion methods used by malware authors. Additionally, studying the impact of integrating real-time monitoring and automated response systems within package managers could be beneficial. Another area could involve enhancing the comparative framework to include more diverse package ecosystems and newer security threats."
+}
+```

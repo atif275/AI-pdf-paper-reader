@@ -1,0 +1,44 @@
+5
+
+for their helpful contributions. This work was supported in 
+part  by  a  National  Science  Foundation  Graduate  Research 
+Fellowship  and  by  the  Department  of  Homeland  Security 
+Scholarship and Fellowship Program; it does not necessarily 
+reflect the views of NSF or DHS. References
+
+  1. arbaugh, W., Farber, d., smith, J. a secure and reliable bootstrap 
+architecture. In Proceedings of the 
+IEEE Symposium on Security and 
+Privacy (May 1997), 65–71. 2. boyen, X. Halting password 
+
+puzzles: Hard-to-break encryption 
+from human-memorable keys. In 
+Proceedings of the 16th USENIX 
+Security Symposium (august 2008). 3. Canetti, r., dodis, y., Halevi, s., 
+
+Kushilevitz, e., sahai, a. exposure-
+resilient functions and all-or-nothing 
+transforms. In EUROCRYPT 2000, 
+volume 1807/2000 (2000), 453–469. 4. Chan, e.M., Carlyle, J.C., david, F.M., 
+
+Farivar, r., Campbell, r.H. bootjacker: 
+Compromising computers using 
+forced restarts. In Proceedings of the 
+15th ACM Conference on Computer 
+and Communications Security 
+(october 2008), 555–564. 5. Chow, J., Pfaff, b., garfinkel, t., 
+rosenblum, M. shredding your 
+garbage: reducing data lifetime 
+through secure deallocation. In 
+Proceedings of the 14th USENIX 
+Security Symposium (august 2005), 
+331–346. 6. dwoskin, J., lee, r.b. Hardware-rooted 
+trust for secure key management and 
+transient trust. In Proceedings of the 
+14th ACM Conference on Computer 
+and Communications Security 
+(october 2007), 389–400. 7. dyer, J.g., lindemann, M., Perez, r., 
+sailer, r., van doorn, l., smith, s.W., 
+Weingart, s. building the IbM 4758 
+secure coprocessor. Computer 34 
+(oct. 2001), 57–66. 8.

@@ -1,0 +1,229 @@
+[7] S. Artzi, S. Kim, and M. D. Ernst. ReCrash: Making
+
+software failures reproducible by preserving object states. In
+Proceedings of the 22nd European Conference on
+Object-Oriented Programming (ECOOP), pages 542–565,
+2008.
+
+[8] S. Bhansali, W.-K. Chen, S. de Jong, A. Edwards, R. Murray,
+
+M. Drinic, D. Mihocka, and J. Chau. Framework for
+instruction-level tracing and analysis of program executions.
+In Proceedings of the Second International Conference on
+Virtual Execution Environments (VEE), pages 154–163,
+2006.
+
+[9] BSDaemon. Dynamic program analysis and software
+exploitation: From the crash to the exploit code.
+http://phrack.org/issues/67/10.html.
+
+[20] W. Jin and A. Orso. BugRedux: Reproducing ﬁeld failures
+for in-house debugging. In Proceedings of the 34th
+International Conference on Software Engineering (ICSE),
+2012.
+
+[21] S. Kim, T. Zimmermann, and N. Nagappan. Crash Graphs:
+An aggreated view of multiple crashes to improve crash
+triage. In Proceedings of the 41st International Conference
+on Dependable Systems and Networks (DSN), 2011.
+
+[22] R. Manevich, M. Sridharan, S. Adams, M. Das, and Z. Yang.
+PSE: Explaining program failures via postmortem static
+analysis. In Proceedings of the 12th ACM SIGSOFT 12th
+International Symposium on Foundations of Software
+Engineering (FSE), pages 63–72, 2004.
+
+[23] Microsoft. The !analyze extension.
+
+https://msdn.microsoft.com/en-us/library/windows/
+hardware/ff562112(v=vs.85).aspx.
+[24] Microsoft. Debugging tools for Windows.
+
+https://msdn.microsoft.com/en-us/library/windows/
+hardware/ff551063(v=vs.85).aspx.
+
+[25] Microsoft. Visual Studio. https://www.visualstudio.com/.
+[26] N. Modani, R. Gupta, G. Lohman, T. Syeda-Mahmood, and
+L. Mignet. Automatically identifying known software
+problems. In Proceedings of the 23rd International
+Conference on Data Engineering (ICDE), pages 433–441,
+2007.
+
+[10] Y. Cao, H. Zhang, and S. Ding. SymCrash: Selective
+
+[27] D. Molnar, X. C. Li, and D. A. Wagner. Dynamic test
+
+recording for reproducing crashes. In Proceedings of the
+29th International Conference on Automated Software
+Engineering (ASE), pages 791–802, 2014.
+
+[11] Y. Chen, A. Groce, C. Zhang, W.-K. Wong, X. Fern, E. Eide,
+
+and J. Regehr. Taming compiler fuzzers. In Proceedings of
+the 34th ACM SIGPLAN Conference on Programming
+Language Design and Implementation (PLDI), pages
+197–208, 2013.
+
+[12] H. Cleve and A. Zeller. Locating causes of program failures.
+In Proceedings of the 27th International Conference on
+Software Engineering (ICSE), pages 342–351, 2005.
+[13] Y. Dang, R. Wu, H. Zhang, D. Zhang, and P. Nobel.
+
+ReBucket: A method for clustering duplicate crash reports
+based on call stack similarity. In Proceedings of the 34th
+International Conference on Software Engineering (ICSE),
+2012.
+
+[14] GDB. Reverse debugging.
+
+http://www.gnu.org/software/gdb/news/reversible.html.
+
+[15] K. Glerum, K. Kinshumann, S. Greenberg, G. Aul,
+
+V. Orgovan, G. Nichols, D. Grant, G. Loihle, and G. Hunt.
+Debugging in the (very) large: ten years of implementation
+and experience. In Proceedings of the ACM SIGOPS 22nd
+Symposium on Operating Systems Principles (SOSP), pages
+103–116, 2009.
+
+[16] Google Inc. Chrome: Send usage statistics and crash reports.
+https://support.google.com/chrome/answer/96817?hl=en.
+
+[17] S. Hangal and M. Lam. Tracking down software bugs using
+automatic anomaly detection. In Proceedings of the 24th
+International Conference on Software Engineering (ICSE),
+pages 291–301, 2002.
+
+[18] Hex-Rays. IDA.
+
+https://www.hex-rays.com/products/ida/index.shtml.
+
+[19] N. Jalbert and W. Weimer. Automated duplicate detection for
+bug tracking systems. In Proceedings of the 38th IEEE
+International Conference on Dependable Systems and
+Networks (DSN), pages 52–61, 2008.
+
+generation to ﬁnd integer bugs in x86 binary linux programs.
+In Proceedings of the 18th USENIX Security Symposium,
+pages 67–82, 2009.
+
+[28] Mozilla. Mozilla crash reporter. https://support.mozilla.org/
+en-US/kb/mozillacrashreporter?redirectlocale=en-US&
+redirectslug=Mozilla+Crash+Reporter.
+
+[29] E. B. Nightingale, J. R. Douceur, and V. Orgovan. Cycles,
+
+cells and platters: An empirical analysis of hardware failures
+on a million consumer PCs. In Proceedings of the Sixth
+European Conference on Computer Systems (EuroSys),
+pages 343–356, 2011.
+
+[30] A. Podgurski, D. Leon, P. Francis, W. Masri, M. Minch,
+J. Sun, and B. Wang. Automated support for classifying
+software failure reports. In Proceedings of the 25th
+International Conference on Software Engineering (ICSE),
+pages 465–475, 2003.
+
+[31] M. Renieres and S. Reiss. Fault localization with nearest
+neighbor queries. In Proceedings of the 18th IEEE
+International Conference on Automated Software
+Engineering (ASE), pages 30–39, 2003.
+
+[32] T. Reps, T. Ball, M. Das, and J. Larus. The use of program
+proﬁling for software maintenance with applications to the
+year 2000 problem. In Proceedings of the 6th European
+Software Engineering Conference, pages 432–449, 1997.
+
+[33] A. Richards. Writing a Debugging Tools for Windows
+
+extension. In MSDN Magazine, March 2011.
+
+[34] J. Robler, A. Zeller, G. Fraser, C. Zamﬁr, and G. Candea.
+
+Reconstructing core dumps. In Proceedings of the Sixth
+IEEE International Conference on Software Testing,
+Veriﬁcation and Validation (ICST), pages 114–123, 2013.
+
+[35] S. K. Sahoo, J. Criswell, C. Geigle, and V. Adve. Using
+
+likely invariants for automated software fault localization. In
+Proceedings of the 18th International Conference on
+Architectural Support for Programming Languages and
+Operating Systems (ASPLOS), pages 139–152, 2013.
+
+830
+
+[36] A. Schroter, N. Bettenburg, and R. Premraj. Do stack trace
+
+[45] Wikipedia. Core dump.
+
+help developer ﬁx bugs? In Proceedings of the Seventh IEEE
+Working Conference on Mining Software Repositories
+(MSR), 2010.
+
+[37] M. Sridharan, S. J. Fink, and R. Bodik. Thin slicing. In
+
+Proceedings of the 28th ACM Conference on Programming
+Language Design and Implementation (PLDI), 2007.
+
+[38] R. E. Strom and S. Yemini. Typestate: A programming
+
+language concept for enhancing software reliability. IEEE
+Transactions on Software Engineering, 12(1):157–171, Jan.
+1986.
+
+[39] J. Tucek, S. Lu, C. Huang, S. Xanthos, and Y. Zhou. Triage:
+Diagnosing production run failures at the user’s site. In
+Proceedings of 21st ACM SIGOPS Symposium on Operating
+Systems Principles (SOSP), pages 131–144, 2007.
+
+[40] Ubuntu. Apport crash duplicates.
+
+https://wiki.ubuntu.com/ApportCrashDuplicates.
+
+[41] Ubuntu. Crash reporting.
+
+https://launchpad.net/ubuntu/+spec/crash-reporting.
+[42] M. Weiser. Programmers use slices when debugging.
+
+Communications of the ACM, 25(7):446–452, July 1982.
+
+[43] Wikipedia. Call stack.
+
+http://en.wikipedia.org/wiki/Call_stack.
+
+[44] Wikipedia. Calling convention.
+
+http://en.wikipedia.org/wiki/Calling_convention.
+
+http://en.wikipedia.org/wiki/Core_dump.
+
+[46] Wikipeida. Tail Call. http://en.wikipedia.org/wiki/Tail_call.
+[47] Windows Dev Center. Slim reader/writer locks.
+
+https://msdn.microsoft.com/en-us/library/windows/desktop/
+aa904937(v=vs.85).aspx.
+
+[48] R. Wu, H. Zhang, S.-C. Cheung, and S. Kim. CrashLocator:
+
+Locating crashing faults based on crash stacks. In
+Proceedings of the 2014 International Symposium on
+Software Testing and Analysis (ISSTA), 2014.
+
+[49] C. Zamﬁr. Execution Synthesis: A Technique for Automating
+the Debugging of Software. PhD thesis, EPFL, 2013.
+[50] C. Zamﬁr and G. Candea. Execution synthesis: A technique
+for automated software debugging. In Proceedings of the
+Fifth European Conference on Computer Systems (EuroSys),
+pages 321–334, 2010.
+
+[51] C. Zamﬁr, B. Kasikci, J. Kinder, E. Bugnion, and G. Candea.
+Automated debugging for arbitrarily long executions. In
+Proceedings of the 14th USENIX Conference on Hot Topics
+in Operating Systems (HotOS), pages 20–20, 2013.
+[52] A. Zeller. Isolating cause-effect chains from computer
+programs. In Proceedings of the 10th ACM SIGSOFT
+Symposium on Foundations of Software Engineering (FSE),
+pages 1–10, 2002.
+
+831

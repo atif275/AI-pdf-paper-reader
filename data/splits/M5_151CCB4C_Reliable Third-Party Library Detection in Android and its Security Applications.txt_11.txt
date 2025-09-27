@@ -1,0 +1,4 @@
+Chen. Andarwin:
+
+Scalable detection of semantically similar android
+applications. In ESORICS’13.

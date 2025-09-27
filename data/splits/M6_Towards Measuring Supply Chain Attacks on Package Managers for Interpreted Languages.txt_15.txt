@@ -1,0 +1,17 @@
+[13] C. Cimpanu, Hacker backdoors popular javascript library to steal
+bitcoin funds, Nov. 2018. [Online]. Available: https://www.zdnet.com/
+article/hacker- backdoors- popular- javascript- library- to- steal- bitcoin-
+funds/. [14] N. Inc., Plot
+
+to steal cryptocurrency foiled by the npm security
+team, May 2019. [Online]. Available: https : / / blog . npmjs . org / post /
+185397814280/plot-to-steal-cryptocurrency-foiled-by-the-npm. L. Tal, The state of open source security report, Feb. 2019. [Online]. Available: https://snyk.io/opensourcesecurity-2019/. [15]
+
+[16] R. Loden, Malware in ‘active-support‘ gem, Aug. 2018. [Online]. Available: https://hackerone.com/reports/392311. [17] C. Cimpanu, Malware found in arch linux aur package repository, Jul. 2018. [Online]. Available: https://www.bleepingcomputer.com/news/
+security/malware-found-in-arch-linux-aur-package-repository/. [18] N. Inc., New pgp machinery, Apr. 2018. [Online]. Available: https :
+
+[19]
+
+[20]
+
+//blog.npmjs.org/post/172999548390/new-pgp-machinery. E.

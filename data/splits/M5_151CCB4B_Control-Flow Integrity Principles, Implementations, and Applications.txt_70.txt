@@ -1,0 +1,15 @@
+2000. Enforceable security policies. ACM Trans. Inf. Syst. Secur. 3, 1, 30–50. SCOTT, K. AND DAVIDSON, J. 2002. Safe virtual execution using software dynamic translation. In
+Proceedings of the 18th Annual Computer Security Applications Conference (ACSAC’02). IEEE,
+Los Alamitos, CA, 209. SEKAR, R., BENDRE, M., DHURJATI, D., AND BOLLINENI, P. 2001. A fast automaton-based method for
+detecting anomalous program behaviors. In Proceedings of the IEEE Symposium on Security and
+Privacy. IEEE, Los Alamitos, CA, 144–155. SHACHAM, H., PAGE, M., PFAFF, B., GOH, E.-J., MODADUGU, N., AND BONEH, D. 2004. On the effective-
+ness of address-space randomization. In Proceedings of the ACM Conference on Computer and
+Communications Security. ACM, New York. SMALL, C. 1997. A tool for constructing safe extensible C++ systems. In Proceedings of the 3rd
+
+Conference on Object-Oriented Technologies and Systems. USENIX, Berkeley, CA. SOVAREL, A. N., EVANS, D., AND PAUL, N. 2005. Where’s the FEEB?: The effectiveness of instruction
+set randomization. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA,
+145–160. SRIVASTAVA, A., EDWARDS, A., AND VO, H. 2001. Vulcan: Binary transformation in a distributed
+
+environment. Tech. rep. MSR-TR-2001-50, Microsoft Research. SRIVASTAVA, A. AND EUSTACE, A. 1994. ATOM: A system for building customized program analysis
+
+tools. Tech.

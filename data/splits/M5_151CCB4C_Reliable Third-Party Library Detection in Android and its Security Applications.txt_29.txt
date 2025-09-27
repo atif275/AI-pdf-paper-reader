@@ -1,0 +1,12 @@
+Shmatikov. What mobile ads know about mobile users. In
+NDSS’16, 2015. [34] R. Stevens, C. Gibler, J. Crussell, J. Erickson, and
+
+H. Chen. Investigating user privacy in android ad
+libraries. In MoST’12. IEEE, 2012. [35] The Hacker News. Backdoor in baidu android sdk puts
+100 million devices at risk. http://thehackernews.com/
+2015/11/android-malware-backdoor.html. Last visited:
+04/27/16. [36] The Hacker News. Facebook sdk vulnerability puts
+millions of smartphone users’ accounts at risk. http://thehackernews.com/2014/07/facebook-sdk-
+vulnerability-puts.html. Last visited: 04/27/16. [37] The Hacker News. Warning: 18,000 android apps
+contains code that spy on your text messages. http://thehackernews.com/2015/10/android-apps-
+steal-sms.html. Last visited: 04/27/16.

@@ -1,0 +1,4 @@
+[20] A. P. Felt, H. J. Wang, A. Moshchuk, S. Hanna, and
+
+E. Chin. Permission re-delegation: Attacks and defenses. In
+USENIX Security, 2011. [21] H. Feng, K. Fawaz, and K. G.

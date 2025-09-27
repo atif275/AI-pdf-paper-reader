@@ -1,0 +1,8 @@
+C., AND ROTH, A. DISE: A Pro-
+grammable Macro Engine for Customizing Applications. In Inter-
+national Symposium on Computer Architecture (2003), pp. 362–
+373. [17] COSTAN, V., AND DEVADAS, S. Intel SGX Explained. Cryptol-
+ogy ePrint Archive, Report 2016/086, 2016. [Online]. Available:
+http://eprint.iacr.org/2016/086. [18] COSTAN, V., LEBEDEV, I., AND DEVADAS, S. Sanctum: Min-
+imal Hardware Extensions for Strong Software Isolation. In
+USENIX Security Symposium (2016), pp. 857–874. [19] D. S.

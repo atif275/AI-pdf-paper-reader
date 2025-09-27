@@ -1,0 +1,4 @@
+Carlini, A. Barresi, M. Payer, D. Wagner, and T. R. Gross, “Control-
+ﬂow bending: On the effectiveness of control-ﬂow integrity,” in Pro-
+ceedings of the 24th Usenix Security Symposium (USENIX Security),
+2015. [13] S.

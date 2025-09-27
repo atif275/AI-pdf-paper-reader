@@ -1,0 +1,3 @@
+M. Kywe, “Unsecured Firebase
+Databases: Exposing Sensitive Data via Thousands of Mo-
+bile Apps,” Appthority, Tech. Rep., 2018.

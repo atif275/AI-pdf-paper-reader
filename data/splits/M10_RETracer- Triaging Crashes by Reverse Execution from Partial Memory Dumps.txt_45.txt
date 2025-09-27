@@ -1,0 +1,6 @@
+Zeller. Isolating cause-effect chains from computer
+programs. In Proceedings of the 10th ACM SIGSOFT
+Symposium on Foundations of Software Engineering (FSE),
+pages 1–10, 2002. 831
+
+

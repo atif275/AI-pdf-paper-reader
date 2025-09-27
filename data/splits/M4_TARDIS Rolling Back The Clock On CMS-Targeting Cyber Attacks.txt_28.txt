@@ -1,0 +1,3 @@
+2016. [38] S. T. King and P. M. Chen, “Backtracking intrusions,”
+in Proc. 19th ACM Symposium on Operating Systems
+Principles (SOSP), Bolton Landing, NY, Oct. 2003.

@@ -1,0 +1,8 @@
+[14] N. Carlini, A. Barresi, M. Payer, D. Wagner, and T. R. Gross, “Control-ﬂow bending: On the effectiveness of
+
+control-ﬂow integrity,” in USENIX Security Symposium,
+2015, pp. 161–176. ond ACM Workshop on Moving Target Defense (MTD),
+2015, pp. 49–53. [15] S. Checkoway, L. Davi, A. Dmitrienko, A.-R. Sadeghi,
+H. Shacham, and M. Winandy, “Return-oriented pro-
+gramming without returns,” in ACM Conference on Com-
+puter and Communications Security, 2010, pp. 559–572.

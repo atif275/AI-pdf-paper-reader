@@ -1,0 +1,16 @@
+[50] M. Veenstra, Privilege Escalation Flaw In WP GDPR Com-
+pliance Plugin Exploited In The Wild, https : / / www . wordfence . com / blog / 2018 / 11 / privilege -
+escalation - flaw - in - wp - gdpr - compliance -
+plugin-exploited-in-the-wild/, 2018. [51]
+
+J. Mattsson, Drupal core - Highly critical - Remote Code
+Execution - SA-CORE-2018-002, https://www.drupal. org/sa-core-2018-002, 2018. [52] C. Point, Web servers PHPMyAdmin Misconﬁguration Code
+Injection, https : / / www . checkpoint . com / defense /
+advisories/public/2014/cpai-17-mar1.html, 2018. [53] N. Avital, The State of Web Application Vulnerabilities in
+2018, https://www.imperva.com/blog/the- state-
+of- web- application- vulnerabilities- in- 2018/,
+2019. [54] Appnext, The Appnext Discovery Platform, https://www. appnext.com/platform/, 2018. USENIX Association
+
+28th USENIX Security Symposium    565
+
+[69] D. Perez-Botero, J. Szefer, and R.

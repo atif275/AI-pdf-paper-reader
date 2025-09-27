@@ -1,0 +1,97 @@
+8. RELATED WORK
+
+With the rapid growth of mobile users, hackers and
+researchers investigated many severe vulnerabilities and pro-
+posed mitigation solutions [20, 28, 47, 66, 64, 18, 56, 13, 65,
+44, 32, 48, 60, 6, 49, 4] in current mobile ecosystem. To un-
+derstand the hidden malicious behaviors of malware such as
+stealing private and sensitive information, researchers pro-
+posed app analysis methodologies via dynamic and static
+perspective. Based on these methodologies, some runtime
+policy enforcement systems are proposed to prevent mali-
+cious events or privacy leakage. Dynamic Analysis System There are many systems
+which dynamically monitor runtime information in diﬀer-
+ent layers of the system. DroidScope [59], BareCloud [34]
+and CopperDroid [51] introspect Dalvik VM to capture dy-
+namic information for reconstructing malware behaviors. VetDroid [61] analyzes permission usages to ﬁnd informa-
+tion leaks and identiﬁes subtle vulnerabilities of apps. Poe-
+plau et al. [41] systematically analyze malicious dynamic
+code loading by a customized Dalvik VM. Similar to virtual
+machine introspection technique, to reduce privacy leakage
+across apps (unregulated aggregation), LinkDroid [21] an-
+alyzes app links across diﬀerent apps dynamically. Note
+that these systems are proposed for monitoring malicious
+behaviors, they cannot track information-ﬂow which can ac-
+curately detect privacy leakage. Minemu [8] is a general dy-
+namic taint analysis system based on an optimized emulator
+with JIT compilation. Similar with Minemu, TaintDroid [19]
+is the most relevant information-ﬂow tracking system for An-
+droid. Based on TaintDroid, NDroid [42] can further track
+information ﬂows through JNI by customizing Android emu-
+lators (QEMU). As we discussed in previous sections, Taint-
+Droid is based on legacy runtime and cannot be ported to
+current environments, which makes it impossible to analyze
+apps developed for the latest Android systems. Static Analysis System Many systems utilize disassem-
+bled code and try to precisely model runtime behavior and
+use program analysis technique to resolve information ﬂows. Lu et al. [37] proposes CHEX framework to detect com-
+ponent hijacking by computing data ﬂows using Wala[22]. AndroidLeaks [23] detects potential privacy leaks on a large
+scale. FlowDroid [2] can preform more precise context, ﬂow,
+ﬁeld, object-sensitive and lifecycle-aware analysis. Com-
+Droid [14], AmanDroid [53], R-Droid [3], IccTA [35] and
+HornDroid [10] try to improve the static analyzer to de-
+tect implicit data ﬂows across components among Android
+apps. Based on call graph, EdgeMiner [11] can automati-
+cally generate API summaries to detect implict control ﬂow
+
+340transitions through the Android framework. DroidSafe [27]
+models runtime using an accurate analysis stubs technique
+so as to capture missing semantic events such as life-cycle
+events and callback context in the static code. AAPL [36]
+can detect privacy leaks by combining multiple special static
+analysis techniques and purify results by employing a novel
+peer voting technique. AppAudit [57] combines static and
+dynamic analysis to reduce the over-estimating problem in-
+troduced by static taint analysis. RiskMon [33] can assess
+apps’ risk by adopting machine leaning algorithm. Note that
+these systems can analyze large number of apps in an of-
+ﬂine manner, but without executing apps, the static analysis
+technique cannot track the realtime data ﬂows and privacy
+leakage. Policy Enforcement System To detect suspicious behav-
+iors and prevent potential privacy leakage, researchers pro-
+posed many policy enforcement systems for Android. Aura-
+sium [58] and RetroSkeleton [17] can add enforcement poli-
+cies and ﬁne-grained mandatory access control on sensitive
+API invocations by rewriting and repackaging apps. How-
+ever, hackers may bypass these policies due to the incom-
+plete app rewriting [30]. Besides using repackage technique,
+systems like FlaskDroid [9], Patronus [50], ARTDroid [15],
+and ASM [31] can achieve ﬁne-grained mandatory access
+control by hooking Android system services and low level
+system calls. With the similar technique, DeepDroid [52]
+mainly focus on policy enforcement under enterprise do-
+main. Airbag [55] can provides an sandbox environment
+which is resistant to malware infection for legitimate apps. Afonso et al. [1] create a sandboxing policy for Android na-
+tive code. These systems add policy for each sensitive API
+calls, but still cannot diﬀerentiate legitimate or malicious
+behavior. Because TaintART can track information ﬂows,
+our system can accurately detect data leakage and alert users
+at runtime. 9. CONCLUSION
+
+In this paper, we design a compiler-instrumented
+information-ﬂow analysis platform called TaintART on the
+new Android ART environment. We adopt dynamic taint
+analysis methodology for tracking sensitive data. Taint-
+ART instruments the ART compiler and runtime for han-
+dling taint propagation logic, tracking source methods and
+report data leakage from sink methods. TaintART em-
+ploys CPU registers for multi-level taint tag to minimize
+storage and achieve fast taint propagation logic. We also
+provide APIs for analysts to track speciﬁc data. Based on
+this platform, we implement a multi-level privacy tracking
+system which can be used for policy enforcement. Our eval-
+uation results show that TaintART introduces less than
+15 % overheads on an overall CPU-bound microbenchmark
+and imposes negligible overhead on built-in and third-party
+apps. Additionally, compared to legacy Dalvik environment
+in Android 4.4, the TaintART system can achieve two times
+faster performance for Java runtime benchmark. 10.

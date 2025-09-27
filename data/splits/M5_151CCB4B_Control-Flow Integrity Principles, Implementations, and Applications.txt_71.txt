@@ -1,0 +1,9 @@
+rep. WRL Research Report 94/2, Digital Equipment Corporation. STANDARD PERFORMANCE EVALUATION CORPORATION. 2000. SPEC CPU2000 Benchmark Suite. http://www.spec.org/osg/cpu2000/. SUH, G. E., LEE, J. W., ZHANG, D., AND DEVADAS, S. 2004. Secure program execution via dynamic in-
+formation ﬂow tracking. In Proceedings of the International Conference on Architectural Support
+for Programming Languages and Operating Systems. ACM, New York, 85–96. TUCK, N., CALDER, B., AND VARGHESE, G. 2004. Hardware and binary modiﬁcation support for
+code pointer protection from buffer overﬂow. In Proceedings of the International Symposium on
+Microarchitecture. ACM, New York. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. 4:40
+
+•
+
+M. Abadi et al. VENKATASUBRAMANIAN, R., HAYES, J. P., AND MURRAY, B. T.

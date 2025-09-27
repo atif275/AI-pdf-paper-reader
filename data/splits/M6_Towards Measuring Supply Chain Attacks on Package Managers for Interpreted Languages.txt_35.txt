@@ -1,0 +1,5 @@
+[62] A. Bulazel and B. Yener, “A survey on automated dynamic mal-
+ware analysis evasion and counter-evasion: Pc, mobile, and web,”
+
+in Proceedings of the 1st Reversing and Offensive-oriented Trends
+Symposium, ACM, 2017, p. 2.

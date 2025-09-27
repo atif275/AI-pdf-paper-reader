@@ -1,0 +1,7 @@
+Fahl. To pin or not to pin—helping app developers
+bullet proof their tls connections. In USENIX
+Security’15. USENIX, 2015. [26] Parse Blog. Discovering a major security hole in
+
+facebook’s android sdk. http://blog.parse.com/learn/engineering/discovering-
+a-major-security-hole-in-facebooks-android-sdk. Last
+visited: 04/27/16.

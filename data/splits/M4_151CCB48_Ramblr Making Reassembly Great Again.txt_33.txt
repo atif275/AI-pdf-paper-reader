@@ -1,0 +1,4 @@
+Hamlen, and Z. Lin, “Securing Untrusted
+Code via Compiler-Agnostic Binary Rewriting,” in Proceedings of the
+28th Annual Computer Security Applications Conference (ACSAC ’12),
+2012, p. 299.

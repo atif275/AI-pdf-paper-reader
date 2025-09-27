@@ -1,0 +1,4 @@
+Chen, N. Li, and Z. Mao. Analyzing and comparing
+
+the protection quality of security enhanced operating
+systems. In NDSS, pages 11–16, 2009. [25] D. A.

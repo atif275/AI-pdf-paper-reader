@@ -1,0 +1,3 @@
+G. J. Széles and A. Coleşa, “Malware Clustering Based on Called API During
+Runtime,” in Proceedings of the International Workshop on Information and
+Operational Technology and Security (IOSec), Crete, GR, Sep. 2018, pp.

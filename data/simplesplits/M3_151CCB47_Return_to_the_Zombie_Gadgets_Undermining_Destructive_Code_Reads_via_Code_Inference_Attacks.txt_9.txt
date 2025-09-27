@@ -1,0 +1,134 @@
+[20] I. Evans, F. Long, U. Otgonbaatar, H. Shrobe, M. Rinard,
+H. Okhravi, and S. Sidiroglou-Douskos, “Control jujutsu:
+On the weaknesses of ﬁne-grained control ﬂow integrity,”
+in ACM Conference on Computer and Communications
+Security, 2015, pp. 901–913.
+
+[21] J. Gionta, W. Enck, and P. Ning, “Hidem: Protecting the
+contents of userspace memory in the face of disclosure
+vulnerabilities,” in ACM Conference on Data and Appli-
+cation Security and Privacy, 2015, pp. 325–336.
+[22] H. Gisbert and I. Ripoll, “On the effectiveness of nx,
+ssp, renewssp, and aslr against stack buffer overﬂows,”
+in IEEE International Symposium on Network Computing
+and Applications, 2014, pp. 145–152.
+
+[23] C. Giuffrida, A. Kuijsten, and A. S. Tanenbaum, “En-
+hanced operating system security through efﬁcient and
+ﬁne-grained address space randomization,” in USENIX
+Security Symposium, 2012, pp. 475–490.
+
+[24] J. D. Hiser, A. Nguyen-Tuong, M. Co, M. Hall, and
+J. W. Davidson, “ILR: Where’d my gadgets go?” in IEEE
+Symposium on Security and Privacy, 2012, pp. 571–585.
+[25] A. Homescu, S. Brunthaler, P. Larsen, and M. Franz,
+“Librando: transparent code randomization for just-in-
+time compilers,” in ACM Conference on Computer and
+Communications Security, 2013, pp. 993–1004.
+
+[26] R. Hund, C. Willems, and T. Holz, “Practical timing side
+channel attacks against kernel space ASLR,” in IEEE
+Symposium on Security and Privacy, May 2013, pp. 191–
+205.
+
+[27] A. Jangda, M. Mishra, and B. De Sutter, “Adaptive just-
+in-time code diversiﬁcation,” in Proceedings of the Sec-
+
+[28] C. Kil, J. Jun, C. Bookholt, J. Xu, and P. Ning, “Address
+space layout permutation (ASLP): Towards ﬁne-grained
+randomization of commodity software,” in Annual Com-
+puter Security Applications Conference, 2006, pp. 339
+–348.
+
+[29] H. Koo and M. Polychronakis, “Juggling the gadgets:
+Binary-level code randomization using instruction dis-
+placement,” in ACM Asia Conference on Computer and
+Communications Security, May 2016.
+
+[30] J. R. Levine, Chapter 8: Loading and overlays. Linkers
+and Loaders. San Francisco: Morgan-Kauffman, 1999.
+[31] D. Lie, C. Thekkath, M. Mitchell, P. Lincoln, D. Boneh,
+J. Mitchell, and M. Horowitz, “Architectural support for
+copy and tamper resistant software,” in International
+Conference on Architectural Support for Programming
+Languages and Operating Systems, 2000, pp. 168–177.
+[32] L. Liu, J. Han, D. Gao, J. Jing, and D. Zha, “Launching
+return-oriented programming attacks against randomized
+relocatable executables,” in IEEE International Confer-
+ence on Trust, Security and Privacy in Computing and
+Communications, 2011, pp. 37 – 44.
+
+[33] Microsoft, “The enhanced mitigation experience toolkit.”
+2016. [Online]. Available: https://support.microsoft.com/
+en-us/kb/2458544/
+
+[34] B. Niu and G. Tan, “Rockjit: Securing just-in-time com-
+pilation using modular control-ﬂow integrity,” in ACM
+Conference on Computer and Communications Security,
+2014, pp. 1317–1328.
+
+[35] V. Pappas, M. Polychronakis, and A. D. Keromytis,
+“Smashing the gadgets: Hindering return-oriented pro-
+gramming using in-place code randomization,” in IEEE
+Symposium on Security and Privacy, 2012, pp. 601–615.
+[36] C. Rohlf and Y. Ivnitskiy, “The security challenges of
+client-side just-in-time engines,” IEEE Security & Pri-
+vacy, vol. 10, no. 2, pp. 84–86, March/April 2012.
+[37] C. Rohlf and Y. Ivnitskiy, “Attacking clientside JIT
+
+compilers,” in Black Hat USA, 2011.
+
+[38] F. J. Serna, “The info leak era on software exploitation,”
+
+in Black Hat USA, 2012.
+
+[39] F. J. Serna, “Flash JIT - spraying for info leak gadgets,”
+
+2013.
+
+[40] H. Shacham, “The geometry of innocent ﬂesh on the
+bone: Return-into-libc without function calls (on the
+x86),” in ACM Conference on Computer and Commu-
+nications Security, 2007, pp. 552–561.
+
+[41] H. Shacham, E. jin Goh, N. Modadugu, B. Pfaff, and
+D. Boneh, “On the effectiveness of address-space ran-
+domization,” in ACM Conference on Computer and Com-
+munications Security, 2004, pp. 298–307.
+
+[42] K. Z. Snow, F. Monrose, L. Davi, A. Dmitrienko,
+C. Liebchen, and A.-R. Sadeghi, “Just-in-time code
+reuse: On the effectiveness of ﬁne-grained address space
+layout randomization,” in IEEE Symposium on Security
+and Privacy, 2013, pp. 574–588.
+
+[43] C. Song, C. Zhang, T. Wang, W. Lee, and D. Melski,
+“Exploiting and protecting dynamic code generation,” in
+Symposium on Network and Distributed System Security,
+2015.
+
+[44] A. Sotirov and M. Dowd, “Bypassing browser memory
+
+protections in Windows Vista,” 2008.
+
+[45] A. Tang, S. Sethumadhavan, and S. Stolfo, “Heisenbyte:
+Thwarting memory disclosure attacks using destructive
+code reads,” in ACM Conference on Computer and
+Communications Security, 2015, pp. 256–267.
+
+[46] R. Wartell, Y. Zhou, K. W. Hamlen, M. Kantarcioglu,
+and B. Thuraisingham, “Differentiating code from data
+in x86 binaries,” in Proceedings of the European Con-
+ference on Machine Learning and Knowledge Discovery
+in Databases, 2011, pp. 522–536.
+
+[47] R. Wartell, V. Mohan, K. W. Hamlen, and Z. Lin, “Binary
+stirring: Self-randomizing instruction addresses of legacy
+x86 binary code,” in ACM Conference on Computer and
+Communications Security, 2012, pp. 157–168.
+
+[48] J. Werner, G. Baltas, R. Dallara, N. Otterness, K. Z.
+Snow, F. Monrose, and M. Polychronakis, “No-execute-
+after-read: Preventing code disclosure in commodity
+software.” in ACM Asia Conference on Computer and
+Communications Security, 2016.

@@ -1,0 +1,3 @@
+Xu. iris: Vetting private api abuse in ios applications. In
+Proceedings of the 22nd ACM SIGSAC Conference on
+Computer and Communications Security, pages 44–56. ACM, 2015. [29] M. Egele, C. Kruegel, E. Kirda, and G.

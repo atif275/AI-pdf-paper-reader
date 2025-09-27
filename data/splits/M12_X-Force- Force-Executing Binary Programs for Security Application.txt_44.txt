@@ -1,0 +1,4 @@
+Chiueh. A forced sampled
+execution approach to kernel rootkit identiﬁcation. In Proceedings of the 10th international conference
+on Recent advances in intrusion detection (RAID),
+pages 219–235, 2007. [47] G.

@@ -1,0 +1,6 @@
+829–844. K. Kim, I. L. Kim, C. H. Kim, Y. Kwon, Y. Zheng, X. Zhang, and D. Xu, “J-force:
+Forced Execution on Javascript,” in Proceedings of the 26th International World
+Wide Web Conference (WWW), Perth, Australia, 2017, pp. 897–906. A. Naderi-Afooshteh, Y. Kwon, A. Nguyen-Tuong, A. Razmjoo-Qalaei, M.-R. Zamiri-Gourabi, and J. W. Davidson, “MalMax: Multi-Aspect Execution for
+Automated Dynamic Web Server Malware Analysis,” in Proceedings of the 26th
+ACM Conference on Computer and Communications Security (CCS), London, UK,
+Nov. 2011, pp.

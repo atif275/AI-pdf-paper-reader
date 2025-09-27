@@ -1,0 +1,170 @@
+No matter how the CFG is deﬁned or how permissive it is, CFI can be used
+as a foundation for the enforcement of more sophisticated security policies,
+including those that prevent higher-level attacks. For example, CFI can pre-
+vent the circumvention of two well-known enforcement mechanisms, Inlined
+Reference Monitors (IRMs) and Software Fault Isolation (SFI) [Erlingsson and
+Schneider 2000, 1999; Wahbe et al. 1993]. In particular, CFI can help protect
+security-relevant information such as a shadow call stack [Frantzen and Shuey
+2001; Nebenzahl and Wool 2004; Prasad and Chiueh 2003], which can be used
+for placing tighter restrictions on control ﬂow. Further, CFI can serve as the
+basis of a generalized, efﬁcient variant of SFI that we call Software Memory
+Access Control (SMAC), which is embodied in an inlined reference monitor for
+access to memory regions. SMAC, in turn, can serve for eliminating some CFI
+assumptions.
+
+Concretely, we develop fast, scalable implementations of CFI. We focus on one
+that provides strong guarantees and applies to existing x86 Windows binaries.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:4
+
+•
+
+M. Abadi et al.
+
+Its performance on popular programs, including the SPEC benchmark suite,
+gives evidence of its efﬁciency. Building on CFI, we develop an implementation
+of a protected user-level shadow call stack. To the best of our knowledge, this
+implementation is an order-of-magnitude faster than previous software imple-
+mentations with the same level of protection. Since SFI for x86 has been rela-
+tively slow and complex, we also examine the overhead of a simple CFI-based
+method for enforcing the standard SFI policy on x86; again, our measurements
+indicate an order-of-magnitude overhead reduction.
+
+We prove the correctness of inlined CFI enforcement for an abstract machine
+with a simpliﬁed instruction set. This formal treatment of inlined CFI enforce-
+ment contributes to assurance and served as a guide in our design. We also
+analyze a combination of CFI and SMAC, similarly.
+
+The remainder of this article is organized as follows. Section 2 discusses
+related work. Section 3 informally explains CFI and its inlined enforcement.
+Section 4 describes our main CFI implementation and gives performance re-
+sults. It also reports on our security-related experiments. Section 5 shows how
+additional security enforcement can be built on CFI; it includes a discussion
+of IRMs and three important examples: faster SFI, SMAC, and a protected
+shadow call stack. Section 6 presents our formal work. (The Appendix avail-
+abe in the ACM Digital Library contains the corresponding proofs.) Finally,
+Section 7 concludes.
+
+2. RELATED WORK
+
+Our work on CFI is related to many techniques that, either directly or indi-
+rectly, constrain control ﬂow. For the purposes of this section, we divide those
+techniques according to whether they aim to achieve security or fault-tolerance.
+
+2.1 CFI and Security
+
+Constraining control ﬂow for security purposes is not new. For example, com-
+puter hardware has long been able to prevent execution of data memory, and
+the latest x86 processors support this feature. At the software level, several
+existing mitigation techniques constrain control ﬂow in some way, for exam-
+ple, by checking stack integrity and validating function returns [Cowan et al.
+1998; Prasad and Chiueh 2003], by encrypting function pointers [Cowan et al.
+2003; Xu et al. 2003], or even by interpreting software using the techniques of
+dynamic machine-code translation [Kiriansky et al. 2002].
+
+Clearly, this a crowded, important research area (e.g., Avijit et al. [2004],
+Bhatkar et al. [2003], Brumley and Song [2004], Cowan et al. [2001], Crandall
+and Chong [2004], Frantzen and Shuey [2001], Kirovski and Drinic [2004],
+Larson and Austin [2003], Nebenzahl and Wool [2004], Necula et al. [2002],
+PaX Project [2004], Ruwase and Lam [2004], Suh et al. [2004], and Tuck et al.
+[2004]). Next, we elaborate on some of the pieces of work most closely related
+to ours. In short, we believe that the distinguishing features of CFI are its
+simplicity, its trustworthiness and amenability to formal analysis, its strong
+guarantees even in the presence of a powerful adversary with full control
+over data memory, and its deployability, efﬁciency, and scalability. Like many
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:5
+
+language-based security techniques, but unlike certain systems for intrusion
+detection, CFI enforcement applies even to the inner workings of user-level
+programs (not just at the system call boundary).
+
+SFI and Inlined Reference Monitors.
+
+IRMs are a general technique for en-
+forcing ﬁne-grained security policies through inlined checks [Erlingsson and
+Schneider 2000, 1999]. SFI is an important, special IRM that performs dy-
+namic checks for the purposes of memory protection [Erlingsson and Schneider
+1999; McCamant and Morrisett 2005; Small 1997; Wahbe et al. 1993]. SFI and
+other IRMs operate by adding code for security checks into the programs whose
+behavior is the subject of security enforcement.
+
+IRM implementations must consider that a subject program may attempt
+to circumvent the added checks—for example, by jumping around them.
+As a result, IRM implementations typically impose restrictions on control
+ﬂow [McCamant and Morrisett 2005; Winwood and Chakravarty 2005]. The
+necessary restrictions are weaker than CFI.
+
+Those difﬁculties are compounded on hardware architectures that use
+variable-length sequences of opcode bytes for encoding machine-code instruc-
+tions. For example, on x86 Linux, the machine code for a system call is encoded
+using a 2-byte opcode sequence, CD 80, in hexadecimal, while the 5-byte opcode
+sequence 25 CD 80 00 00 corresponds to the arithmetic operation and eax, 80CDh.
+Therefore, on x86 Linux, if this particular and instruction is present in a pro-
+gram, then jumping to its second opcode byte is one way of performing a system
+call. Similarly, other x86 instructions, such as those that read or write memory,
+may be executed through jumps into the middle of opcode byte sequences.
+
+As a result, existing implementations of IRMs for the x86 architecture re-
+strict control ﬂow so that it can go only to the start of valid instructions
+of the subject programs. In particular, control ﬂow to the middle of check-
+ing sequences or directly to the instructions that those sequences protect is
+prohibited.
+
+The performance of IRMs has been problematic in large measure be-
+cause of the need for control-ﬂow checks, particularly on the x86 architecture
+[Erlingsson and Schneider 1999; McCamant and Morrisett 2005; Small 1997].
+CFI offers an alternative, attractive implementation strategy; its guarantees,
+while stronger than strictly necessary for IRMs, imply the required control-
+ﬂow properties, and thereby CFI can serve as a foundation for efﬁcient IRM
+implementation. We elaborate on some of these points in Section 5.
+
+Vulnerability Mitigation Techniques with Secrets. PointGuard [Cowan et al.
+2003] stores code addresses in an encrypted form in data memory. The intent is
+that even if attackers can change data memory, they cannot ensure that control
+ﬂows to a code address of their choice: For this, they would have to know the
+corresponding decryption key. Several other techniques [Bhatkar et al. 2003;
+Cowan et al. 1998; PaX Project 2004; Tuck et al. 2004; Xu et al. 2003] also rely
+on secret values that inﬂuence the semantics of pointer addresses stored in
+memory. For instance, PaX ASLR shufﬂes the virtual-address-space layout of
+a process at the time of its creation, using a random permutation derived from
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:6
+
+•
+
+M. Abadi et al.
+
+a per-process secret [PaX Project 2004]. Some of these vulnerability mitigation
+schemes, such as the PaX Linux kernel patch, may be applied even to unmod-
+iﬁed legacy binaries. Others can be more difﬁcult to adopt, for example, when
+they require complex source-code analysis.
+
+Unfortunately, the reliance on secret values represents a vulnerability be-
+cause the values may not remain secret. In practice, a lucky, knowledgeable,
+or determined attacker can defeat these schemes (see Shacham et al. [2004],
+Sovarel et al. [2005], and Tuck et al. [2004]).
+
+Secure Machine-Code Interpreters. Program Shepherding employs an efﬁ-
+cient machine-code interpreter for implementing a security enforcement mech-
+anism [Kiriansky et al. 2002], as does Strata [Scott and Davidson 2002]. The
+apparent complexity of these interpreters may affect their trustworthiness and
+complicate their adoption. Their performance overhead may be another obstacle
+to their use (see Section 4.2).
+
+On the other hand, a broad class of security policies can be implemented
+by a machine-code interpreter. Program Shepherding has been used, in par-
+ticular, for enforcing a policy that includes certain runtime restrictions on
+control ﬂow. That policy is not CFI, as we deﬁne it, but CFI could be en-
+forced by having the interpreter implement the new instructions presented in
+Section 3.1.

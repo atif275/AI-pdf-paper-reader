@@ -1,0 +1,197 @@
+The goal of dependence analysis is to work back from system
+call arguments to identify all instructions that directly or indirectly
+affect the values of those arguments. At ﬁrst glance, this seems to
+be a straightforward application of dynamic program slicing [14],
+but this turns out to not be the case. The problem is that slicing
+algorithms follow all control and data dependencies in the code (an
+instruction I is control-dependent on an instruction J if the execu-
+tion of J can affect whether or not control goes to I). Since the
+instructions that implement a byte-code operation are all control-
+dependent on the dispatch code in the interpreter, it follows that the
+code that evaluates system call arguments and makes the system
+calls will also be control dependent on the interpreter’s dispatch
+code. The net result is that slicing algorithms end up including
+most or all of the interpreter code in the computed slice and so
+achieves little in the way of deobfuscation.
+
+We use a different approach where we initially follow only data
+dependencies, then consider control transfers separately. We use a
+variation on the notion of use-deﬁnition (ud) chains [2]. Conven-
+tional ud-chains link instructions that use a variable (register, mem-
+ory location) to the instruction(s) that deﬁne it. While ud-chains are
+usually considered in the context of static analysis of programs, it
+is straightforward to adapt them to dynamic execution traces. In
+this case, we must match each use of a variable with the instance of
+the instruction in the trace that deﬁnes it.
+
+Because they do not follow control dependencies, ud-chains avoid
+the imprecision problem encountered with program slicing (control
+ﬂow has to be identiﬁed separately in the deobfuscated code.) How-
+ever, conventional ud-chains have precision problems of their own.
+Consider the following instruction sequence:
+
+/*I1*/ mov eax, [ecx+edx]
+/*I2*/
+push eax
+/*I3*/
+call print
+
+The argument to the print call is loaded from memory by instruction
+I1, then pushed onto the stack by instruction I2. A conventional
+ud-chain calculation would show that instruction I1 uses ecx, edx,
+and the memory address pointed to by adding these values together.
+However, only the memory address is relevant to the value passed
+to the system call. This results in a loss of precision. What we
+should do, instead, is disregard the registers used for the address
+computation and trace back to ﬁnd the (most recent) instruction
+that wrote to the memory location being accessed.
+
+To deal with this issue, we deﬁne a notion of value-based depen-
+dence. The essential intuition here is that we focus on the ﬂow of
+values rather than on details of the intermediate computations of
+
+276the addresses of these values. This is done by redeﬁning the set of
+locations used by an operand as follows:
+
+use(op) =
+
+if op is a register r then {r}
+else if op speciﬁes a memory address a then {a}
+else ∅;
+
+We then identify the instructions that are relevant to the system
+calls executed by the program as follows. For each system call in
+the execution trace, we use ABI information to identify the argu-
+ments that are being passed; we initialize a set S to the locations
+holding these arguments. We then scan back in the trace, starting
+at the the system call, and process each instruction I as follows: if
+I deﬁnes a location ℓ ∈ S (which may be a register or a memory
+location) then I is marked as relevant, ℓ is removed from S, and the
+set of locations used by I according to our notion of value-based
+dependencies (see use() above) is added to S. This backward scan
+continues until S becomes empty or we reach the beginning of the
+trace. The effect of the value-based dependence analysis described
+above is that when an instruction I accesses a value from a memory
+location a, the dependence analysis works back to ﬁnd the nearest
+previous instruction that wrote to location a but ignores the details
+of how the address a was computed by I.
+
+Under certain conditions, the above algorithm may suffer from a
+lack of precision. The problem arises when the parameter in ques-
+tion is a pointer to a structure of some sort, and the function call
+is using an element of that structure. The trace-back based on the
+pointer itself only reveals the initialization of the structure. With-
+out knowing the size of the structure, we will not recognize when
+elements of the structure are being set. To solve this problem, prior
+to performing our analysis, we must analyze the trace of the sys-
+tem calls to identify what values are used, and if those values are
+referenced using the pointer parameter.
+
+For each system call, we create a set P, which holds all of the lo-
+cations (register or memory locations) which might potentially be
+pointers, and a set M, which holds all of the memory locations that
+have been accessed through a pointer. Initially, P holds the stack
+locations of the parameters to the call, and M is empty since we
+have not encountered any uses yet. We scan forward through the
+trace of the system call and look at each instruction I. Typically, I
+will uses some number of locations (i.e., register and memory lo-
+cations), which we will call ℓ1 , ℓ2 , . . . , to deﬁne some location,
+which we will call ℓd. If I uses some location ℓi ∈ P to deﬁne ℓd,
+then ℓd may potentially also be a pointer and is added to P. Fur-
+thermore, if ℓi is known to access a memory location (e.g., eax in
+the instruction “move ebx, [eax]), then the value v stored at ℓi is
+also added to set M, since we know that it is a memory location
+accessed through a suspected pointer. Finally, if instruction I de-
+ﬁnes a location ℓd ∈ P, and I does not use any values from P, then
+we can assume that I is redeﬁning ℓd as something other than a
+pointer that we are tracking, and we remove ℓd from P. The algo-
+rithm continues until P is empty, or until the end of the system call
+trace is reached. At this point, the set M contains a set of memory
+locations that we suspect are part of structures pointed to by one of
+the system call parameters. These locations are added to the set S
+above as part of the parameters passed to the call.
+
+2.3 Relevant Conditional Control Flow
+
+Value-based dependence analysis identiﬁes the instructions that
+compute the values of system call arguments, but not the associ-
+ated control ﬂow instructions. The problem with identifying rele-
+vant control transfer instructions in virtualized code is that control
+transfers may be handled by the same dispatch code that handles
+
+other VM instructions.
+In the popular IA-32 (x86) architecture
+(the target of our analysis tool), conditional statements are typi-
+cally implemented by setting the appropriate condition code ﬂags in
+the designated eﬂags register, then executing a conditional branch
+statement, e.g., jnz that reads this register. The target of the branch
+statement is either the address given in the instruction or the address
+of the next instruction in the code, depending on the value stored in
+this eﬂags register. Hence, to recognize when conditional control
+ﬂow is occurring, we can examine all control ﬂow statements (e.g.,
+jumps, conditional jumps, calls) to see how their target addresses
+are calculated. Any control ﬂow instruction whose target address
+calculation is conditionally dependent on some previous value is an
+implementation of a conditional branch statement.
+
+It is possible that conditional logic will not be implemented ex-
+actly as described above in virtualization-obfuscated code. For ex-
+ample, VMProtect eliminates the branch statements and moves the
+value of the ﬂags register to other general purpose registers for ma-
+nipulation. However, while theoretically possible, we are not aware
+of any obfuscation programs that implement conditional logic with-
+out the use of the value of the eﬂags register at some point in the
+code. Hence, we can examine target address calculations for any
+dependence on the value of the eﬂags register as an indication of
+conditional dependence. Even assuming that the ﬂags register is
+used, there are still multiple ways to use this value to implement
+conditional logic. Thus, our approach must be general enough to
+handle any such implementation. We handle this problem through
+the use of an equational reasoning system that was developed in-
+house to handle x86 assembly code [4].
+
+Our equational reasoning system translates each instruction in
+the dynamic trace into an equivalent set of equations. We note that
+in the dynamic trace, there may be multiple equations that deﬁne
+the same register or memory location. To maintain the original
+behavior of the trace, we number the variables as follows. A vari-
+able appearing on the left hand side of an equation (i.e., a variable
+that is being deﬁned) is numbered according to the order that its
+instruction appears in the trace. A variable appearing on the right
+hand side of an equation (i.e., a variable that is being used) is num-
+bered according to the instruction that deﬁned it. These deﬁning
+instructions are found by searching backwards through the trace to
+identify where the deﬁnition came from.
+
+. . .
+/*I10*/ mov ebx, 0x0
+/*I11*/
+/*I12*/
+/*I13*/
+/*I14*/
+
+pop eax
+add ebx, eax
+pop eax
+sub ebx, eax
+(a)
+
+. . .
+ebx10 = 0x0
+eax11 = ValueAt(M1000)
+esp11 = esp8 + 4
+ebx12 = ebx10 + eax11
+eﬂags12 = Flag(ebx10 + eax11)
+eax13 = ValueAt(M1004)
+esp13 = esp11 + 4
+ebx14 = ebx12 - eax13
+eﬂags14 = Flag(ebx12 - eax13)
+
+(b)
+
+Figure 1: Simple example of translating instructions into equiv-
+alent equations.
+
+Consider the example in Figure 1. Figure 1(a) gives a snippet
+of x86 assembly code, and Figure 1(b) gives the equivalent equa-
+tions generated by our system. We are assuming that the value of

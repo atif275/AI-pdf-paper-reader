@@ -1,0 +1,5 @@
+Richards. Writing a Debugging Tools for Windows
+
+extension. In MSDN Magazine, March 2011. [34] J. Robler, A. Zeller, G. Fraser, C. Zamﬁr, and G. Candea. Reconstructing core dumps. In Proceedings of the Sixth
+IEEE International Conference on Software Testing,
+Veriﬁcation and Validation (ICST), pages 114–123, 2013. [35] S.

@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper addresses the problem of static binary rewriting, specifically focusing on the challenges associated with binary reassembling. It highlights the issues with existing approaches that lead to breaking binaries when applied to real-world binaries, especially those compiled with optimizations.",
+  "2": "The paper proposes a new systematic approach to binary reassembling, implemented in a tool called Ramblr. This approach includes advanced static analyses to correctly identify symbols and intended jump targets, insert necessary patches, and reassemble the assembly into a patched binary without execution overhead or size expansion.",
+  "3": "The authors evaluated their approach by testing Ramblr on 106 real-world programs on Linux x86 and x86-64, and 143 programs from the Cyber Grand Challenge Qualification Event. These programs were compiled with various compilation flags to cover many real-world scenarios. Ramblr successfully reassembled most of the binaries, demonstrating improvements over the state-of-the-art.",
+  "4": "Future research opportunities could include extending the approach to support a wider range of binary formats and architectures, improving the efficiency and accuracy of the static analysis techniques used, and exploring the integration of dynamic analysis to handle cases where static analysis might be insufficient. Another area could be the development of more sophisticated methods for handling binaries with anti-reassembly techniques or obfuscations."
+}
+```

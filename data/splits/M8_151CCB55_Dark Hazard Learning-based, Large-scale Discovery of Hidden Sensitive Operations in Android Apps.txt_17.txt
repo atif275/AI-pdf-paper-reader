@@ -1,0 +1,3 @@
+Lee. Ether: malware analysis
+via hardware virtualization extensions. In Proceedings of the 15th ACM
+conference on Computer and communications security, pages 51–62. ACM, 2008. [33] Y. Feng, S. Anand, I. Dillig, and A.

@@ -1,0 +1,6 @@
+[5] A. Dinaburg, P. Royal, M. I. Sharif, and W. Lee. Ether:
+
+malware analysis via hardware virtualization extensions. In
+Proceedings of the 2008 ACM Conference on Computer and
+Communications Security, CCS 2008, Alexandria, Virginia,
+USA, October 27-31, 2008, pages 51–62, 2008. [6] N.

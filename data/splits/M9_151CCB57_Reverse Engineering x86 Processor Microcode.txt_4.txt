@@ -1,0 +1,9 @@
+LANGLEY et al.. Elliptic Curves for Security. RFC 7748, RFC
+
+Editor, January 2016. [2] ADVANCED MICRO DEVICES, INC. AMD Athlon® Processor
+
+Model 10 Revision Guide, 2003. [3] ADVANCED MICRO DEVICES, INC. AMD64 Virtualization Code-
+named Paciﬁca Technology - Secure Virtual Machine Architecture
+Reference Manual, 2005. [4] ADVANCED MICRO DEVICES, INC. Revision Guide for AMD
+
+Family 16h Models 00h-0Fh Processors, 2013. [5] AGRAWALA, A.

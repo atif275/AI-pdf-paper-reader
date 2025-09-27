@@ -1,0 +1,8 @@
+Lee, and
+R. Perdisci, “Enabling reconstruction of attacks on users
+via eﬃcient browsing snapshots,” in Proc. 2017 NDSS,
+San Diego, CA, Feb. 2017. [11] S. Ma, J. Zhai, Y. Kwon, K. H. Lee, X. Zhang,
+G. Ciocarlie, A. Gehani, V. Yegneswaran, D. Xu, and
+S. Jha, “Kernel-supported cost-eﬀective audit logging
+for causality tracking,” in Proc. 2018 USENIX Annual
+Technical Conference (ATC), Boston, MA, Jul. 2018. [12] S. Ma, X.

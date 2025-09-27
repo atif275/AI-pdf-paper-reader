@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper focuses on the security vulnerabilities in cloud-based mobile backends that support mobile applications. It identifies a significant number of both known (N-day) and previously unknown (0-day) vulnerabilities across various software layers of these backends, which can potentially affect millions of app installations and compromise user data.",
+  "2": "The paper proposes 'SkyWalker,' a pipeline designed to automatically vet mobile app backends. SkyWalker identifies backend URLs from mobile apps, assesses these backends for vulnerabilities, and provides actionable remediation strategies. It uses techniques like remote vetting, software fingerprinting, and vulnerability correlation to evaluate the security of these backends.",
+  "3": "The evaluation of the proposed solution involved an empirical analysis of the top 5,000 free mobile apps from the Google Play Store, identifying numerous instances of both 0-day and N-day vulnerabilities. The impact of these vulnerabilities was assessed using metadata from the Google Play Store, and the effectiveness of SkyWalker was demonstrated through case studies.",
+  "4": "Future research opportunities include extending the analysis to other mobile platforms beyond Android, improving the accuracy and efficiency of backend vulnerability detection methods, and exploring automated patching and update mechanisms for vulnerable backends. Another area could be the development of more advanced techniques for detecting and mitigating backend vulnerabilities in real-time."
+}
+```

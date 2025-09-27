@@ -1,0 +1,2 @@
+P. Miller, “Practical Analysis of Stripped Binary
+Code,” ACM SIGARCH Computer Architecture News, vol. 33, no.

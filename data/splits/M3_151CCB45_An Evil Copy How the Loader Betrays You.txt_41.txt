@@ -1,0 +1,7 @@
+914–926. [32] PaX Team, “Documentation for the PaX project - overall description,”
+
+https://pax.grsecurity.net/docs/pax.txt, 2008. [33] M. Payer, “Too much PIE is bad for performance,” ETH Zurich Tech-
+
+nical Report http://nebelwelt.net/publications/ﬁles/12TRpie.pdf, 2012. 14
+
+

@@ -1,0 +1,4 @@
+C. Necula, J. Condit, M. Harren, S. McPeak, and
+W. Weimer. CCured: Type-safe retroﬁtting of legacy soft-
+ware. ACM Transactions on Programming Languages and
+Systems (TOPLAS), 27(3):477–526, 2005. [33] Oracle. Guidelines for converting to LP64. https://docs.oracle. com/cd/E18752 01/html/816-5138/convert-19.html, 2005. [34] M. Pomonis, T. Petsios, K. Jee, M. Polychronakis, and A. D.

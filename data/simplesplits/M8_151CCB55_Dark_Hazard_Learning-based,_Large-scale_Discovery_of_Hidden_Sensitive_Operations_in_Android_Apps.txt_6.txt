@@ -1,0 +1,226 @@
+TABLE V: Detailed accuracy of SVM
+classiﬁer
+
+HSO
+Non-HSO
+Weighted Avg.
+
+Precision
+0.98
+0.946
+0.963
+
+Recall
+0.944
+0.981
+0.962
+
+F-score
+0.962
+0.963
+0.962
+
+We then ran the trained model to predict unknown instances
+across all 338,354 apps. Altogether, 63,372 apps with 70,660
+branches were ﬂagged as suspicious HSO. Among them, we
+randomly sampled 125 apps (with one ﬂagged branch each) for
+a manual validation. All except two instances were considered
+to be true positives, with a precision of 98.4%, in line with
+what we found from the labeled set. In the two likely false
+positives, the apps ﬁrst attempt to retrieve Device ID and if
+unsuccessful, try to read the current device’s MAC address. We
+did not see concrete evidence that the apps intend to hide such
+activities through some narrow trigger conditions. Nor did we
+observe that sensitive user data was leaked. As a result, we did
+not count them as true positives. In all other cases, clearly we
+found HSO behaviors such as triggering hidden activities based
+upon time, UI inputs, environment types (emulator or not), etc.
+Table VI presents the types of trigger conditions discovered
+from these instances. Top on the list are “Time”, “Device Info”
+and “System Event”. Our approach also revealed some less
+known triggers such as “progress bar”, “account manager”, as
+well as unique hidden behaviors, like broadcast relay
+and system version inference. Details of our ﬁndings
+from the unknown set are presented in Section IV.
+
+Performance. To understand the performance of HSOMINER,
+we ran our prototype on 3000 randomly-selected apps from
+Google Play, with an average size of 8.43 MB. On average,
+HSOMINER spent 765.3s on each app (except 8.4% apps
+that were partially analyzed before timing out). Further, we
+attempted to compare our approach with TriggerScope [34],
+a logic-bomb detector. Without access to its code, the only
+
+TABLE VI: Trigger condition of detected HSO
+
+System Event
+Time
+Device Info
+Device Settings
+Location/Environment
+UI
+Miscellaneous
+
+Cases
+screen on, boot completed
+calendar, current time, date
+device id, build info
+system settings
+latitude, country, network operator
+key repeat count, progress bar
+uid, account manager
+
+Count
+19
+43
+41
+6
+8
+2
+4
+
+Fig. 7: How HSO instances are distributed across apps. Here
+“Degree of HSO instance” means the number of apps affected
+by one HSO instance. As we can see, a large proportion of HSO
+instances are used only once (see solid line); However, many
+apps include shared libraries with HSO activities (indicated by
+dotted line).
+
+Fig. 6: Distribution of apps by number of AV scanners.
+
+thing we could do is to test HSOMINER on the apps also
+used to evaluate TriggerScope. Altogether, we got 35 of such
+apps, whose sizes range from 14KB to 461KB. All other apps
+apparently are too obsolete to be found online. With the analysis
+timeout set to 60 minutes, HSOMINER successfully processed
+each of these apps within 42 seconds on average, with 255
+seconds in the worst case and less than 60 seconds for 79.2%
+of the apps. Note that the prior research reports an average
+performance of 219.21 seconds per app, around 5.2 times slower
+compared with our approach, though this comparison may not
+be entirely fair, due to the lack of the code of Triggerscope and
+uncertainty about its evaluation environment. At the very least,
+the study does show that HSOMINER indeed works efﬁciently.
+
+IV. MEASUREMENT AND DISCOVERIES
+
+The efﬁciency of HSOMINER enables us to study HSO
+on a scale that has never been achieved before. Through a
+systematic analysis of over 330K apps, including popular apps
+from Google Play, our research reveals the pervasiveness of the
+HSO activities, which were found in 18.7% of the apps, and
+the diversity of triggers (based on patterns of UI events, states
+of system servers, etc.) and hidden activities (dynamic code
+loading, video recording, etc.). Also importantly, HSOMINER
+discovered new HSO activities never reported before. Examples
+include user data collection happens only after 10 ms of video
+playing and sensitive activities invoked only when a speciﬁc
+area on the screen is clicked upon. Further our study sheds
+light on how HSO activities evolve and HSO techniques are
+disseminated. Following we elaborate these ﬁndings.
+
+A. Landscape
+
+Our measurement study was conducted on a total of 338,354
+Android apps, of which 214,147 were randomly selected from
+those cached by VirusTotal and 124,207 from Google Play.
+Duplicate apps were removed according to their SHA256.
+Distribution of the apps’ release time shows that: although
+there are apps published years ago, most (about 70.9%) of
+them are new and submitted after 2015. Further we illustrate
+how those cached by VirusTotal were selected in Figure 6. The
+apps downloaded from there were randomly selected across the
+
+number of Anti-Virus (AV) scanners that ﬂag them (with about
+a third of them considered to be legitimate). On average, the
+size of these apps is 5.98 MB and among all 2,245,235 packages
+extracted from them, 94.2% were successfully processed by
+HSOMINER without causing any time-out.
+
+Pervasiveness. From the 338,354 apps, HSOMINER reported
+that 63,372 of them (18.7%) contain HSO branches. For most of
+these apps, however, their hidden behaviors come from shared
+libraries. Altogether, we found 3,491 unique HSO instances
+from these apps. The distribution of these instances across all
+ﬂagged apps is illustrated in Figure 7. Speciﬁcally, 60.9% of
+these instances are present in no more than two apps (thus
+apparently unrelated to libraries), while remaining 39.1% are
+inside the libraries extensively shared by tens to thousands
+of apps. Also note that 12.6% of VirusTotal apps contain
+such non-library HSO branches while only 8.0% of Google
+Play apps contain this kind of branches. As an example, a
+time bomb within the library com.baidu.kirin was shared by
+9,710 apps; the HSO involves accessing device information
+and initiating a network updating procedure only during a time
+interval speciﬁed by the constant kirin_open_period.
+
+Further we show in Figure 8 the distribution of these HSO
+apps across different countries (recovered from the “C(country)”
+attribute of developer certiﬁcate). As we can see from the
+ﬁgure, which includes the 15 countries hosting most HSO apps,
+Russia, Israel and China are top on the list. Also interestingly,
+apparently there is a correlation between the number of HSO
+instances in a country and the Cost Per Install (CPI) there.
+Using the CPI data provided by AppBrain [8], we found that
+the higher the CPI, less likely an app is involved in HSO
+activities.
+
+HSO and PHA. Also we found that HSO indeed relates
+to potentially harmful apps. Figure 9 shows a comparison
+between the ratios of the non-HSO apps (those not reported
+by HSOMINER) ﬂagged by VirusTotal and the HSO apps. Our
+study shows that 69.71% of the former were detected by at least
+one AV scanner while 93.08% of the latter triggered alarm. The
+gap between these two sets of apps becomes even wider when
+we set the threshold of alarm to at least 9 scanners. In this
+case, 59.01% of the non-HSO apps were reported and 88.22%
+of the HSO ones found to be PHAs. This ﬁnding shows that
+HSO can serve as an indicator for detecting PHAs.
+
+9
+
+Fig. 8: Geographic distribution of HSO apps. Note here CPI is normalized and data for China is not available.
+
+Fig. 9: VirusTotal result of Non-HSO and HSO apps
+
+Fig. 10: Categories of HSO trigger conditions.
+
+Triggers. We summarize the HSO trigger conditions observed
+from detected apps into 7 categories, as illustrated in Figure 10,
+including time, location, device information, device setting,
+user interface, system event and system services. Speciﬁcally,
+sensitive behaviors are invoked at a certain time, within a
+certain longitude and latitude range, or when the device is
+served by a certain network operator. Also, device speciﬁc
+information is found to be extensively used to detect emulators:
+for example, the presence of the device ID “9774d56d682e549c”
+may indicate that the app is being analyzed by Bouncer [43].
+Further we observed that the setting of a mobile device is used
+to monitor the state of the device and determine the situation
+for running sensitive code. Examples include packers that stop
+decrypting executables or loading hidden code from resource
+ﬁles if isDebuggerConnected is True, and PHAs that
+install/uninstall apps silently when adb_enabled is set.
+
+In addition to the aforementioned triggers, which have more
+or less been mentioned by the prior research [34], [51], [30].
+Our approach also identiﬁed a set of conditions never reported
+before. Particularly, UI widgets were found to guard sensitive
+operations in clever ways. System events like reboot or date
+change are also leveraged to activate hidden behaviors. Even
+Android system services are used to trigger HSO operations:
+for example, when the telegram account becomes available
+in AccountManager, a PHA steals device owner’s privacy
+like phone number, network operator and locale. Of particular
+interest is the ﬁnding that multiple trigger conditions are
+combined together to cover HSO activities. As an example, the
+
+package com.feicong sends SMS in background only when it
+receives a SMS on a certain day.
+
+Among all the trigger conditions discovered, more conven-
+tional ones like time, location, device information dominate the
+pack (with nearly 3,253 out of 3,491 instances). The remaining
+236 instances, however, demonstrate that sensitive activities
+could be hidden and invoked in more surprising ways. The
+details of these cases are presented in Section IV-B.

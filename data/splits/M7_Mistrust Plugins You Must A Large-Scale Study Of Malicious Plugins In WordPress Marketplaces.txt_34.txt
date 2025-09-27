@@ -1,0 +1,5 @@
+[61]
+
+S. Arshad, A. Kharraz, and W. Robertson, “Identifying
+extension-based ad injection via ﬁne-grained web content
+provenance,” in Proc. 19th RAID, Evry, France, Sep.

@@ -1,0 +1,239 @@
+Each nonterminal node has two edges: match and unmatch.
+The match edge is followed when the ﬁlter is matched, and
+the unmatch edge is followed if the ﬁlter is not matched. The
+decision to allow or deny a system call is made based on
+the terminal node reached after traversing the graph. In a
+default deny proﬁle, a match edge connecting to allow and
+an unmatch edge connecting to deny means the node has no
+metaﬁlters.
+In this case, if the ﬁlter the node represents
+is matched, the operation is allowed. However, other con-
+nections for the match and unmatch edges can represent var-
+ious metaﬁlters. Table 1 shows all possible match and un-
+match combinations and the logical equivalent of the relevant
+metaﬁlters. Note that metaﬁlters can be nested, so the value
+of other is evaluated recursively when it appears.
+Graph to SBPL Demonstration: We use Table 1 to
+explain each of the four steps in converting the graph in
+Figure 2 into SBPL. Note that in these graphs, a solid line
+represents a match edge, and a dotted line represents an un-
+match edge. 1) Node B moves to deny on a match and allow
+on an unmatch, so we can apply the require-not metaﬁlter
+to B. Negation has the eﬀect of swapping a node’s match and
+unmatch edges. 2) Node C moves to allow on a match and
+a nonterminal on an unmatch, so we can apply require-any
+to C and the nonterminal. In other words, if C’s ﬁlter does
+not match, then we should attempt to match the other non-
+terminal’s ﬁlter before denying the system call. 3) Node A
+moves to a nonterminal on a match and deny on an unmatch, so
+we can apply require-all to A and the nonterminal. In other
+words, if A’s ﬁlter does not match, then we should deny the
+system call and not attempt to match the other nontermi-
+nal’s ﬁlter. 4) Finally the result of processing and merging
+all nonterminal nodes is a collection of SBPL metaﬁlters ap-
+plied to ﬁlters.
+
+4.2 Modeling Sandbox Proﬁles in Prolog
+
+SandScout uses Prolog to analyze iOS sandbox proﬁles.
+Each sandbox proﬁle rule is converted into a collection of
+Prolog facts deﬁned as follows:
+
+decision ( operation ,[ listOfFilters ]).
+
+Recall that each sandbox proﬁle rule may contain many lev-
+
+Table 1: Logic for Match/Unmatch Edges∗
+
+Match
+allow
+deny
+allow
+non-terminal
+non-terminal
+deny
+
+Unmatch
+deny
+allow
+non-terminal
+allow
+deny
+non-terminal
+
+Logical Equivalent
+self
+¬self
+self ∨ other
+¬self ∨ other
+self ∧ other
+¬self ∧ other
+(self ∧ other1)∨
+(¬self ∧ other2)
+
+non-terminal1
+∗ Assuming a default deny sandbox proﬁle
+
+non-terminal2
+
+Figure 2: Converting Graph to SBPL.
+
+els of nested metaﬁlters.
+Instead of encoding the nested
+metaﬁlter logic directly in Prolog, we ﬁrst expand the
+boolean equation into disjunctive normal form (DNF). The
+DNF form lends itself nicely to encoding the logic in Prolog.
+In the above Prolog fact template, [listOfFilters] repre-
+sents the conjunction of list elements (i.e., require-all), and
+multiple Prolog facts represent the disjunction of those con-
+junctions (i.e., require-any). Finally, negation is represented
+by a Prolog functor applied to a ﬁlter.
+
+The following is an example of Prolog facts from a deny
+default proﬁle. Here, the process gains file-read* access
+to /myFile if it has the A extension or does not have the B
+extension.
+
+allow ( file - readSTAR ,
+
+[ literal ("/ myFile ") , extension (" A ")]).
+
+allow ( file - readSTAR ,
+
+[ literal ("/ myFile ") , not ( extension (" B "))]).
+
+Converting SBPL into such Prolog facts is non-trivial for
+three reasons. First, each ﬁlter may require a diﬀerent set of
+ﬁlter values. Second, metaﬁlters can be nested indeﬁnitely
+and the regex and require-entitlement ﬁlters have implied
+metaﬁlters. Third, we must output our Prolog facts in dis-
+junctive normal form. To address these challenges, we cre-
+ated an SBPL to Prolog compiler using the ply [14] Python
+library for Lex and Yacc.
+
+Lex uses regular expressions to tokenize an input. This
+allows us to match reserve words and distinguish between
+types (e.g., strings, regular expressions, and booleans). A
+
+ABCAllowDenyANot(B)CAllowDenyAAny(Not(B), C)AllowAll(A, Any(Not(B), C))AllowDenyDeny1)2)4)3)708TK_ALLOW
+TK_DENY
+TK_VERSION
+TK_DEFAULT
+TK_REQANY
+TK_REQALL
+TK_REQNOT
+TK_REQENT
+TK_DEBUGMODE
+
+TK_LP
+TK_RP
+TK_VARIABLE
+TK_STRING
+TK_REGEXP
+TK_BOOL
+
+profile
+version
+default
+dec
+ruleList
+rule
+
+objList
+
+require
+requireAny
+requireAll
+requireEnt
+
+object
+
+= "allow"
+= "deny"
+= "version"
+= "default"
+= "require-any"
+= "require-all"
+= "require-not"
+= "require-entitlement"
+= "debug-mode"
+
+= r’\(’
+= r’\)’
+= r’[^\"\n#\ \(\)][^\n\ \(\)]*’
+= r’"[^"]*"’
+= r’\#"[^"]*"’
+= r’\#[tf]’
+
+: version default ruleList
+: TK_LP TK_VERSION TK_VARIABLE TK_RP
+: TK_LP dec TK_DEFAULT TK_RP
+: TK_ALLOW | TK_DENY
+: rule ruleList |
+: TK_LP dec TK_VARIABLE objList TK_RP
+| TK_LP dec TK_VARIABLE TK_RP
+: TK_LP object TK_RP objList
+| TK_LP object TK_RP
+| require objList | require
+: requireAny | requireAll | requireEnt
+: TK_LP TK_REQANY objList TK_RP
+: TK_LP TK_REQALL objList TK_RP
+: TK_LP TK_REQENT TK_STRING objList TK_RP
+| TK_LP TK_REQENT TK_STRING TK_RP
+: TK_VARIABLE TK_STRING
+| TK_VARIABLE regexList
+| TK_VARIABLE TK_VARIABLE
+| TK_VARIABLE TK_VARIABLE TK_STRING
+| TK_REQNOT TK_LP object TK_RP
+| TK_REQNOT TK_LP simpleReqEnt TK_RP
+| TK_VARIABLE TK_BOOL
+| TK_DEBUGMODE
+| TK_VARIABLE TK_LP TK_VARIABLE TK_STRING
+
+regexList
+
+simpleReqEnt
+
+TK_VARIABLE TK_RPAREN
+
+: TK_REGEXP regexList
+| TK_REGEXP
+: TK_REQENT TK_STRING
+
+Figure 3: SBPL Context Free Grammar.
+
+simpliﬁed list of SBPL token deﬁnitions is provided in
+Figure 3. A more complete listing would include many
+more reserve words. However, for the sake of our com-
+piler, it was suﬃcient to match most reserve words with
+the TK VARIABLE token.
+
+Yacc uses a context free grammar that recursively pro-
+cesses a tokenized input. The grammar we deﬁned for SBPL
+is presented in Figure 3. Our implementation assumes a
+correctly written SBPL proﬁle is taken as input. However,
+the implementation could be expanded to detect additional
+syntactic or semantic errors in SBPL proﬁles. Our current
+grammar allows us to recognize and process metaﬁlters and
+implied metaﬁlters. For example, when Yacc detects a re-
+quireAll expression we appropriately process the results of
+the objList expression inside it.
+
+While Yacc distinguishes metaﬁlters, we must produce our
+output in DNF. Our algorithm produces DNF by processing
+a list of strings for each sandbox rule. For requireAll ex-
+pressions, we append all elements of the processed objList to
+each string in our list. For requireAny expressions, we create
+a new string for each element of the processed objList. Each
+new string is prepended with existing strings from our list
+of strings on the list. When a require-not metaﬁlter is de-
+tected, we apply the not Prolog functor to the object inside
+
+the require-not. Our grammar asssumes that require-not
+metaﬁlters will not contain other metaﬁlters, however, they
+If the object inside the
+may contain implied metaﬁlters.
+require-not is a regex ﬁlter, we must process the implied
+require-any metaﬁlter. To do this, we use De Morgan’s laws
+and treat the result as a require-all metaﬁlter applied to
+each negated regex ﬁlter.

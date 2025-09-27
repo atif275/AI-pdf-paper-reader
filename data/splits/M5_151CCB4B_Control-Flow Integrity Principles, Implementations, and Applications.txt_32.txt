@@ -1,0 +1,36 @@
+Abadi et al. In our formal study, instrumentation is treated as a series of precise checks
+on programs. The checks capture the conditions that well-instrumented code
+should satisfy and do not address how the instrumentation happens. Only the
+former concern is directly relevant to security. We write I (Mc) when code mem-
+ory Mc is well instrumented according to our criteria. These criteria include,
+for example, that every computed jump instruction is preceded by a particular
+sequence of instructions, which depends on a given CFG. When we consider
+SMAC, we also require that every memory operation is preceded by a particu-
+lar sequence of instructions. Those sequences are analogous to the ones used
+in our actual implementation and described in detail in this article. There are,
+however, differences in speciﬁcs, largely because of the differences between the
+simple machine model of our formal study and the x86 architecture. With these deﬁnitions, we obtain formal results about our instrumentation
+methods. Those results express the integrity of control ﬂow despite memory
+modiﬁcations by an attacker. Our main theorems say that every execution step
+of an instrumented program is either an attack step in which the program
+counter does not change or a normal step to a state with a valid successor
+program counter. That is:
+
+THEOREM. Let S0 be a state with code memory Mc, such that I (Mc) and pc = 0,
+and let S1, . . . , Sn be states, such that S0 → S1 → · · · → Sn. Then, for all
+i ∈ 0..(n − 1), either Si →a Si+1 or the pc at Si+1 is one of the allowed successors
+for the pc at Si according to the given CFG. Thus, despite attack steps, the program counter always follows the CFG. Although this theorem is fairly easy to state, it has strong consequences. In particular, it implies that the attacker cannot cause the execution of code
+that would appear unreachable according to the CFG. For example, if a certain
+libc routine should not be reachable, then executing the code memory will
+never result in running that routine. Thus, “jump-to-libc” attacks that target
+dangerous routines (such as system in Unix and ShellExecute in Windows) can
+be effectively thwarted. We have yet to pursue a similar formal study for the x86 architecture. Such a study may well be viable (as suggested by recent work [McCamant and
+Morrisett 2005]), but it may produce diminishing returns, and it would be ardu-
+ous, not least because of the current absence of a complete formal speciﬁcation
+for the x86 architecture. 6.2 The Formal Setting: Programs and their Semantics
+
+Next, we deﬁne the setting for our formal work. 6.2.1 Machine Model. For our machine model, we deﬁne words, memories,
+
+register ﬁles, and states as follows:
+
+Word = {0, 1, . .

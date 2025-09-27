@@ -1,0 +1,4 @@
+M. DIVA: A Reliable Substrate for Deep Submicron
+Microarchitecture Design. In Proceedings of IEEE/ACM Inter-
+national Symposium on Microarchitecture, MICRO 32 (1999),
+pp. 196–207.

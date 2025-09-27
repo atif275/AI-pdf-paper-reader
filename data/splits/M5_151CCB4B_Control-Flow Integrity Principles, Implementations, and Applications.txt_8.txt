@@ -1,0 +1,24 @@
+1, Article 4, Pubication date: October 2009. 4:6
+
+•
+
+M. Abadi et al. a per-process secret [PaX Project 2004]. Some of these vulnerability mitigation
+schemes, such as the PaX Linux kernel patch, may be applied even to unmod-
+iﬁed legacy binaries. Others can be more difﬁcult to adopt, for example, when
+they require complex source-code analysis. Unfortunately, the reliance on secret values represents a vulnerability be-
+cause the values may not remain secret. In practice, a lucky, knowledgeable,
+or determined attacker can defeat these schemes (see Shacham et al. [2004],
+Sovarel et al. [2005], and Tuck et al. [2004]). Secure Machine-Code Interpreters. Program Shepherding employs an efﬁ-
+cient machine-code interpreter for implementing a security enforcement mech-
+anism [Kiriansky et al. 2002], as does Strata [Scott and Davidson 2002]. The
+apparent complexity of these interpreters may affect their trustworthiness and
+complicate their adoption. Their performance overhead may be another obstacle
+to their use (see Section 4.2). On the other hand, a broad class of security policies can be implemented
+by a machine-code interpreter. Program Shepherding has been used, in par-
+ticular, for enforcing a policy that includes certain runtime restrictions on
+control ﬂow. That policy is not CFI, as we deﬁne it, but CFI could be en-
+forced by having the interpreter implement the new instructions presented in
+Section 3.1. Other Research on Intrusion Detection. CFI is also related to a line of re-
+search on intrusion detection where a security policy for a program is derived
+from an inspection of the program itself or its executions [Basu and Uppuluri
+2004; Feng et al. 2004; Feng et al.

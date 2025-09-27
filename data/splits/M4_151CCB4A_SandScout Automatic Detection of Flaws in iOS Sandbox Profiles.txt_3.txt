@@ -1,0 +1,62 @@
+. $15.00
+DOI: http://dx.doi.org/10.1145/2976749.2978336
+
+application code to provide additional security. All of these
+works rely on interacting with the code of third-party iOS
+applications. We investigate something diﬀerent: iOS sandbox proﬁles. These sandbox proﬁles deﬁne access control policies for sys-
+tem calls made by processes. There are 117 sandbox proﬁles
+in the iOS 9.0.2 kernel, and many system daemons and ap-
+plications have dedicated proﬁles. However, all third-party
+applications, and some system applications, are conﬁned us-
+ing the shared “container” sandbox proﬁle. The container
+sandbox proﬁle is large and complex, leading to the research
+question: what ﬂaws in the container sandbox proﬁle can
+third-party iOS applications exploit? Goals and Contributions:
+In this paper, we present
+the SandScout framework to answer this research question. First, we create a tool, SandBlaster, which automatically
+extracts compiled proﬁles from a ﬁrmware image and de-
+compiles them into their original SandBox Proﬁle Language
+(SBPL). Second, we formally model sandbox proﬁles using
+Prolog by creating a compiler that automatically translates
+SBPL policies into Prolog facts. Third, we develop Prolog
+queries that test critical security properties of the container
+sandbox policy. The queries identify potential security vul-
+nerabilities in the policy. Finally, we create an iOS applica-
+tion that provides assisted veriﬁcation of potential vulnera-
+bilities on iOS devices. We use SandScout to evaluate the container sandbox pro-
+ﬁle for iOS 9.0.2. Sandbox proﬁles mediate all system calls
+including ﬁle access and inter-process communication (IPC). For this evaluation, we limit our security queries to ﬁle-based
+sandbox policy rules for two reasons. First, non-ﬁle-based
+sandbox policy rules require additional semantics that are
+not available in the policy. Second, we ﬁnd signiﬁcant se-
+curity vulnerabilities within the ﬁle-based sandbox policy
+rules. We plan to expand our analysis to non-ﬁle-based pol-
+icy rules in future work. Our analysis of the ﬁle-based policy rules in the iOS
+9.0.2 container sandbox proﬁle identiﬁed seven broad vul-
+nerabilities that are exploitable by third-party applications:
+(1) methods of bypassing iOS’s privacy settings for Con-
+tacts; (2) methods of learning a user’s location search his-
+tory; (3) methods of inferring sensitive information by ac-
+cessing metadata of system ﬁles; (4) methods of obtaining
+
+704the user’s name and media library; (5) methods of consum-
+ing disk storage space that cannot be recovered by unin-
+stalling the malicious app; (6) methods of preventing access
+to system resources such as the AddressBook; (7) methods
+for colluding applications to communicate without using iOS
+sanctioned IPC. We have reported all of these vulnerabili-
+ties to Apple and are working with them to ensure they are
+ﬁxed in future versions of iOS. This paper makes the following contributions:
+
+• We develop the ﬁrst methods to automatically produce
+human readable SBPL policies. Prior work was unable
+to produce SBPL policies for human review or auto-
+mated analysis. Our tool extracts and decompiles all
+sandbox proﬁles in ﬁrmwares for iOS 7, 8, and 9. • We formally model SBPL policies using Prolog. We
+create an SBPL to Prolog compiler based on a context
+free grammar we have deﬁned for SBPL. • We perform the ﬁrst systematic evaluation of the con-
+tainer sandbox proﬁle for recent versions of iOS and
+discover vulnerabilities. We develop Prolog queries
+representing security requirements. When applied to
+the iOS 9.0.2 container sandbox proﬁle, we discover
+seven classes of security vulnerabilities. The remainder of the paper proceeds as follows.

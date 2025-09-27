@@ -1,0 +1,34 @@
+Webshell. The plugin takes executable code as
+input via superglobal variables (“Super_Global [input]”
+in Table 2) which is then passed to an Exec sink that
+
+via
+
+(e.g., Create_U ser
+
+executes this code on the webserver. 2. Post Injection. The plugin code contains a URL
+that has been Blacklisted as malicious by VirusTotal [36]
+or URLHaus [37], and it Downloads content from this
+URL and inserts it as a WordPress post (Add_P ost). We
+found that the URLs used by attackers are not always
+ﬂagged as malicious by VirusTotal or URLHaus. We
+identiﬁed randomly generated strings used as throwaway
+domain names (e.g., www.fatots.top, www.gacocs.com)
+to deliver malicious content to these plugins. We provide
+this full list as part of the YODA source code. 3. Input Gating. Attackers protect their injected
+code based on a predeﬁned password. Here, the
+‘password’ parameter in a super global variable
+(Super_Global [password]) is set, it is conditionally
+evaluated, and code is executed (Exec) based on the
+conditional evaluation success. While this may appear
+like harmless password-protected code execution, benign
+plugins store client credentials in the website’s database
+and do not employ only hard-coded passwords. 4. SSO Backdoor. Attackers are abusing the single
+sign on feature to create a backdoor via user accounts
+with admin privileges. Here, the plugin creates a user
+object
+$user = array(
+‘user_login’ => $uname, ‘user_pass’ => $pword)),
+changes the user permissions to provide administrator
+privileges, registers this user with the CMS (e.g. Register_U ser via wp_user_insert), and ﬁnally
+redirects all requests to this new user’s admin URL. 5.

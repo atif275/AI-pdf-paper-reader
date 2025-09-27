@@ -1,0 +1,7 @@
+Bhansali, W.-K. Chen, S. de Jong, A. Edwards, R. Murray,
+
+M. Drinic, D. Mihocka, and J. Chau. Framework for
+instruction-level tracing and analysis of program executions. In Proceedings of the Second International Conference on
+Virtual Execution Environments (VEE), pages 154–163,
+2006. [9] BSDaemon. Dynamic program analysis and software
+exploitation: From the crash to the exploit code. http://phrack.org/issues/67/10.html. [20] W. Jin and A.

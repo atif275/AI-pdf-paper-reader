@@ -1,0 +1,3 @@
+Walker. Stack-based
+typed assembly language. Journal of Functional Program-
+ming, 12(1):43–88, 2002. [15] G.

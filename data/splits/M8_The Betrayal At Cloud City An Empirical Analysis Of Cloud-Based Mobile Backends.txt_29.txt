@@ -1,0 +1,9 @@
+Antonakakis, and F. Monrose, “Sok:
+Security evaluation of home-based iot deployments,” in Pro-
+ceedings of the 40th Symposium on Security and Privacy
+(Oakland), San Francisco, CA, May 2019. [55] SecurityFTW - cs-suite, Cloud Security Suite - One stop tool
+for auditing the security posture of AWS/GCP/Azure infras-
+tructure. https : / / github . com / SecurityFTW / cs -
+suite, 2018. [56]
+
+J. Arnold and M.

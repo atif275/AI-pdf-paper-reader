@@ -1,0 +1,3 @@
+Roemer, E. Buchanan, H. Shacham, and S. Savage, “Return-oriented
+programming: Systems, languages, and applications,” ACM Transac-
+tions on Information and System Security (TISSEC), vol. 15, no.

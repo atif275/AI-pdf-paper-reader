@@ -1,0 +1,5 @@
+Miller. Anywhere, Any-Time Binary Instrumen-
+In ACM SIGPLAN-SIGSOFT Workshop on Program Analysis
+
+tation. for Software Tools and Engineering (PASTE), 2011. [11] S. J. Crane, S. Volckaert, F. Schuster, C. Liebchen, P. Larsen, L. Davi,
+A.-R. Sadeghi, T. Holz, B. De Sutter, and M.

@@ -1,0 +1,217 @@
+Ramblr: Making Reassembly Great Again
+
+Ruoyu Wang, Yan Shoshitaishvili, Antonio Bianchi, Aravind Machiry,
+John Grosen, Paul Grosen, Christopher Kruegel, Giovanni Vigna
+University of California, Santa Barbara
+{ﬁsh, yans, antoniob, machiry, jmg, pcgrosen, chris, vigna}@cs.ucsb.edu
+
+Abstract—Static binary rewriting has many important ap-
+plications in reverse engineering, such as patching, code reuse,
+and instrumentation. Binary reassembling is an efﬁcient solution
+for static binary rewriting. While there has been a proposed
+solution to the reassembly of binaries, an evaluation on a real-
+world binary dataset shows that it suffers from some problems
+that lead to breaking binaries. Those problems include incorrect
+symbolization of immediates, failure in identifying symbolizable
+constants, lack of pointer safety checks, and other issues. Failure
+in addressing those problems makes the existing approach un-
+suitable for real-world binaries, especially those compiled with
+optimizations enabled.
+
+In this paper, we present a new systematic approach for
+binary reassembling. Our new approach is implemented in a tool
+called Ramblr. We evaluate Ramblr on 106 real-world programs
+on Linux x86 and x86-64, and 143 programs collected from the
+Cyber Grand Challenge Qualiﬁcation Event. All programs are
+compiled to binaries with a set of different compilation ﬂags
+in order to cover as many real-world scenarios as possible.
+Ramblr successfully reassembles most of the binaries, which
+is an improvement over the state-of-the-art approach. It should
+be noted that our reassembling procedure yields no execution
+overhead and no size expansion.
+
+I.
+
+INTRODUCTION
+
+Our world is extremely software-dependent. Because of
+this, disruption caused by ﬂaws in this software has signif-
+icant impact in the “real world”. These ﬂaws come in two
+forms: bugs that simply affect functionality and bugs that lead
+to exploitable vulnerabilities. While the former cause their
+own level of havoc on our connected society, the latter are
+especially dangerous, since vulnerabilities can be leveraged
+by a proﬁcient attacker to perform a larger-scale compromise.
+For example, an unpatched vulnerability in an internet-facing
+service could be exploited by attackers and used as a pivot
+point into the internal networks of the organization running the
+service. Because of this risk, patches to remediate exploitable
+bugs must be deployed as quickly as possible.
+
+If the source code of an application is available, patching
+a bug is fairly straightforward: the source code is modiﬁed to
+preclude the vulnerability (e.g., by adding a safety check or
+refactoring application logic), and the program is recompiled.
+
+Permission to freely reproduce all or part of this paper for noncommercial
+purposes is granted provided that copies bear this notice and the full citation
+on the ﬁrst page. Reproduction for commercial purposes is strictly prohibited
+without the prior written consent of the Internet Society, the ﬁrst-named author
+(for reproduction of an entire paper only), and the author’s employer if the
+paper was prepared within the scope of employment.
+NDSS ’17, 26 February - 1 March 2017, San Diego, CA, USA
+Copyright 2017 Internet Society, ISBN 1-1891562-46-0
+http://dx.doi.org/10.14722/ndss.2017.23225
+
+However, when source code is absent, such as in the case of
+proprietary software, the problem is much more complex. If
+the user of the software is unwilling to wait for the vendor to
+ship a new binary (or if the vendor no longer exists), the only
+option is to patch the binary directly.
+
+Patching binary code introduces challenges not present
+when patching source code. When a patch is applied at
+the source code level,
+the compiler will redo the process
+of arranging code and data in memory and handling links
+this is extremely difﬁcult,
+between them. In binary code,
+since this linkage information is discarded by the compiler
+once ﬁnished. A performant binary patching process would
+need to rediscover the semantic meanings of different regions
+of program memory, and reassemble the program, redoing
+the compiler’s arrangement while preserving cross-references
+among code and data. As a result of the difﬁculties inherent
+to this procedure, the patching of binary code is currently
+an ad-hoc process. Current work in the research community
+either makes unrealistically strict assumptions, does not pro-
+vide realistic functionality guarantees, or results in signiﬁcant
+performance and/or memory overhead. Because of this, no tool
+currently exists that can automatically and reliably patch real-
+world binary software.
+
+In this paper, we present a novel, systematic approach to
+the reliable patching of software. Our work builds on the
+reassembleable disassembly idea introduced by Uroboros [25],
+but eliminates many of its limitations, adds functionality guar-
+antees (or, unlike prior work, the ability to abort the reassembly
+process when these guarantees cannot be met), and results in
+zero performance overhead compared to the original binary.
+We disassemble the original binary, properly identify symbols
+and intended jump targets, insert the necessary patches, and
+reassemble the assembly into the patched binary.
+
+Our solution is based on advanced static analyses, which
+introduces moderate analysis time requirements. To accom-
+modate situations in which quick patching is paramount (e.g.,
+when an identiﬁed zero-day vulnerability needs to be patched
+as quickly as possible), we developed a series of workarounds
+that drastically reduce the analysis time requirements while
+relaxing some of the guarantees of functionality.
+
+We describe our approach, discuss the workarounds, and
+evaluate our approach on two corpora of binaries: a large set
+of “realistic” binaries developed for the DARPA Cyber Grand
+Challenge, and the set of GNU Coreutils binaries that has also
+been evaluated by related work. Our evaluation measures the
+reliability of our binary rewriting approach and demonstrates
+an application in the form of the insertion of general binary
+hardening techniques into previously-unhardened binaries, and
+ﬁnds that we make signiﬁcant improvements over the state of
+
+the art. While existing work breaks between 15% and 60% of
+the binaries it rewrites, our approach results in a successful
+reassembly rate of over 98%.
+
+We summarize our contributions as follows:
+
+• We demonstrate that correctly disassembling and reassem-
+bling binaries on a large scale is not as easy as previous
+work has claimed. We identify several critical challenges
+in binary reassembling that are not thoroughly explored
+in previous work, and show that failing to tackle these
+challenges will result in broken binaries. Our solution
+eliminates several key assumptions made by previous
+work and greatly expands the scope of binaries that binary
+reassembling can be applied to.
+
+• We propose a systematic solution, based on localized
+data ﬂow analysis and value-set analysis, to solve these
+challenges in real-world binaries. Our solution allows a
+certain level of functionality guarantees, and allows a
+trade-off to be made between analysis speed and guar-
+anteed functionality.
+
+• With a new deﬁnition of procedures and an improved
+control ﬂow graph recovery technique, our solution also
+makes it possible to freely rearrange functions when
+reassembling, which was never done by any previous
+work. This is critical in certain use cases.
+
+• We implement our solution in a tool called Ramblr, and
+evaluate it on a large set of binaries from the DARPA Cy-
+ber Grand Challenge, as well as real-world binaries from
+GNU Coreutils. In order to capture important features of
+binaries that are mostly used in the real world, we amplify
+the amount of binaries in our dataset by compiling them
+with different optimization levels and compiler ﬂags, fur-
+ther stressing our tool. To our knowledge, we demonstrate
+the ﬁrst reassembling technique that works on optimized
+binaries. We also demonstrate several applications of
+binary reassembling, implement a few of them on top
+of reassembling, and evaluate the overhead compared
+with several alternative applications of binary patching,
+showing that our technique has a signiﬁcantly lower
+execution overhead and higher functionality guarantees
+than the alternatives.
+
+In the next section, we will provide an overview of related
+
+work and discuss how it relates to our approach.
+
+II. BACKGROUND AND RELATED WORK
+
+Our technique builds on current work in the ﬁeld to achieve
+safe reassembly of binaries. In this section, we provide an
+overview of the state of the art to provide a proper frame for
+our work.
+
+A. Static Disassembling
+
+There is much work in the literature regarding the correct
+and complete disassembly of binaries. Linear sweeping [7],
+which refers to sweeping from the beginning to the end of the
+executable region of a binary and decoding all encountered
+bytes as instructions, is the simplest such technique. The more
+advanced approach, that most disassembling techniques build
+upon, is recursive traversal. This technique starts from the
+entry point of a binary, resolves the targets of each control
+
+transfer, and recursively follows those targets to decode any
+encountered bytes [12]. Recent research on static disassembly
+mostly focuses on complicated corner cases in binaries [3],
+[15].
+
+The de-facto standard in industry for binary disassembling
+is IDA Pro, although recently, other tools and systems, like
+Hopper, Binary Ninja, angr, BAP, Radare2, etc. have started
+to challenge its dominance [5], [21], [16], [23], [6].
+
+Disassembly is the ﬁrst step in control ﬂow graph recovery,
+and other highly effective techniques have been developed
+to recover the control ﬂow graph of a binary [12], [21].
+Recent research suggests that, while modern disassemblers and
+disassembly techniques are able to achieve a high coverage
+of disassembled instructions on stripped, real-world binaries,
+properly identifying functions remains a challenge, especially
+on optimized binaries [1]. Even for the best techniques, ac-
+curacy falls drastically from 99%, on binaries compiled with
+no optimization (i.e., O0 optimization level in GCC), to only
+82%, on binaries compiled with nearly full optimizations (i.e.,
+O3 optimization level in GCC), combined with a noticeable
+increase in both false positives and false negatives [1]. As we
+will discuss in the following sections, current techniques have
+a pathological reliance on proper identiﬁcation of function start
+points, a dependency that we remove with our approach.
+
+B. Content Classiﬁcation

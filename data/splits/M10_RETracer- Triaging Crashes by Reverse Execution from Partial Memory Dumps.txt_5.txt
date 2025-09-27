@@ -1,0 +1,23 @@
+2. OVERVIEW
+
+In this section, we present an overview of RETracer’s design and
+
+discuss its design choices. RETracer can analyze all crashes caused by access violations,
+except for those due to stack overﬂows (i.e., out of stack space),
+unloaded modules and bit ﬂips [29]. These three exceptions are not
+a serious limitation because there are effective solutions for each of
+them. For stack overﬂows, a straightforward solution is to blame
+the function that takes up the most stack space. For unloaded mod-
+ules, a straightforward solution is to blame the function that calls
+the unloaded module. A solution for detecting bit ﬂips was pro-
+posed in [29]. Crashes that are being analyzed by RETracer make
+up about half of the x86 and x86-64 crashes in Microsoft’s software
+(see Section 5). RETracer performs backward taint analysis to triage crashes. This
+essentially mimics how developers analyze crashes. The ﬁrst ques-
+tion developers often ask is where the corrupted pointer came from. To answer this question, they usually follow the code and the stack
+backward to ﬁnd out how the corrupted pointer was passed. The
+backward taint analysis in RETracer automates this debugging pro-
+cess. Similar to existing triaging solutions [15, 40], RETracer focuses
+on the stack of the crash thread: It will blame one of the func-
+tions on the stack. A common question is what happens if a crash
+involves multiple threads.

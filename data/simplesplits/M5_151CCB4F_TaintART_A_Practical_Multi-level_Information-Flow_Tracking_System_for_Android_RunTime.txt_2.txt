@@ -1,0 +1,194 @@
+• Application to privacy leakage analysis. On top
+of TaintART platform, we discover privacy leakage
+issues on popular apps in Android 6.0 and provide
+a solution to prevent data leakage in various levels.
+Furthermore, we also ﬁnd that some functions of apps
+could not be analyzed due to compatibility issues when
+we analyze these apps using TaintDroid based on An-
+droid’s legacy runtime.
+
+The rest of this paper is organized as follows. Section 2
+introduces the background of Android runtime. Section 3
+describes our TaintART design on taint storage, taint prop-
+agation, and taint logic.
+In Section 4, we show the im-
+plementation details of TaintART. We also conduct sev-
+eral case studies such as privacy tracking in Section 5. In
+Section 6, we extensively evaluate the macrobenchmarks,
+microbenchmarks and compatibility issues of TaintART.
+Section 7 presents TaintART’s limitations and our future
+works. Related work is presented in Section 8 and Section 9
+concludes.
+
+2. BACKGROUND
+
+In this section, we discuss essential background of Android
+
+systems and Android app environment.
+
+2.1 Android Overview
+
+Android operating system is based on the Linux kernel.
+On top of the kernel, Android provides a set of libraries, such
+as database libraries and app runtime libraries. Moreover,
+there is a middleware called application framework based on
+these common libraries. The application framework provides
+various APIs for apps developers, such as activity manage-
+ment, content management, and view system. Supported by
+
+123456789101112131415161718192021222300.10.20.30.4mean=19.11mean=11.37mean=20.69mean=12.68Android2.34.04.45.06.0AndroidSDKVersionPercentageTargetSDKVersion(Oct.2015)MinimumSDKVersion(Oct.2015)TargetSDKVersion(Feb.2016)MinimumSDKVersion(Feb.2016)332app frameworks, many apps and background services run
+on the device. There are some system services providing
+fundamental functions such as sending and receiving mes-
+sages, getting current locations, and reading accelerometer
+data. Android apps are mainly written in Java, but to en-
+hance performance, developers can also embed C/C++ and
+use Java Native Interface (JNI) to interact with apps and
+framework APIs. Each app runs in an isolated environment.
+Apps can communicate with other apps and services through
+a speciﬁc inter-process communication mechanism called the
+binder. Messages in the binder can hold actions or data ob-
+ject references and will be serialized into parcels. A binder
+kernel module is responsible for passing parcel messages be-
+tween processes. Using this approach, diﬀerent apps can
+request actions or share information across app sandboxes.
+
+2.2 Android App Environment
+
+After developing an app, developers need to compile Java
+sources of an app into bytecode by a Java compiler with the
+javac tool and convert it to the dex bytecode with the dx
+tool. With other resources, the dex ﬁle will be zipped into
+one single application package ﬁle (apk ﬁle) for distribution
+on app markets. Users can download and install apps from
+the markets into their Android devices. Basically, Android
+app environment contains two stages: installation stage and
+runtime stage. During the installation of apps, Android de-
+vices may conduct further compilation or optimizations lo-
+cally. After installation, apps can run with the support of
+app runtime such as handling method calls to framework
+APIs, or interacting with the Java native interface (JNI).
+For Android devices, there are two fundamentally diﬀerent
+app environments: Dalvik and ART. Figure 2 illustrates the
+basic ﬂow of app environment and compares diﬀerences of
+these two environments.
+
+Dalvik Environment Legacy Android systems (versions
+which are less than 4.4) are equipped with Dalvik environ-
+ment. Dalvik adopts virtual machine interpretation strategy
+at runtime. During the app installation, a dexopt tool will
+optimize original dex bytecode such as pre-computing data,
+pruning empty methods, and improving virtual method calls.
+At runtime, a Dalvik virtual machine will interpret byte-
+code and execute architecture speciﬁc native code. Dalvik
+VM maintains an internal stack for local variables and argu-
+ments. To improve performance, Dalvik also features mod-
+ular interpretation and just-in-time compilation.
+
+The modular interpretation technique is to split each op-
+code in platform-speciﬁc modules. For example, the add-
+int dex operation will be interpreted as ARM assembly in
+the OP_ADD_INT_LIT16.S ﬁle. TaintDroid modiﬁed related
+modules in the Dalvik VM to implement taint tracking func-
+tions.
+
+ART Environment ART was ﬁrst introduced as an exper-
+imental environment along with Android 4.4 in 2014. Start-
+ing from Android 5.0 in 2015, Google decided to replace
+Dalvik and made ART as the default environment. To im-
+prove the runtime performance, ART adopts ahead-of-time
+(AOT) compilation strategy instead of virtual machine in-
+terpretation. ART provides a compiler called dex2oat. The
+dex2oat tool will directly compile dex bytecode into native
+code during app’s installation and then store as an oat ﬁle.
+Because of the AOT compilation, the dex2oat compiler can
+perform multiple passes for optimization to achieve better
+
+Figure 2: Comparison between Android Dalvik and
+ART environment.
+
+performance. For historical reasons, there are two compiler
+backends in the ART compiler which are “quick” backend
+and “optimizing” backend. The “optimizing” backend can
+perform more optimization strategies, and became the de-
+fault compiler backend from Android 6.0. At runtime, ART
+will mainly handle dynamic heap management such as ob-
+ject allocations and garbage collections. Note that although
+the original sources of Dalvik VM were removed from the
+code bases, some names of tools and functions still contains
+“dalvik”.
+
+Because of the diﬀerences of the modular interpreter and
+AOT compiler, the design methodologies of taint tracking
+are fundamentally diﬀerent.
+In addition, TaintDroid cus-
+tomizes Dalvik VM and utilizes its internal stack. It dou-
+bles the size of stack frame and stores taint tags for each
+parameters and local variables in the extra memory slots.
+This incurs two times internal memory usage for stack frame
+and at least two memory accesses for each taint propagation
+event. To better utilize compiler optimization, we propose
+to instrument the ART compiler.
+
+3. SYSTEM DESIGN
+
+In this section, we ﬁrst present an overview of TaintART
+and then discuss various building blocks of our taint-based
+dynamic information-ﬂow tracking system.
+
+3.1 Overview
+
+Design We design TaintART, a compiler-instrumented
+information-ﬂow tracking system. TaintART utilizes dy-
+namic taint analysis technique and can track data by insert-
+ing tracking logic. TaintART employs a multi-level taint
+tag methodology to minimize taint storage so that tags can
+be stored in processor registers for fast access. We imple-
+ment TaintART by customizing the ART compiler to retain
+the original ahead-of-time optimizations (which will be pre-
+sented in Section 3.2). TaintART also deﬁnes multi-level
+data tracking strategy which can be used for policy enforce-
+ment on data leakage. Because the compiler and calling
+convention are stable across versions, TaintART is durable
+and can be easily updated to support future versions.
+
+In dynamic taint analysis, sensitive data is targeted at
+any sensitive function called taint source. A taint tag will
+be labeled on the sensitive data for tracking. When the data
+is copied or transformed to another place, its taint tag will
+propagate to the new place. When the data is purged, its
+taint tag will be cleared. We call taint propagation and taint
+purging as taint logic and it deﬁnes the transition of taint
+
+333tag. The taint tag status for tracking data will be stored
+in taint tag storage. Dynamic taint analysis will track the
+tainted sensitive data and monitor if any tainted data leaves
+the system at some speciﬁed functions called taint sinks,
+such as sending out data via the network or save the data
+in an external storage.
+
+Figure 3 describes the overview of TaintART, which con-
+sists of two components taking actions on two separate stages
+respectively. They are TaintART compiler at installation
+stage and TaintART runtime at runtime stage. For the in-
+stallation stage, the TaintART compiler will compile apps
+into native code. Note that the compiler is based on the ART
+compiler with the “optimizing” backend containing three ba-
+sic building blocks: builder, optimizer, and code generator.
+The builder will parse app’s dex bytecode to intermediate
+representations, i.e., internal control ﬂow graphs. Using this
+internal control graph, the optimizer will combine logic, op-
+timize register assignment, eliminate instructions, etc. Fi-
+nally, the code generator will compile internal representa-
+tions into machine speciﬁc native code. Before generating
+the native code, the TaintART compiler will insert code
+blocks to handle taint logic. For example, if a tainted vari-
+able is copied to another variable, the inserted block will
+help to propagate taint tags of these variables and mod-
+ify tag status in the taint storage. Note that code blocks
+will be injected in a fully optimized code, and this will not
+only maintain the original program logic, but also preserve
+performance gains by compiler’s optimizations. For the run-
+time stage, the TaintART runtime can track taint tag of
+sensitive data by eﬃciently accessing tag status in the taint
+tag storage. When the tainted data is transported to other
+channels, the TaintART runtime can report the event.

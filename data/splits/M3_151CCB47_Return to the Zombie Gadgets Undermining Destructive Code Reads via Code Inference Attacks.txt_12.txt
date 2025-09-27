@@ -1,0 +1,4 @@
+[10] T. K. Bletsch, X. Jiang, V. W. Freeh, and Z. Liang,
+“Jump-oriented programming: a new class of code-reuse
+attack.” in ACM Asia Conference on Computer and
+Communications Security, 2011, pp. 30–40.

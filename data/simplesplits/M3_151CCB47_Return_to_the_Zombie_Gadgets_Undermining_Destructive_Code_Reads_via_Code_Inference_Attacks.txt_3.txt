@@ -1,0 +1,207 @@
+1The thin hypervisor implemented by Werner et al. [48] is available under
+
+an open source license at github.com/uncseclab
+
+solution to mitigating such attacks. Hence, in this paper, we
+also assume that the following mitigations are in place:
+
+• Non-Executable memory: The stack(s) and heap(s) of
+the protected program are non-executable, thus preventing
+an attacker from directly injecting new executable code
+into data regions. Furthermore, all executable regions
+(including those of shared libraries) are non-writable; thus
+the modiﬁcation of existing code is not possible.
+
+• Fine-grained randomization: Program and library code
+regions are randomized using binary-compatible trans-
+formations on the ordering of registers and instructions
+within basic blocks. To achieve binary compatibility, we
+assume the techniques of Pappas et al. [35] are employed,
+as no other proposed approach meets these goals without
+auxiliary information (i.e., source code or debug symbols)
+for complex COTS software.
+
+• JIT mitigations: Browser-speciﬁc defenses against JIT-
+spraying instructions useful for code injection and code
+reuse attacks are in use. For example, Internet Explorer
+includes countermeasures that share commonalities with
+Librando [25].
+
+• Destructive Code Reads: We assume that the act of
+reading any byte of code immediately precludes that
+speciﬁc byte of code from being executed later.
+
+The aforementioned assumptions are in accordance with those
+of both the just-in-time code reuse paradigm given by Snow
+et al. [42] and the destructive code read defense presented
+by Tang et al. [45] and Werner et al. [48]. We remind the reader
+that the fact that binary compatibility is required, means that
+only in-place ﬁne-grained code diversiﬁcation can be assumed.
+We elaborate on the reasons for that next.
+
+A. Implications of Binary-compatible Fine-grained ASLR
+
+Binary compatible ﬁne-grained ASLR transformations are
+(thus far) only able to reliably achieve a subset of those
+transformations possible in schemes that randomize code by
+utilizing program source code (or debug symbols). The reason
+for this disparity is that binary code analysis is a provably
+undecidable problem [46]. Because of this fact, the use of
+more aggressive ﬁne-grained randomization strategies, such
+as randomizing the location of functions or basic blocks, or
+randomly inserting inaccessible guard regions between pages
+of code, remains a signiﬁcant challenge. Existing attempts in
+doing so at the binary level, such as Binary Stirring [47], which
+rearranges all basic blocks present in a code segment, rely on
+fragile heuristics for the recovery of jump tables, computed
+jump targets, callback routines, and other code intricacies
+that complicate code disassembly. Indeed, Wartell et al. [47]
+demonstrate the applicability of Binary Stirring using solely
+main executables (not libraries) of simple utility programs.
+Note that although binary metadata such as relocation in-
+formation or export tables are leveraged by state-of-the-art
+disassemblers to improve the coverage and accuracy of code
+identiﬁcation and control ﬂow graph extraction, imprecisions
+still exist due to the above code intricacies.
+
+Read Exception(via EPT)Code DisclosureDestroy CodeSwap-inData PageSwap-inExecutable PageExecution of Destroyed CodeRuntimeExceptionTerminateProcessContinueProcessenforcesSingle-step(Allow Read)Fig. 4. In contrast to the original JIT-ROP attack [42], the absence of guard pages allows for linear scanning of memory, and the disclosure of any code that
+is not within the program’s normal execution path (represented by the gray areas).
+
+Instead, binary compatible ﬁne-grained ASLR schemes [35,
+29] perform code transformations in-place, i.e., as in rearrang-
+ing code within a basic block, without changing its location,
+rather than globally moving large swaths of code, which
+requires identifying and rewriting all code that interacts with
+the moved sections; again, an undecidable problem [46].
+
+Thus, one can conclude that a just-in-time code reuse attack
+can take a simpler approach to identifying code pages than
+that presented by Snow et al. [42]. In that work, the existence
+of guard pages (i.e., randomly introduced in-accessible pages)
+were dealt with by disassembling each known page of code
+and only queuing new pages observed as instruction operands
+in the ﬁrst page. Instead,
+the adversary can
+precompute the offset from the initially disclosed function
+pointer to the beginning of the module that contains a func-
+tion, as is routinely done by exploits in-the-wild as the ﬁrst
+step in bypassing coarse-grained ASLR. Furthermore, even if
+functions are randomized (which has not been shown to be
+practical to date for complex COTS binaries), the adversary
+could walk backwards in memory, page-by-page, until the ﬁrst
+few bytes of the page match the binary-format header for the
+target platform.
+
+in our case,
+
+Figure 4 illustrates these simpliﬁed strategies. In the module
+depicted, the initially disclosed pointer remains at a ﬁxed offset
+between randomizations with in-place randomization. Hence,
+one either computes the offset of that initial pointer ofﬂine
+prior to attack, or steps backwards carefully avoiding off-limits
+pages at runtime while searching for the binary header. In face
+of destructive code reads, the off-limits regions represent por-
+tions of code that would be executed during normal program
+operation, and hence we must avoid destroying that code.
+
+Given that
+
+the adversary now knows the base address
+of a given module, one can parse the information in that
+header to determine the module layout, including start and
+end addresses, as well as the location of import tables. Thus,
+one can use this information to directly disclose the entire
+code region of a module, as well as obtain references to all
+other modules referenced by that module. In short, binary
+compatible ﬁne-grained ASLR provides the attacker with the
+opportunity to acquire a superset of the gadgets obtained via
+the so-called JIT-ROP attack [42]. However, up to this point,
+destructive code reads still prevent the adversary from using
+any discovered gadgets by destroying the code as it is read.
+
+B. Adversarial Assumptions
+
+Similar to Snow et al. [42] and Tang et al. [45], we assume
+an adversary who can read and write arbitrary memory of the
+vulnerable process. Additionally, we assume that the adversary
+is capable of running scripted code within the limits of the
+attacked application (e.g., JavaScript or ActionScript code) and
+storing the gathered information either locally, e.g., in cookies
+or in HTML5 Local Storage [1], or on a remote server.
+
+At this point, it is prudent to note that the concept of
+destructive reads only works in cases where the following
+(implicit) assumptions hold:
+
+• Code Persistence: Code may not be loaded and unloaded
+by the adversary. This assumption guarantees that an
+adversary may not restore destroyed code after learning
+its layout.
+
+• Code Singularity: The process may not contain any
+duplicate code sections. This assumption guarantees that
+an adversary may not infer any information about the
+code in process memory by reading another existing copy
+of that code.
+
+• Code Dis-association: Any information discovered dur-
+ing an attempted attack can not be relied upon in subse-
+quent attacks. This assumption is needed to ensure that
+an adversary cannot mount an incremental attack against
+an application disclosing partial information and then
+reusing it in the next stage of an attack.
+
+Unfortunately, these assumptions are easily broken in prac-
+tice, especially in scripting environments. In what follows,
+we explore how breaking any of those implicit assumptions
+results in the complete compromise of the security afforded
+by destructive code reads, thereby allowing the attacker to re-
+enable the use of just-in-time code reuse attacks.
+
+IV. UNDERMINING DESTRUCTIVE READS
+
+Next, we detail four distinct strategies to just-in-time dis-
+close a usable code reuse payload in face of destructive code
+reads. Each of these strategies breaks one of the three implicit
+assumptions detailed in section §III-B to accomplish the stated
+goal. In short, we ﬁrst demonstrate the need for code per-
+sistence by building code reuse payloads from shared library
+code that can be unloaded and reloaded by the adversary on
+demand through scripting or creating a new process. We also
+explore the need for code singularity by demonstrating that
+
+Headersizesection pointersInitial disclosurelocation(known oﬀset)oﬀ limits oﬀ limits oﬀ limits Backward scan to disclose gadgets and ﬁle headerForward scan to disclose gadgetsan adversary can load similar copies of JIT-compiled code
+that contains ﬁxed usable gadgets. Lastly, we detail a more
+concerning attack that entails implicit reading of code, thus
+avoiding code destruction altogether. This attack turned out to
+be more powerful than we ﬁrst envisioned, and motivates the
+need for a stronger dis-association property that is not present
+in any binary-compatible ﬁne-grained randomization scheme
+we are aware of.
+
+A. Code Cloning via JIT Script Engines
+
+The ﬁrst strategy for defeating destructive code reads (which
+we refer to as code cloning) targets the weak assumption of
+code singularity. That is, the strategy of destroying code after it
+is read only provides a beneﬁt if multiple copies of the target
+code can not co-exist in memory. This assumption holds in
+most cases (e.g., program code sections are unique, only one
+copy of shared libraries are loaded in a process), but when it
+does not, attackers can disclose and destroy one copy of the
+code while using the second copy of the code to execute their
+just-in-time payload.
+
+Unfortunately, there exists at least one ubiquitous practice
+that breaks the code singularity assumption—just-in-time (JIT)
+compilation. Web browsers and document readers provide
+JIT compilers for JavaScript (as well as ActionScript and
+Java). Worse yet, the JIT-compilation process can be precisely
+controlled by the adversary through scripts embedded in web
+pages or documents [36, 9]. To this end, we designed and
+implemented a JavaScript JIT code cloner that enables an
+adversary to create two native code regions from the same
+source JavaScript code, then to disclose gadgets from the ﬁrst
+code region which are immediately destroyed, and ﬁnally to
+execute those same gadgets using a payload that references
+the gadgets still available in the second code region.

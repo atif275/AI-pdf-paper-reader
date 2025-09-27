@@ -1,0 +1,17 @@
+com/b/michael howard/archive/2006/02/02/523392.aspx,
+visited August 2016. [16] IBM Corp. XL C/C++: Optimization and programming
+
+guide. Technical report, IBM Corp., 2012. [17] IEEE and The Open Group. The open group base speciﬁca-
+tions issue 7. Technical Report IEEE Std 1003.1, IEEE and
+The Open Group, 2013. [18] ISO. The ANSI C standard (C99). Technical Report WG14
+
+N1124, ISO/IEC, 1999. [19] T. Jim, J. G. Morrisett, D. Grossman, M. W. Hicks, J. Cheney,
+and Y. Wang. Cyclone: A safe dialect of C. In Proc. of
+USENIX Annual Technical Conference (ATC), pages 275–
+288, 2002. [20] J. Koziol, D. Litchﬁeld, D. Aitel, C. Anley, S. Eren, N. Mehta,
+and R. Hassell. The Shellcoder’s Handbook: Discovering and
+Exploiting Security Holes. John Wiley & Sons, 2004. [21] T. Lauer. Porting to Win32TM: A Guide to Making Your
+Applications Ready for the 32-Bit Future of WindowsTM. Springer, 1996. [31] G. C. Necula, S. McPeak, and W. Weimer. CCured: Type-
+safe retroﬁtting of legacy code. In Proc. of ACM SIGPLAN-
+SIGACT Symposium on Principles of Programming Lan-
+guages (POPL), pages 128–139, 2002. [32] G.

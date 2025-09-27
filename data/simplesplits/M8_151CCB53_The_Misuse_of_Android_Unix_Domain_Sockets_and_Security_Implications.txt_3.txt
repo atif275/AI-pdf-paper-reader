@@ -1,0 +1,209 @@
+App-layer
+Detector
+
+Reachability
+Analyzer
+
+Native-layer
+Detector
+
+Potentially 
+vulnerable
+daemons
+
+Potentially 
+vulnerable
+apps
+
+Manual
+Analysis
+
+Figure 1: Overview of our approach to identifying potentially vulnerable apps and system daemons.
+
+code and native code are analyzed by Address Analyzer’s
+two submodules, App-layer Analyzer and Native-layer An-
+alyzer, respectively.
+
+Being aware of Unix domain socket address(es) an app
+connects to and/or listens on has two beneﬁts. First, we
+can leverage addresses to determine if both client logic and
+server logic present in the same app. Usually it is much
+easier to craft server exploits by replaying client behaviors,
+and vice versa. Second, diﬀerent apps may use common
+libraries that utilize Unix domain sockets to implement cer-
+tain functionality. We can take advantage of addresses to
+better group apps according to the libraries they use, be-
+cause of the fact that apps using the same library typically
+have the same Unix socket address (or address structure).
+This is more reliable than identifying libraries merely based
+on package names and class names, as package names and
+class names could be easily obfuscated by tools like Pro-
+Guard [9]. Though code similarity comparison techniques
+are also capable of recognizing libraries used across diﬀerent
+apps, they are usually heavyweight.
+
+§
+
+Besides identifying addresses, Address Analyzer also eval-
+uates whether the socket channel on an address is secure or
+not. As we have mentioned in
+2, when using FILESYS-
+TEM addresses, Unix domain socket servers are able to re-
+strict client accesses by setting proper ﬁle permissions for
+socket ﬁles they listen on. A socket ﬁle satisfying the fol-
+lowing conditions has proper permissions, and therefore the
+app using it is considered not vulnerable. First, it is located
+in the app’s private data directory, i.e., /data/data/app.
+pkg.name/. By default socket ﬁles created under this direc-
+tory can only be accessed by the app itself. Second, there
+is no other operation altering the socket ﬁle’s permissions
+to publicly accessible. The app, as the socket ﬁle’s owner,
+has the privilege to change its permissions to whatever it
+wants. All ﬁle operations that possibly change the socket
+ﬁle’s permissions need to be examined.
+
+Authentication Detector. The OS allows both the
+client and the server to get their peers’ identity informa-
+tion (i.e., peer credentials) once a Unix domain socket con-
+nection is established. This module detects and categorizes
+authentication checks built on peer credentials. It also con-
+sists of two submodules for processing non-native and native
+code separately. Peer credentials are only available for Unix
+domain sockets. In our threat model, they are absolutely re-
+liable because they are guaranteed by the kernel and there-
+fore cannot be spoofed or altered by any non-root process
+in the user space.
+In Java code, apps call Android SDK
+API LocalSocket.getPeerCredentails() to get a socket
+
+peer’s credentials, containing three ﬁelds: PID, UID, and
+GID. While in native code, the system call getsockopt is
+used to obtain the same information. Based on UID, GID
+and PID, servers and clients can implement various types of
+peer authentication mechanisms. Authentication Detector
+keeps track of the propagation of peer credentials in code,
+detects checks built upon the credentials, and categorizes
+them according to the particular credential they depend on.
+Peer authentication checks derived from UID and GID are
+considered to be strong, as UID and GID are assigned by the
+OS and cannot be spoofed. However, authentications based
+on PID are relatively weak. Further analysis is unnecessary
+for apps employing strong checks.
+
+Reachability Analyzer. The presence of Unix domain
+socket APIs in code does not necessarily mean the app ac-
+tually uses Unix domain sockets at runtime. It is possible
+that the app just imports a library that oﬀers functional-
+ity implemented with Unix domain sockets, but that part of
+code is never executed. To ﬁlter out such apps, Reachability
+Analyzer collects all possible entry points of an app, from
+If
+which it builds an inter-component control ﬂow graph.
+Unix domain socket code cannot be reached from either of
+the entry points, we believe the code will not be reached at
+runtime, thus the app is considered not vulnerable.
+
+3.1.2
+
+System Daemon Analysis
+
+Several obstacles make pure static analysis of system dae-
+mons infeasible. First, given a factory image that contains
+all system ﬁles, it is diﬃcult to extract all required data
+from it due to the fact that vendors develop their own ﬁle
+formats and there is no universal tool to unpack factory im-
+ages. Second, diﬀerent from apps, system daemons’ Unix
+domain socket channels are usually enforced with speciﬁc
+SEAndroid policies made by Google or vendors. In this case,
+evaluating the security of a Unix domain socket channel be-
+comes more complicated, especially for the FILESYSTEM
+namespace, because it is determined by both SEAndroid and
+socket ﬁle permissions.
+
+However, system daemons are suitable for dynamic anal-
+ysis without worrying about potential code coverage is-
+sues. They start automatically, serve as Unix domain socket
+servers waiting for client connections, and provide no user
+interface. It is reasonable to assume that their server log-
+ics are always running instead of being started on demand.
+Therefore, instead of employing API-based Filter and Ad-
+dress Analyzer, SInspector collects runtime information to
+ﬁnd out system daemons using Unix domain socket with
+Socket Usage Collector, then test all socket channels dae-
+
+83mons expose with Connection Tester, to see which ones are
+accessible for an unprivileged app. The native layer Authen-
+tication Detector is reused for detecting and categorizing
+checks inside system daemons.
+
+Socket Usage Collector. It is impossible for us to ex-
+ploit vulnerable client logics implemented inside system dae-
+mons. One prerequisite of attacking client is being able to
+start running before the real server. In our threat model,
+however, the third-party app with only INTERNET permission
+can never run ahead of a system daemon, which is started by
+the init process even before the Android runtime is initial-
+ized. Socket Usage Collector gathers runtime information of
+each Unix domain socket, including address, the process that
+listens on the address, protocol type (DGRAM, STREM, or
+SEQAPCKET), and corresponding system daemon.
+
+Connection Tester. According to socket channel infor-
+mation collected, Connection Tester attempts to connect to
+them one by one, acting like a client running as a third-
+party app with INTERNET permission.
+If a socket channel
+is enforced by either ﬁle permissions or SEAndroid policies,
+connection will be denied because of insuﬃcient privilege.
+A system daemon is not vulnerable if all its socket channels
+are well protected.
+
+3.1.3 Manual Analysis
+
+For apps and system daemons that are most likely to be
+vulnerable, manual reverse engineering eﬀorts are required
+to investigate the existence of vulnerabilities. Various tools
+are helpful for statically and dynamically reversing apps,
+e.g., JEB [8], the Xposed framework [12], and IDA Pro.
+The eﬀort needed for validating vulnerable code is supposed
+to be minimal, although writing workable exploits may take
+longer. Message formats (or called protocols) apps and sys-
+tem daemons use could be quite ad-hoc. Reverse engineering
+eﬀorts largely depend on the complexity of implementation.
+In order to reduce human eﬀorts, we could integrate proto-
+col reversing techniques proposed in prior work [16, 18, 26]
+into SInspector in the future.
+
+3.2 Implementation
+
+We implement SInspector based on two cutting-edge tools,
+Amandroid [31] and IDA Pro. Both of them oﬀer great
+extensibility and are friendly to plugin development. We
+take advantage of Amandroid to build inter-procedural con-
+trol ﬂow graph (ICFG), inter-procedural data ﬂow graph
+(IDFG), and data dependence graph (DDG) from apps’ non-
+native part for performing app-layer analysis, and leverage
+IDA Pro’s disassembler and control ﬂow analysis to build
+data ﬂow analysis on native code, including apps’ ELF li-
+braries/executables and system daemons. SInspector only
+supports 32-bit ARM binaries for now, considering that the
+majority of Android devices are equipped with 32-bit ARM
+architecture processors.
+
+Analyzing Apps. API-based Filter extracts Android-
+Manifest.xml, decodes it, and looks for the INTERNET per-
+mission. App code written in Java is compiled into one
+or more DEX ﬁles, in which all invoked APIs are visible.
+Native binaries are in ELF format.
+IDA Pro is able to
+identify direct system calls represented as constant relative
+addresses embedded in the instructions. However, it does
+not resolve indirect call targets that are stored in registers.
+More speciﬁcally, binaries can use the SVC instruction to do
+system calls, by specifying a system call number in regis-
+
+ter R7 and then executing SVC 0. We extract the mapping
+between system call numbers and system call names from
+arch/arm/include/asm/unistd.h found in Android kernel
+3.14, and identify all indirect system calls by inspecting R7’s
+values before each SVC 0 instruction.

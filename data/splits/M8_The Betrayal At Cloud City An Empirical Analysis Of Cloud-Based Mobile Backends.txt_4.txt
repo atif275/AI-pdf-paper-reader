@@ -1,0 +1,3 @@
+Youseff, M. Butrico, and D. Da Silva, “Toward a uniﬁed
+ontology of cloud computing,” in In Proc. IEEE Grid Com-
+puting Environments Workshop (GCE), 2008. [8] D. Gonzales, J. M. Kaplan, E. Saltzman, Z.

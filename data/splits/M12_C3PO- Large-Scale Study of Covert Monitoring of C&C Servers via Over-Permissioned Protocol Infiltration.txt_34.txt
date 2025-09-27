@@ -1,0 +1,6 @@
+1–6. P. M. Pondkule and B. Padmavathi, “BotShark—Detection and Prevention of
+Peer-to-peer Botnets by Tracking Conversation using CART,” in Proceedings
+of the International Conference of Electronics, Communication and Aerospace
+Technology (ICECA), IEEE, vol. 1, 2017, pp. 291–295. S. Karuppayah, M. Fischer, C. Rossow, and M. Mühlhäuser, “On Advanced
+Monitoring in Resilient and Unstructured P2P Botnets,” IEEE, 2014, pp. 871–
+877.

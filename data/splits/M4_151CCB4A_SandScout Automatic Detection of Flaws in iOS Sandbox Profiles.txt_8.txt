@@ -1,0 +1,17 @@
+1. To prevent damage to the system, full write access
+to system ﬁle paths, is reserved for apps with system
+capabilities. ? - allow ( file - writeSTAR , Filters ) ,
+
+member (X , Filters ) , member (X , SysPaths ) ,
+intersection ( Filters , SysCaps ,[]). 2. To preserve user privacy, read access of any kind to
+system ﬁle paths in /private/var/mobile/ must require
+capabilities. ? - allow ( Operation , Filters ) ,
+member ( Operation , Reads ) ,
+(( member (X , Filters ) , member (X , SysPaths ) ,
+overlapPaths (X ,
+
+subpath ("/ private / var / mobile /")));
+
+( intersection ( Filters , Files ,[]) ,
+member ( vnode - type ( _ ) , Filters ))) ,
+intersection ( Filters , Caps ,[]). 3.

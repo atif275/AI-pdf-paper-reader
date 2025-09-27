@@ -1,0 +1,208 @@
+Programs may also leverage read-only data to prevent
+attacks on system calls. One problem is that adversary input
+may be used to construct resources names, such as ﬁle names
+and IP addresses. However, if such resource names are hard-
+coded in the program, then the program cannot be tricked into
+serving as a confused deputy [24]. Further, even if there is a
+memory corruption error in the program, as described above,
+adversaries cannot maliciously modify such resource names
+when they are read-only data.
+
+III. PROBLEM DEFINITION
+
+The loader may fail to maintain the implicit requirement
+that data in the .rodata section of an ELF ﬁle must always
+be protected read-only. When a program references read-
+only data that is deﬁned in a library, the loader moves the
+data into a data section of the program that
+is writeable,
+enabling adversaries to modify such data. Since programmers
+and defense mechanisms depend on such data being read-
+only, this loader behavior introduces a new attack vector for
+adversaries to exploit. We call the new attack vector COREV
+for Copy Relocation Violation. Next, we describe how and why
+current loaders enable COREV.
+
+Fig. 2: An example program for problem demonstration.
+
+Fig. 3: Copy relocation for the example program. The dotted
+arrow shows the variable copy, and the dashed arrow indicates
+the points-to relationship. Solid arrows indicate data accesses
+in the program.
+
+A. Example Scenario
+
+Consider an example program in Figure 2. In this example,
+the main executable references a constant variable foo deﬁned
+in a library and tries to change its value. Presumably, this will
+trigger a page fault because the constant variable foo resides
+in the library’s read-only data section.
+
+Counterintuitively,
+
+this access does not
+
+trigger a page
+fault in practice (the example program was tested on Ubuntu
+16.04). When an executable references a constant variable
+deﬁned in a library, the dynamic loader “relocates” (moves)
+the constant variable from the library’s read-only data section
+to the executable’s writable .bss section (which typically
+contains uninitialized data of a program). This action removes
+the read-only memory protection of the variable foo, allowing
+the variable to be written in the example program. Other
+types of read-only variables deﬁned in a library, but used by
+an executable, are relocated in a similar way. As described
+in Section VII, 6,339 out of 34,291 programs exhibit this
+behavior, making them vulnerable to unexpected exploits.
+
+Such variable movement is initiated by a special reloca-
+tion type called copy relocation applied to variables in the
+executable. We show its effects in Figure 3. Basically, a copy
+relocation instructs the dynamic loader to move a variable to
+
+4
+
+extern const int foo;int main() {  int *p = (int *)&foo;  *p = 100; // page fault!  return 0;}const int foo = 10;all: main.c test.c  gcc -fPIC -shared test.c \      -o libtest.so  gcc main.c -L. -ltestrun: a.out libtest.so  LD_LIBRARY_PATH=. ./a.outmain.ctest.cMakeﬁlecodedataGOTcodedataGOTfoo = 10rodataaddress of foofoo = 10executablelibrarythe address speciﬁed by the relocation entry. The dynamic
+loader not only copies the variable value (shown as the dotted
+arrow), but also redirects the references in other libraries
+(including the one which actually deﬁnes the variable, e.g.,
+libtest.so in our example) to the new location by set-
+ting up the variable’s corresponding GOT entries accordingly
+(shown as dashed arrow). This ensures the old copy in the
+library can be safely discarded.
+
+B. The Purpose of Copy Relocation
+
+Copy relocations are an artifact of the process imple-
+mented by the compiler toolchain to unify how references
+to external variables are resolved between static and dynamic
+linking. Modern compiler toolchains split the build process
+into multiple stages as shown in Figure 1. In particular, the
+separation between the compilation and linking steps makes
+separate compilation possible, enabling program modules to
+be produced independently and linked either with other object
+ﬁles or libraries to run the executable. This feature improves
+build efﬁciency, encourages collaborations on the same project,
+and simpliﬁes code management. However, such a design
+limits the information available at each stage. As we will
+show, the current practice of separate compilation for read-
+only variables is the root cause of COREV.
+
+As shown in Figure 1, the compiler takes a source ﬁle and
+generates an object ﬁle. When the source code references an
+external symbol (e.g., a variable or a function), the compiler
+creates a placeholder for its address in the emitted instruction
+and allocates a relocation entry for the placeholder. Conse-
+quently, the generated instructions do not go through GOT
+by default. The implicit assumption made by the compiler
+here is that the placeholder can always be updated with the
+actual address by resolving the relocation entry when the
+program is eventually linked. While this assumption may hold
+for statically-linked programs, it is not always the case for
+dynamically-linked programs where the referenced symbol
+may be externally deﬁned in a library (e.g., the variable foo
+in Figure 2) and hence its address is not known until runtime.
+
+There are two kinds of external references, and the linker
+handles them in different ways. In the ﬁrst case, the exe-
+cutable references external code by calling library functions.
+To resolve the relocation statically and hence satisfy the
+compiler’s assumption, the linker can relay the control transfer.
+Speciﬁcally, it updates the placeholder (e.g., a call operand)
+to point to a linker-generated trampoline in the Procedure
+Linkage Table (PLT), and makes the trampoline perform a
+GOT-based indirect jump to redirect the control to the actual
+library function.
+
+In the second case, the executable references external data
+by using library variables. Unlike external code references,
+the linker cannot effectively relay data accesses. Thus, the
+linker has two choices. First, it can leave the placeholder
+to the dynamic loader and let it resolve the relocation entry
+at runtime. Unfortunately, since the placeholder resides in
+the program’s code section, this implies that the loader has
+to modify the program’s instructions at runtime. Thus, the
+same binary cannot be shared among concurrent processes.
+Furthermore, on x86-64 Linux,
+the placeholder generated
+by the compiler only has four bytes by default, which is
+
+insufﬁcient to encode an eight-byte address of an arbitrary
+library variable. Second, the linker can collude with the loader
+by allocating a local copy within the executable as if it were
+locally deﬁned. Speciﬁcally, the linker allocates zero-initialized
+space for the external variable in the .bss section of the
+executable, and updates the placeholder to reference the local
+copy when linking. The dynamic loader then copies the value
+of the originally referenced library variable to the local copy at
+runtime as shown in Figure 3. After moving the variable from
+the library to the executable, all libraries that are using this
+variable must update their references from the original location
+in the library to the location in the executable by updating
+their GOT sections. The library that hosts the original copy
+of the variable must update its location to the executable as
+well. This ensures a consistent program state for all libraries.
+Therefore, the linker is able to resolve the relocation entry
+for the placeholder statically. As a result, the current compiler
+toolchain adopts the second solution by using copy relocations.
+
+However, as shown in the example in Figure 2, copy relo-
+cations move an external variable to the executable’s writable
+data section regardless of its original memory protection. There
+are two reasons for this design. First, the linker cannot reliably
+determine the original memory protection set on the moved
+library variable. This is because dynamic linking allows the
+overriding of symbols based on the order in which libraries
+are loaded, while the actual loading order may not be statically
+known. Second, making a read-only variable writable does not
+break program functionality, while the opposite assumption
+could trigger page faults and crash the program. Compatibility
+is of paramount priority in software engineering practice and
+the current design of the dynamic loader favors compatibility
+over security.
+
+How the change of memory protection affects security
+depends on the availability of memory corruption vulnera-
+bilities and the type of the copied variables. Intuitively, if a
+program’s security relies on the read-only protection of the
+moved variables, then copy relocations will increase the attack
+surface and/or even negate existing defenses. Copy relocations
+increase the program’s attack surface because the adversary
+could potentially modify more program data than without copy
+relocation through memory corruption. As program defenses
+depend on the immutability of such data, adversaries may
+be able to circumvent defenses like control-ﬂow integrity
+(e.g., based on vtables [41]), format string protection [14], or
+confused deputy mitigation [42].
+
+IV. COREV IMPLICATIONS
+
+Unintended copy relocations that change memory protec-
+tion are a new attack vector that enables several classes of
+attacks. Code pointers, format strings, and other static data
+assumed to be read-only by a defense or the program may
+suddenly be writable. We discuss these classes by examples.
+
+A. Virtual Method Tables
+
+C++ programs use a special data structure called virtual
+method tables (or vtables) to dispatch virtual functions for
+polymorphism. We show the conceptual memory layout of
+vtable data structures and the assembly code that makes virtual
+method calls in Figure 4. An object with virtual methods
+stores the pointer to the vtable at its beginning. The vtable is
+
+5
+
+Fig. 4: vtable memory layout and virtual call sites.
+
+In Figure 5, we show two types of instrumentations for virtual
+call sites shown in Figure 4 (e). Both types of instrumentations
+aim to ensure that only valid methods can be targeted at
+each virtual call site. The ﬁrst type of instrumentation directly
+checks the target function address obtained from the vtable.
+Alternatively,
+the second type of instrumentation assumes
+vtables are write protected, and checks if the referenced vtable
+is legitimate based on the object’s static type.

@@ -1,0 +1,5 @@
+Mao. Peeking into your
+
+app without actually seeing it: Ui state inference and novel
+android attacks. In USENIX Security, 2014. [14] E. Chin, A. P. Felt, K. Greenwood, and D. Wagner. Analyzing inter-application communication in android. In
+MobiSys, 2011. [15] V. Costamagna and C.

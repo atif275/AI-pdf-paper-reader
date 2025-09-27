@@ -1,0 +1,4 @@
+Debray. Equational reasoning on x86
+
+assembly code. Source Code Analysis and Manipulation, IEEE
+International Workshop on, 2011.

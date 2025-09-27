@@ -1,0 +1,5 @@
+[23] C. Kolbitsch, P. M. Comparetti, C. Kruegel,
+E. Kirda, X. Zhou, and X. Wang. Effective and
+efﬁcient malware detection at the end host. In Pro-
+ceedings of the 18th USENIX Security Symposium
+(Security), 2009. [24] C. Kolbitsch, T. Holz, C. Kruegel, and E.

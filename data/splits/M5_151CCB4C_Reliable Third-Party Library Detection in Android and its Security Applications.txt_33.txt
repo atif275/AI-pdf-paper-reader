@@ -1,0 +1,8 @@
+ACM, 2015. [41] R. Wang, Y. Zhou, S. Chen, S. Qadeer, D. Evans, and
+Y. Gurevich. Explicating sdks: Uncovering assumptions
+underlying secure authentication and authorization. In
+USENIX Security’13. USENIX, 2013. [42] F. Wei, S. Roy, X. Ou, and Robby. Amandroid: A
+
+Precise and General Inter-component Data Flow
+Analysis Framework for Security Vetting of Android
+Apps. In CCS’14.

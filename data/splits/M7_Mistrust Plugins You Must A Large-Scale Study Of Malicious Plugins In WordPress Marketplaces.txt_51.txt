@@ -1,0 +1,172 @@
+2011. [84] WordPress File Permissions: Complete Beginner’s Guide,
+https://www.malcare.com/blog/wordpress-file-permiss
+ions/, [Accessed: 2021-06-03]. [85] DooPlay Theme WordPress, https://www.downloadfree
+themes.co/dooplay- v2- 1- 3- 8- movies- and- tv- shows-
+wordpress-theme/, [Accessed: 2020-06-27]. A WordPress Plugin Header
+
+Figure 4: A Typical WordPress Plugin Header. A plugin header (shown in Figure 4) is a specially
+formatted PHP/CSS block comment that contains
+metadata about the plugin, such as its name, author,
+version, license, etc. At the very least, the header
+comment must contain the Plugin Name. An attacker
+could try to evade YODA’s plugin detection by
+dropping the plugin header. However, this would work
+against the attacker: without a valid plugin header
+containing at least the Plugin Name metadata, the
+plugin will never get loaded by WordPress core and
+hence remain dormant on the webserver. B WordPress Plugin Architecture
+
+has_filter, add_filter, apply_filters,
+apply_filters_ref_array, do_action_ref_array,
+remove_filter, remove_all_filters,
+doing_filter, has_action, add_action, do_action,
+remove_action, remove_all_actions, doing_action,
+register_uninstall_hook, current_filter,
+register_deactivation_hook, did_action,
+register_activation_hook
+
+Figure 5: List of WordPress Plugin APIs. WordPress plugins are installed in dedicated plugin
+directories on the webserver. Figure 5 shows the plugin-
+speciﬁc API calls commonly used in WordPress plugins
+and themes. These are called Hooks that enable one
+piece of code to interact/modify another piece of code
+
+at speciﬁc, pre-deﬁned spots, thus helping the plugin
+interact with the WordPress core. It is up to the website owner to set the plugin’s user
+access permissions [84]. Based on these permissions, the
+website owner controls the directories that a plugin can
+access for read, write, and execute. Plugins can either
+be manually updated or set to auto-update upon which
+WordPress downloads and installs any updates from the
+plugin store. However, WordPress cannot automatically
+update plugins from 3rd-party marketplaces. These need
+to be manually updated. Since most plugins have both
+read and write permissions in the plugin installation
+directory, a malicious plugin can scan for other plugins
+to inject malicious code, thus infecting it. Malicious
+plugins installed outside the plugin installation directory
+can use a CMS account or webshell to ﬁrst change the
+access permissions (such as in SSO Backdoor attacks)
+and then infect other plugins. C Syntactic Analysis
+
+Classes of
+Suspicious Sinks
+
+Suspicious API description
+
+Execute code
+File read/write
+Decode functions
+Download from URLs
+Deﬁne function from string inputs
+References to search engine botnames
+Changes the ﬁle permissions
+
+Exec
+F ile_RW
+Decode
+Download
+Create_F unc
+SE_Bots
+Chng_F ile_P erm
+Chng_U ser_P erm Changes the user permissions
+Creates a default user account
+Create_U ser
+Registers a user account to the CMS
+Register_U ser
+Adds a new post
+Add_P ost
+Adds code to display a popup
+Inseert_P opup
+Appends content to HTML metadata
+Add_Content
+Replaces old content with new content
+Replace_Content
+Check if a function exits
+F unc_Exists
+Redirects to the URL passed as input
+Redirect
+Delete_P ayload
+Deletes the downloaded payload
+Redirect_N ewU ser
+_Admin_U RL
+
+Redirects to the new user’s admin URL
+
+Table 10: Classes of Suspicious API Sinks. YODA generates the AST for all of the plugin code
+ﬁles and parses it to record the sensitive API classes
+summarized in Table 10. These APIs will later form the
+sinks for semantic dataﬂow analysis. Table 10 shows the
+notations used for the classes of suspicious sinks and
+the API class description. For example, the Decode
+class
+as
+base64_decode, json_decode. The list of these sinks
+was identiﬁed by studying past research as well as
+industry reports of malicious plugins being removed
+from popular marketplaces between 2013-2018 [14],
+[30]–[32]. YODA may miss identifying sinks that are
+based on novel implementations of the attack behaviors
+
+functions
+
+denotes
+
+decode
+
+such
+
+such as updates to the PHP language. Since this is a
+rare event, YODA’s models can be updated easily
+when necessary. Plugins can have inter-ﬁle dependencies that invoke
+suspicious APIs indirectly. An intuitive solution for
+handling inter-ﬁle dependencies is to analyze each
+plugin code ﬁle together with its dependencies, but this
+may lead to the
+repeated analysis of common
+dependencies and possible resource exhaustion given
+too many dependencies. Therefore, to increase eﬃciency
+and reduce failures YODA eliminates the inter-ﬁle
+dependencies by recursively replacing the dependencies
+with their respective ASTs via modularized API usage
+analysis which analyzes each dependency only once. This also handles the case of cyclic dependencies if any. The dynamic nature of the PHP language (e.g.,
+dynamically evaluating code) can introduce challenges
+to accurately detecting the suspicious sinks. If the
+malicious plugin generates new code that was not
+available during static AST generation, then YODA
+cannot access the sinks in the new code. However, we
+found that the tactic of function splitting to evade
+pattern-based detectors was more prevalent than new
+code generation. YODA handles function splitting by
+concatenate the individual function pieces deﬁned in
+the AST to reconstruct the intended function. Lastly, if
+the plugin uses an external input for function creation
+(e.g., new code fetched from a URL), YODA cannot
+reconstruct the entire function at the AST-level. YODA then analyzes all of the plugin code ﬁles to
+collect syntactic measurements, speciﬁcally: (1) the
+number of ﬁles and ﬁletypes in a plugin, (2) the
+eﬀective plugin state (described in §3.1), (3) the longest
+code-line length (termed Long_Line) and (4) the
+presence of UTF-8 encoded characters or obfuscation
+patterns [9], [48] such as a combination of ‘0’s and
+‘O’s (termed Jumbled_Obf us). These measurements
+will be used to detect the code obfuscation behaviors in
+semantic analysis (Table 2). D SEO By Nulled Plugins
+
+Nulled marketplaces existed since 2013, but they gained
+popularity around 2018, and their blackhat SEO
+
+campaigns accelerated only in early 2019. A Google
+search for any “____ WordPress plugin/theme free
+download” almost always has a nulled marketplace in
+the top ﬁve results. Figure 6 shows the search engine
+results for one of the popular WordPress themes,
+DooPlay, normally priced at $80 [85]. Here, the
+highlighted four of the top ﬁve results on Google search
+lead us to nulled marketplaces that are known for
+distributing malicious plugins and themes. In Nov 2019,
+WordFence alerted the community about a rouge
+blackhat SEO malware campaign via nulled malicious
+plugins and themes [15]. Despite this knowledge, the
+attackers have successfully maintained their ranks on
+the search engine results. Figure 6: Google Search Results of a Typical Paid Plugin. 

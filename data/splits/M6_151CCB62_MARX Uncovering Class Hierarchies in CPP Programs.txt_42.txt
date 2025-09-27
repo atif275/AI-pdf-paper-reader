@@ -1,0 +1,3 @@
+Yin. vfGuard: Strict Protection for Virtual
+Function Calls in COTS C++ Binaries. In Symposium on Network and
+Distributed System Security (NDSS), 2015.

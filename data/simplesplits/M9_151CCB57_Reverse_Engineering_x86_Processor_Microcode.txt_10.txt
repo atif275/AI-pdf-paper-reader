@@ -1,0 +1,28 @@
+}
+return exec_payload ;
+
+}
+
+function main () {
+
+/* trigger condition : */
+/* dividend */
+eax = 0 xa1a2a3a4
+/* divisor */
+ebx = 0 xb1b2b3b4
+
+trigger_microcode_trojan =
+
+generate_microcode_trigger () ;
+
+trigger_microcode_trojan ( eax , ebx ) ;
+
+}
+</ script >
+< body onload = main () >
+</ body >
+</ html >
+
+Listing 9: ASM.JS code within a remote web page
+which emits a div ebx instruction and an attacker-
+controlled payload in Firefox 50.0.

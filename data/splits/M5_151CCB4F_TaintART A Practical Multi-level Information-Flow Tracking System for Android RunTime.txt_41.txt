@@ -1,0 +1,7 @@
+Rinard. Information ﬂow analysis of
+android applications in droidsafe. In NDSS, 2015. [28] M. C. Grace, Y. Zhou, Z. Wang, and X. Jiang. Systematic
+detection of capability leaks in stock android smartphones. In NDSS, 2012. [29] gsbabil. Antitaintdroid. [30] H. Hao, V. Singh, and W. Du. On the eﬀectiveness of
+
+api-level access control using bytecode rewriting in android. In ASIACCS, 2013. [31] S. Heuser, A. Nadkarni, W. Enck, and A.-R. Sadeghi. Asm:
+
+A programmable interface for extending android security. In USENIX Security, 2014. [32] H. Huang, S. Zhu, K. Chen, and P.

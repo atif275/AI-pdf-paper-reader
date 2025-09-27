@@ -1,0 +1,5 @@
+Zou. Smartdroid: an automatic system for revealing ui-based trigger conditions
+in android applications. In Proceedings of the second ACM workshop on
+Security and privacy in smartphones and mobile devices, pages 93–104. ACM, 2012. 15
+
+

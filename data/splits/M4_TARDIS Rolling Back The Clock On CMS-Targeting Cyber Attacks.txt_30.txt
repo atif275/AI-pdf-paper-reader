@@ -1,0 +1,16 @@
+2016. [41] K. Thomas, E. Bursztein, C. Grier, G. Ho, N. Jagpal,
+A. Kapravelos, D. McCoy, A. Nappa, V. Paxson,
+P. Pearce, N. Provos, and M. Abu Rajab, “Ad injection
+at
+advertisement
+modiﬁcations,” in Proc. 36th IEEE S&P, San Jose, CA,
+May 2015. Assessing
+
+deceptive
+
+scale:
+
+[42] X. Xing, W. Meng, B. Lee, U. Weinsberg, A. Sheth,
+R. Perdisci, and W. Lee, “Understanding malvertising
+through ad-injecting browser extensions,” in Proc. 24th
+WWW, 2015.

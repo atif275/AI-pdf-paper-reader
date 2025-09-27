@@ -1,0 +1,2 @@
+2013. zxcvbn: Low-Budget Password Strength Estimation, https:
+//github.com/dropbox/zxcvbn, [Accessed: 2019-05-28]. [28] D.

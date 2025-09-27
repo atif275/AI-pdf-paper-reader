@@ -1,0 +1,45 @@
+al. discovered that over 85% of all preinstalled apps in stock
+images have more privileges than they need. Of those 85%
+of apps, almost all vulnerabilities are a direct result of vendor
+customization. They discovered that many of these ﬁrmware
+and pre-installed apps are susceptible to a litany of vulner-
+abilities that range from injected malware, to pre-installed
+malware, and signing vulnerabilities. These all point to a
+systemic problem introduced by customization of the An-
+droid framework. ADDICTED [34] is a tool for automat-
+ically detecting ﬂaws exposed by customized driver imple-
+mentations. On a customized phone, it performs dynamic
+analysis to correlate the operations on a security-sensitive
+device to its related Linux ﬁles. Our work reveals and studies
+a new customization domain — privileged system daemons
+— which can be exploited to perform dangerous operations. 8. CONCLUSION
+
+In this paper, we conducted the ﬁrst systematic study in
+understanding the usage of Unix domain sockets by both
+apps and system daemons as an IPC mechanism on An-
+droid, especially for cross-layer communications between the
+Java and the native layers. We presented SInspector, a tool
+for discovering potential security vulnerabilities through the
+process of identifying socket addresses, detecting authen-
+tication checks, and performing data ﬂow analysis on na-
+
+90tive code. We analyzed 14,644 Android apps and 60 system
+daemons, ﬁnding that some apps, as well as certain system
+daemons, suﬀer from serious vulnerabilities, including root
+privilege escalation, arbitrary ﬁle access, and factory reset-
+ting. Based on our study, we proposed countermeasures to
+prevent these attacks from occurring. Acknowledgments
+We thank the anonymous reviewers for their valuable feed-
+back on our work. This research was supported in part by
+the National Science Foundation under grants CNS-1318306
+and CNS-1526455, as well as by the Oﬃce of Naval Research
+under grant N00014-14-1-0440. 9. REFERENCES
+[1] Advanced audio distribution proﬁle (a2dp). https://developer.bluetooth.org/
+TechnologyOverview/Pages/A2DP.aspx. [2] An Analysis of Android App Permissions. http://www.pewinternet.org/2015/11/10/
+an-analysis-of-android-app-permissions/. [3] Android Security Overview. https://source.android.com/security/. [4] Android Security Tips: Using Interprocess
+
+Communication. http://developer.android.com/
+training/articles/security-tips.html#IPC. [5] ApkPure website. https://apkpure.com/. [6] Es app group. http://www.estrongs.com/. [7] How to create a android native service and use binder
+to communicate with it? http://stackoverﬂow.com/
+questions/14215462/how-to-create-a-android-native-
+service-and-use-binder-to-communicate-with-it. [8] Jeb decompiler by pnf software.

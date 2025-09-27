@@ -1,0 +1,5 @@
+Song. Polyglot: Automatic ex-
+traction of protocol format using dynamic binary
+analysis. In Proceedings of the 14th ACM Confer-
+ence on Computer and and Communications Secu-
+rity (CCS), 2007. [8] C. Cadar, D. Dunbar, and D.

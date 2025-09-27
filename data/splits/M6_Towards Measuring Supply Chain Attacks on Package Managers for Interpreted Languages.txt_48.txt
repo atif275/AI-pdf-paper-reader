@@ -1,0 +1,19 @@
+T. K. Kuppusamy, V. Diaz, and J. Cappos, “Mercury: Bandwidth-
+effective prevention of rollback attacks against community reposito-
+ries,” in Proc. 2017 USENIX Annual Technical Conference (ATC),
+Santa Clara, CA, Jul. 2017. S. Torres-Arias, H. Afzali, T. K. Kuppusamy, R. Curtmola, and
+J. Cappos, “In-toto: Providing farm-to-table guarantees for bits and
+bytes,” in Proc. 28th USENIX Sec., Santa Clara, CA, Aug. 2019. [80] A. Decan, T. Mens, and E. Constantinou, “On the impact of security
+vulnerabilities in the npm package dependency network,” in Proc. 15th Working Conference on Mining Software Repositories (MSR),
+Gothenburg, Sweden, May 2018. [77]
+
+[78]
+
+[79]
+
+[82]
+
+[81] K. Garrett, G. Ferreira, L. Jia, J. Sunshine, and C. Kästner, “Detecting
+suspicious package updates,” in Proceedings of the 41st International
+Conference on Software Engineering: New Ideas and Emerging Results,
+IEEE Press, 2019, pp. 13–16.

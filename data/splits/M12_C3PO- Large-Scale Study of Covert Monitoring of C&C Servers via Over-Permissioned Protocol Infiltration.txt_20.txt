@@ -1,0 +1,11 @@
+Available:
+
+https://tools.ietf.org/html/rfc1350. [37] MySQL Documentation, [Accessed: 2021-01-09]. [Online]. Available: https :
+
+//dev.mysql.com/doc/. [38] MongoDB C Driver, [Accessed: 2021-01-09]. [Online]. Available: https://docs. mongodb.com/drivers/c. [40]
+
+[41]
+
+[39] Malpedia: Free and Open Malware Reverse Engineering Resource offered by Fraun-
+hofer FKIE, https://malpedia.caad.fkie.fraunhofer.de, [Accessed: 2020-05-29]. G. Hunt and D. Brubacher, “Detours: Binary Interception of Win32 Functions,”
+in Proceedings of the 3rd USENIX Windows NT Symposium, Seattle, WA, Jul. 1999.

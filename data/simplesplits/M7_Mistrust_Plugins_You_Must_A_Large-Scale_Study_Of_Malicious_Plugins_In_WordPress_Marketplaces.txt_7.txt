@@ -1,0 +1,449 @@
+122 5.02%
+223 3.82%
+1.2%
+451 1.03%
+
+70
+
+3
+
+-
+
+-
+-
+-
+$2.3K
+$82.3K
+$142K
+$1.3K
+$228K
+
+9,776 1,864 34.2%
+8,049 6,520 23.8%
+1 0.01%
+9
+
+Infected Plugins
+WP Themes
+WP Plugins
+15
+Github
+WPMU DEV
+450
+469 19.3%
+CodeCanyon 1,873
+ThemeForest 5,858 1,072 18.4%
+57 23.3%
+EDD
+26,655 9,992 22.9%
+Subtotal
+
+1 367K 7.4M
+4M 260M
+2
+2
+2
+
+-
+-
+-
+2
+8.2% 187K 2M 10.5M $88.2K
+$59.9K
+62
+$264K
+$422K
+$834K
+
+563
+1
+2 10K 213K
+-
+-
+-
+-
+-
+-
+
+634
+
+1: #U: Number of unique malicious plugins, 2: %M: Percentage
+of the plugins on the marketplace that were ﬂagged as malicious
+
+Table 7: The Economy of Malicious Plugin Marketplaces.
+
+legitimate marketplaces. We found 62 unique malicious
+plugins from WP Themes and 69 from WP Plugins
+(unpaid marketplaces), contributing to 1.1% and 0.25%
+of these marketplaces, respectively (%M Column).
+Furthermore, the malicious plugins
+from these
+marketplaces are extremely popular, averaging 336K
+and 945K downloads per plugin. We also found 34
+unique malicious plugins sold on paid marketplaces.
+
+Nulled plugins impersonate plugins from legitimate
+marketplaces. YODA extracts their popularity and cost
+from legitimate marketplaces. The cost represents the
+explicit losses incurred by the legitimate plugin authors.
+About 75% of the malicious nulled plugins (i.e., 6,407 of
+8,525) in our dataset contain legitimate counterparts in
+these 7 popular marketplaces. Since nulled marketplaces
+distribute plugins free of cost, we did not expect to ﬁnd
+plugins from unpaid marketplaces. Surprisingly, we
+found a total of 102 plugins from WP Plugins and WP
+Themes sold on nulled marketplaces. As expected, we
+also found that over 77% (349 of 451) of the nulled
+plugin counterparts were sold on paid marketplaces.
+Attackers impersonated 122 and 223 best-selling plugins
+from CodeCanyon and ThemeForest, respectively.
+Overall, the website owners from our dataset alone
+contributed to $228K in explicit loss to the plugin
+authors. This shows that attackers are successfully
+
+7
+
+the
+
+origin
+
+considers
+
+Finally, Table
+
+targeting psychological human vulnerabilities and the
+less-technical CMS users are installing pirated plugins.
+of
+post-deployment infected plugins. About 65% of the
+infected plugins (i.e., 26,655 of 40,533) were downloaded
+from these 7 popular marketplaces. Since the plugins
+from WP Plugins and WP Themes are widely used,
+they are also commonly infected. 34.2% and 23.8% of
+plugins from WP Themes and WP Plugins became
+victims of plugin infections. Despite paying a premium
+for plugins from paid marketplaces, a signiﬁcant number
+of these were found to be infected, i.e., 8.2% of WPMU
+DEV, 19.3% of CodeCanyon, 18.4% of ThemeForest,
+and 23.3% of EDD. The website owners spent a total of
+$834K on these plugins, only to ﬁnd them compromised.
+This encapsulates
+implicit cost of
+the additional
+malware cleanup incurred by installing malicious
+plugins from legitimate and nulled marketplaces.
+
+5.3 Nulled Marketplace Study
+
+Since nulled plugins require some tampering with the
+WordPress backend (too complex for the typical CMS
+user), we did not expect to ﬁnd many nulled plugin
+instances in our dataset. Surprisingly, Table 8 reveals
+6,223 websites had at least one nulled plugin. We found
+that these plugins are gaining popularity by optimizing
+for search engine ranking (discussed in Appendix D).
+
+Table 8 shows the nulled marketplaces extracted from
+the plugin metadata. If YODA identiﬁes a plugin as
+nulled based on its behavior alone and if it cannot
+extract a nulled marketplace from the plugin metadata,
+we categorize the marketplace as ‘Unknown’. Table 8
+shows vestathemes.com as the most popular nulled
+plugin marketplace in our dataset, with 3,177 plugin
+instances (#P) downloaded across 2,398 websites (#W).
+Recall
+from §3.3, not all nulled plugins portray
+malicious behaviors. Columns 4-5 present the number of
+websites (#MW) containing malicious nulled plugins
+(#MP). Overall, over 97% of all nulled plugins deliver
+malicious behaviors (%M). In particular, 100% of the
+plugins we saw from theme123.net, themelot.net,
+and ‘Unknown’ marketplace were malicious.
+
+Interestingly, the ‘Unknown’ marketplaces have
+distributed over 31% of all malicious nulled plugins
+(2,603 of 8,525) in our dataset. They impersonate the
+plugin author entirely and hide that they were
+downloaded from a nulled source as opposed to the
+other nulled marketplaces in Column 1. A comparison
+of the plugin header from an ‘Unknown’ nulled plugin
+and a legitimate marketplace plugin did not reveal any
+diﬀerences. Only after matching the code ﬁles were we
+able to tell a nulled malicious plugin apart from the
+legitimate plugin. However, since the website owners
+cannot compare the nulled plugin’s code to the paid
+
+Nulled Marketplace #W #P #MW1 #MP2 %M 1st Seen 1st Mal. Seen
+
+Popular Mal. Plg.
+
+Cost #Instances
+
+vestathemes.com
+
+2,398 3,177
+
+2,283
+
+3,057 96.2% Aug 2014
+
+Jul 2018
+
+Flatsome [39]
+
+1,282 94.1% Mar 2016
+
+Mar 2016 WPBakery Page Builder [40]
+
+www.themes24x7.com 989 1,363
+
+www.wplocker.com
+
+841 1,035
+
+www.jojo-themes.net
+
+theme123.net
+
+maﬁashare.net
+
+www.wptry.org
+
+themlot.net
+
+Unknown
+
+Total1
+
+133
+
+127
+
+121
+
+79
+
+60
+
+141
+
+144
+
+149
+
+99
+
+65
+
+928
+
+829
+
+109
+
+127
+
+117
+
+79
+
+60
+
+1,017 98.3% Nov 2013
+
+117 82.9% Feb 2016
+
+144 100% Dec 2013
+
+142 95.3% Jan 2014
+
+98 98.9% Apr 2020
+
+65 100% Dec 2014
+
+Jan 2014
+
+Feb 2016
+
+Dec 2013
+
+Dec 2015
+
+Apr 2020
+
+Dec 2014
+
+Oct 2016
+
+FormCraft [41]
+
+Gravity Forms [42]
+
+WP Robot 5 [43]
+
+BeTheme [44]
+
+Woodmart [45]
+
+BeTheme [44]
+
+Flatsome [39]
+
+1,906 2,603
+
+1,906
+
+2,603 100% Oct 2016
+
+6,223 8,776
+
+5,244
+
+8,525 97.1% Nov 2013
+
+Dec 2013
+
+Flatsome [39]
+
+$59
+
+$64
+
+$36
+
+$59
+
+$89
+
+$59
+
+$59
+
+$59
+
+$59
+
+$59
+
+195
+
+140
+
+80
+
+9
+
+9
+
+9
+
+3
+
+4
+
+252
+
+483
+
+1: #MW: The number of websites with malicious nulled plugins, 2: #MP: The number of malicious nulled plugins.
+
+3: The total here is not the sum of the columns, but the total #W and #P from nulled marketplaces in our dataset.
+
+Table 8: Study of Malicious Plugins From Nulled Marketplaces.
+
+Malicious
+Origin
+
+Malicious
+
+Cleaned Up
+
+Reinfected
+
+Still Infected
+
+#W #P
+
+#W % W #P
+
+#W % W #P
+
+#W % W #P
+
+Marketplace
+Injected
+Nulled
+Infected
+
+1,345
+1,201
+5,244
+
+3,685
+2,814
+8,525
+18,034 40,533
+
+324 24.1% 389
+169 14.1% 221
+6.7% 471
+353
+2,174 12.1% 5,962
+
+32
+9.9% 32
+21 12.4% 41
+63 17.8% 81
+254 11.7% 551
+
+1,090 81.0% 3,327
+1,067 88.8% 2,608
+5,003 95.4% 8,115
+16,881 93.6% 34,956
+
+Total1
+
+24,931 47,337
+
+2,697 10.8% 7,042
+
+336 12.5% 705
+
+23,577 94.6% 40,787
+
+1: The total here is not the sum of the columns, but the total #W and #P in our dataset.
+
+Table 9: The Cleanup and Reinfection Distribution of Malicious Plugins.
+
+legitimate plugin, it is impossible for them to identify
+the nulled plugin as malicious. However, YODA can
+detect malicious plugins by only analyzing its code ﬁles.
+Table 8 also shows that most nulled marketplaces
+have been around for a long time, since 2013-2014.
+However, over 50% of the marketplaces displayed
+malicious behaviors starting in 2016. In particular, the
+‘Unknown’ marketplaces have attempted to spread
+malware since 2016 and have been successful through
+2020. The most popular nulled plugins cost between $36
+and $89, with an average of $59 per plugin. 447 of the
+483 popular malicious nulled plugin instances were
+Flatsome [39], a WordPress theme that would normally
+cost the website owner $59 and provided pre-deﬁned
+layouts for user-friendly e-commerce shop features.
+
+5.4 Are Infected Plugins Cleaned Up?
+
+Lastly, Table 9 studies the plugin clean-up statistics to
+understand how attackers are evading website owners.
+Very few website owners (2,697 of 24,931 or 10.8% of the
+compromised websites overall) attempt to clean up the
+malicious plugins on their webserver. We hypothesize
+that those website owners are unaware of the malicious
+plugins or they cannot correlate malware side-eﬀects
+(such as server slowdown) with the plugins. As seen in
+Table 9, 24.1% of websites with malicious plugins from
+legitimate marketplaces are cleaned up, the highest rate
+
+by far. Only 6.7% of nulled plugins are cleaned up, which
+further strengthens our hypothesis (§6) that despite much
+later adoption, nulled plugins provide robust persistence
+for attackers.

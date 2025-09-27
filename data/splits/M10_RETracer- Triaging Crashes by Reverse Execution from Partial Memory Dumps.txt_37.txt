@@ -1,0 +1,4 @@
+Yemini. Typestate: A programming
+
+language concept for enhancing software reliability. IEEE
+Transactions on Software Engineering, 12(1):157–171, Jan. 1986. [39] J. Tucek, S. Lu, C. Huang, S. Xanthos, and Y.

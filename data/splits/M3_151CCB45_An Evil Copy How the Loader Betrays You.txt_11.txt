@@ -1,0 +1,3 @@
+Hu, and H. Yin, “vfGuard: Strict protection for virtual
+function calls in cots c++ binaries.” in Network and Distributed System
+Security Symposium (NDSS), 2015. [37] R.

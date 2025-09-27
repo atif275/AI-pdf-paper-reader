@@ -1,0 +1,241 @@
+Listing 6: Suspicious but benign code
+net_http_detector.
+
+snippet
+
+from
+
+second-stage payload from pastebin.com.
+
+Code Obfuscation. Existing studies [65], [66] classify mal-
+ware obfuscation techniques into categories such as random-
+ization obfuscation, encoding obfuscation, logic structure ob-
+fuscation etc., and point out that malware can obfuscate code
+to hide malicious logic from both manual inspection and auto-
+matic detection. We find supply chain attacks are no different.
+For example, both getcookies [30] and purescript [32]
+use encoding obfuscation. Similarly, fast-requests [63]
+in Listing 5 uses randomization obfuscation and encoding
+obfuscation to defeat analysis.
+
+Logic Bomb. TriggerScope [67] defines a logic bomb as
+malicious application logic that is executed, or triggered, only
+under certain (often narrow) circumstances. Logic bombs can
+be used to defeat both static and dynamic analysis approaches.
+For example, dynamic analysis of rest-client [5] would
+never execute the malicious payload if it is not executed in a
+production environment (Line 8 in Listing 4).
+
+Older Version. Several malware [5], [29] published through
+account compromise utilize unique techniques to defeat analy-
+sis. Rather than publishing the malicious payload to the latest
+version of a package (i.e. maximize the volume of victims,
+which in turn increases the probability of being caught),
+attackers instead publish these payloads to older versions of the
+package to target a smaller number of victims. We imagine the
+attacker’s intuition is that developers using older versions are
+less cautious about security, thus maximizing attack persistence
+and minimizing detection probability.
+
+E. Security Analysis Hurdles
+
+During true positive verification, we encountered several
+seemingly malicious behaviors which turned out to be benign.
+We enumerate them to increase awareness in the research
+community and help avoid pitfalls, while hoping that RMs
+will specify policies to define and regulate such behaviors.
+
+Installation Hook.
+During installation, some packages
+fetch data from online services and locally evaluate or
+write them to sensitive locations. For example, stannp uses
+c.docverter.com to convert its README to RST format, and
+meshblu-mailgun tries to skip the build process by checking
+availability of pre-built binaries at cdn.octoblu.com. Such
+behaviors are similar to malicious activities and would confuse
+automated analyses.
+
+Dynamic Code Loading. Loading code at runtime is consid-
+ered as suspicious by mobile stores, since it can be abused
+to inject unknown code into apps. However, some benign
+packages locally evaluate payloads from network. For example,
+net_http_detector in Listing 6 evaluates payload from
+github.com.
+
+User Tracking. PMs may want to track users for improving
+user experience or increasing business, but the boundary be-
+tween information stealing and user tracking is unclear without
+well-defined policies. For example, rsa-compat, one of the
+packages under investigation due to lack of user tracking poli-
+cies (Figure 10), collects Node.js runtime and operating system
+metrics, and sends them back to https://therootcompany.com.
+
+V. MITIGATION
+
+A. Mitigation Strategies
+
+The goal of our study was to not only bring attention to
+this overlooked problem, but also to provide guidance to stake-
+holders in the package manager ecosystem for detecting and
+mitigating supply chain attacks. We highlighted straightfor-
+ward enhancement and features in §III-A3 for RMs. However,
+in the long term, as attackers evolve, every stakeholder to raise
+awareness and help improve the security posture.
+
+Registry Maintainers. RMs are the central authorities in the
+ecosystem. We elaborate their mitigation strategies based on
+the three types of features presented in Table I, i.e. functional,
+review and remediation.
+
+(1) Functional Feature: RMs can significantly improve account
+protection by providing MFA and code signing, blocking weak
+or compromised passwords and detecting abnormal logins.
+They can also combat typosquatting by detecting typos at the
+registry client side and preventing typos of popular packages
+from publishing. In addition, RMs can publish policies to
+guard ownership transfer, to regulate package behaviors such
+as tracking users without notification in rsa-compat, and to
+rule out unwanted packages such as restclient which claims
+to be a typo-guard gem without proof of their own innocence.
+
+(2) Review Feature: RMs can extend the vetting pipeline to
+identify packages with (i) names similar to existing popular
+packages or related to existing attacks using metadata anal-
+ysis, (ii) suspicious API usages and dataflows using static
+analysis, (iii) unexpected runtime behaviors using dynamic
+analysis. The true positive verification process can be scaled by
+crowd-sourcing manual reviews. Since the package manager
+ecosystem is an open source community with stakeholders
+they can be involved to secure
+such as PMs and Devs,
+the ecosystem. In particular, when RMs detect a suspicious
+package version, they can broadcast this information to the
+corresponding developers or publish analysis results for “social
+voting”.
+
+(3) Remediation Feature: Since RMs hold the central authority,
+they can not only remove malicious packages and publishers
+from the server, but also installed packages from the client
+by comparing against blacklists. Moreover, RMs can also
+employ various notification channels such as emails, security
+advisories and client-side checks to inform stakeholders about
+security incidents. Notification targets include both Devs and
+PMs of affected packages and their dependents. For example,
+the infection of AndroidAudioRecorder after removal shown
+in Figure 11 highlights the importance of notification-based
+remediation.
+
+Package Maintainers. Attack vectors targeting PMs include
+account compromise, infrastructure compromise, disgruntled
+
+12
+
+insider, malicious contributor and ownership transfer. PMs
+can protect their accounts by adopting techniques such as
+MFA, code signing and strong passwords. PMs can protect
+their infrastructure through firewall, timely patches and IDS.
+PMs need to be cautious about both new contributors and
+disgruntled insiders, and manually inspect small packages or
+employ a code review system for larger packages. In addition
+to enhancements, PMs can help improve the ecosystem by
+reporting security issues to advisories, updating dependencies
+to avoid known issues, joining “social voting” and avoiding
+security analysis hurdles.
+
+Developers. Although Devs cannot control upstream pack-
+ages,
+they can follow best practices to remediate security
+issues. Devs can host private registries with known secure
+package versions to avoid supply chain attacks from upstream
+stakeholders. Devs can periodically check security advisories
+and timely update to avoid known vulnerabilities. For untrusted
+packages, Devs can manually check, deploy a vetting pipeline
+to check code and isolate them at runtime [9], [10] to avoid
+potential hazards. In addition, Devs can join “social voting” to
+improve security analyses.
+
+End-users. Despite no control of any provided service and
+software, Users can leverage AV tools to secure their devices
+themselves. In addition, Users can raise their
+and protect
+security awareness and access only official and reputable
+websites.
+
+B. Measurement Limitations
+
+Our empirical measurement is designed to leverage insights
+from existing supply chain attacks to identify new ones in the
+wild. We aim at revealing the severity and popularity of the
+problems, rather than achieving high coverage and robustness
+in program analysis. The vetting pipeline in its current form
+suffer from inaccuracy in static analysis and low coverage in
+dynamic analysis, and can be easily evaded. We invite the
+community to advance the state-of-the-art in program analysis
+techniques to help protect the package manager ecosystem.
+
+Scope of Analysis. While prototyping the pipeline, we
+only consider files written in the corresponding language for
+each registry in static analysis, excluding native extensions,
+embedded binaries and files written in other languages. We
+only consider Linux platform in dynamic analysis, in particular
+Ubuntu 16.04, excluding other Linux distributions, Windows
+and MacOS environments. We only consider runtime depen-
+dencies, thus ignoring development dependencies.
+
+Inaccurate Static Analysis. The pipeline relies on existing
+AST parsing and dataflow analysis tools in static analysis,
+which can be inaccurate due to dynamic typing. In addition,
+programming practices such as reflection and runtime code
+generation add to the problem, and lead to inaccurate results.
+However, we argue that more accurate tools and algorithms can
+be developed and integrated into the pipeline when available.
+
+Dynamic Code Coverage. The pipeline currently performs
+four types of dynamic analyses on Ubuntu 16.04, but may
+have limited code coverage. Possible improvements include
+environment diversification (e.g. Windows, browser), force-
+execution [68], symbolic execution [69] etc.
+
+Anti-analysis Techniques. As discussed in §IV-D, attackers
+have evolved and adopted anti-analysis techniques. We expect
+more sophisticated techniques such as intentional vulnerable
+code and heavy obfuscation to appear in the future. We solicit
+the future researchers to combat evolving attackers.
+
+Threats to Validity. The empirical measurement involves two
+manual steps. First, the manual API labeling in §III-B2 checks
+against language specifics and runtime APIs. Incorrect labeling
+can lead to false positives and false negatives in suspicious
+packages. The false positives are further excluded by the true
+positive verification, while the false negatives are missed by
+our study and remain malicious in registries. Second, the initial
+heuristics rules and the true positive verification in §III-B4 are
+based on known attacks and authors’ domain knowledge. This
+step can introduce false negatives and miss malware.
+
+VI. RELATED WORK
+
+Software Supply Chain Attacks. The earliest software
+supply chain attack is the Thompson hack in 1983, in which
+he left a backdoor in the compiler, and could compromise
+a program even if its source code is benign. Following that,
+similar attacks [70]–[74] are launched, targeting various supply
+chain components such as infrastructure, operating systems,
+update channels, compilers and cryptographic algorithms. Re-
+cent years witness an increasing trend of supply chain attacks
+targeting package managers [4], [5], [7], [13], [17], [29], [31],
+[35], [37], which host prebuilt packages for benefits such
+as code sharing. Recently, Zimmermann et al [8] presented
+the high risks
+a study on the Npm ecosystem to reveal
+faced by the community, such as single points of failure and
+threats of unmaintained packages. In contrast, our work mainly
+studies supply chain attacks against three popular package
+managers to identify root causes, scan new threats and suggest
+improvements. As a side product, we perform dependency
+analysis on the three package managers in §IV-B and find
+them to suffer from similar risks (i.e. single points of failure
+and threats of unmaintained packages) as highlighted in the
+Npm study. Since our work focuses on characterizing supply
+chain attacks, we do not go further into risk quantification and
+comparison among different registries.

@@ -1,0 +1,5 @@
+Yin. Droidscope: seamlessly
+
+reconstructing the os and dalvik semantic views for
+dynamic android malware analysis. In USENIX Security,
+2012.

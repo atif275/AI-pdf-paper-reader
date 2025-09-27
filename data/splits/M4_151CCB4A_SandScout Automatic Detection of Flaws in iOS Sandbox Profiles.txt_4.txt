@@ -1,0 +1,6 @@
+Section 2
+provides background information. Section 3 provides an
+overview of SandScout. Section 4 discusses our design. Sec-
+tion 5 presents our results. Section 6 provides discussion of
+our limitations. Section 7 presents related work. Section 8
+concludes.

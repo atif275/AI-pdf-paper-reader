@@ -1,0 +1,59 @@
+Reliable Third-Party Library Detection in Android and its
+Security Applications
+
+Michael Backes
+CISPA, Saarland University &
+MPI-SWS
+Saarland Informatics Campus
+
+Sven Bugiel
+CISPA, Saarland University
+Saarland Informatics Campus
+
+Erik Derr
+CISPA, Saarland University
+Saarland Informatics Campus
+
+Abstract
+Third-party libraries on Android have been shown to be se-
+curity and privacy hazards by adding security vulnerabilities
+to their host apps or by misusing inherited access rights. Correctly attributing improper app behavior either to app
+or library developer code or isolating library code from their
+host apps would be highly desirable to mitigate these prob-
+lems, but is impeded by the absence of a third-party library
+detection that is eﬀective and reliable in spite of obfuscated
+code. This paper proposes a library detection technique that
+is resilient against common code obfuscations and that is
+capable of pinpointing the exact library version used in apps. Libraries are detected with proﬁles from a comprehensive
+library database that we generated from the original library
+SDKs. We apply our technique to the top apps on Google
+Play and their complete histories to conduct a longitudinal
+study of library usage and evolution in apps. Our results
+particularly show that app developers only slowly adapt new
+library versions, exposing their end-users to large windows
+of vulnerability. For instance, we discovered that two long-
+known security vulnerabilities in popular libs are still present
+in the current top apps. Moreover, we ﬁnd that misuse of
+cryptographic APIs in advertising libs, which increases the
+host apps’ attack surface, aﬀects 296 top apps with a cu-
+mulative install base of 3.7bn devices according to Play. To
+the best of our knowledge, our work is ﬁrst to quantify the
+security impact of third-party libs on the Android ecosystem. 1. INTRODUCTION
+
+Third-party libraries have become a ﬁxed part of mobile
+apps. Developers use them to, e.g., monetize their apps
+through advertisements, integrate their apps with online so-
+cial media, include single-sign-on services, or simply leverage
+utility and convenience libraries for their apps’ functionality. However, third-party libraries are a double edged sword:
+While they can provide convenience for the app developer
+and can greatly enhance their host apps’ features, they also
+have been shown to be a hazard to the end-users’ privacy
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full citation
+on the ﬁrst page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org. CCS ’16, October 24–28, 2016, Vienna, Austria
+© 2016 Copyright held by the owner/author(s). Publication rights licensed to ACM. ISBN 978-1-4503-4139-4/16/10. .

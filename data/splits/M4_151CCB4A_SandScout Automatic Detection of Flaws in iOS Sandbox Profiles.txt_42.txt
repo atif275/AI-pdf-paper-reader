@@ -1,0 +1,6 @@
+Watson. TrustedBSD: Adding Trusted
+Operating System Features to FreeBSD. In
+Proceedings of the USENIX Annual Technical
+Conference, FREENIX Track, 2001. [50] T. Werthmann, R. Hund, L. Davi, A.-R. Sadeghi, and
+
+T.

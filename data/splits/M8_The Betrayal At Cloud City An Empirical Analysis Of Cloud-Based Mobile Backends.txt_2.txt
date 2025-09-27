@@ -1,0 +1,13 @@
+References
+
+[1] S. Ghosh, British Airways customer data stolen from its web-
+site, https://www.theguardian.com/business/2018/
+sep/06/british- airways- customer- data- stolen-
+from-its-website, 2018. [2] Z. Whittaker, Air Canada conﬁrms mobile app data breach,
+https://techcrunch.com/2018/08/29/air-canada-
+confirms-mobile-app-data-breach/, 2018. [3] A. Martonik, Epic‘s ﬁrst Fortnite Installer allowed hack-
+ers to download and install anything on your Android
+phone silently, https : / / www . androidcentral . com /
+epic- games- first- fortnite- installer- allowed-
+hackers-download-install-silently, 2018. [4] K. Watkins, “HospitalGown: The Backend Exposure Putting
+Enterprise Data at Risk,” Appthority, Tech. Rep., 2017.

@@ -1,0 +1,173 @@
+There  seems  to  be  no  easy  remedy  for  memory  rema-
+nence attacks. Ultimately, it might become necessary to treat 
+DRAM as untrusted and to avoid storing sensitive data there, 
+but this will not be feasible until architectures are changed 
+to give running software a safe place to keep secrets.
+
+acknowledgments
+We  thank  Andrew  Appel,  Jesse  Burns,  Grey  David,  Laura 
+Felten,  Christian  Fromme,  Dan  Good,  Peter  Gutmann, 
+Benjamin Mako Hill, David Hulton, Brie Ilenda, Scott Karlin, 
+David Molnar, Tim Newsham, Chris Palmer, Audrey Penven, 
+David  Robinson,  Kragen  Sitaker,  N.J.A.  Sloane,  Gregory 
+Sutter, Sam Taylor, Ralf-Philipp Weinmann, and Bill Zeller 
+
+98    co m municat ions  o f  t he acm   |   May 2009  |   V ol. 52  |   no. 5
+
+for their helpful contributions. This work was supported in 
+part  by  a  National  Science  Foundation  Graduate  Research 
+Fellowship  and  by  the  Department  of  Homeland  Security 
+Scholarship and Fellowship Program; it does not necessarily 
+reflect the views of NSF or DHS. 
+
+References
+
+  1.  arbaugh, W., Farber, d., smith, J. 
+a secure and reliable bootstrap 
+architecture. In Proceedings of the 
+IEEE Symposium on Security and 
+Privacy (May 1997), 65–71.
+  2.  boyen, X. Halting password 
+
+puzzles: Hard-to-break encryption 
+from human-memorable keys. In 
+Proceedings of the 16th USENIX 
+Security Symposium (august 2008).
+
+  3.  Canetti, r., dodis, y., Halevi, s., 
+
+Kushilevitz, e., sahai, a. exposure-
+resilient functions and all-or-nothing 
+transforms. In EUROCRYPT 2000, 
+volume 1807/2000 (2000), 453–469.
+  4.  Chan, e.M., Carlyle, J.C., david, F.M., 
+
+Farivar, r., Campbell, r.H. bootjacker: 
+Compromising computers using 
+forced restarts. In Proceedings of the 
+15th ACM Conference on Computer 
+and Communications Security 
+(october 2008), 555–564.
+  5.  Chow, J., Pfaff, b., garfinkel, t., 
+rosenblum, M. shredding your 
+garbage: reducing data lifetime 
+through secure deallocation. In 
+Proceedings of the 14th USENIX 
+Security Symposium (august 2005), 
+331–346.
+
+  6.  dwoskin, J., lee, r.b. Hardware-rooted 
+trust for secure key management and 
+transient trust. In Proceedings of the 
+14th ACM Conference on Computer 
+and Communications Security 
+(october 2007), 389–400.
+
+  7.  dyer, J.g., lindemann, M., Perez, r., 
+sailer, r., van doorn, l., smith, s.W., 
+Weingart, s. building the IbM 4758 
+secure coprocessor. Computer 34 
+(oct. 2001), 57–66.
+
+  8.  Ferguson, n. aes-CbC + elephant 
+
+diffuser: a disk encryption algorithm 
+for Windows Vista, (august 2006).
+
+  9.  gutmann, P. secure deletion of 
+
+data from magnetic and solid-state 
+
+memory. In Proceedings of the 6th 
+USENIX Security Symposium (July 
+1996), 77–90.
+
+ 10.  gutmann, P. data remanence 
+in semiconductor devices. In 
+Proceedings of the 10th USENIX 
+Security Symposium (august 2001), 
+39–54.
+
+ 11.  Heninger, n., shacham, H. Improved 
+
+rsa private key reconstruction for 
+cold boot attacks. Cryptology ePrint 
+archive, report 2008/510, december 
+2008.
+
+ 12.  lie, d., thekkath, C.a., Mitchell, M., 
+
+lincoln, P., boneh, d., Mitchell, J., 
+Horowitz, M. architectural support for 
+copy and tamper resistant software. 
+In Symposium on Architectural 
+Support for Programming Languages 
+and Operating Systems (2000).
+ 13.  link, W., May, H. eigenschaften von 
+Mos-ein-transistorspeicherzellen 
+bei tiefen temperaturen. Archiv für 
+Elektronik und Übertragungstechnik 
+33 (June 1979), 229–235.
+ 14.  MacIver, d. Penetration testing 
+Windows Vista bitlocker drive 
+encryption. Presentation, Hack In the 
+box (september 2006).
+
+ 15.  Pettersson, t. Cryptographic key 
+
+recovery from linux memory dumps. 
+Presentation, Chaos Communication 
+Camp (august 2007).
+
+ 16.  shamir, a., van someren, n. Playing 
+“hide and seek” with stored keys. 
+LNCS 1648 (1999), 118–124.
+ 17.  skorobogatov, s. low-temperature 
+data remanence in static raM. 
+university of Cambridge Computer 
+laborary technical report 536, June 
+2002.
+
+ 18.  Weinmann, r.-P., appelbaum, J. 
+
+unlocking FileVault. Presentation, 
+23rd Chaos Communication 
+Congress, december 2006.
+
+J. Alex Halderman  
+(jhalderm@eecs.umich.edu)  
+university of Michigan.
+
+Seth D. Schoen  
+(schoen@eff.org)  
+electronic Frontier Foundation.
+
+Nadia Heninger  
+(nadiah@cs.princeton.edu) 
+Princeton university.
+
+William Clarkson  
+(wclarkso@cs.princeton.edu) 
+Princeton university.
+
+William Paul  
+(wpaul@windriver.com) 
+Wind river systems.
+
+Joseph A. Calandrino  
+(jcalandr@cs.princeton.edu) 
+Princeton university.
+
+Ariel J. Feldman  
+(ajfeldma@cs.princeton.edu)  
+Princeton university.
+
+Jacob Appelbaum  
+(jacob@appelbaum.net) 
+the tor Project.
+
+Edward W. Felten  
+(felten@cs.princeton.edu)  
+Princeton university.
+
+© 2009 aCM 0001-0782/09/0500 $5.00

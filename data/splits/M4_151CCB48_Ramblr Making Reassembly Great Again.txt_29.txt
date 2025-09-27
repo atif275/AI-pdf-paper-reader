@@ -1,0 +1,3 @@
+J. Schwartz, “BAP: A Binary
+Analysis Platform,” in International Conference on Computer Aided
+Veriﬁcation, vol. 6806 LNCS.

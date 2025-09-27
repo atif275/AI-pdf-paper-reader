@@ -1,0 +1,37 @@
+[41] R. Wang, Y. Zhou, S. Chen, S. Qadeer, D. Evans, and
+Y. Gurevich. Explicating sdks: Uncovering assumptions
+underlying secure authentication and authorization. In
+USENIX Security’13. USENIX, 2013.
+
+[42] F. Wei, S. Roy, X. Ou, and Robby. Amandroid: A
+
+Precise and General Inter-component Data Flow
+Analysis Framework for Security Vetting of Android
+Apps. In CCS’14. ACM, 2014.
+
+[43] P. Wijesekera, A. Baokar, A. Hosseini, S. Egelman,
+D. Wagner, and K. Beznosov. Android permissions
+remystiﬁed: A ﬁeld study on contextual integrity. In
+USENIX Security’15. USENIX, 2015.
+
+[44] W. Yang, J. Li, Y. Zhang, Y. Li, J. Shu, and D. Gu.
+Apklancet: Tumor payload diagnosis and puriﬁcation
+for android applications. In ASIACCS’14. ACM, 2014.
+[45] Z. Yang and M. Yang. Leakminer: Detect information
+leakage on Android with static taint analysis. In
+WCSE’12. IEEE, 2012.
+
+[46] N. Zhong and F. Michahelles. Where should you focus:
+Long tail or superstar?: An analysis of app adoption on
+the android market. In SA’12. ACM, 2012.
+
+[47] W. Zhou, Z. Wang, Y. Zhou, and X. Jiang. Divilar:
+
+Diversifying intermediate language for anti-repackaging
+on android platform. In CODASPY’14. ACM, 2014.
+[48] W. Zhou, Y. Zhou, X. Jiang, and P. Ning. Detecting
+
+repackaged smartphone applications in third-party
+android marketplaces. In CODASPY’12. ACM, 2012.
+
+367

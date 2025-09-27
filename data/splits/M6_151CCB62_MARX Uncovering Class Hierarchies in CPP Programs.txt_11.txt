@@ -1,0 +1,3 @@
+4. A simpliﬁed version of the function GetSortComparisonObject
+from the FileZilla FTP client. Depending on the given argument, it creates
+a new object of different classes and returns it.

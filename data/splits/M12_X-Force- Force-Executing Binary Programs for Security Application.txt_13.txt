@@ -1,0 +1,353 @@
+We will
+leave it to our future work. 5 Evaluation
+
+X-Force is implemented in PIN. It supports WIN32 ex-
+ecutables. In this section, we use three application case
+studies to demonstrate the power of X-Force. Table 4: Detailed Coverage Comparison with Dynamic Analysis
+
+Input Union X-Force
+
+3601
+19398
+157451
+1622
+27811
+17339
+15580
+55964
+37564
+53798
+3612
+19996
+
+5075
+29218
+227546
+1935
+42763
+23135
+27224
+33643
+110066
+101207
+4830
+41935
+
+∩
+
+Input Union
+X-Force
+3601
+19398
+157451
+1622
+27811
+17339
+15580
+27003
+37564
+53798
+3612
+19996
+
+\
+
+Input Union
+X-Force
+0
+0
+0
+0
+0
+0
+0
+28961
+0
+0
+0
+0
+
+\
+
+X-Force
+Input Union
+1474
+9820
+70095
+313
+14952
+5796
+11644
+6640
+72502
+47409
+1218
+21939
+
+164.gzip
+175.vpr
+176.gcc
+181.mcf
+186.crafty
+197.parser
+252.eon
+253.perlbmk
+254.gap
+255.vortex
+256.bzip2
+300.twolf
+
+5.1 Control Flow Graph (CFG) and Call
+
+Graph (CG) Construction
+
+Construction of CFG and CG is a basic but highly chal-
+lenging task for binary analysis, especially the identiﬁ-
+cation of indirect call targets. In the ﬁrst case study, we
+apply X-Force to construct CFGs and CGs for stripped
+SPECINT 2000 binaries. We also evaluate the perfor-
+mance of X-Force in this study. To construct CFGs and
+CGs, we use X-Force to explore execution paths and
+record all the instructions, control ﬂow edges, and call
+edges, including indirect jump and indirect call edges. The exploration algorithm is a combination of linear
+search and quadratic search (Section 3.2). Quadratic
+search is limited to functions that contain indirect calls
+or encounter values that look like function pointers. We compare X-Force results with four other ap-
+proaches: (1) IDA-Pro; (2) Execute all the test cases pro-
+vided in SPEC and union the CFGs and CGs observed
+for each program (i.e., dynamic analysis); (3) Static CG
+construction using LLVM on SPEC source code (i.e.,
+static analysis) 3. (4) Dynamic CFG construction using
+
+3We cannot compare LLVM CFGs with X-Force CFGs as LLVM
+
+CFGs are not represented at the instruction level. a symbolic execution system S2E [10]. We could not
+compare with CodeSurfer-X86 [2], which can also gen-
+erate CFG/CG for executables based on static analysis,
+because it is not available through commercial or aca-
+demic license. Part of the results is presented in Table 3. Columns 2-
+4 present the instructions that are covered by the differ-
+ent approaches. Particularly, the second column shows
+the number of instructions recognized by IDA. The third
+column shows those that are executed by concrete input
+runs. Columns 5-8 show the indirect call edges recog-
+nized by the different approaches4. The last ﬁve columns
+show internal data of X-Force. From the coverage data, we observe that X-Force
+could cover a lot more instructions than dynamic analysis
+except 253.perlbmk. Note that the dynamic analysis re-
+sults are acquired using all the test, training and reference
+inputs in SPEC, which are supposed to provide good cov-
+erage. Table 4 presents more detailed coverage compari-
+son with dynamic analysis. Observe that X-Force covers
+all the instructions that are covered by natural runs for
+all benchmarks except 253.perlbmk, which we will ex-
+plain later. X-Force could cover most of the instructions
+identiﬁed by IDA except 252.eon and 253.perlbmk. We have manually inspected the differences between the
+IDA and X-Force coverage. For most programs except
+253.perlbmk, the differences are caused by part of the
+code in those binaries being unreachable. In other words,
+they are dead code that cannot be executed by any input. Since IDA simply scans the code body to construct CFG
+and CG, it reports all instructions it could ﬁnd including
+the unreachable ones. Input Union X-Force
+
+Table 5: Detailed Indirect Call Edges Identiﬁcation
+Comparison with Dynamic Analysis
+Input Union
+X-Force
+2
+169
+60
+103
+1103
+28
+
+X-Force
+Input Union
+0
+1551
+61
+48
+19382
+2
+
+Input Union
+X-Force
+0
+0
+0
+122
+0
+0
+
+164.gzip
+176.gcc
+252.eon
+253.perlbmk
+254.gap
+255.vortex
+
+2
+1720
+121
+151
+20485
+30
+
+2
+169
+60
+225
+1103
+28
+
+∩
+
+\
+
+\
+
+Indirect call edge identiﬁcation is very challenging in
+binary analysis as a call site may have multiple call tar-
+gets depending on execution states, which are usually
+difﬁcult to cover or abstract. Some of them are dependent
+on states related to multiple procedures. Note that there
+does not exist an oracle that can provide the ground truth
+for the set of real indirect call edges. From the results,
+we could observe that LLVM’s indirect call identiﬁca-
+tion algorithm generates a large number of edges, much
+more than X-Force. However, we conﬁrm that most of
+them are bogus because the LLVM algorithm simply re-
+lies on method signatures to identify possible targets and
+
+4Direct jump and call edges are easy to identify and elided. 836  23rd USENIX Security Symposium 
+
+USENIX Association
+
+IDA-Pro
+7913
+31847
+310277
+2184
+43327
+25532
+70592
+132264
+113410
+132053
+5761
+46556
+
+Coverage
+Input Union X-Force
+5075
+29218
+227546
+1935
+42763
+23135
+27224
+33643
+110066
+101207
+4830
+41935
+
+3601
+19409
+157451
+1622
+27811
+17339
+15580
+55964
+37564
+53798
+3612
+19996
+
+164.gzip
+175.vpr
+176.gcc
+181.mcf
+186.crafty
+197.parser
+252.eon
+253.perlbmk
+254.gap
+255.vortex
+256.bzip2
+300.twolf
+
+Table 3: CFG and CG Construction Results. Indirect Call Edge
+
+X-Force Internals
+
+IDA-Pro
+0
+0
+25
+0
+0
+0
+0
+24
+2
+0
+0
+0
+
+Input Union
+2
+0
+169
+0
+0
+0
+60
+225
+1103
+28
+0
+0
+
+LLVM X-Force Time (s)
+704
+8725
+173241
+129
+43995
+3424
+6379
+7137
+50745
+34776
+557
+10043
+
+2
+0
+9141
+0
+0
+0
+28802
+-
+187155
+340
+0
+0
+
+2
+0
+1720
+0
+0
+0
+121
+151
+20470
+30
+0
+0
+
+# of Runs Avg. # of Exp.

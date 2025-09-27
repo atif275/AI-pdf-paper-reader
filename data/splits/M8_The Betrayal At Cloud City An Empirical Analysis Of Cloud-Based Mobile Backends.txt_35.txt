@@ -1,0 +1,9 @@
+[61] S. Subashini and V. Kavitha, “A survey on security issues
+in service delivery models of cloud computing,” Journal of
+network and computer applications, vol. 34, no. 1, pp. 1–11,
+2011. [62] M. Almorsy, J. Grundy, and I. M¨uller, “An analysis of
+the cloud computing security problem,” arXiv preprint
+arXiv:1609.01107, 2016. [63] Y. Sun, G. Petracca, X. Ge, and T. Jaeger, “Pileus: Protect-
+ing user resources from vulnerable cloud services,” in Pro-
+ceedings of the 32th Annual Computer Security Applications
+Conference (ACSAC), 2016. [64] S.

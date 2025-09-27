@@ -1,0 +1,7 @@
+gutmann, P. secure deletion of 
+
+data from magnetic and solid-state 
+
+memory. In Proceedings of the 6th 
+USENIX Security Symposium (July 
+1996), 77–90. 10.

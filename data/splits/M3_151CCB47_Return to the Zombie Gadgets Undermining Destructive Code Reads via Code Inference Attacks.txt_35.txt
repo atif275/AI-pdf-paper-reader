@@ -1,0 +1,9 @@
+[43] C. Song, C. Zhang, T. Wang, W. Lee, and D. Melski,
+“Exploiting and protecting dynamic code generation,” in
+Symposium on Network and Distributed System Security,
+2015. [44] A. Sotirov and M. Dowd, “Bypassing browser memory
+
+protections in Windows Vista,” 2008. [45] A. Tang, S. Sethumadhavan, and S. Stolfo, “Heisenbyte:
+Thwarting memory disclosure attacks using destructive
+code reads,” in ACM Conference on Computer and
+Communications Security, 2015, pp. 256–267.

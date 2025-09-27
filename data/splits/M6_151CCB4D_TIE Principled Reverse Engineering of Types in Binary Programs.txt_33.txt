@@ -1,0 +1,4 @@
+Reps. DIVINE: Discovering vari-
+In Proceedings of the International
+ables in executables. Conference on Veriﬁcation Model Checking and Abstract In-
+terpretation, Jan. 2007.

@@ -1,0 +1,20 @@
+E. Object Creation and Destruction
+
+As mentioned in Section II-A, constructors are used for
+initializing the memory area previously allocated to hold a
+speciﬁc object. Additionally to any initialization performed
+by the programmer (such as setting default values for object
+attributes), the compiler adds statements to set an object’s
+vtable pointer(s). In case of inheritance, constructors are called
+top-down, i. e., the base class constructor is executed prior to
+the constructor of the derived class. Analogous principles apply to the destructor of a class. However, destructors are invoked in reverse order (bottom-up,
+invoking the most speciﬁc destructor ﬁrst). III. ANALYSIS APPROACH
+
+Given a binary executable, we aim at extracting the C++
+class hierarchies as accurately as possible. To this end, we
+extract distinct properties that result from the way a C++
+compiler implements the aforementioned high-level concepts
+on the binary level. In the following, we describe the design
+of our approach that is implemented in a tool called Marx. Generally speaking, our analysis is divided into two steps:
+
+Fig.

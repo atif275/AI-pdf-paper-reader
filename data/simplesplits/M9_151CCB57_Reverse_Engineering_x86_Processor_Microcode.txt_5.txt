@@ -1,0 +1,322 @@
+5.3
+
+Intercepting x86 Instructions
+
+Currently, we can only intercept vector instructions by
+writing related triad addresses from the heat maps into the
+match registers. We are uncertain whether a mechanism
+for hooking direct path instructions exists. It is relatively
+simple to replace the logic of a vector path instruction;
+however, it appeared challenging to add logic, because
+the original semantics must be preserved. To solve this
+issue, we leverage the two microcode hook concepts from
+Section 4.3. In the following we describe in detail the
+practical application of both concepts. (1) After executing
+the added logic, we jump back to microcode ROM. (2)
+After execution of the added logic we implement the
+semantics of the macroinstruction in microcode ourselves
+and indicate sequence complete in the last triad. This
+way, we successfully hooked shrd and imul vector path
+instructions.
+
+We also successfully intercepted the div instruction
+using the ﬁrst method. One fundamental limitation of
+hooking with match registers is that one cannot jump
+back to the intercepted triad, because the match register
+would redirect control again, essentially creating an end-
+less loop. We are not aware of a feature to temporarily
+ignore a match register. Thus we need to intercept a negli-
+gible triad and, after execution of our logic, jump back to
+the subsequent triad, essentially skipping one triad. We
+inferred the observable part of the logic of div heat map
+triads. We proceeded by iteratively branching directly
+to the triads with a known CPU state with a match reg-
+ister hook set to the following triad. With this method
+we found one triad we can skip without visibly changing
+
+Index
+RegOp
+LdOp
+StOp
+SpecOp
+
+63
+-
+-
+-
+-
+
+62
+
+54
+
+type
+type
+type
+
+type
+
+cc
+
+52
+53
+sw 3o
+sw 3o
+sw 3o
+sw 3o
+
+51 46
+reg1
+reg1
+reg1
+reg1
+
+45
+-
+
+40
+-
+
+ﬂags
+-
+-
+-
+
+39 37
+000
+001
+010
+000
+
+36 30
+size
+-
+-
+size
+size
+
+-
+-
+
+29 24
+reg2
+reg2
+reg2
+reg2
+
+23
+rmod
+rmod
+rmod
+
+22 16
+-
+-
+-
+
+-
+
+15
+
+0
+
+imm16/reg3
+imm16/reg3
+imm16/reg3
+imm16/addr12
+
+Table 2: The four operation classes and their microinstruction encoding.
+
+0
+
+6 Hardware Analysis
+
+Index
+next triad
+branch
+complete
+
+31
+
+17
+
+-
+-
+-
+
+16 14
+000
+010
+110
+
+13 12
+
+11
+-
+
+-
+
+address
+
+-
+
+Table 3: Sequence word encoding.
+
+the result. Speciﬁcally, we can intercept triad 0x7e5 per
+match register, induce the desired behavior, and ﬁnally
+jump back to address 0x7e6 via sequence word. It should
+be noted that the hook is in the middle of the calculation.
+Thus the source and destination general-purpose registers
+as well as some internal microcode registers hold interme-
+diate results, which need to be preserved if the correctness
+of the ﬁnal result matters.
+
+5.4 Microcode RTL
+
+We developed a microcode register transfer language
+based on the syntax of Intel x86 assembly language, be-
+cause for the implementation of microprograms it is im-
+practical to manually assemble bit vectors. In the follow-
+ing, we show a template for a typical microinstruction in
+our microcode RTL:
+
+insn op1, op2[, op3]
+
+The insn ﬁeld deﬁnes the operation. It is followed by
+one to three operands of which the ﬁrst one is always the
+destination and only the last one may be an immediate.
+In two-operand mode, the ﬁrst operand is the destination
+and the source. There are dedicated load and store instruc-
+tions. Memory addressing currently supports only one
+register, i.e., ld eax, [ebx]. The size of arithmetic oper-
+ations is implicitly speciﬁed by the destination operand’s
+size. Memory reads always fetch a whole native system
+word, and the size of memory writes is speciﬁed by the
+source operand’s size. The conditional microcode branch
+encodes the condition in the ﬁrst operand and the branch
+target in the second operand, i.e. jcc nZF, 0xfe5. The
+assembler automatically resolves constraints such as mul
+must be placed ﬁrst in a triad and write-program-counter
+must be placed last. Strictly speaking the sequence words
+are not instructions, thus we cover them by directives such
+as .sw complete and .sw branch 0x7e6. The branch
+to next triad sequence words are added implicitly.
+
+In addition to the black box microcode reverse engineer-
+ing presented in the previous section, we analyzed the
+CPU’s hardware in a parallel approach. The goal of hard-
+ware analysis was to read and analyze the non-volatile
+microcode ROM to support reverse engineering of the mi-
+crocode encoding. Furthermore, this allows us to analyze
+the actual implementation of microcoded macroinstruc-
+tions.
+
+Our chosen Device Under Test (DUT) is a Sempron
+3100+ (SDA3100AIP3AX) with a 130nm technology size,
+since it features the largest size of the target CPU fam-
+ily (which facilitates our analysis). Note that the larger
+technology size allows for additional tolerance margins
+in both the delayering and the imaging of the individual
+structures. Similar to any common microcontroller or
+CPU, the DUT is built using a CMOS process with mul-
+tiple layers. In contrast to traditional microcontrollers,
+general-purpose x86 CPUs feature a much larger die size
+and are stacked up to 12 layers, which increases hardware
+reverse engineering effort.
+
+We expected the targeted non-volatile microcode ROM
+to be stored in a cell array architecture. Other mem-
+ory types to implement microcode ROM, such as ﬂash,
+Electrically Erasable Programmable Read-only Mem-
+ory (EEPROM), and RAM, are either too slow, unnec-
+essarily large, or volatile.
+Note that the general die structure is almost identical to
+the die shot provided in [21], which helped our initial anal-
+ysis identify our Region Of Interest (ROI), the microcode
+ROM.
+
+6.1 Delayering
+
+After removing the heat sink with a drill, we fully decap-
+sulated the die with fuming nitric acid [46]. In order to
+visualize the ROM array, we delayered (e.g., removed in-
+dividual stacked layers) from the top of the die. The main
+challenge during delayering is to uniformly skim planar
+surfaces parallel to the individual layers. Typically, the
+delayering process alternates between removing a layer
+and imaging the layer beneath it [46]. Focusing on our
+ROI, we were able to neglect other areas of the chip re-
+sulting in a more planar surface in important region(s).
+Note that hardware reverse engineering of the whole CPU
+
+microarchitecture would require a more controlled delay-
+ering process and several months to acquire and process
+the whole layout. The interested reader is referred to our
+die shot in Figure 3 in the Appendix.
+
+In order to remove layers, we used a combined ap-
+proach of Chemical Mechanical Polishing (CMP) and
+plasma etching. During inspection of the seventh layer,
+we encountered the expected ROM array structure. We
+acquired images of individual layers using a Scanning
+Electron Microscope (SEM) since optical microscopy
+reaches diffraction limits at this structure size. Compared
+to colored and more transparent images from optical mi-
+croscopy, SEM images only provide a gray-scale channel,
+but with higher magniﬁcation. In SEM images, different
+materials can be identiﬁed due to brightness yield.
+
+We encountered multiple regular NOR ROM arrays
+using contact layer (vias) for programming.
+In NOR
+ROM with active layer programming, the logic state is
+encoded by the presence or absence of a transistor [52].
+In our case an advanced bitline-folding architecture [31]
+encodes the logic state by either placing a via on the right
+or the left bitline. Note another property of this ROM type
+is that only a single via may be set at any time; setting
+both will result in a short circuit.
+
+Overall, we identiﬁed three ROM blocks consisting of 8
+subarrays. Each of the 3 ROM blocks has the capability to
+store 30 kB. Note that our results match the visible blocks
+in [21]. It is important to note that the vias’ positions
+are hardwired and cannot be changed after shipping. The
+only possible way to patch bugs in the ROM is to employ
+the microcode update procedure described in Section 3.3.
+
+6.2 Microcode Extraction
+
+In Figure 2, we highlighted how bits are programmed
+by this memory type. Bright spots represent a via going
+down from a metal line, which is either connected to GND
+or VCC. We chose to represent the individual cells as set
+to logical ’1’ if the left via was set and ’0’ if the right one
+was set. This convention does not necessarily correspond
+to the correct runtime interpretation. However, permuta-
+tions are commonly applied to the ROM memory, hence a
+misinterpretation can be corrected in a later analysis step.
+In order to analyze the microcode ROM bits for any
+permutations, we processed the acquired SEM images
+with rompar [7]. Using its image processing capabilities,
+we transformed the optical via positions into bit values.
+Microcode ROM Bit Analysis. In order to group the
+bit values into microinstructions, we carefully analyzed
+the ROM structure and we made two crucial observations:
+(1) Each alternating column of bits is inverted due to
+mirroring of existing cells, which saves space on the die.
+(2) Since the memory type employs a transposed bitline
+
+Figure 2: Partially interpreted bits in one ROM subarray.
+
+architecture [31], the bit inversion has to be adjusted to
+each segment.
+
+With both observations in mind, we were able to derive
+microinstructions from the images. Note that we also had
+to interleave the subarrays respectively to acquire 64 bits
+(size of a microinstruction) per memory row. Hence, the
+ROM allows us to ﬁnd more complex microinstructions
+and experimentally reverse engineer their meaning.
+
+7 Microprograms

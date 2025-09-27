@@ -1,0 +1,6 @@
+OKane, S. Sezer, and K. McLaughlin, “Obfuscation: The hidden
+malware,” May 2011. [65]
+
+[66] A. Fass, M. Backes, and B. Stock, “Hidenoseek: Camouflaging mali-
+cious javascript in benign asts,” in Proc. 26th ACM CCS, London, UK,
+Nov.

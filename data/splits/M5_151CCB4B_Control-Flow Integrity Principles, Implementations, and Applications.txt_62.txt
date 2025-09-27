@@ -1,0 +1,3 @@
+2005. Practical analysis of stripped binary code. SIGARCH Com-
+
+put. Archit. News 33, 5, 63–68. HENNESSY, J. L. AND PATTERSON, D. A.

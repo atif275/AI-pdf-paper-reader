@@ -1,0 +1,212 @@
+the top 50 lists. We opted for this approach, because prior
+studies [38, 46] have established that the Google Play Store
+is a “superstar” market in which a small percentage of the
+free applications (i.e., the top apps) account for almost all
+of the downloads. Thus, our sample set represents the apps
+with the largest user bases on Play—together accounting for
+almost 46 bn downloads by July 2016 according to Play.
+
+To build the version history for every discovered appli-
+cation, the Google Play API can be iteratively queried for
+lower version codes. For instance, when our initial app set
+contained the application package org.wikipedia with version
+code 10, we can iteratively request to download versions 9,
+8, 7, etc. of this app package from the server. Unfortunately,
+the versioning rules5 for Android apps do not require app
+developers to follow any speciﬁc scheme except that the ver-
+sion code must be monotonically increasing between updates.
+This implies that version codes can be distributed all over
+the integer value range. As a consequence, we have to de-
+termine a reasonable upper bound for the version code to
+achieve a good trade-oﬀ between coverage of package version
+histories and the required time to build the history. Figure 4
+illustrates the relative cumulative frequency distribution of
+maximum version codes in our app set. While most devel-
+opers choose their version codes from the lower end of the
+possible value range, some developers choose version codes
+from within the range of millions to billions, accounting for
+the long tail of version codes (see the subplot in Figure 4).
+For our study, we decided to create histories for apps at the
+lower end with a maximum version code of 40,374, providing
+a coverage of 3,910 apps (83.79%) of all apps in our set.
+Moreover, it is noticeable, that the long tail of version codes
+has a jump in the CFD around version code 2 ∗ 109. This
+stems from the fact that the developers of 64 apps in our set
+chose version codes based on the release date (e.g., following
+the pattern YYYYMMDDVV, where VV is the revision-per-
+day). We additionally included those 64 apps from the long
+tail of version codes, since their code immediately reveals
+the app version’s release date and we built their history by
+iterating version codes in date-format from the discovered
+version back to Jan 1, 2012. Those apps increase the coverage
+by 1.37%, for a total coverage of 85.16%.
+
+Sampled Version Codes.
+
+Figure 5 provides an overview of our application sample
+set after downloading all available versions for the top apps
+
+5developer.android.com/tools/publishing/versioning.html
+
+Figure 5: Sampled version codes and version codes per app.
+
+in the initial set. Overall, we have 96,995 packages for 3,590
+distinct apps (excluding apps that have only one version
+available in our set). This results in an average of about 27
+versions per app with a maximum of 754 available versions
+for the app com.imo.android.imoimbeta.
+
+Release Dates and Update Frequency.
+
+As a last step in building the sample set for our longitudinal
+study of apps, we complemented our sample app database
+with release dates for each app version. Since Google Play
+only provides the release date for the most recent version of an
+app, we collected the release dates of older app versions from
+market analysis services such as appannie.com, apk4fun.com,
+and appbrain.com. In total, our database contains the release
+dates of 75,339 distinct packages (77.67% of 96,995 packages)
+for the 3,590 apps for which we retrieved older versions, where
+the release dates range from 12/19/2009 to 07/29/2016.
+
+Based on those release dates, we estimate that the devel-
+opers of the apps in our sample set release an app update
+on average every 62±2.94 days, where the average update
+frequency per app has increased since 2010 (e.g., 38±1.53
+days in 2015 and only 29±0.99 days in ﬁrst half of 2016).
+
+6. EVALUATION OF LIB DETECTION
+
+We implement our approach on top of the WALA frame-
+work[1]. Our tool LibScout requires an additional 3.5 kLOC.
+
+6.1 Library Proﬁle Uniqueness
+
+We start by answering the question on how eﬀective our
+proﬁles are for distinguishing diﬀerent library versions and
+evaluate the memory requirements for storing our proﬁles.
+
+Since our proﬁles are generated with class hierarchy in-
+formation only, it is possible that diﬀerent library versions
+have the same proﬁle when only code has changed but no
+method interfaces of the public or private APIs of the lib. In
+these cases we still detect the library but report the set of
+possible versions. For 53/164 (32.3%) of libraries, all versions
+have unique proﬁles. For the 2,065 library versions in our
+repository, we found that 1,225/2,065 (59.3%) of proﬁles
+are unique, i.e., we can unambiguously pinpoint the exact
+library version. About 40% of all proﬁles are ambiguous,
+i.e., there exist at least two versions with the same proﬁle.
+All ambiguous versions occurred in clusters of consecutive
+versions. Such clusters are expected for minor version up-
+dates in which only bugﬁxes and minor code changes are
+implemented. The average size of such clusters is 2.77 ver-
+sions and only two exceptional cases (Amazon Analytics and
+braintree payments) exist with a cluster size of 10 in each case.
+Although we cannot pinpoint the exact library version for
+
+83.79%40,37470%80%90%100%0.0e+005.0e+081.0e+091.5e+092.0e+0978%80%82%84%0 K25 K50 K75 K100 KMax Version Code of Sample AppsRelative Cumulative Frequency27.02±1.27 versions per package (z=1.96)Max: 75401002000200400600Available versions per package (Min=2)Totally available versions: 96,995Packages (Total 3,590)362#APKs
+
+Ratio Library
+
+Category
+
+41,518
+30,310
+18,026
+16,336
+14,229
+14,146
+13,758
+12,201
+11,066
+9,694
+
+41.22% Facebook
+30.10% Gson
+17.90% Flurry Analytics
+16.22% Bolts
+14.13% Crashlytics
+14.05% OkHttp
+13.66% Nine Old Androids
+12.11% Facebook Audience Advertising
+10.99% Picasso
+9.63% Retroﬁt
+
+Social media
+Utilities
+Analytics
+Utilities
+Android
+Utilities
+Android
+
+Android
+Utilities
+
+Table 3: Top 10 detected libraries in our app repository,
+excluding Google support and play service libs.
+
+ambiguous proﬁles, we signiﬁcantly reduce the search space
+for post-analyses (e.g., code inspection) to 2–3 candidate
+versions on average.
+
+The size requirement for storing a single proﬁle is lin-
+ear to the number of packages, classes, and methods of a
+library/app and additionally depends on the chosen hash
+function (128 bit MD5). During our experiments, the preci-
+sion of our approach did not change with larger hashes. The
+largest proﬁle was generated for the Adrally Ad SDK (v2.2.0)
+with a size of 220 KB (normal proﬁle without methods).
+Including methods and full debug info, such as the original
+method signatures, increases the size to a total of 3.1 MB.
+However, the average normal proﬁle size is only ≈22 KB.
+
+6.2 Library Prevalence
+
+We apply LibScout with partial matching on our app
+dataset to study the prevalence of libraries. In addition, we
+automatically extract the root package for each library and
+apply a naïve package name detection for cases in which our
+proﬁle matching does not report a result. Moreover, we use
+the package matching to validate the detection rate of the
+proﬁle matching. Table 3 shows the top 10 detected libraries
+of our repository in absolute and relative numbers. We
+excluded Google support and Play service libraries as they
+represent eight of the top 10 libs, with the Android support
+v4 library leading with about 80%. Moreover, six Play service
+libraries would have been listed in the top 10, since many
+developers typically include the complete set of these libraries
+although not making use of it. The new list is led by the
+popular Facebook SDK that is included by about 40% of
+all apps. Further, the list includes advertisement (Facebook
+Audience) and tracking libraries as well as commonly used
+utility libraries such as Gson, Bolts, and OkHttp.
+
+On average, we detect 13.1 distinct libraries/app. The app
+com.science.wishboneapp (various versions) contained the
+most libraries (55). By reporting the numbers for proﬁle-only
+detection we receive an average of 9.7 libs/app while the
+naïve approach ﬁnds an additional 3.4 libs/app. There are
+two main reasons for our approach to not detect a library
+via proﬁle matching. The ﬁrst reason is an incomplete set of
+library versions in our database. This particularly applies to
+advertising libraries that are not publicly retrievable, i.e. it
+is generally diﬃcult to build a complete library history. The
+second reason is that code optimization has been applied
+during an app’s build process to remove unused library code.
+If the app contains less than 60% of the original lib code
+our partial matching algorithm no longer reports a match.
+Finally, we checked whether the number of libs/app evolves
+over time. To this end, we determined the average number of
+
+Figure 6: Up-to-dateness of included lib versions across
+the most recent versions of all apps in our repository.
+
+Figure 7: Distribution of Android support v4 SDK versions
+for the current top apps on Play.
+
+libraries on the set of earliest app releases and most current
+app releases. Between these two sets, LibScout reports a
+slight increase of 3.4 on the average library count, i.e. there
+is a trend to include more libraries.

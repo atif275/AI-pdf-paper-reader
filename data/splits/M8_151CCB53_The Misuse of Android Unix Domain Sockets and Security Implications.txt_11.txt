@@ -1,0 +1,14 @@
+al. [13] studied the threat
+of hanging attribute references; Kratos [29] found frame-
+work vulnerabilities from the perspective of inconsistent se-
+curity enforcement. Unfortunately, none of the aforemen-
+tioned works explore traditional Linux IPCs on Android,
+e.g., Unix domain sockets, as exploitable interfaces. Static analysis of Android apps. We use static anal-
+ysis to detect the misuse of Unix domain sockets in apps. Techniques that serve this purpose have been extensively
+studied [14, 31, 21, 22]. Particularly, FlowDroid [14] has
+been widely used for doing taint analysis on Android apps. However, it does not handle inter-component communica-
+tions (ICC) well. Amandroid [31] is a data ﬂow analysis
+framework that provides better ICC support, and we build
+our tool on top of it. Security risks in customizations. Customizations to
+the Android framework has been known to introduce new
+vulnerabilities not present in the AOSP [32]. Wu et.

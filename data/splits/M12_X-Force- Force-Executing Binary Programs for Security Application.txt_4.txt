@@ -1,0 +1,303 @@
+Direct jumps/calls
+are parameterized with explicit PC values whereas indi-
+rect jumps/calls are parameterized with a register. RegLinearSet
+MemLinearSet
+
+LSet
+SR
+∈
+SM
+∈
+accessible
+recovery (r) ::=
+
+AddrAccessible
+
+∈
+
+::= P (Addr)
+::= Register
+::= Addr
+::= Addr
+
+(cid:25)→
+(cid:25)→
+
+&LSet
+
+(cid:25)→
+&LSet
+boolean
+
+}
+
+←
+
+{∗
+
+←
+
+S do
+
+VS +
+
+∈
+(a)
+
+← {}
+
+SM(r)
+
+1: S
+2: VS
+3: for each address a
+VS
+4:
+5: end for
+6: min
+7: max
+8: t
+9: accessible[t,t + max
+−
+S do
+10: for each address a
+∈
+(a)
+offset
+min
+11:
+−
+t + offset
+(a)
+12:
+13: end for
+
+←
+←
+malloc(max
+
+← ∗
+←
+
+←
+
+−
+
+∗
+
+the minimal value in VS
+the maximum value in VS
+
+min + BLOCKSIZE)
+
+min + BLOCKSIZE
+
+1] = true
+
+−
+
+Figure 3: Deﬁnitions. Figure 2: Language. In X-Force, we ensure that an execution is not crash-
+
+USENIX Association  
+
+23rd USENIX Security Symposium  831
+
+L-READ
+
+ra}
+
+L-WRITE
+
+− {
+
+Table 1: Linear Set Computation Rules. Rule
+L-INIT
+
+Statement
+initially
+
+Action1,2
+foreach (global address t)
+if (isAddr(
+t)) SM(t) =
+∗
+nil;
+
+SR(“r”)
+→
+if(SM(ra)) SR(“r”)
+SM(ra);
+if (SM(ra)) SM(ra) =SM (ra)
+SM(ra)
+nil;
+if (SR(“rv”))
+
+→
+
+→
+
+}
+
+{
+
+t
+
+;
+
+SR(“rv”) =SR (“rv”)
+SR(“rv”);
+SM(ra)
+
+;
+
+ra}
+
+∪ {
+
+SR(“r”)
+SR(“r”)
+
+→
+→ {}
+nil
+→
+
+if (!(isAddr(r1)&&isAddr(r2)))
+SR(“r”)
+nil
+if (isAddr(r1)) SR(“r”)
+if (isAddr(r2)) SR(“r”)
+
+→
+
+SR(“r1”);
+SR(“r2”);
+
+→
+→
+
+nil
+
+SR(“r”)
+t = r;
+while (accessible(t))
+
+→
+
+r := R(ra)
+
+W(ra, rv)
+
+r := a
+r := c
+/*!isAddr(c)*/
+r := r1 + /
+r2
+
+−
+
+r := r1 ∗
+free(r)
+
+/... r2
+
+L-ADDR
+L-CONST
+
+L-LINEAR
+
+L-NON-LNR
+L-FREE
+
+if (SM(t)) SM(t) =SM (t)
+t + +;
+
+t
+− {
+
+}
+
+;
+
+1. The occurrence“r” denotes the symbolic name of register r, the
+occurrence of r denotes the value stored in r. 2. Operator “=” means set update, “
+
+” means pointer update. →
+
+able by allocating memory on-demand. However, when
+we replace a pointer pointing to an invalid address a with
+the allocated memory, we need to update all the other
+pointer variables that have the same address value or a
+value denoting an offset from the address. We achieve
+this through the linear set tracing semantics, which is
+also the basic semantics for forced executions2. Its goal
+is to identify the set of variables (i.e. memory locations
+and registers at the binary level), whose values have lin-
+ear correlations. In this paper, we say two variables are
+linearly correlated if the value of one variable is com-
+puted from the value of the other variable by adding or
+subtracting a value. Note that it is simpler than the tradi-
+tional deﬁnition of linear correlation, which also allows
+a scaling multiplier. It is however sufﬁcient in this work
+as the goal of linear set tracing is to identify correlated
+pointer variables, which are induced by address offset-
+tings that are exclusively additions and subtractions. The semantics is presented in Table 1. The corre-
+sponding deﬁnitions are presented in Fig 3. Particularly,
+linear set LSet denotes a set of addresses such that the
+values stored in these addresses are linearly correlated. Mapping SR maps a register to the reference of a LSet. Intuitively, one could interpret that it maps a register to
+a pointer pointing to a set of addresses such that the val-
+ues stored in the register and those addresses are linearly
+correlated. Two registers map to the same reference (of a
+LSet) implies that the values of the two registers are also
+linearly correlated. Similarly, mapping SM maps an ad-
+dress to the reference of a LSet such that the values in the
+address and all the addresses in LSet are linearly corre-
+
+2We will explain the predicate switching part of the semantics in
+
+Section 3.2
+
+Table 2: Memory Error Prevention and Recovery. Statement
+r := malloc(r1)
+
+free(r)
+
+Action
+for (i = r to r + r1 −
+accessible(i) = true
+t = r;
+while (accessible(t))
+accessible(t) = false
+t + +;
+
+Rule
+1) M-ALLOC
+
+M-FREE
+
+M-READ
+
+M-WRITE
+
+r := R(ra)
+
+W(ra, rv)
+
+if (!accessible(ra))
+recovery(ra);
+if (!accessible(ra))
+recovery(ra);
+
+lated. The essence of linear set tracing is to maintain the
+SR and SM mappings for all registers and addresses that
+have been accessed so that at any execution point, we can
+query the set of linearly correlated variables of any given
+variable. Before execution, the SM mapping of all global vari-
+ables that have an address value is set to the address it-
+self, meaning the variable is only linearly correlated with
+itself initially (rule L-INIT). Function isAddr(v) deter-
+mines if a value v could be an address. X-Force monitors
+all memory allocations and the image loading process. Thus, given a value, X-Force treats it as a pointer if it
+falls into static, heap, or stack memory regions. Note
+that we do not need to be sure that the value is indeed
+an address.

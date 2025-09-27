@@ -1,0 +1,2 @@
+Q. Authority, Bandit is a tool designed to find common security
+issues in python code, Jul. 2018.

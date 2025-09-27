@@ -1,0 +1,2 @@
+USENIX, 2015. [44] W. Yang, J. Li, Y. Zhang, Y. Li, J. Shu, and D. Gu. Apklancet: Tumor payload diagnosis and puriﬁcation
+for android applications. In ASIACCS’14. ACM, 2014. [45] Z. Yang and M.

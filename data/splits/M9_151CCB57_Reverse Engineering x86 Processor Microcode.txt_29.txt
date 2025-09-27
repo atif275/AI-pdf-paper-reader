@@ -1,0 +1,5 @@
+[41] MELVIN, S., AND PATT, Y. SPAM: A Microcode Based Tool
+for Tracing Operating Sytsem Events. SIGMICRO Newsl. 19, 1-2
+(June 1988), 58–59. [42] MICROPROGRAMS. [Online]. Available: https://github.com/
+
+RUB-SysSec/Microcode. [43] RAUSCHER, T.

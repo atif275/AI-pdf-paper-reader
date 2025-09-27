@@ -1,0 +1,161 @@
+Recall that the cause of copy relocations is due to the
+ambiguity in declaring external variables at source level (see
+
+Fig. 11: An example of format string that is susceptible to
+COREV in libow-3.1.
+
+Fig. 12: A test program for vtable defenses.
+
+4) Format String (libow): We identiﬁed a dynamic library
+(libow-3.1 [1]) that exports a set of 22 format strings, causing
+three different executables (owftpd – an ftp server, owserver –
+a backend server for 1-wire control, and owexternal) to copy
+them into writable memory at runtime. These format strings
+are for debugging purposes, and we show one of them in Fig-
+ure 11. The format string mutex_unlock_failed is de-
+ﬁned in the libow-3.1 library and exported in a header ﬁle. As
+a result, an executable that includes the header ﬁle and uses the
+library-provided macro my_pthread_mutex_lock will
+cause the format string to be relocated. If an adversary corrupts
+the relocated format string and exploits a concurrency bug
+to cause the mutex lock operation to fail, she can potentially
+launch printf-oriented programming and achieve arbitrary code
+execution.
+
+D. Affected Defenses
+
+In this section, we evaluate how unsafe copy relocations
+
+affect current defenses.
+
+12
+
+const	char	mutex_unlock_failed[]	=													"mutex_unlock	failed	rc=%d	[%s]\n";libow-3.1: src/c/error.cextern	const	char	mutex_unlock_failed[];#define	my_pthread_mutex_lock(mutex)	\		do	{	\				/*	skip	some	code	here	*/				mrc	=	pthread_mutex_lock(mutex);	\				if	(mrc	!=	0)	{						vsprintf(buf,	mutex_unlock_failed,	...);	\				}	\		}	while	(0)libow-3.1: src/include/ow_mutex.hA.hppclass	A	{public:				virtual	int	a1();};A.cpp#include	"A.hpp"int	A::a1()	{				return	1;}#include	<stdio.h>#include	"A.hpp"//	hardcoded	symbol	for	class	A’s	vtableextern	unsigned	long	_ZTV1A[];void	hijack(void)	{				printf("vulnerable!\n");}int	main()	{				//	corrupt	A’s	vtable	slot	for				//	method	a1	as	if	an	attack	happens				_ZTV1A[2]	=	(unsigned	long)	hijack;				//	allocate	an	object	and	make				//	the	virtual	call				A	*obj	=	new	A();				obj->a1();								return	0;}main.cppMakeﬁleall: main.cpp A.cpp  g++ -fPIC -shared \     A.cpp -o libA.so  g++ -L. -lA \     main.cppFigure 2). Compilers cannot know whether these variables are
+deﬁned by another object ﬁle in the same binary or in a dy-
+namic library. How compilers handle this ambiguity results in
+performance or security implications. To understand COREV
+on other platforms, we compile the program in Figure 2 and
+examine the generated instructions that access the external
+variable foo.
+
+1) Windows: The MSVC linker on Windows refuses to
+build the example program. This is because the MSVC com-
+piler requires the program to explicitly specify an external
+library variable using the __declspec(dllimport) at-
+tribute in addition to the extern keyword. Otherwise, the
+declared external variable is assumed to be deﬁned in another
+object ﬁle that links to the same binary. If the linker cannot ﬁnd
+the symbol deﬁnition when performing static linking, it will
+report an error rather than creating a copy relocation. Thus,
+Windows removes the ambiguity by forcing declarations to
+be explicit, removing the need for copy relocations. Through
+these annotations, the MSVC compiler can achieve high perfor-
+mance for symbols in the same module and keep permissions
+for symbols in other modules. Hence COREV does not affect
+Windows.
+
+2) macOS: macOS handles the ambiguity by making the
+opposite assumption of Linux, trading performance for safety.
+The compiler assumes all variables declared as external are
+potentially from dynamic libraries, and generates instructions
+in Figure 6 (a) for external variables. This is the mitigation
+approach we proposed in Section V-B. Naturally, accesses to
+library variables use the GOT indirection. Consequently, copy
+relocations do not exist on macOS and COREV does not affect
+macOS either.
+
+However, memory corruption over “read-only” data is still
+possible on macOS. Speciﬁcally, based on our observation,
+the compiler allocates read-only data that potentially requires
+runtime relocation from the __DATA.__const section. For
+example, code pointers in vtables may require adding the
+module loading base at runtime, and thus are allocated from
+the __DATA.__const section. This supposedly read-only
+section is, however, mapped as read-write at runtime. We
+tested the example program in Figure 12 and examined several
+system libraries such as libc++.dylib on macOS 10.12.
+This design simpliﬁes the implementation of the dynamic
+loader. If the relocated data (i.e., the code pointers) resides on
+writable pages, the loader can freely patch relocations at any
+time without worrying about page faults. Unfortunately, similar
+to the security concerns raised by COREV, this design weakens
+the security of applications by exposing memory corruption
+targets to an adversary, enabling her to launch attacks and/or
+bypass defenses.
+
+VIII. CONCLUSION
+
+Dynamic loading enables modularity and reduces the mem-
+ory footprint of applications. Due to the incomplete mapping
+between source level primitives (like extern const) and
+imported and exported symbols on the ELF/binary level,
+memory protection information is inadvertently lost. When
+an executable references a read-only variable exported from a
+library, the dynamic loader ld.so relocates this variable into
+the writable .bss section of the executable, which effectively
+
+strips the const attribute speciﬁed by the programmer. As
+a result,
+this enables an adversary to modify “read-only”
+variables when exploiting a memory corruption vulnerability.
+We call this attack COREV for Copy Relocation Violation.
+This attack vector has existed for decades and, as we show
+for Ubuntu 16.04, is widespread. The attack surface is broad
+with 29,817 libraries exporting relocatable read-only variables.
+The set of 6,399 programs with actual unsafe copy relocations
+includes ftp servers, apt-get, and gettext out of 4,570 packages.
+
+An attacker can use COREV to escalate her privileges,
+leveraging a memory corruption vulnerability to modify format
+strings, ﬁle names, vtables, code pointers, or other supposedly
+read-only data. We discuss three possible mitigation strategies
+that (i) detect the attack vector by analyzing binaries and
+libraries – as a fast mitigation, (ii) mitigate the attack through
+recompilation (if possible), or (iii) change the toolchain to
+make the linker and loader aware of source level permissions
+even for externally deﬁned variables.
+
+ACKNOWLEDGEMENT
+
+We thank our shepherd, Engin Kirda, and the anonymous
+reviewers for their constructive feedback on this work. The
+work was supported, in part, by the National Science Foun-
+dation under grants number CNS-1408880, CNS-1513783,
+and CNS-1657711. The research reported here was supported
+in part by the Defense Advanced Research Projects Agency
+(DARPA) under agreement number N66001-13-2-4040. The
+views and conclusions contained herein are those of the authors
+and should not be interpreted as necessarily representing the
+ofﬁcial policies or endorsements, either expressed or implied,
+of any of the above organizations or any person connected with
+them.
+
+REFERENCES
+
+libow-3.1. http://packages.ubuntu.com/xenial/libow-3.1-1.
+
+[1]
+[2] RELRO - a memory corruption mitigation technique. http://tk-blog.
+
+blogspot.com/2009/02/relro-not-so-well-known-memory.html.
+
+[3] M. Abadi, M. Budiu, U. Erlingsson, and J. Ligatti, “Control-ﬂow
+integrity,” in Proceedings of the 12th ACM conference on Computer
+and communications security. ACM, 2005, pp. 340–353.
+
+[4] M. Abadi, M. Budiu, U. Erlingsson, and J. Ligatti, “A theory of secure
+control ﬂow,” in Proceedings of the 7th International Conference on
+Formal Methods and Software Engineering, ser. ICFEM’05, 2005.
+[5] S. Andersen and V. Abella, “Data execution prevention. changes to
+functionality in microsoft windows xp service pack 2, part 3: Memory
+protection technologies,” 2004.
+
+[6] S. V. Archives, “Wu-ftpd remote format string stack overwrite vulner-
+
+ability,” 2008.
+
+[7] M. Backes, T. Holz, B. Kollenda, P. Koppe, S. N¨urnberger, and J. Pewny,
+“You can run but you can’t read: Preventing disclosure exploits in
+executable code,” in Proceedings of the 2014 ACM SIGSAC Conference
+on Computer and Communications Security. ACM, 2014, pp. 1342–
+1353.

@@ -1,0 +1,192 @@
+victim, but not to the adversary (e.g., password ﬁles or secret
+key ﬁles). Alternatively, such attacks may enable an adversary
+to direct the victim to use an adversary-controlled resource
+instead (e.g., adversary-deﬁned conﬁguration or IP address). In
+these attacks, adversaries gain unauthorized access over victim
+resources or control inputs the victim depends upon.
+
+Current defenses to prevent such attacks focus on ﬁlter-
+ing adversary-controlled ﬁle names [8] or restricting system
+calls that use adversary-controlled input in constructing ﬁle
+names [13], [35], [42]. For example, one recent defense iden-
+tiﬁes the data dependence between adversary-controlled inputs
+and the system call arguments that use them to restrict the
+resources accessible to system calls [42]. This approach uses
+a dynamic analysis to detect where system calls use adversary-
+controlled input
+in ﬁle names. However, such a dynamic
+analysis is unlikely to detect how to craft inputs necessary
+to overwrite ﬁle names that were thought to be immutable.
+As a result, when copy relocations make ﬁle names and other
+system resource names writeable, these will go undetected by
+such defenses.
+
+V. MITIGATION
+
+The presented COREV attack vector has existed for
+decades. We propose three fundamental mitigation approaches:
+(1) detection through a simple checker, (2) recompiling the
+underlying software as position independent code which does
+not require copy relocations (i.e., enabling a compiler switch),
+or (3) changing the toolchain to include additional informa-
+tion about the memory permissions of external symbols to
+enable permission-aware copy relocations. In addition, it is
+also possible to leverage source code annotations to eliminate
+copy relocations. We discuss the annotation approach in detail
+in Section VII-E when we evaluate other operating systems.
+
+A. Detecting Permission Violations
+
+A straightforward mitigation simply refuses execution of
+programs that violate the intended memory protection during
+copy relocations. The key idea is to detect copy relocations that
+violate permissions for any given executable. Our approach
+consists of three steps. First, we identify a list of symbols
+that are copied at runtime. This information is collected by
+parsing the relocation sections and identifying copy relocations
+from the program executable. Second, we locate the origins of
+those symbols. In this step, we parse the .dynamic section
+and follow the search order to enumerate dependent libraries.
+Finally, given a relocated symbol and a dependent library, the
+third step is to identify (i) whether the library deﬁnes the
+symbol and (ii) whether the symbol is in the library’s read-
+only data section. If both are true, we report this memory
+protection violation and mark the program as potentially unsafe
+for execution.
+
+B. Recompiling Software
+
+Given that the static linker may not know the memory
+protection of referenced symbols in a dynamic library, a
+principled way to mitigate corruptions on read-only variables
+is to eliminate copy relocations. Therefore, the executable ref-
+erences external variables that reside in their original locations
+with untampered memory protections.
+
+7
+
+as position independent does come with additional perfor-
+mance costs compared with copy relocations. First, accessing
+all library variables (including mutable variables that are not
+affected by COREV) now require two memory accesses, while
+copy relocations only need one. Second, relative addressing
+mode can be costly especially for 32-bit x86 architecture where
+such a mode is not natively supported [33].
+
+C. Adapting the Toolchain
+
+The mapping between protection modiﬁers at the source
+code level and the protection enforced at runtime is crude.
+The protection modiﬁers change between languages and are
+mapped to read and write permissions at
+the linker and
+loader level. Especially for externally deﬁned variables, this
+mapping can be imprecise. In the example shown in Figure 2,
+the declaration of variable foo has the keyword const. A
+dynamic library often has a header ﬁle that declares exported
+read-only variables in such a way, so that executables can
+reference them after including the header ﬁle.
+
+Unfortunately, source-level protection information is lost
+when a source ﬁle is compiled into an object ﬁle (*.o),
+primarily due to how ELF speciﬁes the memory protection
+for variables. Recall that ELF sets memory protections at the
+granularity of sections (see Section II). Thus, the way ELF
+speciﬁes a variable as read-only is to allocate the variable
+from a read-only section (e.g., .rodata), so that the linker
+can preserve the intended memory protection when combining
+these sections into a single read-only section at link time.
+However, the compiler does not actually allocate externally-
+deﬁned variables in object ﬁles. Instead, the compiler marks
+them as undeﬁned. An undeﬁned reference is insufﬁcient
+for the linker to determine the originally intended memory
+protection settings for these variables.
+
+Our proposed solution is to adapt the current toolchain to
+preserve such information along the compiler toolchain from
+source code to object ﬁles. To be compatible with the current
+ELF speciﬁcation, we allocate a separate section (referred as
+COREV section) in the object ﬁle to store memory protection
+information for each externally-deﬁned variable. Speciﬁcally,
+each entry in the COREV section contains a permission ﬂag
+to specify the intended memory protection (i.e., read-only
+or read-write), as well as an ELF symbol index to specify
+the variable for which the permission ﬂag applies. Therefore,
+based on the added information, the linker can create variable
+copies in corresponding data sections with respect
+to the
+originally intended memory protection.
+
+Finally, we also adapt
+
+the dynamic loader so that
+
+it
+can perform copy relocations on read-only data sections by
+mapping them as writable during startup and protecting them
+as read-only afterwards. This process is similar to how the
+current dynamic loader handles the .data.rel.ro section
+as mentioned in Section VI. This approach requires changing
+the entire toolchain (i.e., compiler, linker, and loader), and we
+leave its prototype implementation to future work.
+
+VI. COREV INVESTIGATION
+
+We have implemented two mechanisms to assess the new
+attack vector. Both tools are implemented in Python, using the
+
+8
+
+Fig. 6: Object ﬁles compiled with -fPIC and the resultant
+executable that accesses (i) library’s globals and (ii) its own
+globals.
+
+Recall that the motivation of copy relocations is to enable
+library variables.
+GOT-unaware code to reference external
+Therefore, to eliminate copy relocations, such references must
+go through the GOT, which is designed for serving inter-
+module references. To do so, we propose to change the
+compiler ﬂags and add the -fPIC ﬂag. This ﬂag instructs
+the compiler to generate object ﬁles that are suitable for use
+in a dynamic library. It has two effects on the generated code.
+First, the code uses IP-relative addressing mode to access
+global variables. Second, the code accesses global variables
+through the GOT. We rely on the second effect to eliminate
+copy relocations. The -fPIE ﬂag, which is typically used
+for creating position-independent executables (e.g., to support
+ASLR) as opposed to the -fPIC ﬂag for creating dynamic
+libraries, cannot be used to eliminate copy relocations. This is
+because, the -fPIE ﬂag only ensures the use of IP-relative
+addressing mode (the ﬁrst effect), but does not force global
+variable accesses to go through the GOT (the second effect),
+which is key to avoiding copy relocations.
+
+We show the generated instructions at the compilation stage
+in Figure 6 (a) to explain how the -fPIC ﬂag helps eliminate
+copy relocations. For each symbol access, the compiler emits
+two memory accesses, where the ﬁrst retrieves the address of
+the symbol from the GOT and the second actually loads its
+value. Consequently, at link time, the linker can allocate a GOT
+entry for variables that are externally deﬁned in a dynamic
+library. This saves the linker from creating a copy relocation
+to cover the “mistake” of the clueless compiler.
+
+One concern of this mitigation is the cost for accessing
+a global symbol. It seemingly incurs an unnecessary memory
+load operation for accessing globals that are deﬁned within
+the executable, since their locations are statically known and
+hence do not require GOT indirections. In fact, on x86, the
+static linker can optimize the code sequence to save one
+memory access by changing the ﬁrst
+instruction to be an
+LEA instruction, which simply computes the effective address
+instead of actually fetching the value from the memory (shown
+in Figure 6 (b)). This is possible because the LEA instruction
+has the same byte sequence as the corresponding MOV instruc-
+tion except for the second byte in their opcodes.
+
+However, despite this optimization, compiling executables
+
+//	load	GOT	entry	to	%rax,//	0x0	requires	link-time//	relocationmovq	0x0(%rip),%rax//	load	var	value	to	%raxmovq	(%rax),%rax(a) assembly of object ﬁle(b) assembly of executable//	load	GOT	entry	to	%raxmovq	GOT_ENTRY(%rip),%rax//	load	var	to	%raxmovq	(%rax),%rax//	load	var	address	to	%raxlea	VAR_ADDR(%rip),%rax//	load	var	value	to	%raxmovq	(%rax),%rax(i) access library variables(ii) access executable variablesPyELF library to handle object ﬁles, with a total of 174 lines
+of code.

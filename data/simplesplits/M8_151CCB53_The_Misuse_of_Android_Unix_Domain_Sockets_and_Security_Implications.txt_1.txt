@@ -1,0 +1,213 @@
+The Misuse of Android Unix Domain Sockets
+and Security Implications
+
+Yuru Shao†, Jason Ott∗, Yunhan Jack Jia†, Zhiyun Qian∗, Z. Morley Mao†
+†University of Michigan, ∗University of California, Riverside
+{yurushao, jackjia, zmao}@umich.edu, jott002@ucr.edu, zhiyunq@cs.ucr.edu
+
+ABSTRACT
+In this work, we conduct the ﬁrst systematic study in un-
+derstanding the security properties of the usage of Unix do-
+main sockets by both Android apps and system daemons
+as an IPC (Inter-process Communication) mechanism, espe-
+cially for cross-layer communications between the Java and
+native layers. We propose a tool called SInspector to ex-
+pose potential security vulnerabilities in using Unix domain
+sockets through the process of identifying socket addresses,
+detecting authentication checks, and performing data ﬂow
+analysis. Our in-depth analysis revealed some serious vul-
+nerabilities in popular apps and system daemons, such as
+root privilege escalation and arbitrary ﬁle access. Based
+on our ﬁndings, we propose countermeasures and improved
+practices for utilizing Unix domain sockets on Android.
+
+1.
+
+INTRODUCTION
+
+Inter-process communication (IPC) is one of the most fun-
+damental features provided by modern operating systems.
+IPC makes it possible for diﬀerent processes to cooperate,
+enriching the functionalities an operating system can oﬀer to
+end users. In the context of Android, one of the most popu-
+lar mobile operating systems to date, to support communica-
+tions between diﬀerent apps and interactions between diﬀer-
+ent components of the same app, it provides a set of easy-to-
+use, Android-speciﬁc IPC mechanisms, primarily including
+Intents, Binder, and Messenger [4, 11]. However, Android
+IPCs are meanwhile signiﬁcant attack vectors that can be
+leveraged to carry out attacks such as confused deputy and
+man-in-the-middle [23, 15, 17, 19].
+
+While Android relies upon a tailored Linux environment,
+it still inherits a subset of traditional/native Linux IPCs
+(which are distinct from Android IPCs), such as signals,
+Netlink sockets, and Unix domain sockets.
+In fact, they
+are heavily utilized by the native layer of the Android run-
+time. Exposed Linux IPC channels, if not properly pro-
+tected, could be abused by adversaries to exploit vulnerabil-
+ities within privileged system daemons and the kernel. Sev-
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full cita-
+tion on the ﬁrst page. Copyrights for components of this work owned by others than
+ACM must be honored. Abstracting with credit is permitted. To copy otherwise, or re-
+publish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org.
+CCS’16, October 24-28, 2016, Vienna, Austria
+c
+⃝
+DOI: http://dx.doi.org/10.1145/2976749.2978297
+
+2016 ACM. ISBN 978-1-4503-4139-4/16/10. . . $15.00
+
+eral vulnerabilities (e.g., CVE-2011-1823, CVE-2011-3918,
+and CVE-2015-6841) have already been reported. Vendor
+customizations make things worse, as they expose additional
+Linux IPC channels: CVE-2013-4777 and CVE-2013-5933.
+Nevertheless, unlike Android IPCs, the use of Linux IPCs
+on Android has not yet been systematically studied.
+
+In addition to the Android system, apps also have access
+to the Linux IPCs implemented within Android. Among
+them, Unix domain sockets are the only one apps can easily
+make use of: signals are not capable of carrying data and
+not suitable for bidirectional communications; Netlink sock-
+ets are geared for communications across the kernel space
+and the user space. The Android software development kit
+(SDK) provides developers Java APIs for using Unix do-
+main sockets. Meanwhile, Android’s native development
+kit (NDK) also provides native APIs for accessing low-level
+Linux features, including Unix domain sockets. Unix do-
+main sockets are also known as local sockets, a term which
+we use interchangeably. They are completely diﬀerent from
+the “local socket” in ScreenMilker [25], which refers to a TCP
+socket used for local IPC instead of network communication.
+Many developers use Unix domain sockets in their apps,
+despite the fact that Google’s best practices encourage them
+to use Android IPCs [4]. The reason being Android IPCs are
+not suited to support communications between an app’s Java
+and native processes/threads. While there are APIs avail-
+able in SDK, no such API exists in the native layer [7]. As
+a result, developers must resort to using Unix domain sock-
+ets to realize cross-layer IPC. Furthermore, some developers
+port existing Linux programs and libraries, which already
+utilize Unix domain sockets, to the Android platform.
+
+Android IPCs are well documented on the oﬃcial devel-
+oper website, replete with training materials and examples.
+This helps educate developers on best practices and secure
+implementations. However, there is little documentation
+about Unix domain sockets, leaving developers to use them
+as they see ﬁt — this may result in vulnerable implemen-
+tations. Moreover, using Unix domain sockets securely re-
+quires expertise in both Linux’s and Android’s security mod-
+els, which developers may not have.
+
+Motivated by the above facts, we undertake the ﬁrst sys-
+tematic study focusing on the use of Unix domain sockets
+on Android. We present SInspector, a tool for automatically
+vetting apps and system daemons with the goal of discover-
+ing potential misuse of Unix domain sockets. Given a set of
+apps, SInspector ﬁrst identiﬁes ones that use Unix domain
+sockets based on API signatures and permissions. SInspec-
+tor then ﬁlters out apps that use Unix domain sockets se-
+
+80curely and thus are not vulnerable. We develop several tech-
+niques to achieve this, such as socket address analysis and
+authentication check detection. For system daemons, SIn-
+spector collects runtime information to assist static analysis.
+SInspector reports potentially vulnerable apps and system
+daemons for manual examination. We also categorize Unix
+domain socket usage, any security measures employed by
+existing apps and system daemons, and common mistakes
+made by developers. From this study, we suggest counter-
+measures in regard to OS-level changes and secure Unix do-
+main socket IPC for both app and system developers.
+In
+this work, we do not consider network sockets, as local IPC
+is not their common usage.
+
+We ﬁnd that only 26.8% apps and 15% system daemons in
+our dataset enforce proper security checks in order to pre-
+vent attacks exploiting Unix domain socket channels. All
+apps using a particular Unix domain socket namespace are
+vulnerable to at least DoS attacks. We uncover a number
+of serious vulnerabilities in apps. For example, we are able
+to gain root privilege by exploiting a popular root manage-
+ment tool, as well as grant/deny any other app’s root ac-
+cess, without any user awareness. Moreover, we discover
+vulnerabilities with customizations on LG phones and dae-
+mons implemented by Qualcomm. These vulnerabilities al-
+low us to factory reset the device, toggle the SIM card, and
+modify system date and time. Attack demos can be found
+on our project website https://sites.google.com/site/
+unixdomainsocketstudy.
+
+In summary, we make the following contributions:
+
+•
+
+•
+
+We develop SInspector for analyzing apps and system
+daemons to discover potential vulnerabilities they ex-
+pose through Unix domain socket channels. We over-
+come challenges in identifying socket addresses, detect-
+ing authentication checks, and performing data ﬂow
+analysis on native code.
+
+Using SInspector, we perform the ﬁrst study of Unix
+domain sockets on Android, including the categoriza-
+tion of usage, existing security measures being en-
+forced, and common ﬂaws and security implications.
+We analyze 14,644 apps and 60 system daemons, ﬁnd-
+ing that 45 apps, as well as 9 system daemons, have
+vulnerabilities, some of which are very serious.
+
+•
+
+We conduct an in-depth analysis on vulnerable apps
+and daemons that fail to properly protect Unix domain
+socket channels, and suggest countermeasures and bet-
+ter practices for utilizing Unix domain sockets.
+
+2. BACKGROUND
+
+We provide the necessary background to understand the
+security vulnerabilities in how Android Unix domain sockets
+are used in apps and system daemons.
+
+2.1 Android Security Model
+
+The Android platform consists of multiple layers. One of
+Android’s design goals is to provide a secure platform so that
+“[S]ecurity-savvy developers can easily work with and rely on
+ﬂexible security controls. Developers less familiar with secu-
+rity practices will be protected by safe defaults.” [3] Android
+apps are isolated and run in their own process. They com-
+municate with peer apps through secure, Android-speciﬁc
+
+IPCs (Binder, Intents, etc). These Android IPC mecha-
+nisms, as documented by Google, are the preferred IPC
+mechanisms as they “allow you to verify the identity of the
+application connecting to your IPC and set security policy
+for each IPC mechanism.” [4]
+
+However, Unix domain sockets undermine the goals of An-
+droid’s security philosophy. They are unable to achieve the
+same guarantees as well as the Android IPCs. In particular,
+according to our analysis, Android APIs for using Unix do-
+main sockets expose unprotected socket channels by default.
+
+2.2 Unix Domain Sockets
+
+A Unix domain socket is a data communications endpoint
+for exchanging data between processes executing within the
+same host operating system. It supports transmission of a
+reliable stream of bytes (SOCK_STREAM, similar to TCP). In
+addition, it supports ordered and reliable transmission of
+datagrams (SOCK_SEQPACKET), or unordered and unreliable
+transmission of datagrams (SOCK_DGRAM, similar to UDP).

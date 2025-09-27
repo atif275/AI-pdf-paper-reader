@@ -1,0 +1,6 @@
+[20] DE RAADT, T. openbsd-misc mailing list. [Online]. Available: http://marc.info/?l-openbsd-isc&m=
+118296441702631, 2007. Intel Core 2. [21] DE VRIES. Understanding the detailed Architecture of AMD’s
+64 bit Core. http://www.chip-architect.com/news/2003
+09 21 Detailed Architecture of AMDs 64bit Core.html. [22] DUFLOT, L. CPU Bugs, CPU Backdoors and Consequences on
+
+Security. In ESORICS (2008), pp. 580–599. [23] E. G.

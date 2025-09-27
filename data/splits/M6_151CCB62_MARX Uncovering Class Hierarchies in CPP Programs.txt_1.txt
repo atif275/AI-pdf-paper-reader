@@ -1,0 +1,23 @@
+MARX: Uncovering Class Hierarchies
+in C++ Programs
+
+Andre Pawlowski∗, Moritz Contag∗, Victor van der Veen†, Chris Ouwehand†,
+Thorsten Holz∗, Herbert Bos†, Elias Athanasopoulos‡, and Cristiano Giuffrida†
+
+∗ Horst G¨ortz Institut for IT-Security (HGI)
+Ruhr-Universit¨at Bochum, Germany
+{andre.pawlowski, moritz.contag, thorsten.holz}@rub.de
+
+† Computer Science Institute
+Vrije Universiteit Amsterdam,
+{vvdveen, herbertb, giuffrida}@cs.vu.nl,
+{chris.ouwehand}@vu.nl
+
+‡ Computer Science Department
+University of Cyprus, Cyprus
+eliasathan@cs.ucy.ac.cy
+
+Abstract—Reverse engineering of binary executables is a
+difﬁcult task which gets more involved by the way compilers
+translate high-level concepts used in paradigms such as object-
+oriented programming into native code, as it is the case for C++. Such code is harder to grasp than, e.

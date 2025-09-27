@@ -1,0 +1,7 @@
+of European Symposium
+on Research in Computer Security (ESORICS), pages 71–86,
+2010. [45] Y. Zhang, X. Sun, Y. Deng, L. Cheng, S. Zeng, Y. Fu, and
+D. Feng. Improving accuracy of static integer overﬂow de-
+tection in binary. In Proc. of International Symposium on
+Research in Attacks, Intrusions and Defenses (RAID), pages
+247–269, 2015. 552

@@ -1,0 +1,55 @@
+{
+  "1": {
+    "excerpts": [
+      "Abstract: Third-party libraries on Android have been shown to be security and privacy hazards by adding security vulnerabilities to their host apps or by misusing inherited access rights.",
+      "This paper proposes a library detection technique that is resilient against common code obfuscations and that is capable of pinpointing the exact library version used in apps.",
+      "Reliably identifying libraries, however, forms a formidable and yet unsolved technical challenge.",
+      "Our results particularly show that app developers only slowly adapt new library versions, exposing their end-users to large windows of vulnerability."
+    ],
+    "answer_supportable": true,
+    "explanation": "The excerpts clearly outline the paper's focus on the challenge of detecting third-party libraries in Android applications, especially when obfuscated code is involved. The paper discusses the security risks posed by these libraries and the difficulty in accurately identifying them. It also highlights the consequences of slow adaptation of library versions by app developers, which aligns with the answer provided.",
+    "refined_answer": "The paper addresses the challenge of detecting third-party libraries in Android applications, especially amidst obfuscated code. It emphasizes the security risks these libraries pose and the difficulties in their accurate identification.",
+    "answer": "The paper addresses the challenge of effectively and reliably detecting third-party libraries in Android applications, particularly in the presence of obfuscated code. This is important because third-party libraries can introduce security vulnerabilities or privacy issues into the apps that use them."
+  },
+  "2": {
+    "excerpts": [
+      "This paper proposes a library detection technique that is resilient against common code obfuscations and that is capable of pinpointing the exact library version used in apps.",
+      "Libraries are detected with profiles from a comprehensive library database that we generated from the original library SDKs.",
+      "We apply our technique to the top apps on Google Play and their complete histories to conduct a longitudinal study of library usage and evolution in apps.",
+      "By analyzing the original library SDKs, we extract profiles that are resilient to common obfuscation techniques, such as identifier renaming and API hiding.",
+      "To achieve these properties our approach is based on class hierarchy information only and is independent of the libraries' code.",
+      "Still, our profiles are fine-grained enough to not only detect distinct libraries, but also the exact version used in an app.",
+      "For the actual library detection, we devised a profile matching algorithm that reports whether an exact copy of a given library version was matched."
+    ],
+    "answer_supportable": true,
+    "explanation": "The supplied answer is supportable based on the excerpts from the paper. The paper clearly outlines a technique for detecting third-party libraries in Android apps that is resilient to common code obfuscations. It mentions the creation of a comprehensive library database from original SDKs and the use of a profile matching algorithm that can identify exact library versions. These points directly support the claims made in the provided answer.",
+    "refined_answer": "The paper introduces a method for detecting third-party libraries in Android apps, capable of overcoming common obfuscations. It utilizes a detailed library database and a matching algorithm to accurately identify specific library versions in applications.",
+    "answer": "The paper proposes a technique for detecting third-party libraries that is resilient to common code obfuscations. This involves generating profiles from original library SDKs and matching these profiles against apps. The technique uses a comprehensive library database and a profile matching algorithm that can identify exact library versions within apps."
+  },
+  "3": {
+    "excerpts": [
+      "We apply our technique to the top apps on Google Play and their complete histories to conduct a longitudinal study of library usage and evolution in apps.",
+      "Second, we use our library detection technique in a longitudinal study of third-party libraries included in the top apps on Google Play (see Section 6).",
+      "Our results particularly show that app developers only slowly adapt new library versions, exposing their end-users to large windows of vulnerability.",
+      "For instance, we discovered that two long-known security vulnerabilities in popular libs are still present in the current top apps.",
+      "Moreover, we find that misuse of cryptographic APIs in advertising libs, which increases the host apps\u2019 attack surface, affects 296 top apps with a cumulative install base of 3.7bn devices according to Play.",
+      "To the best of our knowledge, our work is first to quantify the security impact of third-party libs on the Android ecosystem."
+    ],
+    "answer_supportable": true,
+    "explanation": "The supplied answer is supportable based on the excerpts from the paper. The excerpts confirm that the authors applied their library detection technique to the top apps on Google Play, analyzing their complete version histories. They conducted a longitudinal study to assess the usage and evolution of libraries within these apps. Additionally, the excerpts mention the quantification of the security impact of third-party libraries on the Android ecosystem, aligning with the claim in the supplied answer.",
+    "refined_answer": "The authors evaluated their technique by conducting a longitudinal study on top Google Play apps, analyzing their version histories to assess the evolution of library usage. They also quantified the security implications of third-party libraries on the Android ecosystem.",
+    "answer": "The authors evaluated their technique by applying it to the top apps on Google Play, analyzing their complete version histories. They conducted a longitudinal study to assess library usage and evolution within these apps, and to quantify the security impact of third-party libraries on the Android ecosystem."
+  },
+  "4": {
+    "excerpts": [
+      "This paper proposes a library detection technique that is resilient against common code obfuscations and that is capable of pinpointing the exact library version used in apps.",
+      "Our results particularly show that app developers only slowly adapt new library versions, exposing their end-users to large windows of vulnerability.",
+      "To the best of our knowledge, our work is first to quantify the security impact of third-party libs on the Android ecosystem.",
+      "We apply our technique to the top apps on Google Play and their complete histories to conduct a longitudinal study of library usage and evolution in apps."
+    ],
+    "answer_supportable": true,
+    "explanation": "The excerpts from the paper support the answer by discussing the development of a library detection technique that addresses obfuscation and version pinpointing, highlighting the slow adaptation of new library versions by developers, and emphasizing the importance of understanding the security impact of third-party libraries. The longitudinal study of library usage further aligns with exploring future research opportunities in library updates and their security implications.",
+    "refined_answer": "Future research opportunities include enhancing detection methods to better handle advanced obfuscation, expanding the library database for broader third-party coverage, and investigating the slow update rates of libraries by developers. Additionally, studying the effects of library updates on app functionality and user experience could reveal insights into update delays.",
+    "answer": "Future research opportunities include improving the detection technique to handle more advanced obfuscation methods, expanding the library database to include more third-party libraries, and exploring ways to encourage app developers to update libraries more promptly. Additionally, investigating the impact of library updates on app functionality and user experience could provide insights into why developers may delay updating libraries."
+  }
+}

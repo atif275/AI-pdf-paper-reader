@@ -1,0 +1,5 @@
+Nazario. Towards
+an understanding of anti-virtualization and anti-debugging behavior in
+modern malware. In 2008 IEEE International Conference on Dependable
+Systems and Networks With FTCS and DCC (DSN), pages 177–186. IEEE, 2008. J. R. Crandall, G. Wassermann, D. A. de Oliveira, Z. Su, S. F. Wu, and
+F. T.

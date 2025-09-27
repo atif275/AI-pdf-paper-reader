@@ -1,0 +1,199 @@
+64-bit migration guides. Several informal guides for porting
+software to 64-bit architectures are available to date. Several
+of these focus entirely on correct pointer to integer conver-
+sions, the most obvious problem introduced by the new data
+model [37]. Moreover, large software vendors such as IBM,
+Oracle (Sun), and Apple have released guides for porting
+of code from ILP32 to LP64 that discuss generic problems,
+including eﬀects on type conversions, on memory layout (e.g.,
+the alignment of data types) and on missing function proto-
+types [1, 26, 33]. However, none of these guides provide a
+discussion of the security implications these problems have as
+well as discusses how exploitable vulnerabilities can emerge
+from the migration to 64-bit systems.
+
+Tools for identifying 64-bit vulnerabilities. Tools to identify
+some vulnerabilities related to 64-bit systems have been devel-
+oped. In particular, the Viva64 static analyzer (part of PVS-
+Studio) employs a set of rules for the discovery of certain 64-
+bit vulnerabilities [41]. Moreover, Medeiros and Correia [28]
+propose a tool to detect 64-bit migration vulnerabilities.
+Their method is based on a combination of type checking
+and taint tracking to pinpoint integer manipulation issues
+involving tainted data. The authors report that all ﬁndings
+in their empirical evaluation are false positives, though.
+
+8. CONCLUSIONS
+
+Migrating software to diﬀerent platforms is a notable chal-
+lenge for software security. Due to the use of diﬀerent data
+models, assumptions about widths of integer types made for
+one platform do not necessarily hold true for another. In this
+paper, we systematically categorize and deﬁne vulnerabilities
+
+made possible by the migration process to 64-bit platforms.
+We show that more than 10 years after 64-bit architectures
+have reached the mass market, implicit conversion of types
+that have changed due to the diﬀerent data models still
+are prevalent in mature and well-tested software. We ﬁnd
+that on average, C/C++ projects from Debian stable tagged
+as Required, Important or Standard spawn 1,798 warnings
+concerning type conversions, 703 of which are exclusive to
+64-bit systems. For example, to a large extend developers
+appear to unjustiﬁably treat the unsigned type size_t and
+(unsigned) int as equal, leading to 21,527 warnings in total,
+which creates a large potential for security ﬂaws. Moreover,
+we look out for particular patterns of 64-bit migration ﬂaws
+to reﬁne our ﬁndings on implicit type conversions. For in-
+stance, 10% of all invocations to the memcpy function in the
+inspected Debian and GitHub projects, are called with a
+signed value of 32-bit in size rather than the 64 bit wide
+size_t as parameter for the number of bytes to copy.
+
+Finally, we make use of this systematization and the expe-
+rience thus gained to uncover 6 previously unknown vulnera-
+bilities in popular software projects, such as the Linux kernel,
+Chromium, the Boost C++ Libraries and the compression
+libraries libarchive and zlib—all of which have emerged from
+the migration from 32-bit to 64-bit platforms.
+
+Acknowledgments
+The authors gratefully acknowledge funding from the Ger-
+man Federal Ministry of Education and Research (BMBF)
+under the projects APT-Sweeper (FKZ 16KIS0307) and
+INDI (FKZ 16KIS0154K) as well as the German Research
+Foundation (DFG) under project DEVIL (RI 2469/1-1).
+
+References
+[1] H. S. Adiga. Porting linux applications to 64-bit sys-
+tems. http://www.ibm.com/developerworks/linux/library/l-
+port64/index.html, 2006.
+
+[2] K. Ashcraft and D. Engler. Using programmer-written com-
+piler extensions to catch security holes. In Proc. of IEEE
+Symposium on Security and Privacy, pages 143–159, 2002.
+
+[3] D. J. Bernstein. The qmail security guarantee. https://cr.yp.
+
+to/qmail/guarantee.html, visited August 2016.
+
+[4] D. J. Bernstein. The softlimit program. http://cr.yp.to/
+
+daemontools/softlimit.html, visited August 2016.
+
+[5] S. Bhatkar, D. C. DuVarney, , and R. Sekar. Address ob-
+fuscation: an eﬃcient approach to combat a broad range
+of memory error exploits.
+In Proc. of USENIX Security
+Symposium, 2003.
+
+[6] D. Brumley, T. Chiueh, R. Johnson, H. Lin, and D. X. Song.
+RICH: Automatically protecting against integer-based vul-
+nerabilities.
+In Proc. of Network and Distributed System
+Security Symposium (NDSS), 2007.
+
+[7] P. Chen, Y. Wang, Z. Xin, B. Mao, and L. Xie. BRICK:
+A binary tool for run-time detecting and locating integer-
+based vulnerability. In Proc. of International Conference on
+Availability, Reliability and Security, pages 208–215, 2009.
+
+[8] R. Chinchani, A. Iyer, B. Jayaraman, and S. Upadhyaya.
+ARCHERR: Runtime environment driven program safety.
+In Proc. of European Symposium on Research in Computer
+Security (ESORICS), pages 385–406, 2004.
+
+551[9] W. Dietz, P. Li, J. Regehr, and V. Adve. Understanding inte-
+ger overﬂow in C/C++. In Proc. of International Conference
+on Software Engineering(ICSE), pages 760–770, 2012.
+
+[30] D. Molnar, X. C. Li, and D. Wagner. Dynamic test generation
+to ﬁnd integer bugs in x86 binary linux programs. In Proc.
+of USENIX Security Symposium, pages 67–82, 2009.
+
+[10] S. Esser. PHP printf() family 64 bit casting vulnerabili-
+ties. http://www.php-security.org/MOPB/MOPB-38-2007.
+html, 2007.
+
+[11] Free Software Foundation, Inc. Warning options - using the
+gnu compiler collection (gcc). https://gcc.gnu.org/onlinedocs/
+gcc/Warning-Options.html, visited August 2016.
+
+[12] P. Godefroid, M. Y. Levin, and D. Molnar. Active property
+In Proc. of ACM International Conference on
+
+checking.
+Embedded Software (EMSOFT), pages 207–216, 2008.
+
+[13] G. Guninski. 64 bit qmail fun. http://www.guninski.com/
+
+where do you want billg to go today 4.html, 2005.
+
+[14] T. Heo. Control group v2. https://www.kernel.org/doc/
+
+Documentation/cgroup-v2.txt, 2015.
+
+[15] M. Howard. Safe integer arithmetic in c. http://blogs.msdn.
+
+com/b/michael howard/archive/2006/02/02/523392.aspx,
+visited August 2016.
+
+[16] IBM Corp. XL C/C++: Optimization and programming
+
+guide. Technical report, IBM Corp., 2012.
+
+[17] IEEE and The Open Group. The open group base speciﬁca-
+tions issue 7. Technical Report IEEE Std 1003.1, IEEE and
+The Open Group, 2013.
+
+[18] ISO. The ANSI C standard (C99). Technical Report WG14
+
+N1124, ISO/IEC, 1999.
+
+[19] T. Jim, J. G. Morrisett, D. Grossman, M. W. Hicks, J. Cheney,
+and Y. Wang. Cyclone: A safe dialect of C. In Proc. of
+USENIX Annual Technical Conference (ATC), pages 275–
+288, 2002.
+
+[20] J. Koziol, D. Litchﬁeld, D. Aitel, C. Anley, S. Eren, N. Mehta,
+and R. Hassell. The Shellcoder’s Handbook: Discovering and
+Exploiting Security Holes. John Wiley & Sons, 2004.
+
+[21] T. Lauer. Porting to Win32TM: A Guide to Making Your
+Applications Ready for the 32-Bit Future of WindowsTM.
+Springer, 1996.
+
+[31] G. C. Necula, S. McPeak, and W. Weimer. CCured: Type-
+safe retroﬁtting of legacy code. In Proc. of ACM SIGPLAN-
+SIGACT Symposium on Principles of Programming Lan-
+guages (POPL), pages 128–139, 2002.
+
+[32] G. C. Necula, J. Condit, M. Harren, S. McPeak, and
+W. Weimer. CCured: Type-safe retroﬁtting of legacy soft-
+ware. ACM Transactions on Programming Languages and
+Systems (TOPLAS), 27(3):477–526, 2005.
+
+[33] Oracle. Guidelines for converting to LP64. https://docs.oracle.
+
+com/cd/E18752 01/html/816-5138/convert-19.html, 2005.
+
+[34] M. Pomonis, T. Petsios, K. Jee, M. Polychronakis, and A. D.
+Keromytis. IntFlow: Improving the accuracy of arithmetic
+error detection using information ﬂow tracking. In Proc. of
+Annual Computer Security Applications Conference (AC-
+SAC), pages 416–425, 2014.
+
+[35] R. E. Rodrigues, V. H. S. Campos, and F. M. Q. Pereira. A
+fast and low-overhead technique to secure programs against
+integer overﬂows. In Proc. of International Symposium on
+Code Generation and Optimization (CGO), pages 1–11, 2013.
+
+[36] S. Sidiroglou-Douskos, E. Lahtinen, N. Rittenhouse, P. Piselli,
+F. Long, D. Kim, and M. Rinard. Targeted automatic inte-
+ger overﬂow discovery using goal-directed conditional branch
+enforcement. In Proc. of the International Conference on
+Architectural Support for Programming Languages and Oper-
+ating Systems (ASPLOS), pages 473–486, 2015.
+
+[37] Software Engineering Institute, CERT Division. Con-
+to pointer.

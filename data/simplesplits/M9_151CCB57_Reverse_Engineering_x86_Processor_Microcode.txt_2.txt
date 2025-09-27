@@ -1,0 +1,220 @@
+However, the periodicity of security-critical faults [4,
+29] and undocumented debug features [22] in closed-
+source CPU architectures challenges their trustworthi-
+ness [17, 45].
+
+3 Microcode
+
+As noted earlier, microcode can be seen as an abstraction
+layer on top of the physical components of a CPU. In
+this section, we provide a general overview of the mecha-
+nisms behind microcode and also cover details about the
+microcode structure and update mechanism.
+
+3.1 Overview
+
+The ISA provides a consistent interface to software and
+deﬁnes instructions, registers, memory access, I/O, and
+interrupt handling. This paper focuses on the x86 ISA,
+and to avoid confusion, we refer to x86 instructions as
+macroinstructions. The microarchitecture describes how
+the manufacturer leveraged processor design techniques
+to implement the ISA, i.e., cache size, number of pipeline
+stages, and placement of cells on the die. From a high-
+level perspective, the internal components of a processor
+can be subdivided into data path and control unit. The data
+path is a collection of functional units such as registers,
+data buses, and Arithmetic Logic Unit (ALU). The con-
+trol unit contains the Program Counter (PC), the Instruc-
+tion Register (IR) and the Instruction Decode Unit (IDU).
+The control unit operates diverse functional units in order
+to drive program execution. More precisely, the control
+unit translates each macroinstruction to a sequence of
+actions, i.e., retrieve data from a register, perform a cer-
+tain ALU operation, and then write back the result. The
+control signal is the collection of electrical impulses the
+control unit sends to the different functional unit in one
+clock cycle. The functional units produce status signals
+indicating their current state, i.e., whether the last ALU
+operation equals zero, and report this feedback to the con-
+trol unit. Based on the status signals, the control unit may
+alter program execution, i.e., a conditional jump is taken
+if the zero ﬂag is set.
+
+The IDU plays a central role within the control unit and
+generates control signals based on the contents of the in-
+struction register. We distinguish between two IDU imple-
+mentation concepts: (1) hardwired and (2) microcoded.
+
+Hardwired Decode Unit. A hardwired decode unit is
+implemented through sequential logic, typically a Finite
+State Machine (FSM), to generate the instruction-speciﬁc
+sequence of actions. Hence, it provides high efﬁciency
+in terms of speed. However, for complex ISAs the lack
+of hierarchy in an FSM and state explosion pose chal-
+lenging problems during the design and test phases [50].
+Hardwired decode units inhibit ﬂexible changes in the
+late design process, i.e., correcting bugs that occurred
+during test and veriﬁcation, because the previous phases
+have to be repeated. Furthermore, post-manufacturing
+changes (to correct bugs) require modiﬁcation of the hard-
+ware, which is not (economically) viable for deployed
+CPUs [62]. Hence, hardwired decode units are suited for
+simple ISAs such as RISC processors like SPARC and
+MIPS.
+
+Microcoded Decode Unit.
+
+In contrast to the hard-
+wired approach, the microcoded IDU does not generate
+the control signals on-the-ﬂy, but rather replays precom-
+puted control words. We refer to one control word as
+microinstruction. A microinstruction contains all con-
+trol information required to operate all involved func-
+tional units for one clock cycle. We refer to a plurality
+of microinstructions as microcode. Microinstructions are
+fetched from the microcode storage, often implemented
+as on-chip Read-Only Memory (ROM). The opcode bytes
+of the currently decoded macroinstruction are leveraged
+to generate an initial address, which serves as the en-
+try point into microcode storage. Each microinstruction
+is followed by a sequence word, which contains the ad-
+dress to the next microinstruction. The sequence word
+may also indicate that the decoding process of the cur-
+rent macroinstruction is complete. It should be noted that
+one macroinstruction often issues more than one microin-
+struction. The microcode sequencer operates the whole
+decoding process, successively selecting microinstruc-
+tions until the decode complete indicator comes up. The
+microcode sequencer also handles conditional microcode
+branches supported by some microarchitectures. Precom-
+puting and storing control words introduces ﬂexibility:
+Changes, patches, and adding new instructions can be
+moved to the late stages of the design process. The design
+process is simpliﬁed because changes in decode logic
+only require adaption of the microcode ROM content. On
+the downside, decoding latency increases due to ROM
+fetch and multistage decode logic. A microcoded IDU is
+the prevalent choice for commercial CISC processors.
+
+3.2 Microcode Structure
+
+Two common principles exist to pack control signals
+into microinstructions. This choice greatly inﬂuences
+the whole microarchitecture and has a huge impact on the
+size of microcode programs.
+
+Horizontal Encoding. The horizontal encoding desig-
+nates one bit position in the microinstruction for each con-
+trol signal of all functional units. For the sake of simple
+logic and speed, no further encoding or compression is ap-
+plied. This results in broad control words, even for small
+processors. The historical IBM System/360 M50 pro-
+cessor with horizontally-encoded microcode used 85-bit
+control words [53]. The nature of horizontal microcode
+allows the programmer to explicitly address several func-
+tional units at the same time to launch parallel computa-
+tions, thus using the units efﬁciently. One disadvantage is
+the rather large microcode ROM due to the long control
+words.
+
+Vertical Encoding. Vertically encoded microcode may
+look like a common RISC instruction set. The microin-
+struction usually contains an opcode ﬁeld that selects the
+operation to be performed and additional operand ﬁelds.
+The operand ﬁelds may vary in number and size depend-
+ing on the opcode and speciﬁc ﬂag ﬁelds. Bit positions
+can be reused efﬁciently, thus the microinstructions are
+more compact. The lack of explicit parallelism simpliﬁes
+the implementation of microcode programs, but may im-
+pact performance. One encoded operation may activate
+multiple control signals to potentially several functional
+units. Hence, another level of decoding is required. The
+microcode instruction set and encoding should be cho-
+sen carefully to keep the second-level decoding overhead
+minimal.
+
+3.3 Microcode Updates
+
+One particular beneﬁt of microcoded microarchitectures
+is the capability to install changes and bug ﬁxes in the late
+design process. This advantage can be extended even fur-
+ther: With the introduction of microcode updates, one can
+alter processor behavior even after production. Manufac-
+turers leverage microcode patches for debugging purposes
+and ﬁxing processor errata. The well-known fdiv bug [62],
+which affected Intel Pentium processors in 1994, raised
+awareness that similarly to software, complex hardware is
+error-prone, too. This arguably motivated manufacturers
+to drive forward the development of microcode update
+mechanisms. Typically, a microcode patch is uploaded
+to the CPU by the motherboard ﬁrmware (e.g., BIOS
+or UEFI) or the operating system during the early boot
+process. Microcode updates are stored in low-latency,
+volatile, on-chip RAM. Consequently, microcode patches
+are not persistent. Usually, the microcode patch RAM
+
+is fairly limited in size compared to microcode ROM.
+A microcode patch contains a number of microinstruc-
+tions, sequence words, and triggers. Triggers represent
+conditions upon which the control is transferred from
+microcode ROM to patch RAM. In a typical use case,
+the microcode patch intercepts the ROM entry point of
+a macroinstruction. During instruction decode, the mi-
+crocode sequencer checks the triggers and redirects con-
+trol to the patch RAM if needed. A typical microcode
+program residing in patch RAM then may, for example,
+sanitize input data in the operands and transfer control
+back to the microcode ROM.
+
+4 Reverse Engineering Microcode
+
+In this section, we provide an overview of the AMD K8
+and K10 microarchitecture families and describe our re-
+verse engineering approach. Furthermore, we present our
+analysis setup and framework that includes prototype im-
+plementations of our concepts and supported our reverse
+engineering effort in a semi-automated way.
+
+Our analysis primarily covers AMD K8 and K10 pro-
+cessors because—to the best of our knowledge—they are
+the only commercially available, modern x86 microar-
+chitectures lacking strong cryptographic protection of
+microcode patches.
+
+4.1 AMD K8 and K10
+
+AMD released new versions of its K8 and K10 processors
+from 2003 to 2008 and 2008 to 2013, respectively. Note
+that the actual production dates may vary and in 2013 only
+two low-end CPU models with K10 architecture were
+released. K9 is the K8’s dual-core successor, hence the
+difference is marginal from our point of view. Family 11h
+and 12h are adapted K10 microarchitectures for mobile
+platforms and APUs.
+
+All of theses microarchitectures include a microcoded
+IDU. The x86 instruction set is subdivided into direct
+path and vector path macroinstructions. The former
+mainly represent the frequently used, performance crit-
+ical macroinstructions (e.g., arithmetic and logical op-
+erations) that are decoded by hardware into up to three
+microinstructions. The latter are uncommon or complex,
+and require decoding by the microcode sequencer and
+microcode ROM. Vector path macroinstructions may pro-
+duce many microinstructions. During execution of the
+microcode sequencer, hardware decoding is paused. The
+microcode is structured in triads of three 64-bit microin-
+structions and one 32-bit sequence word [15]. An ex-
+ample microinstruction set is described in AMD’s patent
+RISC86 [24] from 2002. The sequence word may contain
+the address of the next triad or indicate that decoding
+is complete. The microcode ROM is addressed in steps
+
+whose length is a triad. An example address space rang-
+ing from 0x0 to 0xbff thus contains 3,072 triads. The
+microcode is responsible for the decoding of vector path
+macroinstructions and handling of exceptions, such as
+page faults and divide-by-zero errors.
+
+4.2 Update Mechanism

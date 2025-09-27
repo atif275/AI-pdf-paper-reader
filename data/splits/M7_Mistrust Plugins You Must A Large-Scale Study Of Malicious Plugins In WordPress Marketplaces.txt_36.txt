@@ -1,0 +1,3 @@
+2018. [67] B. Stock, S. Lekies, T. Mueller, P. Spiegel, and M. Johns,
+“Precise client-side protection against dom-based cross-site
+scripting.,” in Proc. 2014 NDSS, San Diego, CA, Feb.

@@ -1,0 +1,8 @@
+M. Mulone and M. Reingart, web2py Application Development
+Cookbook. Packt Publishing Ltd, 2012. [3] M. Grinberg, Flask web development: developing web applications with
+
+[4]
+
+[5]
+
+python. " O’Reilly Media, Inc.", 2018.

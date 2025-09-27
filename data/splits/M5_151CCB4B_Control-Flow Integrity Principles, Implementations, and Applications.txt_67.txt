@@ -1,0 +1,5 @@
+2003. A binary rewriting defense against stack-based buffer over-
+ﬂow attacks. In Proceedings of the USENIX Technical Conference. USENIX, Berkeley, CA,
+211–224. PROVOS, N. 2003. Improving host security with system call policies. In Proceedings of the USENIX
+
+Security Symposium. USENIX, Berkeley, CA, 257–272. REIS, G. A., CHANG, J., VACHHARAJANI, N., RANGAN, R., AND AUGUST, D. I.

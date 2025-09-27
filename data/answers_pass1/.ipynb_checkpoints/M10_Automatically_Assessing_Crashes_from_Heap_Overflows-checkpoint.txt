@@ -1,0 +1,8 @@
+```json
+{
+  "1. What problem is the paper focused on?": "The paper addresses the challenge of assessing the exploitability of crashes caused by heap overflows, which are common and severe security vulnerabilities in software. It aims to determine whether a crash due to a heap overflow can be turned into an exploit, helping prioritize resources for fixing severe vulnerabilities.",
+  "2. What solutions/techniques are proposed?": "The paper introduces a set of metrics to assess the exploitability of heap overflow crashes and presents a novel framework called HCSIFTER. HCSIFTER uses dynamic program analysis to detect heap overflows, recover corrupted data to continue program execution, and assess exploitability based on identified exploit points and feasibility metrics.",
+  "3. How did they evaluate their work?": "The authors evaluated HCSIFTER by applying it to nine real-world programs with known heap overflow vulnerabilities. They compared its performance and effectiveness in exploitability assessment against the !exploitable tool, demonstrating that HCSIFTER can accurately identify heap overflow points and assess exploitability efficiently.",
+  "4. What future research opportunities can you think of?": "Future research could explore improving the accuracy and efficiency of exploitability assessments for heap overflows in more complex application scenarios. Additionally, extending the framework to cover other types of vulnerabilities and integrating it with automated patching tools to provide end-to-end vulnerability management could be valuable."
+}
+```

@@ -1,0 +1,136 @@
+5.5 Experiments
+
+In this section, we describe some smaller-scale experi-
+ments we performed in order to gain insight into how
+various choices we made in designing our method affects
+the accuracy of results. We trained each model for two
+hours, and we did not use cross-validation for these ex-
+periments to save on computation time. In Table 7, we describe re-
+Reducing training data. sults from training a randomly-selected 10% of the bina-
+ries in the dataset and testing on the remainder (normally,
+the fractions were switched), to simulate common appli-
+cations of binary analysis where only a small amount of
+representative training data is available. Despite this, the
+results dropped by 2-3 points at most. Unidirectional RNNs. For our main model, we used
+bidirectional RNNs where the output at each position de-
+pends on both previous and future inputs. In Table 5, we
+compare how bidirectional RNNs fare against the sim-
+pler unidirectional ones. As we might expect, the unidi-
+rectional RNNs do signiﬁcantly worse than the bidirec-
+tional ones on every benchmark. In Section 4.4, we speculated that on unidirectional
+RNNs, reversing the order of the input might provide
+better results if the bytes which come after, instead of be-
+fore, a certain location in the binary provide more infor-
+mation about whether that location is the start or end of a
+function. We found that reversed inputs help with iden-
+tifying ends of functions, and ordinary inputs with iden-
+tifying starts. One reason for this may be that with op-
+timization turned on, the compiler will insert no-ops be-
+tween functions so that function starts occur at an aligned
+offset; the model can identify these to help ﬁnd the start
+or the end. Variations in model architecture. Table 5 also com-
+pares how Gated Recurrent Unit (GRU) and Long Short-
+term Memory (LSTM) fare against conventional RNNs. As we might expect, GRU and LSTM perform better than
+RNN in most of the benchmarks. The comparison be-
+tween GRU and LSTM is more mixed. Since LSTMs
+take more time to run each iteration, and we trained for
+a ﬁxed amount of computation time, they may not have
+converged as much to optimal parameters. Also, while
+GRU and LSTM are more powerful models than conven-
+tional RNNs, this was not enough to beat the bidirec-
+tional RNN. We can also examine what happens when we vary the
+number of hidden layers or the dimensionality of the hid-
+den layer. Table 6 shows the different results obtained
+using one hidden layer of size 8, two hidden layers of
+size 8, or one hidden layer of size 16. The larger models
+
+622  24th USENIX Security Symposium 
+
+USENIX Association
+
+12
+
+Function start identiﬁcation
+
+Function end identiﬁcation
+
+RNN
+GRU
+LSTM
+RNN (rev.)
+GRU (rev.)
+LSTM (rev.)
+Bidir. RNN
+
+ELF x86 ELF x86-64
+92.36%
+95.09%
+94.32%
+94.74%
+95.92%
+94.18%
+98.88%
+
+86.51%
+92.64%
+89.89%
+76.05%
+84.93%
+94.18%
+96.06%
+
+PE x86
+94.48%
+96.46%
+95.72%
+66.02%
+78.97%
+72.48%
+98.04%
+
+PE x86-64 ELF x86 ELF x86-64
+54.52%
+70.55%
+70.69%
+91.12%
+95.33%
+94.84%
+95.93%
+
+61.20%
+72.21%
+68.21%
+84.91%
+89.44%
+87.78%
+92.94%
+
+97.07%
+98.26%
+97.58%
+83.47%
+87.52%
+83.43%
+99.42%
+
+PE x86
+72.32%
+83.78%
+79.58%
+95.52%
+96.77%
+97.09%
+97.98%
+
+PE x86-64
+77.34%
+85.95%
+82.46%
+95.68%
+95.86%
+95.42%
+99.25%
+
+Table 5: Comparison of unidirectional RNNs with different hidden unit types and input directionality, on the function
+start and end identiﬁcation problems. “(rev.)” indicates that we trained and tested the model with bytes in the binary
+reversed.

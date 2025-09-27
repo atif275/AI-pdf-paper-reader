@@ -1,0 +1,11 @@
+discovered  the  prop-
+erty during an unrelated experiment, and they remarked on 
+its  security  implications. Neither  experimented  with  those 
+implications. MacIver  stated  in  a  presentation14  that  Microsoft  con-
+sidered memory remanence in designing its BitLocker disk 
+encryption system. He acknowledged that BitLocker is vul-
+nerable to having keys extracted by cold-booting a machine 
+when used in a “basic mode,” but he asserted that BitLocker 
+is not vulnerable in “advanced modes” (where a user must 
+
+May 20 09  |   V ol. 52  |   no.

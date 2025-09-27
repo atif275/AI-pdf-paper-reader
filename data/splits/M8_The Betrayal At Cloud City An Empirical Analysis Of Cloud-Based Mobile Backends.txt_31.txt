@@ -1,0 +1,5 @@
+[57] R. Duan, A. Bijlani, Y. Ji, O. Alrawi, Y. Xiong, M. Ike, B. Saltaformaggio, and W. Lee, “Automating patching of vul-
+nerable open-source software versions in application bina-
+ries,” in Proceedings of the 2019 Annual Network and Dis-
+tributed System Security Symposium (NDSS), San Diego,
+CA, Feb. 2019.

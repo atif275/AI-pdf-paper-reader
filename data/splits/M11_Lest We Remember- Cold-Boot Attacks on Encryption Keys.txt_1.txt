@@ -1,0 +1,4 @@
+Lest We Remember: Cold-Boot 
+Attacks on Encryption Keys
+
+By J. Alex Halderman, Seth D.

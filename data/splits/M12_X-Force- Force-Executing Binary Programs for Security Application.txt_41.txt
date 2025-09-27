@@ -1,0 +1,8 @@
+D. Sutter, B. D. Bus, K. D. Bosschere, P. Keyng-
+naert, and B. Demoen. On the static analysis of in-
+direct control transfers in binaries. In Proceedings
+of Parallel and Distributed Processing Techniques
+and Applications (PDPTA), 2000. [42] H. Theiling. Extracting safe and precise control
+In Proceedings of the Sev-
+ﬂow from binaries. enth International Conference on Real-Time Sys-
+tems and Applications (RTCSA), 2000. [43] A. Vasudevan and R.

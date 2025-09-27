@@ -1,0 +1,10 @@
+2014. [68] G. Wassermann and Z. Su, “Static detection of cross-site
+scripting vulnerabilities,” in Proc. 30th International
+Conference on Software Engineering (ICSE), Leipzig,
+Germany, May 2008. [69] M. Backes, K. Rieck, M. Skoruppa, B. Stock, and
+F. Yamaguchi, “Eﬃcient and ﬂexible discovery of php
+application vulnerabilities,” in Proc. European Symposium
+on Security and Privacy (EuroS&P), IEEE, Paris, France,
+Apr. 2017. [70] D. R. Sahu and D. S. Tomar, “DNS pharming through PHP
+injection: Attack scenario and investigation,” IJ Computer
+Network and Information Security, vol. 4, pp.

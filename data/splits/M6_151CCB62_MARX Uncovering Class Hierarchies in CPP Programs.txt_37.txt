@@ -1,0 +1,6 @@
+Haller, E. G¨oktas¸, E. Athanasopoulos, G. Portokalidis, and H. Bos. Shrinkwrap: VTable protection without loose ends. In Annual Computer
+Security Applications Conference (ACSAC), 2015. [15]
+
+[16] C. Isen and L. John. On the Object Orientedness of C++ programs in
+SPEC CPU 2006. In SPEC Benchmark Workshop. Citeseer, 2008. [17] W. Jin, C. Cohen, J. Gennari, C. Hines, S. Chaki, A. Gurﬁnkel,
+J. Havrilla, and P.

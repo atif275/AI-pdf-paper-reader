@@ -1,0 +1,227 @@
+The candidate tester will re-execute the subject binary
+from the beginning, but before the process is started the
+scanner maps the “suspect” memory image’s segments
+into the address space. Each segment (a set of pages)
+is mapped back to the address from which it was origi-
+nally taken3. This ensures that pointers in these memory
+segments will still be valid in the new process’s address
+space. Note that ASLR is disabled during DSCRETE
+operations. At this point, the new process is unaware of
+the added memory segments and executes normally us-
+ing only its new allocations. Later, we will intentionally
+force the new process to use a small portion of the old
+process’s data session to test closure point candidates,
+a technique we call cross-state execution (discussed in
+Section 3.5).
+
+In the new execution, the forensically interesting data
+seen in this run of the application should be altered (e.g.,
+executing gnome-paint with a different image). This
+will later allow the user to easily determine which can-
+didate’s output is correct (from the data structure in the
+memory image).
+
+3We have not seen any cases where critical segments overlapped.
+This is because the segments are being mapped into ranges usually re-
+served for heap and stack space. Since these segments are almost uni-
+versally relocatable the new process is simply allocated pages around
+our memory image.
+
+The application runs until a closure point candidate in-
+struction is executed. Here, the tester forks an identi-
+cal copy-on-write child of the subject application to per-
+form the actual scan; the parent process will be paused
+until the child has completed. The scanner looks up
+which register or memory operand this candidate stores
+its pointer value into and overwrites this location with
+the pointer’s value stored in the candidate. Note that if
+this candidate is a correct closure point, then the stored
+pointer value is a valid pointer to a data structure instance
+in the mapped memory image. This assumes that the data
+structure instance is not corrupted from the beginning of
+the rendering function P (for which this candidate may
+be an entry point) to the invocation of F. Since all candi-
+dates are reasonably close to the invocation of F (within
+p% of the total trace size), we ﬁnd that this is never a
+problem in practice.
+
+Further, if this candidate is a correct closure point,
+the child process will now execute P, access the old
+process’s memory segments (via the changed pointer
+value), generate the same bytes for B, and invoke F
+Imagine that, for our gnome-paint
+with these bytes.
+example, this candidate is the instruction which moves
+a GdkPixbuf pointer into a register during file_save
+(P). Now file_save will execute in the child process
+with the GdkPixbuf structure inside the memory image
+and should call gdk_pixbuf_save (F) with an identical
+image as was previously rendered (B). Also, recall that
+the forensically interesting information seen in the new
+run is altered. This is to easily partition between output
+generated from the memory image and output from the
+new execution of the application.
+
+During testing, if the child process crashes after the
+pointer replacement, then the candidate is assumed in-
+correct and thrown out. When the F function(s) execute
+to completion (recall that in our gnome-paint example
+F is gdk_pixbuf_save) then the content given as input
+to F is recorded as a result for this closure point candi-
+date test. An example of this recorded output is given
+later in Figure 6 (Section 4.3.1). The end of a scan is
+determined as follows: When F is a single function in-
+vocation, the child process is killed after F returns. If F
+consists of multiple invocations, the scan continues until
+the execution call stack returns to a point before the clo-
+sure point. The parent process is then resumed, and this
+is repeated until all candidates are tested. A candidate is
+considered a valid closure point if it has accurately recre-
+ated the bytes chosen for B.
+
+3.4 Memory Image Scanning
+Once the data structure rendering function P has
+been identiﬁed, DSCRETE can build a memory scan-
+ning+rendering tool out of the subject binary. In fact, the
+production memory scanner is quite similar to the mod-
+
+260  23rd USENIX Security Symposium 
+
+USENIX Association
+
+iﬁed scanner used for testing candidates in the previous
+section. The difference is that we do not know where in
+a suspect memory image the data structures may be. The
+input to the memory image scanner tool are: 1) the cho-
+sen entry point and exit point of the printing function P,
+2) the subject binary, and 3) the suspect memory image
+(as described in Section 2.3).
+
+Again the scanner will re-execute the subject binary
+with the suspect memory segments mapped back into
+their original placements. Like before, the suspect mem-
+ory segments will not be used until scanning begins, and
+until then the process executes using only its new allo-
+cations. With the same application input from candidate
+testing, the execution will reach P’s entry point, where
+the scanner pauses the application. For each address in
+the memory image, the scanner will fork an identical
+copy-on-write child and assign P’s pointer to the next
+address in the memory image. In essence, the scanner
+is executing P with a pointer to each byte of the suspect
+memory image. The scanning child process executes un-
+til P’s end point (as deﬁned in the previous section) and
+then P’s output is recorded to a log or the child process
+crashes.
+
+The intuition behind re-executing the application from
+the beginning is to automatically rebuild any dependen-
+cies required by P. DSCRETE requires that P’s only in-
+put be a pointer to a possible data structure. In reality,
+P may depend on multiple parameters set up by the ap-
+plication prior to the closure point. By re-executing the
+application from the beginning, we ensure that any other
+dependencies P has are taken care of before the scanner
+injects a data structure pointer.
+
+The execution of P is done in a child process to isolate
+side effects. Not surprisingly, the vast majority of ad-
+dresses will cause invalid memory accesses or other ex-
+ceptions, and by scanning each byte in a separate process
+the scanner ensures that side effects do not contaminate
+future scans or global values. To speed up scanning, mul-
+tiple child processes can be spawned to run in parallel.
+
+In some rare cases, P is too simple (performs too lit-
+tle input processing) to crash on invalid input. For such
+cases, we allow for a user-deﬁned post-processing phase.
+We still assume no use of source code or reverse engi-
+neering effort, but the user may perform sanity checks
+based on the known format or value ranges for an ap-
+plication’s output. For instance, in our top case-study
+we had to remove any output which had a negative pro-
+cess ID or blank user or process name ﬁeld.
+In our
+experiments, only three cases — CenterIM, top, and
+Firefox VdbeOp — required any post-processing. Fur-
+ther, this only occurs for very simple textual P functions
+— complex cases such as those requiring content reverse
+engineering naturally involve more strict parsing and in-
+put sanitization.
+
+3.5 Cross-State Execution
+
+DSCRETE maps one process’s address space into the ad-
+dress space of another. Further, when DSCRETE exe-
+cutes the function P, this code will evaluate data in both
+the old and new address spaces. Once DSCRETE re-
+places a data structure pointer at the closure point, the
+scanning process will then access ﬁelds from the data
+structure in the old address space while still using stack
+and other heap objects in the new address space.
+
+Ideally, any sub-execution that depends on the closure
+point would exclusively access the state from the old ad-
+dress space.
+In other words, we expect the continua-
+tion after the pointer replacement would consist of two
+disjoint sub-executions, one corresponding to running P
+on the old address space and the other corresponding to
+the rest of the execution exclusively on the new address
+space. However, due to the complex semantics of real
+world programs, such separation may not be achievable.
+There are two possible problems: 1) An instruction ex-
+ecution may depend on state from both address spaces,
+resulting in some state that is infeasible in either the orig-
+inal or the new execution. We call such instructions con-
+founded instructions. 2) Since the old memory snapshot
+may not be complete, an instruction may access a loca-
+tion in the old space that is not mapped in the new space.
+Note that this location may now correspond to a valid ad-
+dress in the new space such that the access becomes one
+to the new space. We call this a trespassing instruction.
+Both could cause crashes and hence false negatives.
+
+Consider the example in Figure 3. Figure 3a shows
+two functions4. The ﬁrst function (lines 2 - 6) creates
+a Color object and adds it to the color cache. The
+other (lines 7 - 14) renders a window, including drawing
+the Color to a frame and emitting the window title as
+a string. Note that different executions may add differ-
+ent Color objects to the cache. Speciﬁcally, the num-
+ber of Color objects and their order vary across execu-
+tions. Later, the window rendering function will look up
+a Color object from the cache using its id.
+
+Assume we (as
+
+lab staff) mark the
+forensics
+EmitString() function at line 13 as F and s (the win-
+dow title) as B. Following the candidate identiﬁcation al-
+gorithm, we compute the backward data-dependence of
+B as those boxed statements. We further identify line 8
+as the closure point candidate.
+
+However, when we test this candidate, cross-state ex-
+ecution leads to undesirable results if not properly han-
+dled. Let us assume that two Color objects were cached
+during the original execution, whereas only one Color is
+added in the candidate test execution. Figure 3b shows
+the trace of the candidate test execution on the left, and,
+
+4Our discussion is at the source code level for readability, whereas
+
+our design and implementation assume only the application binary.
+
+USENIX Association  
+
+23rd USENIX Security Symposium  261
+
+Program Code
+
+int k=0; 
+int AddColor (int R, int G, int B ) {
+  Color * c = new Color (R,G,B);
+  color_cache [k] = c;
+  return k++;

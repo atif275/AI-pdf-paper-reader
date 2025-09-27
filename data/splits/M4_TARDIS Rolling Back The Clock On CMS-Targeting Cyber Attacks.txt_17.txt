@@ -1,0 +1,3 @@
+V. Venkatakrishnan, “Sleuth: Real-time attack scenario
+reconstruction from cots audit data,” in Proc. 26th
+USENIX Sec., Vancouver, BC, Canada, Aug.

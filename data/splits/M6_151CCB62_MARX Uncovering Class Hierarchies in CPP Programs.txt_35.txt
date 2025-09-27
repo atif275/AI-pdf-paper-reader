@@ -1,0 +1,3 @@
+Holz. Towards Automated Integrity Protection of
+C++ Virtual Function Tables in Binary Programs. In Annual Computer
+Security Applications Conference (ACSAC). J.

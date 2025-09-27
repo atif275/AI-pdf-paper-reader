@@ -1,0 +1,3 @@
+Garg. Fuzzing - mutation vs. generation. http://resources.infosecins
+
+titute.com/fuzzing-mutation-vs-generation/. [19] P. Godefroid, N. Klarlund, and K.

@@ -1,0 +1,20 @@
+the~] 
+you  can  use  this  self-referencing definition. STAGE  HI 
+Again,  in  the  C  compiler,  Figure  3.1  represents  the  h  i g h  
+level control  of the,  C compiler  where  the  routine  "cc3 ~-~-~_ 
+
+printf("charkts[ 
+for(i=O;  s[i]; 
+
+i + + )  
+
+]  =  { \n"); 
+
+printfCkt%d,  kn",  s[i]); 
+
+printf("%s",  s); 
+
+} 
+Here  are  some  simple  transliterations  to  allow 
+a  non-C  programmer  to  read  this  code. assignment 
+equal  to  .EQ.

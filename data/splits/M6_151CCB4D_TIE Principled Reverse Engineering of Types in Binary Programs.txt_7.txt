@@ -1,0 +1,8 @@
+. } (:τmem)
+(var)+
+
+τreg | τmem
+mem t(τreg)
+reg1 t | reg8 t | reg16 t | reg32 t | reg64 t
+
+Figure 4. The Binary Intermediate Language.

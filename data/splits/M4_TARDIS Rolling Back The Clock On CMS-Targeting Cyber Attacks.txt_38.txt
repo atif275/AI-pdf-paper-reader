@@ -1,0 +1,13 @@
+Backes, K. Rieck, M. Skoruppa, B. Stock, and
+F. Yamaguchi, “Eﬃcient and ﬂexible discovery of php
+European
+application
+Symposium on Security and Privacy (EuroS&P), IEEE,
+Paris, France, Apr. 2017. vulnerabilities,”
+
+Proc. in
+
+[49] D. R. Sahu and D. S. Tomar, “DNS pharming through
+PHP injection: Attack scenario and investigation,” IJ
+Computer Network and Information Security, vol. 4,
+pp.

@@ -1,0 +1,280 @@
+Dataset
+
+Listing 5. An application showcasing the need for pre-constraining
+of symbolic input. 3) Limited Symbolic Exploration: In an attempt to reduce
+the number of expensive concolic engine invocations we also
+introduce a symbolic exploration stub to discover more state
+
+We evaluated Driller on applications from the qualifying
+event of the DARPA Cyber Grand Challenge (CGC) [11], a
+competition designed to “test the abilities of a new generation
+of fully automated cyber defense systems” [11]. During the
+event, competitors had 24 hours to autonomously ﬁnd memory
+
+8
+
+corruption vulnerabilities and demonstrate proof by providing
+an input speciﬁcation that, when processed by the application
+in question, causes a crash. There are 131 services in the CGC
+Qualifying Event dataset, but 5 of these involve communica-
+tion between multiple binaries. As such functionality is out of
+scope for this paper, we only consider the 126 single-binary
+applications, leaving multi-binary applications to future work. These 126 applications contain a wide range of obstacles
+that make binary analysis difﬁcult, such as complex protocols
+and large input spaces. They are speciﬁcally created to stress
+the capabilities of program analysis techniques, and are not
+simply toy applications for hacking entertainment (unlike
+what is generally seen at Capture The Flag hacking competi-
+tions [22]). The variety and depth of these binaries allow for
+extensive testing of advanced vulnerability excavation systems,
+such as Driller. Furthermore, the results of the top competitors
+are available online, providing a litmus test for checking the
+performance of analysis systems against veriﬁed results. B. Experiment Setup
+
+We ran our experiments on a computer cluster of modern
+AMD64 processors. Each binary had four dedicated fuzzer
+nodes and, when the fuzzer
+requires concolic execution
+assistance, it sent jobs to a pool of 64 concolic execution
+nodes, shared among all binaries. Due to constraints on the
+available memory, we limited each concolic execution job
+to 4 gigabytes of RAM. In all of our tests, we analyze a
+single binary for at most 24 hours, which is the same amount
+of time that was given to the teams for the CGC qualifying
+event. We analyzed each binary until either a crash was found
+or the 24 hours had passed. All crashes were collected and replayed using the
+challenge binary testing tools to verify that
+the reported
+crashes were repeatable in the actual CGC environment. Thus,
+these results are real, veriﬁed, and comparable to the actual
+results from the competition. C. Experiments
+
+We ran a total of three experiments in our evaluation. First, to evaluate Driller against the baseline performance of
+existing techniques, we attempted vulnerability excavation
+with a pure symbolic execution engine and a pure fuzzer. Then, we evaluated Driller on the same dataset. The experiments were set up as follows:
+
+Basic fuzzing. In this test, each binary was assigned 4
+cores for fuzzing by AFL, but the concolic execution
+nodes were deactivated. The fuzzer had no assistance
+when it was unable to discover new paths. Note that
+changes were made to AFL’s QEMU backend to improve
+performance on CGC binaries, however, as mentioned
+previously no core changes to AFL’s logic were made. Symbolic execution. We used an existing symbolic execution
+ideas proposed by
+engine, based heavily on the
+Mayhem [8], for the concolic execution test. To ensure
+a fair test against the state of the art, advanced state
+merging techniques were used to help limit the effects
+of state explosion, as proposed in Veritesting [1]. We analyze each binary by symbolically exploring the
+state space, starting from the entry point, checking for
+memory corruption. When a state explosion did occur,
+we used heuristics to prioritize paths that explored deeper
+into the application to maximize code coverage. Driller. When testing Driller, each binary was assigned 4
+cores for the fuzzing engine, with a total of 64 cores
+for
+the concolic execution component. The concolic
+execution pool processed symbolic execution jobs in a
+ﬁrst-in-ﬁrst-out queue as traces were requested by the
+fuzzing nodes when Driller determined that the fuzzers
+were “stuck”. Symbolic execution traces were restricted
+to a one-hour period and a 4 gigabyte memory limit to
+avoid resource exhaustion from analyzing large traces. We will discuss several different facets of our evaluation
+of Driller. We will start by discussing the results of the three
+experiments in terms of Driller’s contribution to the number
+of vulnerabilities that we were able to ﬁnd in the dataset. Next, we will discuss Driller’s contribution in terms of code
+coverage over existing techniques. Finally, we will focus on
+an example application from the CGC dataset for an in-depth
+case study to discuss how Driller increased code coverage
+and identiﬁed the vulnerability in that application. D. Vulnerabilities
+
+In this
+
+subsection, we will discuss
+
+the number of
+vulnerabilities that were discovered by the three experiments,
+and frame Driller’s contribution in this regard. The symbolic execution baseline experiment faired poorly
+the 126 applications, symbolic
+
+on this dataset. Out of
+execution discovered vulnerabilities in only 16. Out of the 126 Cyber Grand Challenge applications in
+our experimental dataset, fuzzing proved to be sufﬁcient to
+discover crashes in 68. Of the remaining 58 binaries, 41
+became “stuck” (i.e., AFL was unable to identify any new
+“interesting” paths, as discussed in Section IV, and had to
+resort to random input mutation) and 17, despite continuing
+to ﬁnd new interesting inputs, never identiﬁed a crash. these binaries. Of
+
+In Driller’s run, the fuzzer invoked the concolic execution
+component on the 41 binaries that became “stuck”. Figure 7
+shows the number of times that concolic execution was
+invoked for
+these, Driller’s concolic
+execution was able to generate a total of 101 new inputs
+for 13 of these applications. Utilizing these extra inputs,
+AFL was able to recover an additional 9 crashes, bringing
+the total identiﬁed crashes during the Driller experiment to
+77, meaning that Driller achieves a 12% improvement over
+baseline fuzzing in relation to discovered vulnerabilities. Of course, most of the applications for which crashes
+were discovered in the Driller experiment were found with the
+baseline fuzzer. In terms of unique crashes identiﬁed by the
+different approaches, the fuzzer baseline discovered 55 crashes
+symbolic execution failed to discover. 13 of its vulnerabilities
+were shared with the symbolic execution baseline. A further
+3 symbolic execution baseline vulnerabilities overlap with
+vulnerabilities
+leaving application
+for which the symbolic execution baseline alone found a
+vulnerability, and leaving 6 applications for which Driller’s
+
+recovered by Driller,
+
+9
+
+approach was the only one to ﬁnd the vulnerability. Essentially,
+Driller effectively merges and expands on the capabilities
+offered by baseline fuzzing and baseline concolic execution,
+achieving more results than both do individually. These results
+are presented in Figure 5. In total, Driller was able to identify crashes in 77 unique
+applications, an improvement of 6 crashes (8.4%) over the
+union of the baseline experiments. This is the same number
+of crashes as identiﬁed by the top-scoring team in the
+competition (and signiﬁcantly higher than any of the other
+competitors), in the same amount of time. Without Driller
+(i.e., with the two baseline approaches), we would not have
+achieved these results. Note that we are well-aware that the
+comparison to a participating team is only indicative and it
+is not meant to be qualitative. The participating team was
+operating under strict time constraints, with little or no space
+for errors. Our experiments beneﬁt from additional time to
+prepare and our techniques could be reﬁned throughout the
+course of Driller’s development. concolic
+
+These results demonstrate that enhancing a fuzzer with
+its performance
+execution improves
+selective
+in
+in ﬁnding crashes. By advancing the state of the art
+vulnerability excavation, Driller
+is able to crash more
+applications than the union of those found by fuzzing and
+by symbolic execution separately. While a contribution of
+6 unique vulnerabilities might seem low compared to the
+total number of applications in the CGC qualifying event,
+these crashes represent vulnerabilities deep in their respective
+binaries, many of which require multiple concolic execution
+invocations to penetrate through several compartments. E. State Transition Coverage
+
+Selective symbolic execution is able to overcome a
+fundamental weakness of fuzzers when dealing with “magic”
+constants and other complex input checks. That means that,
+after the fuzzer is unable to identify new interesting inputs
+(for example, due to a failure to guess a hash or a magic
+number), the concolic execution engine can generate an input
+allowing the fuzzer to continue exploring paths beyond where
+it had become stuck. This aspect of Driller can be observed in
+Table I, which shows the breakdown of how state transitions
+were found during execution. In applications in which the
+symbolic execution was able to ﬁnd a new path, fuzzing alone
+had only found an average of 28.5% of the block transitions. As expected, the symbolic traces account for only a small
+amount of new state transitions in these binaries (about 15.1%
+on average), as the symbolic exploration is limited in scope and
+reserved mostly for identifying and passing interesting checks. However, the inputs produced by the concolic execution engine
+help the fuzzing engine in successfully penetrating these state
+transitions. The fuzzing engine’s subsequent modiﬁcations of
+these inputs allow it to ﬁnd, on average, an additional 56.5%
+of state transitions. In total, for the applications in which the
+fuzzer eventually gets stuck and symbolic execution found
+a new path, 71.6% of the state transitions resulted from the
+inputs based on those that were generated during symbolic
+traces. The fact
+the small numbers of concolically-
+contributed inputs result in a much larger set of state transitions
+the inputs
+that
+
+the fuzzer can explore demonstrates that
+
+that
+
+Binaries
+
+S
+
+D
+
+F
+
+Method Crashes Found
+Fuzzing
+Fuzzing ∩ Driller
+Fuzzing ∩ Symbolic
+Symbolic
+Symbolic ∩ Driller
+Driller
+
+68
+68
+13
+16
+16
+77
+
+Fig. 5. The makeup of the experimentation results. The Venn Diagram shows
+the relative coverage of Basic Fuzzing (AFL), Symbolic Execution, and
+Driller in terms of ﬁnding crashes in the CGC dataset. The circle labeled F
+represents crashes found by fuzzing, S represents crashes found by symbolic
+execution, and D represents crashes found by driller. The table presents these
+results in terms of the relative effectiveness of the different methods and their
+improvement relative to each other. The attentive reader can see that Driller
+identiﬁes a super-set of the crashes found by Fuzzing and Symbolic Execution. generated by Driller’s concolic execution engine stimulated
+a much deeper exploration of the application. It is important
+to keep in mind that this number only applies to 13 of the 41
+applications which became ”stuck” and were able to have a
+new path identiﬁed by symbolic execution. These percentages
+are normalized over the total amount of basic blocks that
+we saw over the course of the experiment, as generating a
+complete Control Flow Graph statically requires heavyweight
+static analysis that is outside of the scope of this paper. As discussed in Section IV, we consider a state transition
+to be an ordered pair of basic blocks (A,B) where block B
+is executed immediately following block A. In other words,
+a state transition is an edge in a Control Flow Graph where
+each node represents a basic block in the program. It is clear
+that if we ﬁnd every state transition that we have complete
+code coverage. Similarly, if we ﬁnd few state transitions, than
+we likely have very low coverage. Thus, it is reasonable to
+use the number of unique state transitions as a measure of
+code coverage. In Figure 6, we show how Driller improved
+the basic block coverage over time, by showing how many
+additional basic blocks were discovered as a result of Driller,
+
+10
+
+that the fuzzer was unable to ﬁnd on its own. Fig. 6. The number of additional basic blocks found by Driller over time,
+that the fuzzer was unable to ﬁnd on its own. Execution time is shown
+normalized to the execution time of the binary, which varies depending on
+if/when it crashed. This graph includes the 13 binaries that invoked, and
+beneﬁted from, concolic execution. F. Application Component Coverage
+
+A goal of the symbolic traces in Driller is to enable
+the fuzzer to explore the various compartments in a binary,
+where the compartments may be separated by complex
+checks on user input. We expect to see inputs generated by
+invocations of the concolic tracer correspond to ﬁnding new
+compartments in the application. That is, the inputs generated
+by the concolic execution engine should enable the fuzzer to
+reach and explore new areas of code. Each invocation of concolic execution has the potential
+to guide execution to a new compartment in the application. This can be measured by analyzing the basic block coverage
+of Driller before a fuzzing round gets “stuck” and invokes
+concolic execution versus the coverage achieved by the
+subsequent round of fuzzing, after the concolic execution
+component pushed execution through to the next compartment. We present this in Figure 8, by showing the fraction of basic
+blocks, normalized to the total number of basic blocks
+discovered throughout
+the experiment, for each binary on
+which concolic execution was invoked, at each stage of
+the analysis. The graph demonstrates that Driller does drive
+execution into new compartments in applications, allowing the
+fuzzer to quickly explore a greater amount of code. We present
+an in-depth example in this for our case study in Section VI-G. Fig.

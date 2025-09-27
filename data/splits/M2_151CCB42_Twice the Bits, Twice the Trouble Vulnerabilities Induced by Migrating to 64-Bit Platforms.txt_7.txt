@@ -1,0 +1,340 @@
+P5. Unexpected behavior of library functions. Finally, we
+inspect two examples of library functions that behave
+diﬀerently than a) developers might expect or b) the
+C99 standard speciﬁcation. First, we count occurrences
+of snprintf that make use of their return value and
+put these in relation to occurrences that use the return
+value but do not check its validity. Second, we count the
+calls to ftell in relation to the absolute usage of ftell*
+functions (ftell, ftello, ftell64 and _ftelli64). The presented patterns do not provide a complete list of
+64-bit migration ﬂaws, but should convey a feeling for the
+prevalence of such ﬂaws by example. Surprisingly, these
+trivial patterns already point out a large number of potential
+issues. Table 6 summarizes our ﬁndings. 21% of all calls to
+function atol are assigned to a variable of type int instead
+of long, causing a truncation on 64-bit systems (P1). Also,
+developers frequently pass signed integers of type int to
+
+548function parameters deﬁned as size_t. In case of the memcpy
+function and its parameter for specifying the number of bytes
+to copy, roughly 10% of the calls are used incorrectly, allowing
+for the malicious use of implicit sign-extensions (P2). Our
+pattern modeling integer overﬂows induced by simple for
+loops reveals that 9.5% increment an int variable although
+the loop-counter is speciﬁed as size_t (P3). 15% of all calls
+to strlen are falsely assigned to a variable of type int rather
+than size_t (P4). Finally, the snprintf and ftell functions
+are incorrectly used in 30% and 70% of all cases, respectively
+(P5a & P5b). In summary we observe that projects included in Debian
+appear to exhibit less such patterns for 64-bit migration
+ﬂaws than the projects retrieved from GitHub—the absolute
+number however suggests a signiﬁcant potential for misuse. 5. CASE STUDIES
+
+Finally, we discuss 64-bit migration vulnerabilities from
+all categories described in Section 3 in practice. We build
+general patterns for the control-ﬂow and data-ﬂow of such
+issues, look for these in popular code bases to identify poten-
+tially vulnerable program code and manually inspect these. This eﬀort has resulted in 6 previously unknown vulnerabili-
+ties1 in high-quality software such as Chromium, the Linux
+kernel and zlib. Additionally, we complement our study with
+two vulnerabilities disclosed in the past. In this context, we highlight the two main sources of 64-bit
+migration ﬂaws: 1) changes in integer widths, and 2) the
+increased amount of memory available on 64-bit systems. Table 7 summarizes our ﬁndings with respect to these two
+categories. Case Study
+
+Width Change Mem
+
+PHP
+libarchive
+zlib
+libarchive
+Chromium
+GNU C Library
+Linux Kernel
+Boost C++ Libraries
+
+CVE-2007-1884
+CVE-2013-0211
+new
+new
+new
+new
+new
+new
+
+×
+×
+×
+
+×
+×
+×
+×
+×
+×
+
+Table 7: Vulnerabilities discussed in this section. 5.1 New Truncations
+
+To begin with, we brieﬂy describe two vulnerabilities re-
+lated to new truncations caused by the migration from 32 bit
+to 64-bit systems. In particular, we examine a vulnerability
+from 2007 in PHP as well as a vulnerability in the Linux
+Kernel discovered as part of our research. PHP. Esser [10] describes a vulnerability that allows code
+execution in versions of PHP earlier than 4.4.5 and 5.2.1
+(CVE-2007-1884). The vulnerability results from an inte-
+ger truncation not present on 32-bit systems. While PHP ’s
+php_sprintf_getnumber function, a function used by all printf
+variants for parsing format strings, returns integers of type
+long, its result is stored in variables of type int when pro-
+cessing argument numbers, width and precision. On systems
+using ILP32 and even LLP64 (Windows) this is not an issue
+
+as both types are of the same width. However, for LP64,
+long is eight bytes wide, introducing a truncation that can
+be exploited for arbitrary code execution by specifying a
+precision of INT_MAX characters. Linux kernel. The Linux kernel comes with its own imple-
+mentation of C standard library functions, e.g., for string
+manipulation. In contrast to corresponding implementations
+in the GNU C Library, the implementation of the Linux
+Kernel version 4.6 and before does not check for overly large
+inputs passed to the snprintf function. In particular, the
+function subtracts one pointer from another, yielding a value
+of type ptrdiff_t, but returns it as 32 bit wide integer. On
+64-bit systems ptrdiff_t is 64 bit wide such that the return
+value is truncated for large inputs. This matches the example
+given in Section 3.1.1 exactly. 5.2 New Signedness Issues
+
+To demonstrate the practicability of signedness issues on
+64-bit systems, we again inspect a vulnerability discovered
+by us in zlib and one in libarchive reported in 2013. The ﬁrst
+involves a sign-extension and the second, a sign-comparison
+issue as described in Section 3.1.2. Sign-extension issue in zlib. This vulnerability resides in
+version 1.2.8 of zlib and is triggered by the gzprintf function,
+which is used to write a formatted string into a buﬀer, with a
+size previously speciﬁed using the library function gzbuffer. Unfortunately, the function is not ﬁt to process inputs larger
+than INT_MAX bytes. While at initialization the target size is
+speciﬁed as unsigned int, the gzvprintf function internally
+casts this value to int. Later on this value is used as second
+parameter to the vsnprintf function which is deﬁned as
+size_t and speciﬁes the number of bytes to write into the
+buﬀer at most. On LP64 and LLP64, size_t is twice as wide as
+int such that a sign extension is performed and the conversion
+yields a large unsigned value, allowing to overﬂow the buﬀer. Sign-comparison issue in libarchive. Yamaguchi [39] discov-
+ered a vulnerability in the archive_write_zip_data function
+of libarchive version 3.1.2 and below (CVE-2013-0211). This
+function is used as a callback for writing zip archives and
+receives the destination buﬀer and its size as arguments. Be-
+fore data is written, the implementation checks, whether the
+speciﬁed buﬀer exceeds the maximum number of bytes that
+may be written to the zip archive. In this context, the size is
+explicitly casted from size_t to int64_t, a conversion that has
+been unproblematic on 32 bit systems (INT64_MAX > SIZE_MAX)
+but changes signs on 64 bit platforms as size_t and int64_t
+are of the same width. Later on, the UINT_MAX bytes of the
+provided input are deﬂated to the output archive, irrespective
+of the maximally allowed number of bytes. 5.3 Dormant Integer Overﬂows
+
+We proceed to give examples for integer overﬂows that
+already exist on 32-bit data models, but can only be trig-
+gered on 64-bit platforms due to the increased size of the
+address space. We have discovered vulnerabilities of this
+kind in a function of the GNU C Library, the shared pointer
+implementations of the Boost C++ Libraries, Chromium,
+and the GNU Standard C++ Library. 1All discovered vulnerabilities have responsibly been dis-
+closed to the vendors of the aﬀected software projects. GNU C Library. The wcswidth function as speciﬁed by the
+“X/Open Portability Guide” [17] and implemented by version
+
+5492.23 of the GNU C Library contains an integer overﬂow. This
+function counts the number of columns needed to represent
+a wide-character string. This counter, however, is internally
+deﬁned as a variable of type int, in accordance with the
+functions return value. As the input string might be larger
+than INT_MAX on 64-bit systems, processing the complete
+string overﬂows the counter. With a string longer than
+UINT_MAX the return value wraps around to a positive number
+again, such that using this value for memory allocations
+inevitable results in a buﬀer overﬂow. C++ shared pointers. Shared pointers are containers for
+raw pointers that keep track of the ownership of these and
+manage the number of references. If all references are de-
+stroyed, the last instance takes care of also destroying the
+hosted raw pointer. Unfortunately, the implementations as
+distributed with version 1.60 of the Boost C++ Libraries
+(boost::shared_ptr<T>) as well as those of Chromium version
+52.0 and the GNU Standard C++ Libraries that come with
+GCC version 6.1.0 suﬀer from a ﬂaw: The reference counter
+is implemented as an integer of type int. Consequently, on
+64-bit systems, an attacker may create lots of shared pointers
+such that the internal counter overﬂows until it contains a
+value of 1 again. The next shared pointer that is subsequently
+destroyed then also destroys the shared raw pointer, leaving
+UINT_MAX instances behind pointing to a freed location. This
+results in a use-after-free vulnerability that can be exploited
+by attackers for arbitrary code execution. 5.4 Dormant Signedness Issues
+
+Finally we examine a vulnerability we discovered in libarchive
+
+version 3.2.0, which contains a signedness issues that, on a
+32-bit system, could not be triggered as of the limited address
+space, but are exploitable on 64 bit. This vulnerability in the processing of iso9660 containers
+rests on checks for the maximally allowed length of Joliet
+identiﬁers. In the course of these checks, the length of the
+name which is stored as size_t is explicitly casted to int,
+very much like the example given in Section 3.2.2. It is hence
+possible to provide a string just long enough to change the
+signedness of the integer to bypass this check. Allocating
+as much memory, however, has only become possible with
+64-bit systems. libarchive maintains UTF-16 and multi-byte
+versions of the names and therefore, allocates at least 3×
+more memory as theoretically needed for merely bypassing
+the check. 6. DISCUSSION
+
+Ideally, ﬂaws induced by the migration from 32-bit to 64-
+bit platforms are addressed by thorough code audits that
+speciﬁcally focus on problematic type conversions and related
+code patterns. However, more than 10 years after 64-bit pro-
+cessors have reached the mass market, we have shown that
+vulnerabilities resulting from the migration process still are
+a major issue. We thus discuss strategies to cope with this
+lasting issue in software security. We diﬀerentiate counter-
+measures based on the two root causes of 64-bit migration
+vulnerabilities: 1) the vast amount of memory addressable
+by a single process and 2) the change in width of integral
+integer types and resulting conversion problems. Memory monitoring. As discussed in Section 3.2, 64-bit mi-
+gration ﬂaws are often triggered by large amounts of memory
+
+allocated by a single process. Consequently, such vulnera-
+bilities can be coped with by tightly monitoring the usage
+of memory. Bernstein, for instance, even argues that the
+vulnerabilities in qmail discovered by Guninski [13] are not
+relevant at all because “nobody gives gigabytes of memory to
+each qmail-smtpd process, so there is no problem with qmail’s
+assumption that allocated array lengths ﬁt comfortably into
+32 bits” [3]. While this does not hide the fact that qmail is
+vulnerable in this particular scenario, there is some truth
+to pointing out alternatives to limit a process’ usage of re-
+sources such as softlimit from daemontools [4], ulimit [23]
+or cgroup [14]. These mechanisms are rather strict with respect to enforc-
+ing limitations and refuse to provide more memory or even
+kill the process (SIGKILL) if hard limits are reached. The use
+of memory warnings, that are raised at runtime whenever
+a process uses more than the granted amount of memory
+might be an alternative option: Instead of refusing any more
+memory or terminating the process, a signal (e.g., SIGUSR1)
+is sent to the process, which then decides whether or not this
+usage is legitimate or not. This follows the basic rationale
+that, although a process in principle might consume large
+amounts of memory (e.g., audio/video editing, image pro-
+cessing, scientiﬁc computing), its legitimacy depends on the
+task at hand and thus, is best judged by the process itself. However, it is questionable whether a process under attack
+still is trustworthy enough to make this decision. Improved error reporting. As demonstrated in Section 4.1
+even well-reviewed code from mature projects contains a
+multitude of type-conversion warnings. C/C++ projects
+from Debian stable tagged as Required, Important or Standard
+spawn 1,798 warnings related to diﬀerent kinds of conversions
+on average, 703 of which are exclusive to the migration to 64-
+bit platforms. Whether or not these express actual ﬂaws or
+even security issues is unclear. It, however, appears that those
+that actually are security ﬂaws, get lost in the sheer amount
+of warnings. Presumably for this exact reason, none of the
+inspected Debian packages makes use of the -Wconversion
+ﬂag and in doing so, turns a blind eye on these issues. Factoring out the functionality of GCC’s -Wconversion ﬂag
+that concerns data types that have changed in size due to
+migration to 64-bit platforms to a separate ﬂag as deployed in
+IBM’s XL compiler [16], for instance, is a valuable ﬁrst step. Such an additional ﬂag can then be issued individually or
+automatically set on specifying -Wconversion to preserve the
+current functionality of the compiler. Although, this already
+reduces the amount of warnings by 60%, the absolute number
+of warnings in complex software projects might still be too
+large to be handled at once. Making use of data that arise from program analysis al-
+ready employed by compilers, can be used to restrict warnings
+to more speciﬁc situations, as for instance, the lack of some
+sort of check on values for which a conversion warning is
+issued. In case of the examined Debian packages this would
+reduce the number of warnings by additional 95% to merely
+30 instances. However, such analyses come at a computa-
+tional cost that often does not ﬁt the requirements of a
+performance-oriented compiler framework. In conclusion the most eﬀective strategy against 64-bit mi-
+gration issues, and vulnerabilities arising thereof, is to raise
+awareness for this particular aspect of software security and
+avoid implicit conversion in the ﬁrst place. 5507. RELATED WORK
+
+The discovery and prevention of integer-related vulner-
+abilities is a long-standing topic in computer security. In
+this section, we provide an overview of past research on
+integer-related vulnerabilities, including previous work on
+vulnerabilities related to 64-bit platforms, and more ad-hoc
+guides for safely porting code to 64-bit platforms published
+outside of academia. Integer-related vulnerabilities. Many researchers have dealt
+with integer-related defects and vulnerabilities in the past,
+where eﬀorts have been made to both identify and prevent
+these ﬂaws. On the one hand, methods that operate on
+source code or intermediate program representations have
+been proposed, both based purely on static analysis [2, 24, 43],
+and dynamic approaches that rely on checks at runtime [6,
+8, 9, 34, 35, 38, 44]. On the other hand, methods to identify
+these ﬂaws in binary executables have been presented, again,
+both via static analysis [12, 42, 45], and in combination with
+dynamic approaches [7, 30, 36]. Another strain of research aims to address the root causes
+of integer-related vulnerabilities by designing libraries for
+safe integer operations, e.g., SafeInt [22] and IntSafe [15]. Moreover, dialects of the C programming language that
+provide additional annotations or introduce new concepts
+to prevent security ﬂaws have been proposed [19, 31, 32]. While these approaches cover many diﬀerent integer-related
+ﬂaws, only few provide a general view on the prevalence of
+such ﬂaws [e.g., 6, 9, 34, 43] and none so far, speciﬁcally
+address integer ﬂaws that arise from the migration to 64-bit
+platforms—a gap we attempt to close with this work. 64-bit migration guides. Several informal guides for porting
+software to 64-bit architectures are available to date. Several
+of these focus entirely on correct pointer to integer conver-
+sions, the most obvious problem introduced by the new data
+model [37]. Moreover, large software vendors such as IBM,
+Oracle (Sun), and Apple have released guides for porting
+of code from ILP32 to LP64 that discuss generic problems,
+including eﬀects on type conversions, on memory layout (e.g.,
+the alignment of data types) and on missing function proto-
+types [1, 26, 33]. However, none of these guides provide a
+discussion of the security implications these problems have as
+well as discusses how exploitable vulnerabilities can emerge
+from the migration to 64-bit systems. Tools for identifying 64-bit vulnerabilities. Tools to identify
+some vulnerabilities related to 64-bit systems have been devel-
+oped. In particular, the Viva64 static analyzer (part of PVS-
+Studio) employs a set of rules for the discovery of certain 64-
+bit vulnerabilities [41]. Moreover, Medeiros and Correia [28]
+propose a tool to detect 64-bit migration vulnerabilities. Their method is based on a combination of type checking
+and taint tracking to pinpoint integer manipulation issues
+involving tainted data. The authors report that all ﬁndings
+in their empirical evaluation are false positives, though. 8. CONCLUSIONS
+
+Migrating software to diﬀerent platforms is a notable chal-
+lenge for software security. Due to the use of diﬀerent data
+models, assumptions about widths of integer types made for
+one platform do not necessarily hold true for another. In this
+paper, we systematically categorize and deﬁne vulnerabilities
+
+made possible by the migration process to 64-bit platforms. We show that more than 10 years after 64-bit architectures
+have reached the mass market, implicit conversion of types
+that have changed due to the diﬀerent data models still
+are prevalent in mature and well-tested software. We ﬁnd
+that on average, C/C++ projects from Debian stable tagged
+as Required, Important or Standard spawn 1,798 warnings
+concerning type conversions, 703 of which are exclusive to
+64-bit systems. For example, to a large extend developers
+appear to unjustiﬁably treat the unsigned type size_t and
+(unsigned) int as equal, leading to 21,527 warnings in total,
+which creates a large potential for security ﬂaws. Moreover,
+we look out for particular patterns of 64-bit migration ﬂaws
+to reﬁne our ﬁndings on implicit type conversions. For in-
+stance, 10% of all invocations to the memcpy function in the
+inspected Debian and GitHub projects, are called with a
+signed value of 32-bit in size rather than the 64 bit wide
+size_t as parameter for the number of bytes to copy. Finally, we make use of this systematization and the expe-
+rience thus gained to uncover 6 previously unknown vulnera-
+bilities in popular software projects, such as the Linux kernel,
+Chromium, the Boost C++ Libraries and the compression
+libraries libarchive and zlib—all of which have emerged from
+the migration from 32-bit to 64-bit platforms. Acknowledgments
+The authors gratefully acknowledge funding from the Ger-
+man Federal Ministry of Education and Research (BMBF)
+under the projects APT-Sweeper (FKZ 16KIS0307) and
+INDI (FKZ 16KIS0154K) as well as the German Research
+Foundation (DFG) under project DEVIL (RI 2469/1-1). References
+[1] H.

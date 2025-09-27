@@ -1,0 +1,5 @@
+Zhou. Launching generic attacks
+on ios with approved third-party applications. In
+Applied Cryptography and Network Security, pages
+272–289. Springer, 2013. [34] J. Han, S. M. Kywe, Q. Yan, F. Bao, R. Deng, D. Gao,
+Y. Li, and J.

@@ -1,0 +1,11 @@
+[94] A. Kapravelos, C. Grier, N. Chachra, C. Kruegel, G. Vigna, and V. Paxson, “Hulk: Eliciting malicious behavior in browser extensions,” in
+Proc. 23rd USENIX Sec., San Diego, CA, Aug. 2014. T. Reed and M. Grenier, “Osquery - windows, macos, linux monitoring
+and intrusion detection,” 2017. [95]
+
+[96] V. Total, “Virustotal-free online virus, malware and url scanner,”
+
+Online: https://www. virustotal.com/en, 2012. [97] Wikipedia contributors, Bleeping computer — Wikipedia,
+
+the free
+encyclopedia, 2020. [Online]. Available: https://en.wikipedia.org/w/
+index.php?title=Bleeping_Computer&oldid=945358309. [98] R.

@@ -1,0 +1,4 @@
+J. Foundation and other contributors, Postmortem for malicious pack-
+ages published on july 12th, 2018, Jul. 2018. [Online]. Available:
+https://eslint.org/blog/2018/07/postmortem- for- malicious- package-
+publishes. J.

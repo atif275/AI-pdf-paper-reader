@@ -1,0 +1,382 @@
+All experiments are done on a machine with 3.26GHz
+8
+Core i7 and 16GB of memory. The most compute-intensive
+module of app analysis is Reachability Analyzer. Depending
+
+×
+
+5.
+§
+
+85Table 4: Results summary.
+
+Potentially
+Vulnerable
+67
+6
+5
+1
+
+True
+Positive
+45
+4
+4
+1
+
+False
+Positive
+22
+2
+1
+0
+
+Precision
+
+67.2%
+66.7%
+80%
+100%
+
+Apps
+LG G3
+Galaxy S4
+Nexus 4
+
+on the numbers of bytecode instructions of apps, Reachabil-
+ity Analyzer could take a few minutes to more than one hour.
+Other modules are pretty fast. The average time for analyz-
+ing one app is 2,502 seconds. For system daemon analysis,
+IDA Pro’s disassembling process took a few seconds to a few
+minutes, the average time for analyzing a system daemon is
+39 seconds.
+
+4.2 Unix Domain Socket Usage
+
+Unix domain sockets provide a means to perform IPC,
+but it turns out the usage in the wild is not limited to IPC.
+According to our experience in inspecting potentially vul-
+nerable apps SInspector reported, we extract code patterns
+for categorizing Unix domain socket usage and summarize
+them in Table 6. We observe that Unix domain sockets are
+widely used by apps to implement global locks and singleton,
+as well as to implement watchdogs.
+
+4.2.1 Inter-Process Communication
+
+Not surprisingly, the prominent usage of Unix domain
+sockets is performing IPC. Apps are free to implement their
+own protocols for client/server communication.
+
+However, we do ﬁnd a very unique use of Unix domain
+socket as an IPC mechanism. A few video recording apps
+leverage Unix domain sockets to realize real-time media
+streaming, a feature that Android’s media recording APIs
+do not support. Developers came up with a workaround,
+which takes advantage of an existing media recording API
+setOutputFile(fd) that outputs camera and microphone
+data stream to a ﬁle descriptor. After a Unix domain socket
+connection is established, the client passes its output ﬁle de-
+scriptor to this API so that the server can read real-time
+camera/microphone output.
+In this way, media output is
+converted to a stream that can be further processed in real
+time, e.g., to perform live streaming.
+
+4.2.2 Realizing Singleton
+
+An ABSTRACT socket address can only be bound on by
+one Unix domain socket server instance. Once an address
+has been taken, another server that attempts to bind on it
+would fail. This feature is widely exploited to ensure that
+certain code will not be executed more than once. In fact,
+the PhoneFactory class in AOSP “use UNIX domain socket
+to prevent subsequent initialization” of the Phone instance,
+as Figure 3 shows.
+
+Baidu Push, Tencent XG, and Umeng Message are three
+top message push service providers in China. Due to the
+state-level blocking of Google services, Google Cloud Mes-
+saging (GCM) is not accessible. Therefore, apps targeting
+It
+on China market have to choose other push services.
+is likely that multiple apps integrated the same push ser-
+vice library co-exist on the same device. That would be
+less power-eﬃcient if they each run their own push service.
+
+// use UNIX domain socket to
+// prevent subsequent initialization
+new LocalServerSocket("com.android.internal.telephony");
+
+105 try {
+106
+107
+108
+109 } catch (java.io.IOException ex) {
+110
+111 }
+
+hasException = true;
+
+Figure 3: com.android.internal.telephony.PhoneFactory
+uses a Unix domain socket for locking. Code excerpted
+from AOSP 6.0.1_r10.
+
+They choose to share one push service instance across mul-
+tiple apps and realize that with a Unix domain socket.
+
+4.2.3
+
+Implementing Global Lock
+
+This use case also takes advantage of the feature that AB-
+STRACT addresses are used exclusively. There is demand
+on global locks because some resources cannot be used by
+two diﬀerent processes/threads simultaneously, or certain
+operations should be serialized instead of parallelized. How-
+ever, Android itself does not provide global locks shared be-
+tween diﬀerent apps. Facebook apps all have a DEX opti-
+mization service. They will not do optimization before suc-
+cessfully acquiring a global lock implemented with a Unix
+domain socket. This ensures that only one optimization task
+runs in background, and helps reduce negative impact on
+user experience.
+
+4.2.4
+
+Implementing Watchdog
+
+Service
+
+Service
+
+Service
+
+read()
+
+read()
+
+read()
+
+read()
+
+read()
+
+read()
+
+Daemon
+
+Daemon
+
+Daemon
+
+(a) Service and 
+Daemon are 
+both alive.
+
+(b) Service is dead so 
+Daemon’s read() 
+returns. Start Service.
+
+(c) Daemon is dead so 
+Service’s read() 
+returns. Start Daemon.
+
+Figure 4: The Kaspersky app’s service and daemon monitor
+each other through a Unix domain socket.
+
+Some apps have important services that are expected
+to always run in background. Such “immortal” services
+are against Android’s memory management philosophy, and
+therefore developers have to to ﬁnd a workaround to au-
+tomatically restart them, in case they are somehow termi-
+nated. They implement a watchdog mechanism leveraging
+Unix domain sockets. For example, the Kaspersky Security
+app starts a native daemon in a service. The daemon and
+the service monitor each other mutually, through a Unix
+domain socket channel.
+If one is died, the other will gets
+notiﬁed and restart it immediately, as Figure 4 depicts.
+
+4.3 Peer Authentication
+
+We reﬁne the categorization made by SInspector’s Au-
+thentication Detector module, and classify peer authentica-
+tion checks into four types: UID/GID checks, process name
+checks, user name checks, and permission checks. Table 7
+shows the numbers of apps and system daemons adopting
+each type of checks. Apps and daemons tend to use diﬀerent
+types of authentication checks. Apps only adopt UID/GID
+
+86Table 5: Libraries that use Unix domain socket. ABS and FS under “Namespace” are short for ABSTRACT and FILESYS-
+TEM. DI and DL in the last column stand for data injection and data leakage.
+
+Library
+Baidu Push
+Tencent XG
+Umeng Message
+Facebook SocketLock
+Yandex Metrica
+Facebook Stetho
+Sony Liveware
+Samsung SDK
+QT5
+Clean Master
+Amazon Whisperlink
+OpenVPN
+
+# Apps (reachable)
+9 (9)
+11 (11)
+17 (17)
+13 (13)
+95 (95)
+97 (97)
+8 (5)
+12 (10)
+10 (10)
+9 (9)
+11 (7)
+7 (4)
+
+Usage
+Singleton
+Singleton
+Singleton
+Global lock
+Global lock
+Debugging interface
+Data transfer
+Data transfer
+Debugging interface
+Data transfer
+Data transfer
+Cmd & control
+
+Namespace
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+FS
+FS
+
+Auth
+N/A
+N/A
+N/A
+N/A
+N/A
+Permission
+None
+None
+None
+None
+None
+None
+
+Susceptible attack(s)
+DoS
+DoS
+DoS
+DoS
+DoS
+DoS
+DoS, DI, DL
+DoS, DI, DL
+DoS, DI, DL
+DoS, DI, DL
+Not vulnerable
+Not vulnerable
+
+Table 6: Code patterns for categorizing Unix domain socket usage.
+
+Usage
+
+IPC
+
+Singleon/
+Global Lock
+
+Watchdog
+
+Key APIs
+LocalSocketServer.<init>()
+LocalSocketServer.accept()
+LocalSocket.connect()
+LocalSocket.getInputStream()
+LocalSocket.getOutputStream()
+LocalServerSocket.<init>()
+LocalSocket.bind()
+LocalSocket.connect()
+LocalSocket.getInputStream()
+
+Code Pattern
+
+# Apps
+
+Unix domain socket server/client reads data
+from (or write data to) the other end.
+
+Server has no reading/writing operations
+after binding to an address.
+Client connects to server and then blocks at reading.
+Server also blocks at reading after accepting client connection.
+
+193
+
+165
+
+33
+
+checks and permission checks, while system daemons use all
+checks except permission checks. One possible reason is in
+diﬀerent layers the information apps/system daemons can
+obtain diﬀers.
+In app layer, apps can easily get the peer
+app’s permissions with its UID. However, there are no APIs
+for getting the peer’s process name or user name. In native
+layer, process name and user name can be easily obtained.
+But due to the lack of Android runtime context, it is infea-
+sible to query the peer’s permissions. Only 9 of 60 (15%)
+daemons employ strong checks, meaning that their security
+heavily rely on the correctness of SEAndroid policies and
+ﬁle access permissions.
+
+Table 7: Statistics on peer authenication checks.
+
+UID/GID Process name User name Permission
+
+#Apps
+#Daemons
+
+20
+7
+
+0
+3
+
+0
+2
+
+97
+0
+
+Process Name Checks. In native layer, getting process
+name with its PID is done by reading /proc/PID/cmdline
+or /proc/PID/comm on the proc ﬁlesystem (procfs). Process
+name checks compare the peer’s process name with prede-
+ﬁned process name(s). By default, the process name of an
+Android app is its package name. Therefore, the content
+of the two proc ﬁles of an app process is actually the app’s
+package name. Interestingly, we ﬁnd that apps are able to
+modify their own process names at runtime, by calling a
+hidden method Process.setArgV0(String s) through Java
+reﬂection. This method is supposed to be used by the sys-
+tem (labeled with @hide in source code), but it requires no

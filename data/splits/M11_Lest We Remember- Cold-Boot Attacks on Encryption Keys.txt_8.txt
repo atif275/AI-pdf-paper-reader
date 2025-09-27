@@ -1,0 +1,11 @@
+3. Iterate through each byte of memory. Treat that address 
+as the start of an AES key schedule. Calculate  the  Hamming  distance  between  each  word 
+in the potential key schedule and the value that would 
+have been generated from the surrounding words in a 
+real, undecayed key schedule. If  the  sum  of  the  Hamming  distances  is  sufficiently 
+low, the region is close to a correct key schedule; out-
+put the key. We implemented this algorithm for 128- and 256-bit AES 
+keys in an application called keyfind. The program receives 
+extracted memory and outputs a list of likely keys. It assumes 
+
+May 20 09  |   V ol.

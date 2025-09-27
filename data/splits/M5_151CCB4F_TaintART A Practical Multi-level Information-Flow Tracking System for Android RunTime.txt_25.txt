@@ -1,0 +1,2 @@
+Mao. Kratos: Discovering inconsistent security policy
+enforcement in the android framework. In NDSS, 2016.

@@ -1,0 +1,5 @@
+1342–
+1353. [8] D. Balzarotti, M. Cova, V. Felmetsger, N. Jovanovic, E. Kirda,
+C. Kruegel, and G. Vigna, “Saner: Composing static and dynamic anal-
+ysis to validate sanitization in web applications,” in IEEE Symposium
+on Security and Privacy (Oakland 2008). IEEE, 2008, pp.

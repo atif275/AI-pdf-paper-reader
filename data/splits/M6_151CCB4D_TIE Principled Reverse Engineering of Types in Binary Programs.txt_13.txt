@@ -1,0 +1,81 @@
+9
+
+Deﬁnition 6.1. [CONSERVATIVENESS] For a term t, let τsrc
+be the type of t in the source code. Given a well-typed
+source code program, we say a typing algorithm for t is
+conservative with respect to the real type of t (τsrc) if
+
+B↓(τt) <: τsrc <: B↑(τt). Being conservative is desirable, but not sufﬁcient. For
+example, an algorithm could output (cid:62) for the upper bound
+and ⊥ as a lower bound and always be conservative. There-
+fore, we also deﬁne the notion of how precise the inferred
+type is by measuring the distance between the upper and
+lower bound. For example, if an algorithm outputs the same
+upper and lower bound, and the output type is the same as
+the source code type, the distance is 0 and the algorithm is
+completely precise. The distance is measured with respect to our type lattice. If two types can form a type interval, i.e., one is a subtype
+of the other, their distance is the number of edges separating
+them on the lattice. If the two types are incompatible, their
+distance is set to the maximum value. More formally, the
+distance between types is deﬁned as:
+
+Deﬁnition 6.2. [DISTANCE] For two types, τ1 and τ2, the
+distance between them, denoted by ||τ1 − τ2||, is the differ-
+ence between the level of each in the type lattice if τ1 <: τ2
+or τ2 <: τ1. Otherwise, it is the maximum distance, which
+is ||(cid:62) − ⊥||. In our type system shown in Figure 6, the maximum
+
+value of ||(cid:62) − ⊥|| is 4. Structural types. Our accuracy metric handles structures
+as two dimensions in terms of distance: how many ﬁelds
+were inferred vs. the real number of ﬁelds, and the distance
+between the real type for a ﬁeld and its inferred type. We formalize the distance between two structure types
+A = {li : Si∈1..nA
+} and B = {li : T i∈1..nB
+} as ||A − B||
+by measuring the difference between the number of ﬁelds
+and type for each ﬁeld:
+
+i
+
+i
+
+||A−B|| =
+
+(cid:12)
+(cid:12)
+(cid:12)
+(cid:12)
+
+(1 −
+
+1
+nA
+
+) − (1 −
+
+1
+nB
+
+(cid:12)
+(cid:12)
+(cid:12)
+(cid:12)
+
+)
+
++
+
+avg||Si − T i∈1.. max(nA,nB )
+||⊥ − (cid:62)||
+
+i
+
+||
+
+,
+
+(1)
+where nA and nB denote the number of ﬁelds for A and B,
+respectively. The ﬁrst term shows the difference in the num-
+ber of ﬁelds and the second term measures the distance of
+each ﬁeld element using the subtype relation.

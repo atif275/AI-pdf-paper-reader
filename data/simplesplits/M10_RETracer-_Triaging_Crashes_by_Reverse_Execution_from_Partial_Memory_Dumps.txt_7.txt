@@ -1,0 +1,213 @@
+5.2 Performance
+
+To evaluate the performance of RETracer, we randomly picked
+3,000 crashes reported to WER in one day. Our experiments were
+performed on an HP Z420 workstation with a quad-core CPU at
+3.6GHz, 16GB RAM, and an OCZ-Vector150 480GB SSD.
+
+We show the distribution of run times over the 3,000 crashes
+in Figure 8. The median, average, and maximum run time is 1.1
+seconds, 5.8 seconds, and 44.8 seconds. The run time is at most 13
+seconds for 80% crashes, and at most 25 seconds for 99% crashes.
+
+5.3 Deployment on WER
+
+RETracer has been deployed on WER as the main crash triaging
+solution since February 2015. If RETracer can analyze a crash and
+return a blamed function, WER uses it for triaging. Otherwise,
+WER uses the output from !analyze for triaging.
+
+For a sample period of time, WER received a total of 590,282
+x86 and x86-64 crash reports in Microsoft’s software (i.e., the PE
+and PDB ﬁles for the crash module exist). 177,325 (30%) crash re-
+ports were for an unhandled exception that is not access violation.
+RETracer returned a blamed function for 285,288 (48%) crash re-
+ports. The rest of them were due to stack overﬂows, unloaded mod-
+ules or bit ﬂips. For the crashes for which RETracer found a blamed
+function, the function differed from !analyze’s function in 184,756
+cases (65%).
+
+Next we present two case studies from RETracer’s deployment.
+
+5.3.1
+
+SRWLock
+
+With RETracer, we found that a top bug in x86-64 Internet Ex-
+plorer is in the function RtlpWakeSRWLock in the module ntdll.dll, the
+core user-level module in Windows. This bug was ignored pre-
+viously because ntdll.dll was in the whitelist of !analyze and other
+
+828
+
+00.20.40.60.8101020304050Cumulative DistributionRun Time (s)7. RELATED WORK
+
+There is a rich collection of literature on software debugging. In
+this section, we relate RETracer’s design to previous approaches in
+software debugging, including failure classiﬁcation, fault localiza-
+tion, and failure reproduction.
+
+7.1 Automated Failure Classiﬁcation
+
+The goal of failure classiﬁcation is to group failure reports of
+the same bug together. This is important for large-scale crash re-
+porting services, including Microsoft [15], Apple [6], Google [16],
+Adobe [2], Ubuntu [41], Mozilla [28], to prioritize bugs and vali-
+date their ﬁxes. Previous work has considered three different types
+of information that may be included in a failure report: memory
+dumps, execution logs and failure descriptions. We group our dis-
+cussion of previous work by these categories.
+
+Memory Dump. In practice, memory dumps are the main source
+of information used in failure classiﬁcation. In contrast to execu-
+tion logs, they do not entail overhead during regular execution. The
+main disadvantage of memory dumps lies in the limited informa-
+tion they contain. This line of work has focused on using the crash
+stack to group failures because it is easy to collect and useful for
+debugging [36].
+
+We have discussed the approaches used in WER [15] and in
+Ubuntu’s crash reporting service [41, 40]. Molnar et al. [27] pro-
+posed another kind of stack hash for aggregating crashes. The main
+limitation of stack hashes is that a ﬁxed stack level does not work
+well with all kinds of crashes. The choice of the crash function of
+!analyze can be treated as a stack hash of a single stack frame.
+
+Wu et al. [48] proposed to leverage information retrieval tech-
+niques to identify blamed functions for a crash. Another line of
+work [13, 21, 26] proposed to cluster crash reports based on the
+similarity of crash stacks. The main limitation of these approaches
+is that they require a training set and thus are not effective for newly
+added functions. Furthermore, they approximate a function’s rele-
+vance based on syntactic, indirect measures such as a function’s
+depth on the crash stack, which may not correctly reﬂect the func-
+tion’s involvement in a crash.
+
+The main advantage of RETracer over previous work is that it
+triages crashes based on an approximated execution history (the
+backward data ﬂow graph) without requiring execution logs. This
+enables it to achieve better triaging accuracy by leveraging function
+semantics as if an execution log were available.
+
+Execution Log. This line of work [30, 39, 11] leverages recorded
+execution logs and/or checkpoints to classify failures. Runtime
+recording provides much more information than memory dumps,
+but also introduces unacceptably high overhead on end-user ma-
+chines during normal operation.
+
+Failure Description. This line of work [4, 19] treats failure clas-
+siﬁcation as a text categorization problem. It relies on the bug de-
+scription manually written by various users to classify bugs. How-
+ever, in most realistic end-user scenarios, such descriptions are not
+available or not meaningful. In contrast, RETracer works directly
+on memory dumps that are automatically generated.
+
+7.2 Software Fault Localization
+
+Software fault localization is a technique that locates one or more
+possible root causes of a bug. The main difference between soft-
+ware fault localization and failure classiﬁcation is that the former
+focuses on ﬁnding the exact root causes while the latter focuses on
+grouping failures. There has been a large volume of research on
+software fault localization [52, 12, 32, 17, 31, 35]. Next we sum-
+marize previous work that is most relevant to RETracer in terms of
+backward analysis.
+
+Postmortem Symbolic Execution (PSE) [22] uses static back-
+ward data ﬂow analysis to reconstruct blamed execution traces from
+a failure site. PSE was the ﬁrst to use typestate [38] to analyze
+program failures. Thin slicing [37] is another backward analysis
+technique that is related to RETracer’s design. Unlike traditional
+slicing [42, 3] that requires all program statements for reaching a
+seed statement, thin slicing consists only of producer statements for
+the seed, i.e., those statements that help compute and copy a value
+to the seed.
+
+Unlike RETracer, these approaches do not analyze crash reports,
+but try to ﬁnd bugs by means of static analysis. They are not suit-
+able for triaging crashes in a large-scale crash reporting service.
+
+7.3 Failure Reproduction
+
+Reproducing failures is important for software debugging. Ex-
+isting failure reproduction techniques [20, 50, 34, 7, 10] cannot be
+directly used for failure classiﬁcation on practical services because
+of path explosion and their overhead on normal execution.
+
+Zamﬁr et al. [51] proposed reverse execution synthesis to ad-
+dress the limitation of path explosion faced by execution synthe-
+sis [50]. Instead of ﬁnding an input, reverse execution synthesis
+aims at constructing intermediate memory state near the failure site
+that can lead to the failure. It does not do instruction-level reverse
+execution as RETracer. Instead, it analyzes basic blocks backwards
+and uses forward symbolic execution to analyze each basic block.
+Evaluations of reverse execution synthesis on three small synthetic
+concurrency bugs are reported in [49]. It is not clear if it can scale
+to large programs for crash analysis and triaging.
+
+8. CONCLUSION
+
+We have presented RETracer, the ﬁrst system that triages crashes
+based on program semantics extracted from a memory dump. With-
+out requiring an execution trace, RETracer performs backward taint
+analysis to ﬁnd out how a bad value such as a corrupted pointer
+was derived and use it to identify a blamed function for triaging.
+It combines concrete reverse execution with static forward analysis
+to track concrete values of registers and memory locations for taint
+propagation. We have implemented RETracer and deployed it on
+Windows Error Reporting. Our experiments show that RETracer
+reduces triage errors by two thirds and triages crashes in just six
+seconds on average.
+
+9. ACKNOWLEDGMENTS
+
+We thank the anonymous reviewers for their helpful feedback.
+We are grateful to Graham McIntyre for his tremendous help and
+support in implementing and evaluating RETracer and deploying
+it into production. We thank Galen Hunt for introducing us to the
+triaging problem and giving us selﬂess help throughout the project.
+We thank Gloria Mainar-Ruiz for helping us collect bug informa-
+tion. We thank Reuben Olinsky for answering numerous ques-
+tions we had during development. We thank Andrew Baumann and
+Barry Bond for their help with the case studies. We thank the !ana-
+lyze team for helping us with the integration and deployment.
+
+10. REFERENCES
+[1] 411-spyware.com. Win64cert.dll.
+
+http://www.411-spyware.com/ﬁle-win64cert-dll.
+
+[2] Adobe Systems Inc. Adobe crash reporter.
+https://helpx.adobe.com/creative-suite/kb/
+changing-settings-crash-reporter.html.
+
+[3] H. Agrawal, J. Horgan, S. London, and W. Wong. Fault
+localization using execution slices and dataﬂow tests. In
+
+829
+
+Proceedings of the 16th International Symposium on
+Software Reliability Engineering (ISSRE), pages 143–151,
+1995.
+
+[4] J. Anvik, L. Hiew, and G. C. Murphy. Who should ﬁx this
+
+bug? In Proceedings of the 28th International Conference on
+Software Engineering (ICSE), pages 361–370, 2006.
+
+[5] Apple Inc. Crash logs in xcode 6.3 beta 2.
+
+https://developer.apple.com/news/?id=02232015d.
+[6] Apple Inc. Technical note TN2123: CrashReporter.
+
+https://developer.apple.com/library/mac/technotes/tn2004/
+tn2123.html.
+
+[7] S. Artzi, S. Kim, and M. D. Ernst. ReCrash: Making
+
+software failures reproducible by preserving object states. In
+Proceedings of the 22nd European Conference on
+Object-Oriented Programming (ECOOP), pages 542–565,
+2008.
+
+[8] S. Bhansali, W.-K. Chen, S. de Jong, A. Edwards, R. Murray,

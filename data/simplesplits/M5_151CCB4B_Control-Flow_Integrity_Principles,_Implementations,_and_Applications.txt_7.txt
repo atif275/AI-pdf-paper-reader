@@ -1,0 +1,188 @@
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:20
+
+•
+
+M. Abadi et al.
+
+Figure 7 also shows the CFI instrumentation of qsort. As shown in the
+ﬁgure, the instrumentation includes IDs at return points and ID-checks before
+computed call instructions, but not before direct calls. (Although not shown
+in the ﬁgure, the instrumentation also includes IDs at the start of functions
+whose address is taken, such as the intended comparison function.) With CFI,
+the defect in the median function does not enable exploits. CFI forbids invalid
+control transfers into the middle of functions (as well as returns to the start
+of functions), and it, therefore, prevents the necessary ﬁrst step of the exploits
+and would also prevent subsequent steps. This protection is not dependent on
+how closely the CFI runtime guarantees correspond to a precise CFG of the
+program; even a coarse CFG has the desired effect.
+
+For a ﬁnal set of experiments, we ported to Windows a suite of 18 tests for dy-
+namic buffer-overﬂow prevention developed by Wilander and Kamkar [2003].
+(Wilander and Kamkar were unable to provide us with the source code for two
+of the 20 tests from their study.) The tests in the original suite concern whether
+attackers could directly execute shellcode of their choosing. We extended the
+tests to consider also “jump-to-libc” and pointer subterfuge attacks. We com-
+puted CFGs for these tests and applied our CFI instrumentation. With CFI
+enforcement, none of the exploits in this test suite were successful because they
+attempted to deviate from the corresponding CFGs. This result is encouraging,
+especially since other mitigation techniques have failed these tests [Wilander
+and Kamkar 2003].
+
+5. BUILDING ON CFI
+
+CFI ensures that runtime execution proceeds along a given CFG, guarantee-
+ing, for instance, that the execution of a typical function always starts at the
+beginning and proceeds from beginning to end. Thereby, CFI can increase the
+reliability of any CFG-based technique (e.g., strengthening previous techniques
+against buffer overﬂows and for intrusion detection [Larochelle and Evans
+2001; Wagner and Dean 2001]).
+
+This section describes other applications of CFI, as a foundation for inlined
+reference monitors (IRMs), for SFI in particular, and for software memory ac-
+cess control (SMAC), which we introduce here. It also shows how to tighten CFI
+enforcement by relying on either SMAC or standard x86 hardware support. A
+follow-up article [Erlingsson et al. 2006] describes a comprehensive protection
+system, named XFI, based on the material in this section.
+
+5.1 CFI as a Foundation for IRMs
+
+IRMs enforce security policies by inserting into subject programs the code
+for validity checks and also any additional state that is needed for enforce-
+ment [Erlingsson and Schneider 2000]. IRMs require that the subject program
+can neither circumvent the inserted validity checks nor subvert the added state.
+By constraining the CFG enforced by CFI, the ﬁrst of these requirements is eas-
+ily satisﬁed. Further, SMAC (discussed later in the text) supports isolated data
+memory regions in which the added IRM state can be safely kept. Thus, CFI
+and SMAC greatly facilitate the implementation of IRMs.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:21
+
+Fig. 8. Leveraging CFI for optimizations: hoisting an SFI checkout of a loop.
+
+In particular, CFI can contribute to the IRM enforcement of security policies
+that restrict a program’s use of the underlying operating system (for instance,
+preventing ﬁles with some ﬁlenames from being written) [Provos 2003]. Such
+policies are often necessary; many of their existing implementations modify
+operating systems, something that CFI enables us to avoid. With CFI, it is easy
+to enumerate those points in a program where system calls can be made. At
+each such point, an IRM validity check can be inserted and CFI can ensure that
+the check cannot be circumvented.
+
+5.2 Faster SFI
+
+Software Fault Isolation (SFI) is one particular type of IRM designed to emulate
+traditional memory protection. In SFI, a code is inserted at each machine-code
+instruction that accesses memory to ensure that the target memory address
+lies within a certain range [Erlingsson and Schneider 1999; McCamant and
+Morrisett 2005; Small 1997; Wahbe et al. 1993].
+
+Much as in Section 5.1, CFI makes SFI instrumentation noncircumventable.
+CFI can also reduce SFI overhead. For instance, the guarantees about control
+ﬂow remove the need to check memory addresses in local variables repeatedly.
+Figure 8 demonstrates one such optimization. The ﬁgure shows a C function
+that sums the contents of an array, and the ﬁrst two basic blocks of the x86
+machine code that a compiler might emit for this function. (The start of the
+ﬁrst basic block is elided.) The machine code includes an and instruction that
+masks off the top bits from the base address of the array, constraining the array
+to reside at an address whose top 8 bits are either 00h or 20h. As long as the
+low memory (whose addresses start with 00h) is inaccessible, this use of an and
+instruction can establish several disjoint, isolated memory regions, as demon-
+strated in PittSFIeld, a recent, efﬁcient x86 SFI implementation [McCamant
+and Morrisett 2005].
+
+The SFI literature is full of other optimizations that simplify the inserted
+checks. For example, checks can often be eliminated when memory is accessed
+through a register plus a small constant offset, as long as inaccessible “guard
+pages” are placed before and after permitted memory ranges. This optimiza-
+tion is especially useful for accesses to local, stack variables, such as reading
+the value at esp+8 in Figure 8. However, the weak control-ﬂow guarantees of
+past SFI implementations make it difﬁcult to reason about program behavior
+and, partly as a result, past optimizations have sometimes led to vulnerabili-
+ties [Erlingsson and Schneider 1999; McCamant and Morrisett 2005].
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:22
+
+•
+
+M. Abadi et al.
+
+CFI makes optimizations more robust and enables many new ones. For the
+code in Figure 8, CFI allows the and instruction to be hoisted out of the loop;
+thus, at runtime, a single masking operation sufﬁces for checking all memory
+accesses into the array. Past implementations of SFI require a masking oper-
+ation to accompany each execution of the add instruction because a computed
+jump might result in that instruction executing with arbitrary values in regis-
+ters esi and ecx. CFI precludes such computed jumps, and with CFI, it is easy
+to see that loop execution does not change esi and increments ecx from a base
+of zero.
+
+These optimizations can result in a striking overhead reduction. The SFI lit-
+erature includes measurements of three systems for x86: Vino’s MiSFIT [Small
+1997], x86 SASI [Erlingsson and Schneider 1999], and PittSFIeld [McCamant
+and Morrisett 2005]. For comparison, we applied CFI and SFI, with the opti-
+mizations of Figure 8, to two benchmark programs, hotlist and the C refer-
+ence implementation of MD5. The hotlist benchmark searches a linked list
+of integers for a particular value [Small 1997]. For hotlist, MiSFIT and SASI
+produce 140% and 260% overheads, respectively, when both memory reads and
+writes are restricted. Our corresponding measurement shows only 22% over-
+head. For MD5, the reported performance overheads for PittSFIeld and MiSFIT
+range from 23% to 50% [McCamant and Morrisett 2005; Small 1997]. Our cor-
+responding measurement shows only 4.7% overhead.
+
+For this preliminary investigation of SFI, we performed some of the machine-
+code rewriting by hand on the two benchmark programs. As is common in previ-
+ous work on SFI, we also made several simplifying assumptions about memory
+layouts, for example, that low memory is inaccessible. In many existing systems,
+those assumptions cannot be fully satisﬁed. For useful, realistic memory protec-
+tion, the rewriting process should be fully automated, and those assumptions
+should be removed. The SFI policy should also be revisited. We have addressed
+these concerns in the XFI protection system [Erlingsson et al. 2006].
+
+5.3 SMAC: Generalized SFI
+
+SMAC is an extension of SFI that allows different access checks to be inserted at
+different instructions in the program being constrained. Therefore, SMAC can
+enforce policies other than those of traditional memory protection. In particular,
+SMAC can create isolated data memory regions that are accessible from only
+speciﬁc pieces of program code, for instance, from a library function or even indi-
+vidual instructions. Thus, SMAC can be used to implement a security-relevant
+state for IRMs that cannot be subverted. For instance, the names of ﬁles about
+to be opened can ﬁrst be copied to memory only accessible from the ﬁle-open
+function fopen, and then checked against a security policy.
+
+CFI can help with SMAC optimizations, much as it does for SFI optimiza-
+tions; conversely, SMAC can help in eliminating CFI assumptions. SMAC can
+remove the need for NWC, by disallowing writes to certain memory addresses,
+and for NXD, by preventing control ﬂow outside those addresses. This synergy
+between CFI and SMAC is not a circular-reasoning fallacy, as we demonstrate
+in the formal treatment of CFI with SMAC (see Section 6.5).
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:23
+
+Fig. 9.
+
+Instrumentation of x86 call and ret, with CFI and SMAC.
+
+Figure 9 shows SMAC instrumentation that can guarantee that only code is
+executed. As shown in Figure 8, an and instruction masks off the top bits of the
+destination addresses of computed x86 function calls and returns. Thus, code
+memory is restricted to addresses whose top eight bits are 40h (provided that
+addresses that start with 00h are invalid). To ensure NWC and NXD for simple
+regions of code, stack, and data, the SMAC checks can be as straightforward as
+this single and instruction.

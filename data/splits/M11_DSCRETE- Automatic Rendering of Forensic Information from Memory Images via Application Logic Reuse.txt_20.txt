@@ -1,0 +1,3 @@
+G. Acquisition and analysis of volatile memory from android de-
+vices. Digital Investigation 8 (2012), 175–184. [26] THE VOLATILITY FRAMEWORK. Volatile memory artifact ex-
+traction utility framework. https://www.volatilesystems. com/default/volatility. [27] WALLS, R., LEVINE, B. N., AND LEARNED-MILLER, E.

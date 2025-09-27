@@ -1,0 +1,3 @@
+Zhang and R. Sekar, “Control Flow Integrity for COTS Binaries,”
+in Proceedings of the 22nd USENIX Conference on Security (USENIX
+Security ’13), 2013, pp. 337–352.

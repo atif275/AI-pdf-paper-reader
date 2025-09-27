@@ -1,0 +1,11 @@
+Wondracek, P. Milani, C. Kruegel, and E. Kirda. Automatic network protocol analysis. In Proceed-
+ings of the 15th Annual Network and Distributed
+System Security Symposium (NDSS), 2008. [48] L. Xu, F. Sun, and Z. Su. Constructing precise
+control ﬂow graphs from binaries. Technical re-
+port, Technical Report CSE-2009-27, Department
+of Computer Science, UC Davis, 2009. [49] L.-K. Yan, M. Jayachandra, M. Zhang, and H. Yin. V2e: Combing hardware virtualization and soft-
+ware emulation for transparent and extensible mal-
+In 8th Annual International Con-
+ware analysis. ference on Virtual Execution Environments (VEE),
+2012. [50] H. Yin, D. Song, M. Egele, C. Kruegel, and
+E.

@@ -1,0 +1,3 @@
+Carlini and D. Wagner, “ROP is still dangerous:
+Breaking modern defenses,” in USENIX Security Sym-
+posium, 2014, pp. 385–399.

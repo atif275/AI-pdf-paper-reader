@@ -1,0 +1,300 @@
+Following the procedure in Bao et al. we trained a sep-
+arate model for each of the four (architecture, OS) con-
+ﬁgurations. To report comparable results, we also use 10-
+fold cross-validation as in Bao et al.; we train ten models
+for each of the four conﬁgurations, where each of the ten
+models uses a different 10% of the binaries as the testing
+set.
+
+5.2
+
+Implementation
+
+We implemented our models in Python using Theano [4],
+a linear algebra and automatic differentiation library de-
+signed to aid in implementation of machine learning and
+optimization methods. In Theano, we specify our model
+as operations on symbolic variables, allowing for con-
+struction of a computation graph that describes the op-
+erations necessary to compute the result. It can convert
+this graph into C/C++ code and automatically compute
+partial derivatives of functions through application of the
+chain rule.
+
+While Theano can also compile code for use on the
+GPU, we only used the CPU in our experiments for sim-
+pler implementation. Also, while both training and eval-
+uation of RNNs are amenable to parallelization, we also
+did not use multi-threading for our experiments, and in-
+stead ran an independent experiment on each core.
+
+5.3 Summary of results
+
+Tables 2 and 3 summarize our main experimental results.
+In both tables, we compare to the results as reported by
+Bao et al. [2], which are marked as “ByteWeight”.
+
+For the function start identiﬁcation problem, our meth-
+ods consistently obtain F1 scores in the range of 98-99%.
+This is in line with the results from Bao et al., except on
+the PE x86 dataset where we improve by about 4 per-
+centage points in F1 score.
+
+For function boundary identiﬁcation, we trained two
+
+620  24th USENIX Security Symposium 
+
+USENIX Association
+
+10
+
+ELF x86
+R
+
+P
+
+F1
+
+P
+
+ELF x86-64
+R
+
+F1
+
+ByteWeight
+Our models
+
+92.78% 92.29% 92.53% 93.22% 92.52% 92.87%
+97.75% 95.34% 96.53% 94.85% 89.91% 92.32%
+
+PE x86
+R
+
+P
+
+F1
+
+P
+
+PE x86-64
+R
+
+F1
+
+ByteWeight
+Our models
+
+92.30% 93.91% 93.10% 93.04% 93.13% 93.08%
+97.53% 95.27% 96.39% 98.43% 97.33% 97.88%
+
+Table 3: Function boundary identiﬁcation: summary of our best results, and comparison with previous work. “P” is
+precision and “R” is recall.
+
+Our models (func. boundary)
+ByteWeight (func. start only)
+ByteWeight (func. boundary)
+ByteWeight (func. boundary with RFCR)
+
+ELF x86
+1061.76 s
+3296.98 s
+367018.53 s
+457997.09 s
+
+ELF x86-64
+1017.90 s
+5718.84 s
+412223.55 s
+593169.73 s
+
+PE x86
+236.93 s
+10269.19 s
+54482.30 s
+84602.56 s
+
+PE x86-64
+264.50 s
+11904.06 s
+87661.01 s
+97627.44 s
+
+Table 4: Computation time for testing on the data set of 2200 binaries. Numbers for ByteWeight are taken from Bao
+et al. [2].
+
+models separately for each dataset: one to ﬁnd function
+starts, and the other to ﬁnd function ends. We combine
+the predictions from each model using a simple heuristic:
+
+of the 1000-byte chunks, averaged them together, and ap-
+plied them to the current weights (per the description in
+Section 4.3).
+
+•
+
+•
+
+•
+
+If we predict multiple function ends in sequence af-
+ter a function start, ignore all but the last.
+
+If we predict multiple function starts in sequence
+before a function end, ignore all but the ﬁrst.
+
+Otherwise, pair adjacent function starts and ends
+into a function boundary.
+
+Except on the ELF x86-64 dataset, this allows us to ob-
+tain 97-98% in F1 score. In contrast, Bao et al. report
+92-93%.
+
+To obtain these results, we used bidirectional models
+with RNN hidden units (i.e., rather than GRU or LSTM)
+and one hidden layer of size 16. We trained each model
+on 100,000 randomly-extracted 1000-byte chunks from
+the corresponding binaries (or 100 megabytes in total).
+To clarify, this means that we run two separate recurrent
+neural networks forward and backward on a 1000-byte
+sequence from the binary. The forward and backward
+RNN each computes a R16 hidden representation, which
+are concatenated together and fed into a linear transfor-
+mation and the softmax function, producing a probability
+distribution (a R2 vector) over whether that byte corre-
+sponds to the beginning (or end) of a function or not.
+
+We used rmsprop with a step size of 0.1, which was
+scaled by the inverse square root of the current number
+of iterations. We used a batch size of 32, which means
+that in each iteration, we computed the gradients for 32
+
+These hyper-parameters (like the step size, the batch
+size, and the output size of the RNN), unlike the weights
+in the neural network, cannot be trained using gradient
+descent. They have to be selected manually or through an
+exhaustive search. We selected ours informed by some
+smaller-scale experiments and our intuition.
+
+5.4 Computation time
+
+In many other applications, neural networks
+Training.
+have gained a reputation as requiring a lot of computa-
+tional power to train. Indeed, it has become standard
+to train large neural networks using GPUs (graphical
+processing units), which excel at the large number of
+linear algebra operations that training a neural network
+requires. However, the networks we use are relatively
+small, so training with the CPU seemed to work ﬁne.
+
+In addition, determining the precise number of itera-
+tions to train a neural network remains more of an art
+than a science. Due to noisy gradients in stochastic gra-
+dient descent, and the non-convex objective, the accuracy
+of the neural network does not improve monotonically or
+predictably as the number of iterations increases. In fact,
+training for too long can cause the parameters to overﬁt
+the training data, and worsen the performance on the test
+data.
+
+To avoid the issue, we trained our neural networks for
+the ﬁxed time of two hours each, and report the per-
+formance after that. We set the duration of training by
+
+USENIX Association  
+
+24th USENIX Security Symposium  621
+
+11
+
+ELF x86 ELF x86-64 PE x86 PE x86-64
+98.95%
+97.83%
+Boundary 95.89%
+
+98.02% 95.56% 98.37%
+95.51% 94.99% 98.06%
+92.67% 92.45% 95.91%
+
+Start
+End
+
+Table 7: Results with when trained on 10% of the data
+(F1 scores).
+
+(wall-clock) elapsed time rather than the number of it-
+erations or parameter updates, to avoid biasing in favor
+of more complicated but powerful architectures which
+might make more progress per iteration but also take
+longer to compute each one.
+
+×
+
+Producing the results in Tables 2 and 3 requires train-
+ing 40 models, since there are 4 ISA/OS combinations
+and we used 10-fold cross-validation. Therefore, in to-
+tal, 80 compute-hours were required. In contrast, Bao et
+al. [2] report that ByteWeight took 586.44 compute hours
+to train, over 7
+
+longer.
+
+Furthermore, we needed to train 40 models only for
+the purposes of matching the 10-fold cross-validation
+protocol used by Bao et al. We really only need four
+models to achieve equivalent results, which would take
+just 8 hours to produce. While abandoning cross-
+validation for training ByteWeight would presumably
+also save a signiﬁcant amount of time, we can expect
+the factor to be less than 10 since much of the compu-
+tation (extracting counts of short instruction sequences)
+occurs before splitting data for cross-validation, further
+widening the gap between ByteWeight and our method.
+
+Testing. Table 4 summarizes the amount of time
+needed to run each method on the data set after training
+completes. Our method is hundreds of times faster than
+the equivalent complete version ByteWeight which com-
+putes function boundaries instead of just function ends.
+
+The disparity mainly arises as our method works
+without conventional program analysis techniques, such
+as the static control-ﬂow graph generation used by
+ByteWeight. We trained the neural network to directly
+identify both function start and ends, and combine them
+together using a simple algorithm to recover plausible
+function boundaries. In addition, the neural network op-
+erates directly on bytes rather than instructions, avoiding
+the need for a disassembly step. In contrast, ByteWeight
+computes a CFG starting from each identiﬁed function
+start both to identify more functions, and to compute the
+function boundary. These extra steps require a consider-
+able amount of computation time, and yet our approach
+gives better results without them.
+
+5.5 Experiments
+
+In this section, we describe some smaller-scale experi-
+ments we performed in order to gain insight into how
+various choices we made in designing our method affects
+the accuracy of results. We trained each model for two
+hours, and we did not use cross-validation for these ex-
+periments to save on computation time.
+
+In Table 7, we describe re-
+Reducing training data.
+sults from training a randomly-selected 10% of the bina-
+ries in the dataset and testing on the remainder (normally,
+the fractions were switched), to simulate common appli-
+cations of binary analysis where only a small amount of
+representative training data is available. Despite this, the
+results dropped by 2-3 points at most.
+
+Unidirectional RNNs. For our main model, we used
+bidirectional RNNs where the output at each position de-
+pends on both previous and future inputs. In Table 5, we
+compare how bidirectional RNNs fare against the sim-
+pler unidirectional ones. As we might expect, the unidi-
+rectional RNNs do signiﬁcantly worse than the bidirec-
+tional ones on every benchmark.

@@ -1,0 +1,5 @@
+Pradel, and B. Livshits, “Synode: Understanding and
+automatically preventing injection attacks on node. js,” in Proc. 2018
+NDSS, San Diego, CA, Feb. 2018. J. C. Davis, E. R. Williamson, and D. Lee, “A sense of time for
+javascript and node. js: First-class timeouts as a cure for event handler
+poisoning,” in Proc. 27th USENIX Sec., Baltimore, MD, Aug.

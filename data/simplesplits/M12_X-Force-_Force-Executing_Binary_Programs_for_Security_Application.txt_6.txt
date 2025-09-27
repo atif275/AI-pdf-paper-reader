@@ -1,0 +1,276 @@
+Touched
+Functions
+62/186(33%)
+62/1398(4%)
+19/649(2%)
+134/1510(8%)
+80/941(8%)
+437/1031(42%)
+
+Functions
+21/186(11%)
+19/1398(1%)
+13/649(2%)
+27/1510(1%)
+21/941(2%)
+21/1031(2%)
+
+164.gzip
+176.gcc
+252.eon
+253.perlbmk
+254.gap
+255.vortex
+
+We also use S2E to analyze the six SPECINT 2000
+programs that contain indirect calls. The four programs
+other than 252.eon and 255.vortex read input from
+stdin, so we use the s2ecmd utility tool provided by S2E
+to write 64 bytes to stdout and pipe the symbolic bytes
+into these programs. We run each program in S2E and
+use the ExecutionTracer plugin to record the execu-
+tion trace. We use the IDA scripts provided by S2E to
+extract information of basic blocks and functions from
+the binaries, and then use the coverage tool provided
+by S2E to calculate the result.
+
+The result is shown in Table 6. The columns show the
+following metrics from left to right: (1) coverage of basic
+blocks; (2) coverage of basic blocks when excluding the
+basic blocks in those functions that are not executed; (3)
+coverage of functions; (4) percentage of fully-covered
+functions; (5) the number of different paths that S2E ex-
+plored. Observe that the coverage is much lower than X-
+Force in general. 176.gcc, 253.perlbmk and 254.gap
+are parsers/compilers. They have poor coverage on S2E
+because they get stuck in the parsing loops/automatas,
+whose termination conditions are dependent on the sym-
+bolic input. Regarding 255.vortex, S2E fails to solve
+the constraints when an indirect jump uses the symbolic
+variable as the index of jump table. As a result, S2E fails
+to identify most of the indirect call edges due to the fail-
+ure of creating different objects. In 252.eon, S2E fails
+to solve the constraints of the input ﬁle format, which
+
+must contain a speciﬁc string as header. The program
+throws exception and terminates quickly, which leads to
+poor coverage.
+
+253.perlbmk is a difﬁcult case for X-Force. It parses
+perl source code to generate syntax trees. The indirect
+call targets are stored in the nodes of syntax trees. How-
+ever, since the syntax tree construction is driven by ﬁ-
+nite automata, path coverage does not seem to be able to
+cover enough states in the automata to generate enough
+syntax trees of various forms. A few other benchmarks
+such as 176.gcc and 254.gap also leverage automata
+based parsers, however their indirect call targets are not
+so closely-coupled with the state of the automata and
+hence X-Force can still get good coverage. We will leave
+it to our future work to address this problem.
+
+The last ﬁve columns show some statistics of X-Force.
+The run time and the number of explorations are largely
+linear regarding the number of instructions except for a
+small number of functions on which quadratic search is
+performed. Some take a long time (e.g., close to 50 hours
+for 176.gcc) due to their complexity. The average num-
+ber of exceptions is the number of exceptions encoun-
+tered and recovered from in each execution (e.g. memory
+exceptions, division by zero). The numbers are smaller
+than we expected given that we execute these programs
+without any inputs and switch branch outcomes. It shows
+that our exception recovery could effectively prevent cas-
+cading exceptions. The linear set sizes are manageable.
+The last column shows the average number of switched
+predicates versus the average number of predicate in-
+stances in total in an execution. It shows that X-Force
+may violate path feasibility only in a very small part of
+execution. The performance overhead of X-Force com-
+pared to the vanilla PIN is 473 times on average. It is
+measured by comparing the number of instructions that
+could be executed by X-Force and the vanilla PIN within
+the same amount of time.
+
+5.2 Malware Analysis
+One common approach to understanding the behavior of
+an unknown malware sample is by looking at the library
+calls it makes. This could be done by static, dynamic
+or symbolic analysis; however, they all have limitations.
+
+USENIX Association  
+
+23rd USENIX Security Symposium  837
+
+MD5
+
+Name
+
+File Size(KB)
+
+Table 7: Result of using X-Force for malware analysis compared with IDA Pro and native run.
+Number of Library Call Sites
+IDA Pro Native Run X-Force
+1750
+94
+236
+302
+109
+80
+414
+192
+131
+562
+
+4ec0027bef4d7e1786a04d021fa8a67f
+dg003.exe
+04eb2e58a145462334f849791bc75d18
+Win32/PWSteal.F
+995442f722cc037885335340fc297ea0
+APT1.DAIRY
+0c5e9f564115bfcbee66377a829de55f
+APT1.GREENCAT
+APT1.HELAUTO
+47e7f92419eb4b98ff4124c3ca11b738
+APT1.STARSYPOUND 1f2eb7b090018d975e6d9b40868c94ca
+36cd49ad631e99125a3bb2786e405cea
+APT1.WARP
+APT1.NEWSREEL
+2c49f47c98203b110799ab622265f4ef
+57f98d16ac439a11012860f88db21831
+APT1.GOGGLES
+6ebd05a02459d3b22a9d4a79b8626bf1
+APT1.BOUNCER
+
+Number of Library Functions
+IDA Pro Native Run X-Force
+252
+42
+100
+64
+39
+36
+79
+67
+36
+97
+
+192
+20
+19
+14.5
+8.5
+7
+45.5
+21
+10.5
+56
+
+808
+9
+213
+303
+109
+80
+495
+189
+127
+24
+
+147
+7
+90
+66
+41
+37
+77
+67
+35
+11
+
+129
+21
+40
+26
+16
+14
+47
+31
+21
+16
+
+546
+28
+68
+114
+33
+15
+156
+49
+45
+39
+
+No. of Runs
+in X-Force
+800
+30
+121
+112
+30
+25
+221
+93
+42
+298
+
+Static analysis could not obtain the parameters of library
+calls that are dynamically computed and is infeasible
+when the sample is packed or obfuscated. Traditional
+dynamic analysis can obtain parameters and is immune
+to packing and obfuscation, however, it could only ex-
+plore some of the execution paths depending on the input
+and the environment. Unfortunately, the input is usually
+unknown for malware. Symbolic analysis, while being
+able to construct input according to path conditions, has
+difﬁculty in handling complex or packed binaries.
+
+X-Force overcomes these problems as traditional dy-
+namic analysis could be built upon X-Force to explore
+various execution paths without providing any inputs or
+the environment. In this case study, we demonstrate the
+use of a library call analysis system we built on top of
+X-Force to analyze real-world malware samples.
+
+When we implement library call analysis on top of
+X-Force, we slightly adjust X-Force to make it suitable
+for handling malware: (1) We enable the concrete exe-
+cution of most library functions including output func-
+tions because many packers use output functions (e.g.
+RtlDecompressBuffer()) to unpack code. We con-
+tinue to skip some library calls such as Sleep() and
+DeleteFile(); (2) We intercept a few functions that
+allocate memory and change page attributes, such as
+VirtualAlloc() and VirtualProtect(). This is for
+tracking the memory areas of code and data which keep
+changing at runtime due to self-modifying and dynami-
+cally generated code.
+
+Given a malware sample, we use X-Force to explore
+its paths. We use the linear search algorithm (Sec-
+tion 3.2) as it provides a good balance between efﬁciency
+and coverage. During each execution, we record a trace
+of function calls. For library calls, we also record the
+parameter values. The trace is then transformed into an
+interprocedural ﬂow graph that has control transfer in-
+structions, including jumps and calls, as its nodes, and
+control-ﬂow/call edges as its edges. The parameters
+of library calls are also annotated on the graph. The
+graphs generated in multiple executions are unioned to
+produce the ﬁnal graph. We then manually inspect the
+ﬁnal graphs to understand malware behavior.
+
+(cid:36)(cid:71)(cid:71)(cid:85)(cid:72)(cid:86)(cid:86)
+
+(cid:48)(cid:68)(cid:79)(cid:76)(cid:70)(cid:76)(cid:82)(cid:88)(cid:86)(cid:3)(cid:37)(cid:72)(cid:75)(cid:68)(cid:89)(cid:76)(cid:82)(cid:85)
+
+(cid:81)(cid:87)(cid:82)(cid:75)(cid:79)(cid:11)(cid:19)(cid:91)(cid:19)(cid:12)(cid:3)(cid:32)(cid:3)(cid:19)(cid:91)(cid:19)(cid:3)(cid:17)(cid:17)(cid:17)(cid:17)(cid:17)(cid:17)

@@ -1,0 +1,3 @@
+Enck. Appcontext:
+Differentiating malicious and benign mobile app behaviors using context. In 2015 IEEE/ACM 37th IEEE International Conference on Software
+Engineering, volume 1, pages 303–313.

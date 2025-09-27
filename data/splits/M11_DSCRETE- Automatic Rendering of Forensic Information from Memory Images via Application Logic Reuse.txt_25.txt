@@ -1,0 +1,4 @@
+19th Annual Network and Distributed
+System Security Symposium (2012). [16] LIN, Z., RHEE, J., ZHANG, X., XU, D., AND JIANG, X. Sig-
+graph: Brute force scanning of kernel data structure instances
+using graph-based signatures. In Proc.

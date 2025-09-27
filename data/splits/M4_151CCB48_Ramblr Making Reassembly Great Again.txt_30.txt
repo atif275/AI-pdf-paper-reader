@@ -1,0 +1,4 @@
+Springer, 2011, pp. 463–469. [6] Cryptic Apps, “Hopper,” https://www.hopperapp.com/. [7] B. De Sutter, B. De Bus, K. De Bosschere, P. Keyngnaert, and
+B. Demoen, “On the Static Analysis of Indirect Control Flow Transfers
+in Binaries,” in Proceedings of the International Conference on Parallel
+and Distributed Processing Techniques and Application, 2000, pp. 1013–1019.

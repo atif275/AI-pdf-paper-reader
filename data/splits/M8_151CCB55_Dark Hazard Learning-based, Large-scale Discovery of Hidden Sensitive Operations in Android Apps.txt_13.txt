@@ -1,0 +1,2 @@
+Yin. Automatically identifying trigger-based behavior in malware. In Botnet
+Detection, pages 65–88. Springer, 2008. [29] X. Chen, J. Andersen, Z. M. Mao, M. Bailey, and J.

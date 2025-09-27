@@ -1,0 +1,175 @@
+Dark  Hazard:  Learning-based,  Large-scale  Discovery 
+of  Hidden  Sensitive  Operations  in  Android  Apps
+
+Xiaorui Pan∗, Xueqiang Wang∗, Yue Duan†, XiaoFeng Wang∗, and Heng Yin†
+∗Indiana University Bloomington
+Email: {xiaopan, xw48, xw7}@indiana.edu
+†University of California, Riverside
+Email: yduan005@ucr.edu, heng@cs.ucr.edu
+
+Abstract—Hidden sensitive operations (HSO) such as stealing
+privacy user data upon receiving an SMS message are increasingly
+utilized by mobile malware and other potentially-harmful apps
+(PHAs) to evade detection. Identiﬁcation of such behaviors is
+hard, due to the challenge in triggering them during an app’s
+runtime. Current static approaches rely on the trigger conditions
+or hidden behaviors known beforehand and therefore cannot
+capture previously unknown HSO activities. Also these techniques
+tend to be computationally intensive and therefore less suitable for
+analyzing a large number of apps. As a result, our understanding
+of real-world HSO today is still limited, not to mention effective
+means to mitigate this threat.
+
+In this paper, we present HSOMINER, an innovative machine-
+learning based program analysis technique that enables a large-
+scale discovery of unknown HSO activities. Our approach lever-
+ages a set of program features that characterize an HSO branch1
+and can be relatively easy to extract from an app. These features
+summarize a set of unique observations about an HSO condition,
+its paths and the relations between them, and are designed to be
+general for ﬁnding hidden suspicious behaviors. Particularly, we
+found that a trigger condition is less likely to relate to the path
+of its branch through data ﬂows or shared resources, compared
+with a legitimate branch. Also, the behaviors exhibited by the
+two paths of an HSO branch tend to be conspicuously different
+(innocent on one side and sinister on the other). Most importantly,
+even though these individual features are not sufﬁciently accurate
+for capturing HSO on their own, collectively they are shown to be
+highly effective in identifying such behaviors. This differentiating
+power is harnessed by HSOMINER to classify Android apps,
+which achieves a high precision (>98%) and coverage (>94%),
+and is also efﬁcient as discovered in our experiments. The new tool
+was further used in a measurement study involving 338,354 real-
+world apps, the largest one ever conducted on suspicious hidden
+operations. Our research brought to light the pervasiveness of
+HSO activities, which are present in 18.7% of the apps we
+analyzed, surprising trigger conditions (e.g., click on a certain
+region of a view) and behaviors (e.g., hiding operations in a
+dynamically generated receiver), which help better understand
+
+1A branch, unless otherwise speciﬁed, refers to a branching structure, which
+
+contains a condition and multiple paths.
+
+Permission  to  freely  reproduce  all  or  part  of  this  paper  for  noncommercial 
+purposes  is  granted  provided  that  copies  bear  this  notice  and  the  full  citation 
+on  the  ﬁrst  page.  Reproduction  for  commercial  purposes  is  strictly  prohibited 
+without the prior written consent of the Internet Society, the ﬁrst-named author 
+(for  reproduction  of  an  entire  paper  only),  and  the  author’s  employer  if  the 
+paper  was  prepared  within  the  scope  of  employment.
+NDSS  ’17,  26  February  -  1  March  2017,  San  Diego,  CA,  USA
+Copyright  2017  Internet  Society,  ISBN  1-891562-46-0
+http://dx.doi.org/10.14722/ndss.2017.23265
+
+the problem and contribute to more effective defense against this
+new threat to the mobile platform.
+
+I.
+
+INTRODUCTION
+The permeation of mobile technologies today also exposes
+their users to new kinds of security and privacy risks. Notably in
+the past years, mobile threats continues to be on the rise [12],
+not only from malware and other potentially harmful apps
+(PHA) such as back-doors, fraud apps, ransomware, spyware,
+etc., as reported by Google [23], but sometime even from large
+organizations’ products that also exhibit unexpected behaviors
+like collecting private information (e.g., precise locations)
+without consent, installing unwanted programs, aggressively
+advertising, etc. To counteract these threats, major app stores
+today have beefed up their security vetting, putting various
+malware scans in place. Particularly, Google Play and other big
+stores run submitted apps for a short period of time to catch
+their suspicious behaviors [43]. While such protection works on
+less sophisticated PHAs, it leads to further evolution of attack
+techniques, bringing in a new set of apps that deliberately
+hide their sensitive behaviors behind the events triggered only
+in their target situations. For example, a PHA only pops up
+advertisements and collects a user’s contacts when it runs
+on a physical device (not an emulator) and interacts with a
+human (Section II). Understanding and effective detection of
+these hidden sensitive operations (HSO, including both hidden
+behaviors and their triggering conditions) is becoming the new
+frontier in the ﬁght against mobile malice.
+
+HSO in mobile apps. Actually, HSO has been extensively
+studied in desktop malware, for example, attempts to identify
+the presence of a virtual machine (VM) and change behaviors
+to evade detection [19] [9]. Similar tricks are also played by
+mobile PHAs and in some cases, legitimate apps. An example
+is gaming apps, which stop providing services when they run
+in an emulator. On the other hand, the unique software and
+hardware resources on mobile devices enable apps to cover their
+behaviors with a wider spectrum of triggers, that is, conditions
+under which the hidden operations will be performed. Examples
+include locations or SMS messages (e.g., collecting personal
+information only at a speciﬁc location), as reported by the prior
+studies [34], and user input patterns, system servers and other
+system events, as newly discovered in our study (Section IV).
+In general, although it is perceived that HSO does exist in
+mobile ecosystems, little has been done so far to gain an in-
+depth understanding of its security impact and technical trend,
+as well as unexpected tricks already out there.
+
+This lack of understanding is mainly attributed to the
+challenges in ﬁnding the hidden operations, particularly pre-
+viously unknown ones, on a large scale. Most desktop HSO
+malware today has been captured using some levels of dynamic
+analysis, the only viable solution for ﬁnding evading behaviors
+from binary code. The analysis, however, is limited by its
+coverage and scalability. For Android apps, their byte-code is
+more accessible and can therefore be inspected using static
+analysis. The trouble is that determining the presence of
+triggers is notoriously hard: essentially, a trigger is just a
+branch condition (also called a check in our study), one of
+the most common program structures; it is hard to link such
+a condition to the intention for hiding suspicious activities.
+Current solutions rely on either carefully speciﬁed security-
+sensitive behaviors (e.g., permission-protected methods, read
+from sensitive Content Providers [51]) or well deﬁned trigger
+conditions [34] to avoid false positives. A prominent example
+is TriggerScope [34], which utilizes a set of narrow conditions,
+as supported by symbolic execution, to identify suspicious
+triggers. The problem is that the condition here needs to be
+precise and therefore restrictive (e.g., comparison between a
+time value and a constant), which limits the approach only to
+known types of triggers (time, location and SMS in the paper).
+Likewise, the speciﬁc behaviors used for detection only work
+on a known set of suspicious activities covered by triggers. As
+a result, none of the existing techniques are capable of ﬁnding
+unknown HSO. Also, the use of heavyweight techniques (e.g.,
+symbolic executions) renders the approaches like TriggerScope
+less suitable for a large-scale study.
+
+Our approach. In this paper, we present a new technique that
+makes possible large-scale discovery and analysis of previously-
+unknown HSO within Android apps. Our approach, called
+HSOMINER, is built upon a set of unique features shared
+across different types of HSO. More speciﬁcally, an HSO tends
+to check only system inputs (e.g., time, SMS, keys entered by
+the user, etc.), rather than its hosting app’s internal inputs, for
+triggering hidden behaviors. Further, such behaviors, performed
+by the hidden path of the trigger condition, are very different
+from the operations on the other path that serve to cover the
+sensitive activities when they are not triggered (e.g., sending
+SMS vs. simply exiting the current method). Most interestingly,
+except their control dependency, the trigger and the hidden
+behaviors tend to be unrelated: e.g., consider a time bomb that
+uses time to determine when to perform malicious activities
+(e.g., stealing private data); rarely does the time also serve as
+an input to the activities. Fundamentally, a trigger is meant
+to check whether an app is running in the target situation
+(right moment, location or device), which is often orthogonal
+to what the app intends to do in that situation (data stealing,
+SMS sending, etc.). This is different from a normal branch, in
+which the operations on either path are often connected to the
+condition through data ﬂows or shared resources (e.g., if the
+camera is ready, take a picture through the camera).
+
+None of these features is dependent on speciﬁc trigger
+conditions or sensitive behaviors, which potentially allows them
+to be used to ﬁnd previously unknown HSO. Also importantly,
+they are relatively easy to extract from a program and even
+though each individual of them may not be accurate enough for
+detection (incurring false positives), collectively they provide a
+more precise description of suspicious hidden activities. In our

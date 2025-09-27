@@ -1,0 +1,33 @@
+Ritchie,  D.M., and  Thompson,  K. The  UNIX  time-sharing system. Commun, ACM 17, 0uly  1974}, 365-375. 4. Unknown  Air  Force  Document. Author's Present  Address: Ken Thompson, AT&T Bell Laboratories, 
+Room 2C-519,  600 Mountain  Ave., Murray  Hill,  NI 07974. Permission  to copy without fee all or part of this material is granted 
+provided  that the copies are not made  or distributed  for direct  commer- 
+cial  advantage,  the  ACM  copyright  notice and the title  of the publication 
+and  its date appear,  and  notice is given that copying is by permission of 
+the Association  for Computing  Machinery. To copy otherwise,  or to 
+republish,  requires  a  fee  and/or  specific  permission. ii/!~i !i£~i 
+
+Ci?~ !i 
+
+i~,(!ill 
+
+:i11; 
+/;&! i ~I (~i!~,i~ 
+
+~ ~ ii, iiii ~ i~!ii 
+
+i ¸:I i~ 
+
+iii( ¸¸I)/ 
+/i'/~)J~i~i !i!~i I 
+
+i~i!i iii~iii 
+
+4Ugust 1984 
+
+Volume 27  Number 8 
+
+Communications  of the ACM 
+
+763 
+
+

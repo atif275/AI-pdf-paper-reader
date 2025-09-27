@@ -1,0 +1,3 @@
+Chari, S. Halevi, and W. Venema, “Where do you want to go
+today? escalating privileges by pathname manipulation.” in Network
+and Distributed System Security Symposium (NDSS), 2010. [14] C.

@@ -1,0 +1,10 @@
+Moser, C. Kruegel, and E. Kirda. Exploring multiple
+
+execution paths for malware analysis. In SP ’07: Proceedings
+of the 2007 IEEE Symposium on Security and Privacy, pages
+231–245, 2007. [11] Oreans Technologies. Code virtualizer: Total obfuscation
+
+against reverse engineering, Dec. 2008. http://www.oreans.com/
+codevirtualizer.php. [12] R. Rolles. Unpacking virtualization obfuscators. In Proc. 3rd
+USENIX Workshop on Offensive Technologies (WOOT ’09),
+Aug. 2009.

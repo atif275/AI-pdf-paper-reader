@@ -1,0 +1,2 @@
+[19] TIELEMAN, T., AND HINTON, G. Lecture 6.5—RmsProp: Di-
+vide the gradient by a running average of its recent magnitude. COURSERA: Neural Networks for Machine Learning, 2012.

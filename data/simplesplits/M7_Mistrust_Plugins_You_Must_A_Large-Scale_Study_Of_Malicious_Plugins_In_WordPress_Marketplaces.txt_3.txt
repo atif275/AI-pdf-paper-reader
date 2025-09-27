@@ -1,0 +1,217 @@
+(hj + rj + aj)
+
+P
+fij
+2 ∗ max(hj, rj, aj)
+
+∗ 100%
+
+Reliability Score
+
+Ri =
+
+The reliability score is a measure of the likelihood of
+a group of ﬁles being part of a plugin. If this score is
+greater than 95% for a group of ﬁles, YODA detects
+it as a plugin. We set the strictest possible threshold
+because we found that for a true positive plugin this
+score is always >98% and <55% otherwise.
+
+An additional challenge (a special case of the above) is
+child plugins. They are extensions of the original plugin
+that enable the website owners to add customization, i.e.,
+modify functionalities without having them disappear
+after an upgrade. YODA handles child plugin detection
+
+Metadata AnalysisWebsite BackupsCode AnalysisASTSyntacticAnalysisSemanticAnalysis!"#$%&'Plugin DetectionMalicious Behavior DetectionOrigin of Malicious PluginsMaliciousBehaviorsPluginMetadataPlugin-Name to URL TranslationImpact StudyURLMarketplace Scraping: Economy Impact Metrics•Legitimate	Marketplace•Nulled	Marketplace•Injected	Plugin•Infected	PluginMalicious Behavior
+
+Semantic Models
+
+Super_Global [input] → Exec
+(U RL ∈ Blacklist) ∧ (U RL → Download → Add_P ost)
+Super_Global [password] → Conditional → Exec
+Create_U ser → Chng_U ser_P erm → Register_U ser → Redirect_N ewU ser_Admin_U RL
+
+Webshell
+Post Injection
+Input Gating
+SSO Backdoor
+Library Function Exists Conditional → F unc_Exists → Create_F unc
+Spam Injection
+Code Obfuscation
+Blackhat SEO
+Downloader
+Function Reconstruction (Str1, Str2, .., StrN ) → Concat → Create_F unc
+Insert User
+Malvertising
+Fake Plugin
+Cryptominer
+
+(U RL ∈ Blacklist) ∧ (U RL → Download → Add_Content)
+(Jumbed_Obf us ∨ Long_Line) ∨ (Decode → Exec)
+Conditional → SE_Bots → (U RL ∈ Blacklist) ∧ Download → Replace_Content
+(U RL ∈ Blacklist) ∧ (U RL → Download)
+
+Create_U ser → Register_U ser
+(U RL ∈ Blacklist) ∧ (U RL → Download → (Redirect ∨ Insert_P opup))
+Conditional → Super_Global[Str] → Decode → Exec → Delete_P ayload
+(U RL ∈ Blacklist) ∧ (U RL → Download → F ile_RW → Chng_F ile_P erm → Exec)
+
+Table 2: High-level Dataﬂow Sequence of the Semantic Malicious Behavior Models from Source to Sink.
+
+by recursively searching through plugin sub-directories
+to ﬁnd plugin roots and storing them as separate child
+plugins under their respective parent plugins.
+Since YODA can
+Eﬀective Plugin State.
+retroactively run on temporal webserver snapshots, it
+records the eﬀective plugin state in each of these
+snapshots. For each plugin, YODA uses the individual
+ﬁle
+i.e., added (‘A’),
+modiﬁed (‘M’), no change (‘NC’), or deleted (‘D’) to
+derive the eﬀective plugin state that could also take one
+of the four values: A/M/NC/D. If all individual plugin ﬁle
+states are added, deleted, or no change, then the
+eﬀective plugin state is ‘A’, ‘D’, or ‘NC’, respectively.
+All other individual ﬁle state combinations produce an
+eﬀective plugin state ‘M’.
+
+states of all plugin ﬁles,
+
+3.2 Malicious Behavior Detection
+
+Preliminary Study. We started by analyzing all
+plugins from 85 known-compromised website backups
+taken between April 2018 and June 2020. CodeGuard
+provided this subset based on signature-based AV alerts
+for well-known web malware. We also referenced all
+reports of malicious plugins being removed from
+popular marketplaces between 2013-2018 [14], [30]–[32]
+to identify and collect available malicious plugin
+samples. Since most of the removed plugins were not
+accessible on the marketplaces, we used the plugin
+name and version to scan our dataset and collect all
+additional malicious plugin samples3.
+
+We manually investigated all the plugins from above
+and identiﬁed 14 distinct malicious behaviors, listed in
+Table 2 Column 1. We will describe the modeling of these
+behaviors in the rest of this section. We also found that
+each of these behaviors had multiple implementations
+and using rule-based syntactic detection alone would
+quickly leave the rules obsolete. Further, state-of-the-art
+web malware detection relies on structure-aware semantic
+
+3Available at: https://cyfi.ece.gatech.edu/.
+
+features (e.g., code implementations of webshell features)
+within a single code ﬁle [33], [34]. Existing techniques
+do not consider the interactions between ﬁle groups.
+This is necessary because attackers distribute malicious
+behavior implementations across multiple plugin ﬁles,
+thus evading existing techniques.
+
+YODA addresses these challenges by employing both
+syntactic features (e.g., ﬁle meta-data, sensitive APIs)
+and context-aware semantic features of all plugin code
+ﬁles (e.g., AST with resolved ﬁle dependencies). Syntactic
+analysis uses data ﬂow analysis to identify suspicious
+APIs being used as sinks in plugin code ﬁles. Owing to
+space constraints, this is presented in Appendix C.
+Semantic Analysis. The presence of suspicious APIs
+alone does not equate to malicious plugin behavior. To
+ensure that the malicious behaviors are detected across
+multiple plugin ﬁles, YODA performs context-aware
+semantic analysis. In the dependency resolved ASTs, it
+marks all the sensitive APIs identiﬁed earlier as sinks
+and performs targeted inter-procedural backward slicing
+on the AST from each sink to the predeﬁned sources
+using php-ast [35]. These source-sink dataﬂows, called
+‘semantic models’ are summarized in Table 2.
+
+Note that YODA’s models are both composable and
+extensible. For some dataﬂows, the sinks can also act as
+an intermediate node. For example, Download is a sink
+for
+the downloader malicious behavior and an
+intermediate node for the blackhat SEO, post injection,
+malvertizing, and spam injection behaviors. Since
+attackers extend existing techniques, this composability
+allows YODA to scale with evolving malware. Further,
+as new malware behaviors emerge (e.g., the recent trend
+of SSO Backdoor), analysts can easily extend YODA’s
+models by composing existing primitive models with
+new API sinks used in the attack. Next, we describe
+each of the semantic models from Table 2.
+1. Webshell. The plugin takes executable code as
+input via superglobal variables (“Super_Global [input]”
+in Table 2) which is then passed to an Exec sink that
+
+via
+
+(e.g., Create_U ser
+
+executes this code on the webserver.
+2. Post Injection. The plugin code contains a URL
+that has been Blacklisted as malicious by VirusTotal [36]
+or URLHaus [37], and it Downloads content from this
+URL and inserts it as a WordPress post (Add_P ost). We
+found that the URLs used by attackers are not always
+ﬂagged as malicious by VirusTotal or URLHaus. We
+identiﬁed randomly generated strings used as throwaway
+domain names (e.g., www.fatots.top, www.gacocs.com)
+to deliver malicious content to these plugins. We provide
+this full list as part of the YODA source code.
+3. Input Gating. Attackers protect their injected
+code based on a predeﬁned password. Here, the
+‘password’ parameter in a super global variable
+(Super_Global [password]) is set, it is conditionally
+evaluated, and code is executed (Exec) based on the
+conditional evaluation success. While this may appear
+like harmless password-protected code execution, benign
+plugins store client credentials in the website’s database
+and do not employ only hard-coded passwords.
+4. SSO Backdoor. Attackers are abusing the single
+sign on feature to create a backdoor via user accounts
+with admin privileges. Here, the plugin creates a user
+object
+$user = array(
+‘user_login’ => $uname, ‘user_pass’ => $pword)),
+changes the user permissions to provide administrator
+privileges, registers this user with the CMS (e.g.
+Register_U ser via wp_user_insert), and ﬁnally
+redirects all requests to this new user’s admin URL.
+5. Library Function Exists.
+If the plugin ﬁnds a
+missing
+(Conditional → F unc
+_Exists), it locally implements the function (Create
+_F unc) to redeﬁne it. While it is common to check if a
+function exists, benign plugins do not reimplement
+library functions but instead include the library.
+6. Spam Injection. The plugin code contains a
+blacklisted URL (VirusTotal, URLHaus, or in-house
+curated URL list), and it Downloads content from this
+URL and injects the downloaded content to the HTML
+output (Add_Content) each time the website is loaded.
+7. Code Obfuscation. The plugin contains (1)
+jumbled obfuscation patterns (Jumbed_Obf us), (2)
+long lines of code with over 50 code instructions in the
+same line (Long_Line) during syntactic analysis, or (3)
+encoded strings passed to Decode and Exec sinks.
+These are the 3 predominant categories of code
+obfuscation seen in our study. YODA could identify
+diﬀerent obfuscation variants, and the detection module
+is made available as part of the YODA source code.
+8. Blackhat SEO. Attackers employ conditional
+checks to detect if the website is being loaded by search
+engine bots
+(SE_Bots), e.g., googlebot, bingbot,
+baiduspider. They Download SEO campaign content
+
+function
+
+library
+
+impacts

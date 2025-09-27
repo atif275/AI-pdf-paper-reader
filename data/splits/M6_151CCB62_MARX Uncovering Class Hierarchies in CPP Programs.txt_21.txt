@@ -1,0 +1,9 @@
+E. Improving VTable Protection
+
+As shown in Section VI-C, the results of Marx can be
+used for a binary-only CFI implementation focusing on vcalls. However, even with a dynamic proﬁling phase to improve
+the results of our static analysis, the slow path of our imple-
+mentation is still required by some applications, which leads
+to a relatively high performance overhead. In order to tackle
+this problem, the implementation can be extended to use the
+technique proposed by Prakash et al.

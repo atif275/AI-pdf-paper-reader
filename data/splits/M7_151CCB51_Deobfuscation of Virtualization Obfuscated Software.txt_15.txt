@@ -1,0 +1,237 @@
+. ValueAt(5000)10 = index1
+ValueAt(5004)11 = index2
+esi12 = 5000
+eﬂags13 = Flag(ebx4 cmp ecx3)
+esp14 = esp9 - 4
+ValueAt(M1000)14 = eﬂags13
+ebx15 = ValueAt(M1000)14
+esp15 = esp14 + 4
+ebx16 = ebx15 & 0x1
+ebx17 = ebx16 * 0x4
+esi18 = esi12 + ebx17
+(*) LOC_500019 = esi18
+
+eax19 = ValueAt(LOC_500019)
+target20 = eax19 * 4 + 0x10000
+
+Figure 6: Equations augmented to handle indirection. Now, for each memory access that is used to calculate the tar-
+get address, we can start a new simpliﬁed expression for the ad-
+dress calculation. If this calculation shows some dependency on
+
+Figure 8: Pseudocode of simpliﬁed expression and conditional
+dependency identiﬁcation
+
+2.4 Relevant Call-Return Control Flow
+
+Functions are important mechanisms for code structuring, and
+are often the basic building blocks of a program during the design
+phase. Identifying functions during reverse-engineering and deob-
+fuscation, then, would be a useful step towards program compre-
+hension. In the case of unobfuscated, compiler generated code, this
+can often be a very straightforward task. For example, x86 compat-
+ible compilers such as gcc will typically use a standard preamble
+for functions that saves the base pointer, then points the base pointer
+to the top of the stack. Knowing this information, one can search
+through the code for these instructions and subsequently identify
+the beginning of many functions in the code. However, this tech-
+nique is only a convention, and in the case where the code is to be
+purposefully obfuscated, it need not be followed. This section dis-
+cusses the behavior of function calls and returns in various forms of
+
+279obfuscation, their essential properties, and explains the technique
+we propose for identifying them. (cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:4)(cid:5)(cid:6)(cid:6)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)
+(cid:1)(cid:8)(cid:8)(cid:8)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:9)(cid:10)(cid:9)(cid:1)(cid:11)(cid:5)(cid:12)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:13)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:14)(cid:10)(cid:15)(cid:1)(cid:11)(cid:5)(cid:12)(cid:16)(cid:1)(cid:17)(cid:5)(cid:18)(cid:4)(cid:3)(cid:19)
+
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:9)(cid:20)(cid:21)(cid:22)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:13)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:23)(cid:11)(cid:24)
+(cid:1)(cid:8)(cid:8)(cid:8)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:14)(cid:10)(cid:15)(cid:1)(cid:11)(cid:5)(cid:12)(cid:16)(cid:1)(cid:17)(cid:5)(cid:18)(cid:4)(cid:3)(cid:19)
+
+(cid:1)
+
+(cid:1)(cid:2)(cid:3)(cid:1)
+
+(cid:1)
+
+(cid:1)(cid:4)(cid:3)(cid:5)
+
+Figure 9: examples of indirect jump
+
+2.4.1 Behavior of Function Calls and Returns
+
+In general, compiler generated, unobfuscated code uses the as-
+sembly instructions call and ret for function calls and returns, re-
+spectively. However, knowing how these instructions work allows
+one to use them for other purposes. For example, the call instruc-
+tion pushes the address of the next instruction onto the stack, then
+jumps to its target address. The code in Figure 9(a) uses the call to
+jump to code at another location, then discards the return address,
+effectively implementing an indirect jump. A similar technique is
+often used in position independent code (PIC-code) by using a call
+instruction with a target address offset of 0. The effect is that the
+address of the next instruction is pushed onto the stack. As another
+example, the ret statement pops an address off the stack, then jumps
+to it. The code in Figure 9(b) pushes a hard-coded value onto the
+stack then executes a ret. The effect, as before, is equivalent to that
+of an indirect jump. (cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:4)(cid:5)(cid:6)(cid:6)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:5)(cid:2)(cid:1)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:2)(cid:6)(cid:2)(cid:1)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:13)(cid:14)(cid:15)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:19)(cid:20)(cid:4)(cid:1)(cid:12)(cid:13)(cid:14)
+(cid:1)(cid:21)(cid:21)(cid:21)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:2)(cid:5)(cid:2)(cid:1)(cid:1)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:5)(cid:14)(cid:15)(cid:1)(cid:16)(cid:5)(cid:13)(cid:4)(cid:3)(cid:17)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:22)(cid:12)(cid:23)(cid:1)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:6)(cid:2)(cid:1)
+
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:24)(cid:25)(cid:26)(cid:27)(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:28)(cid:9)(cid:24)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:5)(cid:2)(cid:1)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:1)(cid:2)(cid:6)(cid:2)(cid:1)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:13)(cid:14)(cid:15)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:29)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:19)(cid:20)(cid:4)(cid:1)(cid:12)(cid:13)(cid:14)
+(cid:1)(cid:30)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:2)(cid:5)(cid:2)(cid:1)(cid:1)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:5)(cid:14)(cid:15)(cid:1)(cid:16)(cid:5)(cid:13)(cid:4)(cid:3)(cid:17)(cid:1)(cid:1)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:22)(cid:12)(cid:23)(cid:1)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:6)(cid:2)(cid:1)
+
+(cid:1)(cid:2)(cid:3)(cid:4)(cid:5)(cid:6)(cid:4)(cid:6)(cid:7)(cid:8)(cid:9)(cid:10)(cid:11)(cid:2)(cid:12)(cid:13)(cid:6)(cid:5)
+
+(cid:1)(cid:7)(cid:3)(cid:4)(cid:10)(cid:13)(cid:14)(cid:15)(cid:16)(cid:17)(cid:4)(cid:6)(cid:7)(cid:8)(cid:9)(cid:10)(cid:11)(cid:2)(cid:12)(cid:13)(cid:6)(cid:5)
+
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:24)(cid:25)(cid:26)(cid:27)(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:5)(cid:14)(cid:15)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:28)(cid:9)(cid:24)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:5)(cid:2)(cid:1)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:4)(cid:1)(cid:1)(cid:1)(cid:2)(cid:6)(cid:2)(cid:1)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:13)(cid:14)(cid:15)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)
+(cid:1)(cid:2)(cid:3)(cid:2)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:19)(cid:20)(cid:4)(cid:1)(cid:12)(cid:13)(cid:14)
+(cid:1)(cid:30)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:2)(cid:5)(cid:2)(cid:1)(cid:1)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:5)(cid:14)(cid:15)(cid:1)(cid:16)(cid:5)(cid:13)(cid:4)(cid:3)(cid:17)(cid:1)(cid:1)(cid:1)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:24)(cid:10)(cid:24)(cid:1)(cid:12)(cid:13)(cid:14)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:28)(cid:9)(cid:24)(cid:1)(cid:16)(cid:12)(cid:13)(cid:14)(cid:17)(cid:1)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:6)(cid:2)(cid:1)
+
+(cid:1)
+(cid:1)(cid:11)(cid:3)(cid:4)(cid:2)(cid:5)(cid:6)(cid:12)(cid:21)(cid:17)(cid:22)(cid:4)(cid:10)(cid:13)(cid:14)(cid:15)(cid:16)(cid:17)(cid:4)(cid:6)(cid:7)(cid:8)(cid:9)(cid:10)(cid:11)(cid:2)(cid:12)(cid:13)(cid:6)(cid:5)
+
+(cid:1)
+
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:24)(cid:25)(cid:26)(cid:27)(cid:1)(cid:31)(cid:3)(cid:3)(cid:3)(cid:1)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:2)(cid:5)(cid:2)(cid:1)(cid:3)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:26)(cid:14)(cid:15)(cid:1)(cid:16)(cid:5)(cid:13)(cid:4)(cid:3)(cid:17)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:22)(cid:12)(cid:23)(cid:1)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:6)(cid:2)(cid:1)
+(cid:1)(cid:30)
+(cid:1)(cid:31)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:2)(cid:6)(cid:2)(cid:1)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:13)(cid:14)(cid:15)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)
+(cid:1)(cid:31)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:19)(cid:20)(cid:4)(cid:1)(cid:12)(cid:13)(cid:14)
+
+(cid:1)(cid:18)(cid:3)(cid:4)(cid:17)(cid:19)(cid:12)(cid:17)(cid:5)(cid:10)(cid:13)(cid:20)(cid:17)(cid:4)(cid:6)(cid:7)(cid:8)(cid:9)(cid:10)(cid:11)(cid:2)(cid:12)(cid:13)(cid:6)(cid:5)
+
+Figure 10: Examples of function call/return obfuscation
+
+Similarly, we can use other instructions to simulate the behavior
+of a function call and return. Figure 10(a) presents an unobfuscated
+function call/return pair, as might typically be seen in compiler
+generated code. During execution, the call instruction at address
+0x1000 pushes the address of the next instruction 0x1004 onto the
+runtime stack, then branches to the callee by copying the function
+address 0x5000 to the instruction pointer. The callee, when ﬁn-
+ished, pops the return address from the stack into the instruction
+pointer, resuming execution at the instruction immediately follow-
+ing the initial call. Figure 10(b) shows a semantically equivalent
+code snippet that uses simple obfuscation. The call instruction has
+been replaced by a push instruction that saves the return address to
+the stack, and a jmp instruction that copies the call target to the in-
+struction pointer. Figure 10(c) gives a slightly more obfuscated ver-
+sion of the same code. Here, the target of the call and the return are
+
+both saved to a register ﬁrst, then a jmp instruction moves the value
+in the machine register to the instruction pointer. These three ex-
+amples suggest a possible necessary condition for call statements –
+that is, that they push the address of the textually following instruc-
+tion onto the runtime stack, then copy the target of the call to the
+instruction pointer. Existing work [8] uses this assumption to iden-
+tify function boundaries, and is capable of detecting the call/return
+pairs in Figures 10(a) - (c). However, Figure 10(d) gives an example of a call/return pair that
+does not follow the above assumption. Here, the memory layout
+has been changed such that the call is executed by control “falling
+through” to the callee without explicit branching. The return ad-
+dress, which is initially pushed onto the stack, points to an instruc-
+tion that is no longer adjacent in memory to the call instruction. This code would not be recognized as a call/return pair by existing
+techniques; however, from a dynamic point of view, it arguably has
+the identical behavior of the code in Figure 10(b). Furthermore,
+there is no technical reason that the return address has to be stored
+on the runtime stack. A program could easily maintain its own
+stack-like data structure apart from the system stack. In this case,
+read and write operations on the memory of this separate structure
+would substitute for push and pop operations in the traditional im-
+plementation. Finally, the value saved to memory does not even
+need to be the actual return address. Rather, it could be derived
+from the return address by some invertible transformation, and re-
+stored to original form at the last minute before the return. We
+have witnessed exactly these obfuscations in our work analyzing
+programs obfuscated by VMProtect and CodeVirtualizer. 2.4.2 Identiﬁcation Approach
+
+In order to correctly identify function call/return pairs in obfus-
+cated code, we must ﬁrst identify the essential properties of such
+pairs that do not rely on unnecessary conditions. Traditionally, a
+call is indicated by pushing the return address onto the runtime
+stack, and branching to the callee. The return is effected by re-
+trieving this saved address and copying it to the instruction pointer. Our examples in Figure 10 demonstrate that many of these opera-
+tions, such as saving the return address to the runtime stack, are not
+necessary but rather convenient conventions used by compilers that
+do not try to hide the functionality of code. When we try to identify
+what is common to all cases, it is much more general. We observe
+that a return address, in some form, must be saved by the caller
+before execution hits the target function. Furthermore, the return
+address must be retrieved by the callee, and used so that ﬂow of
+control begins at this address after execution of the function. This
+suggests the following semantics:
+
+Call:
+Return: the saved address is used for a control transfer at the re-
+
+a code address is saved at the call site. turn point. Notice that calls and returns are deﬁned as a pair of instructions,
+such that they cannot be identiﬁed individually. Based on this def-
+inition, the only tie between the call and return is the function’s
+return address. We use this as a necessary condition for function
+call/return pairs. This approach handles all of the cases presented
+in Figure 10. However, we point out that our deﬁnition does have
+one, known shortcoming. In the case where a function pointer (i.e.,
+address) is stored in memory, then used later to jump to that func-
+tion, these instructions will be identiﬁed as a call/return pair. Our
+current results are virtually unaffected by this case, since the origi-
+nal source makes little or no use of function pointers, and the code
+is compiled on a commercial compiler. However, we are currently
+working to ﬁnd a acceptable solution to the problem. 280Next, we show why the above condition, while necessary, is not
+sufﬁcient. Virtualized code presents an additional and signiﬁcant
+challenge. First, because the interpreter makes use of the afore-
+mentioned techniques such as a simulated stack in place of the run-
+time stack. More importantly, because the same instruction used
+by the interpreter to implement byte-code dispatching can be used
+to implement function calls and returns. Figure 11 presents a frag-
+ment of a byte-code dispatching routine generated by VMProtect
+(instructions unrelated to dispatching logic are ignored). In this ex-
+ample, esi is used as the VM’s instruction pointer by the interpreter. Instructions I1 through I4 load the encrypted byte-code from esi,
+decrypt it, then I5 uses it as an index to locate the encrypted address
+of a byte-code handling subroutine in a dispatching table. Instruc-
+tion I6 decrypts the address, and eventually saves it at the top of the
+runtime stack. Finally, a ret instruction is used–similar to the exam-
+ple in Figure 10(b)–to jump to the byte-code handling subroutine. ror al, 0x4
+add al, 0x3e
+neg al
+
+/*I1*/ mov al, [esi]
+/*I2*/
+/*I3*/
+/*I4*/
+/*I5*/ mov edx, [eax*4+0x401e34]
+/*I6*/
+add edx, 0x5216a67c
+/*I7*/ mov [esp+0x28], edx
+/*I8*/
+/*I9*/
+/*I10*/
+
+pushfd
+push dword [esp+0x30]
+ret 0x34
+
+Figure 11: Examples of byte-code dispatching in code obfus-
+cated using VMProtect
+
+Typically, a similar set of dispatch instructions is used for each
+virtual instruction encountered by the interpreter. This code clearly
+meets the “save and use” of a target address deﬁnition that we
+present above.

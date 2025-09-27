@@ -1,0 +1,28 @@
+1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:19
+
+Fig. 7. Fragments of machine-code for the median example. This code is vulnerable and can be exploited by an attacker that controls the in-
+puts even on systems that use deployed mitigation techniques such as stack ca-
+naries and support for nonexecutable data. Speciﬁcally, we have constructed ac-
+tual exploits for this vulnerability that work even on Windows XP SP2 with x86
+hardware NXD support and with the Windows analogue of StackGuard [Cowan
+et al. 1998]. One exploit is based on a traditional stack-based buffer overﬂow;
+others work via C++ vtables and the heap. CFI enforcement thwarts all these
+exploits. Figure 7 shows the original, vulnerable machine code relevant to the stack-
+based exploit. This exploit is enabled when a buffer overﬂow overwrites the
+comparison-function pointer cmp before it is passed to qsort. The exploit is
+triggered when qsort tries to call the corrupted argument cmp, thereby trans-
+ferring control to an instruction sequence found in the middle of an existing
+function (labeled X in Figure 7). Executing this instruction sequence sets the
+stack pointer esp to the address of data chosen by the attacker and uses that
+data in a computed control-ﬂow transfer (a return). The exploit subsequently
+proceeds through the unwinding of the stack, which holds return addresses and
+other data chosen by the attacker. As each stack frame is popped, the return
+instruction transfers control to the start of a particular, existing library func-
+tion. This sequence of library-code invocations creates a new, writable page of
+executable memory, writes code of the attacker’s choice to that page, and trans-
+fers control to that code. As a result, the attacker gains full control over the
+system. ACM Transactions on Information and System Security, Vol. 13, No.

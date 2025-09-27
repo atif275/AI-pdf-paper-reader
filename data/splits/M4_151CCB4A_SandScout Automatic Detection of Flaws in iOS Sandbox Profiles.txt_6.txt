@@ -1,0 +1,91 @@
+This
+allows us to match reserve words and distinguish between
+types (e.g., strings, regular expressions, and booleans). A
+
+ABCAllowDenyANot(B)CAllowDenyAAny(Not(B), C)AllowAll(A, Any(Not(B), C))AllowDenyDeny1)2)4)3)708TK_ALLOW
+TK_DENY
+TK_VERSION
+TK_DEFAULT
+TK_REQANY
+TK_REQALL
+TK_REQNOT
+TK_REQENT
+TK_DEBUGMODE
+
+TK_LP
+TK_RP
+TK_VARIABLE
+TK_STRING
+TK_REGEXP
+TK_BOOL
+
+profile
+version
+default
+dec
+ruleList
+rule
+
+objList
+
+require
+requireAny
+requireAll
+requireEnt
+
+object
+
+= "allow"
+= "deny"
+= "version"
+= "default"
+= "require-any"
+= "require-all"
+= "require-not"
+= "require-entitlement"
+= "debug-mode"
+
+= r’\(’
+= r’\)’
+= r’[^\"\n#\ \(\)][^\n\ \(\)]*’
+= r’"[^"]*"’
+= r’\#"[^"]*"’
+= r’\#[tf]’
+
+: version default ruleList
+: TK_LP TK_VERSION TK_VARIABLE TK_RP
+: TK_LP dec TK_DEFAULT TK_RP
+: TK_ALLOW | TK_DENY
+: rule ruleList |
+: TK_LP dec TK_VARIABLE objList TK_RP
+| TK_LP dec TK_VARIABLE TK_RP
+: TK_LP object TK_RP objList
+| TK_LP object TK_RP
+| require objList | require
+: requireAny | requireAll | requireEnt
+: TK_LP TK_REQANY objList TK_RP
+: TK_LP TK_REQALL objList TK_RP
+: TK_LP TK_REQENT TK_STRING objList TK_RP
+| TK_LP TK_REQENT TK_STRING TK_RP
+: TK_VARIABLE TK_STRING
+| TK_VARIABLE regexList
+| TK_VARIABLE TK_VARIABLE
+| TK_VARIABLE TK_VARIABLE TK_STRING
+| TK_REQNOT TK_LP object TK_RP
+| TK_REQNOT TK_LP simpleReqEnt TK_RP
+| TK_VARIABLE TK_BOOL
+| TK_DEBUGMODE
+| TK_VARIABLE TK_LP TK_VARIABLE TK_STRING
+
+regexList
+
+simpleReqEnt
+
+TK_VARIABLE TK_RPAREN
+
+: TK_REGEXP regexList
+| TK_REGEXP
+: TK_REQENT TK_STRING
+
+Figure 3: SBPL Context Free Grammar. simpliﬁed list of SBPL token deﬁnitions is provided in
+Figure 3.

@@ -1,0 +1,3 @@
+ACM, 2012. [12] C. Gibler, J. Crussell, J. Erickson, and H. Chen. Androidleaks: automatically detecting potential privacy
+leaks in android applications on a large scale. In
+TRUST ’12.

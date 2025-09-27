@@ -1,0 +1,16 @@
+ferent typed variables. The only reason we know the type
+of the variable at any point in time is due to a user annota-
+tion, which is completely lost during compilation. Our type
+system allows us to express such uncertainty by expressing
+one bound as a type conﬂict(⊥) and one as a C union (∪). Correspondence to C Types. TIE’s type system contains
+features of modern programming languages which are then
+translated in a post-processing step to types in a speciﬁc
+language. Currently TIE is targeted to output C types by
+translating internally-inferred TIE types into C types using
+the translation shown in Table 1. Structure types in C cor-
+respond to record types in our language, as expected. The
+void and void * rules may seem strange for those unfamiliar
+with typing systems. It may seem that void * is a pointer to
+void, however this is an unfortunate naming problem in C. void corresponds to no type which is why we equate it with
+⊥ in our system. 3 void * can point to anything at all, which
+is why we equate it to ptr((cid:62)). Evaluation Metrics.

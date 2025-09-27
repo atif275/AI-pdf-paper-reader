@@ -1,0 +1,65 @@
+Deobfuscation of Virtualization-Obfuscated Software
+
+A Semantics-Based Approach
+
+Kevin Coogan
+Department of Computer
+Science
+University of Arizona
+P.O. Box 210077
+Tucson, AZ 85721-0077
+kpcoogan@cs.arizona.edu
+
+Gen Lu
+Department of Computer
+Science
+University of Arizona
+P.O. Box 210077
+Tucson, AZ 85721-0077
+genlu@cs.arizona.edu
+
+Saumya Debray
+Department of Computer
+Science
+University of Arizona
+P.O. Box 210077
+Tucson, AZ 85721-0077
+debray@cs.arizona.edu
+
+ABSTRACT
+When new malware are discovered, it is important for researchers
+to analyze and understand them as quickly as possible. This task
+has been made more difﬁcult in recent years as researchers have
+seen an increasing use of virtualization-obfuscated malware code. These programs are difﬁcult to comprehend and reverse engineer,
+since they are resistant to both static and dynamic analysis tech-
+niques. Current approaches to dealing with such code ﬁrst reverse-
+engineer the byte code interpreter, then use this to work out the
+logic of the byte code program. This outside-in approach produces
+good results when the structure of the interpreter is known, but can-
+not be applied to all cases. This paper proposes a different approach
+to the problem that focuses on identifying instructions that affect
+the observable behavior of the obfuscated code. This inside-out ap-
+proach requires fewer assumptions, and aims to complement exist-
+ing techniques by broadening the domain of obfuscated programs
+eligible for automated analysis. Results from a prototype tool on
+real-world malicious code are encouraging. Categories and Subject Descriptors
+D.4.6 [Operating Systems]: Security and Protection—Invasive Soft-
+ware
+
+General Terms
+Security
+
+Keywords
+virtualization, deobfuscation, dynamic analysis
+
+1. INTRODUCTION
+
+Recent years have seen an increase in malware protected against
+analysis and reverse engineering using virtualization obfuscators
+such as VMProtect [16] and Code Virtualizer [11]. Such obfusca-
+tors embed the original program’s logic within the byte code for a
+
+Permission to make digital or hard copies of all or part of this work for
+personal or classroom use is granted without fee provided that copies are
+not made or distributed for proﬁt or commercial advantage and that copies
+bear this notice and the full citation on the ﬁrst page.

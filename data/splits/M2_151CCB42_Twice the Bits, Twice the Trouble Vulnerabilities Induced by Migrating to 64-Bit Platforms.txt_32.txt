@@ -1,0 +1,5 @@
+Taylor. The new Wconversion
+option. https://gcc.gnu.org/wiki/NewWconversion, visited
+August 2016. [26] Mac Developer Library. Making code 64-bit clean. https://developer.apple.com/library/mac/documentation/
+Darwin/Conceptual/64bitPorting/MakingCode64-
+BitClean/MakingCode64-BitClean.html, 2012. [27] J.

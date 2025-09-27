@@ -1,0 +1,16 @@
+Note that the data dependence graph contains instruc-
+tions from F back to the application’s main function. Further, P will be close to F in the graph and signif-
+
+USENIX Association  
+
+23rd USENIX Security Symposium  259
+
+icantly smaller than the rest of the application’s code. This percentage is taken as a conﬁgurable input (p in Al-
+gorithm 1) and is set via a forward iterative approach. In
+our evaluations in Section 4, we started with a p value
+of 1 and incremented p until a valid closure point was
+found. Even in the extreme case (top), p was never more
+than 10 and was often less than 5. In all of our evaluations, the number of candidates
+never exceeded 102 and was often below 30. Addition-
+ally, as will be explained in the next section, we never
+need to verify (or even see) any of the candidates.

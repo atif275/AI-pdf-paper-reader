@@ -1,0 +1,4 @@
+[47] R. Wartell, V. Mohan, K. W. Hamlen, and Z. Lin, “Binary
+stirring: Self-randomizing instruction addresses of legacy
+x86 binary code,” in ACM Conference on Computer and
+Communications Security, 2012, pp. 157–168.

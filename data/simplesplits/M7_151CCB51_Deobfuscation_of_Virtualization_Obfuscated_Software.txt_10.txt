@@ -1,0 +1,25 @@
+[13] M. Sharif, A. Lanzi, J. Gifﬁn, and W. Lee. Automatic reverse
+
+engineering of malware emulators. In Proc. 2009 IEEE
+Symposium on Security and Privacy, May 2009.
+
+[14] F. Tip. A survey of program slicing techniques. Journal of
+
+Programming Languages, 3:121–189, 1995.
+
+[15] S. K. Udupa, S. K. Debray, and M. Madou. Deobfuscation:
+Reverse engineering obfuscated code. In Proc. 12th IEEE
+Working Conference on Reverse Engineering, pages 45–54,
+Nov. 2005.
+
+[16] VMProtect Software. Vmprotect software protection, 2008.
+
+http://vmpsoft.com/.
+
+[17] C. Wang, J. Davidson, J. Hill, and J. Knight. Protection of
+
+software-based survivability mechanisms. In Proc.
+International Conference of Dependable Systems and
+Networks, July 2001.
+
+284

@@ -1,0 +1,3 @@
+Sadeghi. Sandblaster: Reversing
+the apple sandbox. Technical Report
+arXiv:1608.04303, Aug 2016.

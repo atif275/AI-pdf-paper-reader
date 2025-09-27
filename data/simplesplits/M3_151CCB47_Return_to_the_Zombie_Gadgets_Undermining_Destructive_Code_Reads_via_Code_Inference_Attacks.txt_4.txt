@@ -1,0 +1,84 @@
+to the JIT-compiled regions using a memory disclosure vul-
+nerability. In short, we found that in both Internet Explorer
+and Firefox, the global data section of a shared library related
+to JavaScript functionality contains a pointer (at a ﬁxed offset)
+to a heap region that in turn points to the JIT-compiled code
+region(s). Thus, an adversary would simply use the memory
+disclosure vulnerability to follow a series of data pointers to
+eventually arrive at the beginning of each JIT-compiled region.
+Once there, the attack continues with a full code disclosure
+of one of these regions, which triggers the destruction of the
+code that was read. After disclosing enough code, the learned
+knowledge of gadgets from the destroyed section is used by
+adjusting their address by a ﬁxed offset (the difference in the
+JIT-compiled code region base addresses) and executing the
+payload in the code region clone. In Section V, we elaborate
+on the gadgets that can be generated and discovered via
+JIT-cloning, as well as the effects of existing JIT-spraying
+mitigations.
+
+B. Code Non-Persistence via Shared Library Reloading
+
+The JIT-cloning attack subverts destructive code reads based
+on the observation that program code regions are not always
+unique. We now turn our attention to whether the assumption
+of code persistence holds in practice. That is, we consider
+which techniques one might apply to modify (or restore) code
+that has previously been destroyed. Unfortunately, we need not
+look far, as during our preliminary explorations we observed
+shared libraries being dynamically loaded and unloaded during
+normal program operation. Indeed,
+the dynamic load and
+unload capability of shared libraries provides programs with
+several beneﬁts, such as the ability to support third-party plug-
+ins and the ability to transiently leverage infrequently used
+features, which minimizes the application memory footprint.
+The problem, of course, is that if one can load and unload
+libraries on demand, destructive code reads are immediately
+subverted. To see why, consider an adversary that ﬁrst loads a
+library of interest, then discloses and destroys the library code,
+triggers the unloading of the library, and ﬁnally triggers the
+loading of a fresh copy once again. Practically, however, one
+cannot directly load and unload libraries within the context of
+an embedded script. Nevertheless, there exist a multitude of
+opportunities for indirectly reloading shared libraries.
+
+Fig. 5. Countering destructive code reads with JavaScript JIT cloning.
+
+The high-level work ﬂow is depicted in Figure 5. The
+triggers compilation of a large segment of
+adversary ﬁrst
+JavaScript code using an eval statement. After the code is
+generated, loaded in memory, and protected by destructive
+reads, the adversary must identify the location of these JIT-
+compiled code regions.
+
+For pedagogical reasons, the sample code shown in Figure 5
+was used to create an abundance of JIT-compiled copies to aid
+our understanding of how an adversary can initially navigate
+
+Fig. 6. Countering destructive reads with shared library reloading via
+embedded JavaScript.
+
+Native JIT Code(Copy 1)Native JIT Code(Copy 2)(cid:26)ACL(cid:1)G(cid:21)CL;L(L(cid:5)(cid:8)L;L(cid:9)L(cid:34)F(cid:33)(cid:12)A(cid:36);(cid:25)D(cid:8)L;(cid:3)(cid:3)(cid:2)LJLL(cid:25)G(cid:21)(cid:32)(cid:1)0(cid:21)C(cid:27)(cid:25)(cid:17)D(cid:12)A(cid:24)(cid:25)(cid:12)(cid:28)F(cid:34)=(cid:2)(cid:8)(cid:45)...2(cid:26)(cid:26)D(cid:25)(cid:39)(cid:6)(cid:4)L2(cid:26)(cid:26)D(cid:25)(cid:39)(cid:7)L(L1(cid:21)(cid:36)(cid:17);(cid:39)0A(cid:23)(cid:21)(cid:39);A(cid:34)D(cid:1)(cid:2)(cid:8)+(cid:25)D(cid:39)CA(cid:43)(cid:25)(cid:24)L(L+;D(cid:23)(cid:32)AD(cid:25)(cid:15)(cid:21)(cid:24)(cid:27)(cid:25)(cid:39)D(cid:1)2(cid:26)(cid:26)D(cid:25)(cid:39)(cid:6)(cid:2)(cid:8))G(cid:21);(cid:32)(cid:21)(cid:22)(cid:32)(cid:25)L(L)(cid:24)<FD(cid:39)(cid:15)(cid:21)(cid:24)(cid:27)(cid:25)(cid:39)D(cid:1)LL+(cid:25)D(cid:39)CA(cid:43)(cid:25)(cid:24)(cid:4)L2(cid:26)(cid:26)D(cid:25)(cid:39)(cid:7)(cid:2)(cid:8)(cid:16);<(cid:21)(cid:23)=(cid:12)A(cid:34)(cid:39)CA(cid:32),(cid:32)AH(cid:1))G(cid:21);(cid:32)(cid:21)(cid:22)(cid:32)(cid:25)(cid:2)(cid:8)CreateDisclose &DestroyExecuteGadgetsSharedLibrary(Instance 1)LoadDisclose &DestroyUnloadLoadExecuteGadgets(cid:7)(cid:15)(cid:25)=(cid:15)(cid:28)(cid:34)(cid:5)(cid:34)(cid:7)(cid:27)(cid:19)(cid:15);(cid:19)(cid:14)(cid:19).((cid:12)(cid:13).(cid:22)(cid:19)(cid:17);(cid:1)(cid:2)(cid:4)(cid:8)(cid:19)(cid:28);(cid:27)(cid:26)(cid:33)(cid:19)(cid:18)(cid:34)(cid:5)(cid:34)(cid:34)(cid:34)(cid:8)(cid:21)(cid:28)(cid:17)(cid:24)(cid:26)(cid:28)(cid:19)((cid:15)(cid:18)(cid:20)(cid:19);(cid:28)(cid:1)(cid:12)(cid:19)(cid:15)(cid:23)(cid:19)(cid:18)(cid:8)(cid:24)(cid:24)(cid:6)(cid:15)(cid:28)(cid:19)(cid:2)(cid:4)(cid:7)(cid:15)(cid:25)=(cid:15)(cid:28)(cid:34)(cid:5)(cid:34)(cid:25)(cid:30)(cid:24)(cid:24)(cid:4)(cid:24)(cid:26)(cid:17)(cid:15);(cid:21)(cid:26)(cid:25)(cid:3)(cid:27)(cid:19)(cid:24)(cid:26)(cid:15)(cid:18)(cid:1);(cid:27)(cid:30)(cid:19)(cid:2)(cid:4)(cid:7)(cid:15)(cid:25)=(cid:15)(cid:28)(cid:34)(cid:5)(cid:34)(cid:7)(cid:27)(cid:19)(cid:15);(cid:19)(cid:14)(cid:19).((cid:12)(cid:13).(cid:22)(cid:19)(cid:17);(cid:1)(cid:2)(cid:4))(cid:21)(cid:22)(cid:15)(cid:17)(cid:23)(cid:7)(cid:26)(cid:25);(cid:27)(cid:26)(cid:24)(cid:9)(cid:24)(cid:26)(cid:32)(cid:1)(cid:8)(cid:19)(cid:28);(cid:27)(cid:26)(cid:33)(cid:19)(cid:18)(cid:2)(cid:4)(Instance 2)Without much effort, we were able to identify an instance
+of indirect library reloading by launching a web benchmark
+suite in a browser while monitoring all library loading and un-
+loading operations. The benchmark tests a number of auxiliary
+features, including an analysis of how well the browser renders
+a WebGL graphic canvas using JavaScript by dynamically
+writing the WebGL object to the rendered HTML. During that
+test, we observed that Microsoft Internet Explorer 11 loads the
+graphics library d3d10warp.dll to handle rendering, and
+then unloads that library when the benchmark proceeds to the
+next test (via a page refresh).
+
+We leverage this observation in the attack depicted in
+Figure 6. The behavior is not unique to IE, as we found
+that Firefox (version 41) transiently loads a number of li-
+braries, including urlmon.dll, to handle the download of
+a compressed ﬁle. The download action can be automatically
+and transparently invoked via a snippet of JavaScript code
+embedded in a web page controlled by the adversary. These
+libraries are also unloaded when the page is refreshed, and
+thus enable one to disclose, destroy, refresh, and then execute
+those disclosed gadgets.

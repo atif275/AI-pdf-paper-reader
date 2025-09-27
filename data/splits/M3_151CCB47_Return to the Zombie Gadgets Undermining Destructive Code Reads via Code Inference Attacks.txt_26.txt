@@ -1,0 +1,7 @@
+[25] A. Homescu, S. Brunthaler, P. Larsen, and M. Franz,
+“Librando: transparent code randomization for just-in-
+time compilers,” in ACM Conference on Computer and
+Communications Security, 2013, pp. 993–1004. [26] R. Hund, C. Willems, and T. Holz, “Practical timing side
+channel attacks against kernel space ASLR,” in IEEE
+Symposium on Security and Privacy, May 2013, pp. 191–
+205.

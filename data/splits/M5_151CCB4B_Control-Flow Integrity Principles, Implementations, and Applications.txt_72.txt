@@ -1,0 +1,10 @@
+2003. Low-cost on-line fault detection
+using control ﬂow assertions. In Proceedings of 9th IEEE International On-Line Testing Sympo-
+sium. IEEE, Los Alamitos, CA. WAGNER, D. AND DEAN, D. 2001. Intrusion detection via static analysis. In Proceedings of the IEEE
+
+Symposium on Security and Privacy. IEEE, Los Alamitos, CA, 156–169. WAGNER, D. AND SOTO, P. 2002. Mimicry attacks on host based intrusion detection systems. In
+Proceedings of the ACM Conference on Computer and Communications Security. ACM, New York,
+255–264. WAHBE, R., LUCCO, S., ANDERSON, T. E., AND GRAHAM, S. L. 1993. Efﬁcient software-based fault
+
+isolation. ACM SIGOPS Oper. Syst. Rev. 27, 5, 203–216. WILANDER, J. AND KAMKAR, M. 2003. A comparison of publicly available tools for dynamic buffer
+overﬂow prevention. In Proceedings of the Network and Distributed System Security Symposium. ISOC, Reston, VA. WINWOOD, S. AND CHAKRAVARTY, M. M. T. 2005. Secure untrusted binaries—provably! Tech.

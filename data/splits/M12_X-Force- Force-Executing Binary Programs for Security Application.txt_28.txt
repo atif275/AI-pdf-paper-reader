@@ -1,0 +1,4 @@
+Wang. Discoverer:
+Automatic protocol reverse engineering from net-
+In Proceedings of the 16th USENIX
+work traces. Security Symposium (Security), 2007.

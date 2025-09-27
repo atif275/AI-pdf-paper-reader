@@ -1,0 +1,370 @@
+As seen in Column 4 from Table VI, almost all CMSs
+contain tens of thousands of ﬁles on an average. However,
+an interesting metric is to compare the average number
+of ﬁles in compromised CMSs with those in benign CMSs.
+Upon comparing Columns 5 and 6, it becomes evident that
+invariably the attacks inject an extremely large number of
+ﬁles into the CMS (which we also observed during our
+manual investigation). As highlighted in Table VI, almost
+all the compromised websites see a 50% or more increase
+
+in ﬁles. The highest bloat in the number of ﬁles is seen for
+TYPO3 CMS with a 150% increase in the average number
+of ﬁles upon compromise. WordPress stands second, which
+sees an average increase of 80%.
+
+B. Evolution of Attacks
+
+20, 591 websites
+
+Table VII presents the distribution of attack models in
+that TARDIS identiﬁed as
+the
+compromised. Rows 1 through 8 present these outputs
+for all the attack labels assigned by TARDIS. Recall
+that the assignment of these labels is described in
+Table III. Columns 2 through 8 show the number of
+websites marked as compromised by TARDIS for each
+CMS. A reading from Row 4 of Table VII can be
+interpreted as follows: After running TARDIS on a total
+of 295,774 WordPress websites in our dataset, it found
+13,317 compromised websites with code generation
+capability. Lastly, Row 9 in Table VII presents the total
+number of compromises from each CMS for comparison.
+From Table VII, it is evident that the code generation
+capability is the most common tactic, seen in more 70%
+of all attacks, regardless of the underlying CMS. From
+Row 1 of this table, we see that it is not common to
+identify the establish foothold label in all CMSs, mainly
+due to the nature of our dataset. However, when
+identiﬁed,
+conﬁrms a
+multi-stage attack. It is also interesting to note that
+more than 20% of all such attacks attempt to clean up
+their
+traces after accomplishing the attack motive.
+However, not all multi-stage attacks actively hide their
+presence. As seen from Row 5 of Table VII, more than
+60% of compromised WordPress websites try to evade
+defenses by following the popular hidden ﬁle/directory or
+the disguised ﬁle approaches. Conversely, the popular
+defense evasion techniques are not widely seen in
+compromised websites belonging to other CMSs. This
+could be attributed to the less-technical nature of the
+website owner due to which the adversaries do not spend
+resources on active hiding during the attack.
+these attacks
+
+(8%) use
+obfuscation techniques to make it harder for the website
+owners to reverse engineer the injected code. Since the
+hosted websites cannot be taken down immediately upon
+detecting any traces of suspicious activity, by the time
+
+A signiﬁcant portion of
+
+is a robust metric
+
+that
+
+it
+
+TABLE VII: Attack Phase Distribution Across the 306, 830 Websites.
+
+Phases
+
+WordPress Drupal
+
+Joomla PivotX Prestashop
+
+TYPO3
+CMS
+
+Contenido Contao
+
+Establish Foothold
+Obf. Code Injection
+Malware Dropped
+Code Gen. Capability
+Defense Evasion
+Escalate Privileges
+Maintain Presence
+Attack Cleanup
+Total Number of
+Compromised Websites
+
+339
+1,629
+7,223
+13,317
+12,491
+12,078
+1,704
+3,795
+
+19,260
+
+3
+19
+141
+188
+79
+72
+27
+53
+
+215
+
+34
+29
+528
+510
+63
+55
+45
+123
+
+563
+
+0
+1
+11
+27
+0
+17
+1
+6
+
+27
+
+1
+0
+80
+86
+0
+6
+0
+6
+
+86
+
+0
+0
+0
+4
+0
+4
+0
+0
+
+4
+
+22
+39
+265
+420
+181
+176
+37
+84
+
+436
+
+0
+0
+0
+0
+0
+0
+0
+0
+
+0
+
+incident response can understand the obfuscated code,
+the adversary would have completed reconnaissance in
+the websites (as presented in Figure 4), achieved their
+goals, and moved towards attack cleanup.
+
+C. Compromise Window
+
+The most important ﬁnding from this dataset was the
+length of compromise in CMS-based websites. Once
+attacked, multi-stage attacks persist in the websites for
+long periods of time. Figure 4 shows the compromise
+window distribution from the TARDIS output for each
+of the compromised CMSs. Note that this is a truncated
+version of the box plot to improve readability. Not shown
+in this ﬁgure: More than 20% of attacks on WordPress
+websites persist between 300 to 1694 days. As seen from
+Figure 4, most attacks in WordPress websites persist for
+around 40 days, as is evident from the median of the
+the median
+box-plot
+length of the attacks is longer in Joomla and PivotX in
+the range of 75 to 85 days. In more than 4000 WordPress
+these attacks persist anywhere between 3
+websites,
+It is the multi-stage attacks
+months and 4.5 years.
+belonging to this quartile (top 25%) that pose the most
+signiﬁcant threat to website visitors: The dropped ﬁles
+simply lurk in the websites, many of which aim to
+exploit website visitors.
+
+for WordPress.
+
+In comparison,
+
+Among all CMSs, an average multi-stage attack
+for 3 months on an
+for websites that use more popular
+
+persists the longest in Joomla,
+average. Further,
+
+Fig. 4: Compromise window distribution in CMSs
+(truncated to 300 days).
+
+TABLE VIII: Eﬀectiveness of the Current Industry Attack
+Mitigation Framework.
+
+CMS
+
+Infected
+Websites1
+19,260
+215
+563
+27
+86
+4
+436
+0
+20,591
+
+AV
+Alerts2 Rollbacks3 Reinfects4
+17
+4
+7
+0
+0
+0
+1
+0
+29
+
+WordPress
+Drupal
+Joomla
+PivotX
+Pretashop
+TYPO3
+Contenido
+Contao
+Total
+1: # of websites compromised for each CMS, 2: # of websites
+with AV alerts, 3: # of websites with attempted rollbacks,
+4: # of websites with reinfections after the rollbacks.
+
+52
+9
+28
+0
+0
+0
+2
+0
+91
+
+7
+4
+7
+0
+0
+0
+1
+0
+19
+
+CMSs such as WordPress, Joomla, and Drupal, the
+attacks likely persist longer since the adversaries see a
+wider opportunity base and get a better return on the
+investment of
+less
+popular CMSs, TYPO3 CMS and Prestashop, are not
+only targeted less by persistent attacks, but those attacks
+also do not persist for as long. This can be attributed to
+the higher opportunity cost and lower
+for
+targeting an attack toward less popular CMSs.
+
+resources. Conversely,
+
+returns
+
+their
+
+the
+
+D. Existing Attack Mitigation Framework
+
+Recall,
+
+the current
+
+record the number
+
+industry standard is a naive
+“backup and restore” model
+in conjunction with an
+integrated AV. Once a compromise is detected by the
+AV, the website owners are prompted to rollback to a
+previous clean snapshot. We extracted the AV reports for
+the dataset of 306, 830 websites and instrumented
+TARDIS to
+of user-initiated
+rollbacks and reinfections post rollback. The results are
+presented in Table VIII. Note that TARDIS has no
+knowledge of the AV reports and relies only on its attack
+models for timeline reconstruction. Table VIII shows
+that AVs are ineﬀective in identifying almost all infected
+websites thus reaﬃrming our claim that AV signatures
+only catch well-known malware, and they fail to detect
+stealthy multi-stage attacks.
+
+Columns 1 and 2 present the CMS platforms and the
+from each CMS.
+
+compromised websites
+
+number of
+
+Column 3 shows the number of infected websites from
+each CMS that triggered AV alerts. Column 4 presents
+the number of websites with AV alerts that attempted to
+rollback to a previous version in order to mitigate the
+threat identiﬁed by the AV. Column 5 presents the
+that attempted rollbacks and
+number of websites
+remained infected or were reinfected. As expected, the
+distribution of the AV alerts and the rollbacks reﬂect the
+market share of the CMSs in CodeGuard’s production
+set, which we consider representative of CMSs at large.
+Rollbacks. As presented in Table VIII, we ﬁnd it
+extremely concerning that among the 20,591 websites
+identiﬁed as compromised with long-lived multi-stage
+attacks by TARDIS, only 91 websites see AV alerts.
+More so, because the website owners are alerted to
+rollback to a clean snapshot only when an AV alerts the
+website owner about a suspicious activity. This low
+less than 1% of the total
+number of AV alerts (i.e.
+number of compromises) is the reason why the “backup
+and restore” model is proving to be ineﬀective and these
+attacks persist for a signiﬁcant time period.
+
+to recover
+
+the website

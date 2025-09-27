@@ -1,0 +1,8 @@
+Wong. Fault
+localization using execution slices and dataﬂow tests. In
+
+829
+
+Proceedings of the 16th International Symposium on
+Software Reliability Engineering (ISSRE), pages 143–151,
+1995. [4] J.

@@ -1,0 +1,4 @@
+[60] A. Jadhav, D. Vidyarthi, and M. Hemavathy, “Evolution of evasive
+malwares: A survey,” in 2016 International Conference on Compu-
+tational Techniques in Information and Communication Technologies
+(ICCTICT), IEEE, 2016, pp. 641–646.

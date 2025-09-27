@@ -1,0 +1,209 @@
+SandScout: Automatic Detection of
+Flaws in iOS Sandbox Proﬁles
+
+Luke Deshotels
+North Carolina State
+University
+ladeshot@ncsu.edu
+
+Lucas Davi
+Technische Universität
+Darmstadt, Germany
+lucas.davi@trust.cased.de
+
+R ˘azvan Deaconescu
+University POLITEHNICA of
+Bucharest
+razvan.deaconescu@
+cs.pub.ro
+William Enck
+North Carolina State
+University
+whenck@ncsu.edu
+
+Mihai Chiroiu
+University POLITEHNICA of
+Bucharest
+mihai.chiroiu@
+cs.pub.ro
+Ahmad-Reza Sadeghi
+Technische Universität
+Darmstadt, Germany
+
+ahmad.sadeghi@trust.cased.de
+
+ABSTRACT
+Recent literature on iOS security has focused on the ma-
+licious potential of third-party applications, demonstrating
+how developers can bypass application vetting and code-
+level protections. In addition to these protections, iOS uses
+a generic sandbox proﬁle called “container” to conﬁne ma-
+licious or exploited third-party applications. In this paper,
+we present the ﬁrst systematic analysis of the iOS container
+sandbox proﬁle. We propose the SandScout framework to
+extract, decompile, formally model, and analyze iOS sand-
+box proﬁles as logic-based programs. We use our Prolog-
+based queries to evaluate ﬁle-based security properties of the
+container sandbox proﬁle for iOS 9.0.2 and discover seven
+classes of exploitable vulnerabilities. These attacks aﬀect
+non-jailbroken devices running later versions of iOS. We are
+working with Apple to resolve these attacks, and we expect
+that SandScout will play a signiﬁcant role in the develop-
+ment of sandbox proﬁles for future versions of iOS.
+
+1.
+
+INTRODUCTION
+
+The sale of smartphones has out-paced the sale of
+PCs [15]. The two dominant platforms for these smart
+phones are Android and iOS [16]. There has been a sig-
+niﬁcant amount of academic research on Android, in part,
+because of its open-source nature. In contrast, iOS is not
+open-source, and studies of iOS may require signiﬁcant re-
+verse engineering eﬀort.
+
+Prior research on iOS security has focused on the follow-
+ing three areas. First, works have demonstrated methods
+for creating iOS malware [48, 22, 33, 52, 40, 47]. Second,
+others emphasize methods to detect malicious behavior ei-
+ther statically [29] or dynamically [28]. Third, new security
+mechanisms [22, 26, 50] have been proposed that hook into
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full cita-
+tion on the ﬁrst page. Copyrights for components of this work owned by others than
+ACM must be honored. Abstracting with credit is permitted. To copy otherwise, or re-
+publish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org.
+CCS’16, October 24-28, 2016, Vienna, Austria
+c(cid:13) 2016 ACM. ISBN 978-1-4503-4139-4/16/10. . . $15.00
+DOI: http://dx.doi.org/10.1145/2976749.2978336
+
+application code to provide additional security. All of these
+works rely on interacting with the code of third-party iOS
+applications.
+
+We investigate something diﬀerent: iOS sandbox proﬁles.
+These sandbox proﬁles deﬁne access control policies for sys-
+tem calls made by processes. There are 117 sandbox proﬁles
+in the iOS 9.0.2 kernel, and many system daemons and ap-
+plications have dedicated proﬁles. However, all third-party
+applications, and some system applications, are conﬁned us-
+ing the shared “container” sandbox proﬁle. The container
+sandbox proﬁle is large and complex, leading to the research
+question: what ﬂaws in the container sandbox proﬁle can
+third-party iOS applications exploit?
+Goals and Contributions:
+In this paper, we present
+the SandScout framework to answer this research question.
+First, we create a tool, SandBlaster, which automatically
+extracts compiled proﬁles from a ﬁrmware image and de-
+compiles them into their original SandBox Proﬁle Language
+(SBPL). Second, we formally model sandbox proﬁles using
+Prolog by creating a compiler that automatically translates
+SBPL policies into Prolog facts. Third, we develop Prolog
+queries that test critical security properties of the container
+sandbox policy. The queries identify potential security vul-
+nerabilities in the policy. Finally, we create an iOS applica-
+tion that provides assisted veriﬁcation of potential vulnera-
+bilities on iOS devices.
+
+We use SandScout to evaluate the container sandbox pro-
+ﬁle for iOS 9.0.2. Sandbox proﬁles mediate all system calls
+including ﬁle access and inter-process communication (IPC).
+For this evaluation, we limit our security queries to ﬁle-based
+sandbox policy rules for two reasons. First, non-ﬁle-based
+sandbox policy rules require additional semantics that are
+not available in the policy. Second, we ﬁnd signiﬁcant se-
+curity vulnerabilities within the ﬁle-based sandbox policy
+rules. We plan to expand our analysis to non-ﬁle-based pol-
+icy rules in future work.
+
+Our analysis of the ﬁle-based policy rules in the iOS
+9.0.2 container sandbox proﬁle identiﬁed seven broad vul-
+nerabilities that are exploitable by third-party applications:
+(1) methods of bypassing iOS’s privacy settings for Con-
+tacts; (2) methods of learning a user’s location search his-
+tory; (3) methods of inferring sensitive information by ac-
+cessing metadata of system ﬁles; (4) methods of obtaining
+
+704the user’s name and media library; (5) methods of consum-
+ing disk storage space that cannot be recovered by unin-
+stalling the malicious app; (6) methods of preventing access
+to system resources such as the AddressBook; (7) methods
+for colluding applications to communicate without using iOS
+sanctioned IPC. We have reported all of these vulnerabili-
+ties to Apple and are working with them to ensure they are
+ﬁxed in future versions of iOS.
+
+This paper makes the following contributions:
+
+• We develop the ﬁrst methods to automatically produce
+human readable SBPL policies. Prior work was unable
+to produce SBPL policies for human review or auto-
+mated analysis. Our tool extracts and decompiles all
+sandbox proﬁles in ﬁrmwares for iOS 7, 8, and 9.
+
+• We formally model SBPL policies using Prolog. We
+create an SBPL to Prolog compiler based on a context
+free grammar we have deﬁned for SBPL.
+
+• We perform the ﬁrst systematic evaluation of the con-
+tainer sandbox proﬁle for recent versions of iOS and
+discover vulnerabilities. We develop Prolog queries
+representing security requirements. When applied to
+the iOS 9.0.2 container sandbox proﬁle, we discover
+seven classes of security vulnerabilities.
+
+The remainder of the paper proceeds as follows. Section 2
+provides background information. Section 3 provides an
+overview of SandScout. Section 4 discusses our design. Sec-
+tion 5 presents our results. Section 6 provides discussion of
+our limitations. Section 7 presents related work. Section 8
+concludes.
+
+2. BACKGROUND
+
+iOS is the operating system of the iPhone, iPod, iPad,
+and older versions of AppleTV (newer AppleTV devices run
+TVOS). iOS is based largely on Apple’s desktop operating
+system, OS X, and the two share many internal similarities.
+
+2.1 iOS Security Mechanisms
+
+iOS relies on four broad types of security mechanisms: ap-
+plication vetting, code signing, memory protection, and sand-
+boxing. When developers submit an application to the App
+Store [7] for vetting, they sign the application using their de-
+veloper key. While the speciﬁc details of the vetting process
+are only known to Apple, it is assumed that they use a com-
+bination of static and dynamic analysis to detect malicious
+behavior. If Apple approves of the application, it adds its
+own signature to the application and makes the application
+available on the App Store.
+
+An iOS device will only execute code pages coming from
+binaries with valid signatures. Generally, having a valid sig-
+nature means the application is signed by Apple. However,
+devices provisioned for developers or enterprises may also
+run applications signed by speciﬁc developer and enterprise
+keys. Finally, immutable capabilities called entitlements are
+stored inside an application’s signature. Apple grants devel-
+opers a certiﬁcate that determines which entitlements they
+may apply to their applications.
+In addition to code signing,
+
+iOS uses data execution
+prevention (DEP) and address space layout randomization
+(ASLR) to mitigate memory attacks. DEP prevents code
+injection attacks by ensuring that no code page is writable
+
+and executable at the same time. ASLR mitigates code-
+reuse attacks by randomizing code and data segments in
+memory. Interestingly, code signing complicates the ASLR
+design and limits its protection, because shuﬄing code re-
+gions may invalidate signatures [2]. Prior work [48, 22, 42,
+34] has demonstrated several techniques for bypassing ap-
+plication vetting and memory protections.

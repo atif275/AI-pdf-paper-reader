@@ -1,0 +1,3 @@
+[10] MARTIGNONI, L., CHRISTODORESCU, M., AND JHA, S. Om-
+niunpack: Fast, generic, and safe unpacking of malware. In
+Computer Security Applications Conference, 2007.

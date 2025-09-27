@@ -1,0 +1,8 @@
+[41] H. Shacham, E. jin Goh, N. Modadugu, B. Pfaff, and
+D. Boneh, “On the effectiveness of address-space ran-
+domization,” in ACM Conference on Computer and Com-
+munications Security, 2004, pp. 298–307. [42] K. Z. Snow, F. Monrose, L. Davi, A. Dmitrienko,
+C. Liebchen, and A.-R. Sadeghi, “Just-in-time code
+reuse: On the effectiveness of ﬁne-grained address space
+layout randomization,” in IEEE Symposium on Security
+and Privacy, 2013, pp. 574–588.

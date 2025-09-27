@@ -1,0 +1,2 @@
+Available: https : / / www . npmjs . com /
+advisories/890. T. Costa, Strong_password v0.0.7 rubygem hijacked, Jul. 2019.

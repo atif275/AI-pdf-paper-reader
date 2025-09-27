@@ -1,0 +1,12 @@
+[4] Download. https://developer.apple.com//ios/download/. Accessed: 2016-04-20. 714[5] dsc extractor.cpp. https://opensource.apple.com/source/dyld/dyld-195. 6/launch-cache/dsc extractor.cpp. Accessed:
+2016-05-19. [6] Firmware Keys. https://www.theiphonewiki.com/wiki/Firmware Keys. Accessed: 2016-04-19. [7] iTunes Preview. https://itunes.apple.com/us/genre/ios/id36?mt=8. Accessed: 2016-05-04. [8] Joker. http://newosxbook.com/tools/joker.html. Accessed: 2016-05-19. [9] Lekensteyn/dmg2img. https://github.com/Lekensteyn/dmg2img. Accessed:
+2016-05-19. [10] lzssdec.cpp. http://nah6.com/˜itsme/cvs-
+
+xdadevtools/iphone/tools/lzssdec.cpp. Accessed:
+2016-05-19. [11] Multiple iOS apps found to be harvesting Snapchat
+
+user credentials. http://9to5mac.com/2016/03/08/ios-
+apps-snapchat-harvest-credentials/. Accessed:
+2016-05-05. [12] Package ”regex”. http://www.swi-prolog.org/pack/list?p=regex. Accessed: 2016-05-19. [13] Pirated App Store client for iOS found on Apple’s App
+Store. https://www.helpnetsecurity.com/2016/02/22/
+pirated-app-store-client-ios-found-apples-app-store/. Accessed: 2016-05-05. [14] PLY (Python Lex-Yacc). http://www.dabeaz.com/ply/.

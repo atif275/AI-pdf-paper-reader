@@ -1,0 +1,5 @@
+[8] M. Zimmermann, C.-A. Staicu, C. Tenny, and M. Pradel, “Small world
+with high risks: A study of security threats in the npm ecosystem,” in
+Proc. 28th USENIX Sec., Santa Clara, CA, Aug. 2019. [9] N. Vasilakis, B. Karel, N. Roessler, N. Dautenhahn, A. DeHon, and
+J. M. Smith, “Breakapp: Automated, flexible application compartmen-
+talization,” Feb. 2018.

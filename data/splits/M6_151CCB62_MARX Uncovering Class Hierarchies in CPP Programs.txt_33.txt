@@ -1,0 +1,5 @@
+Fokin, K. Troshina, and A. Chernov. Reconstruction of Class Hier-
+archies for Decompilation of C++ Programs. In European Conference
+on Software Maintenance and Reengineering (CSMR), 2010. [14]
+
+[13] R.

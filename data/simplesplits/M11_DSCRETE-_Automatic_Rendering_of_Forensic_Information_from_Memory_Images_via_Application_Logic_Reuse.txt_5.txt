@@ -1,0 +1,315 @@
+our design and implementation assume only the application binary.
+
+USENIX Association  
+
+23rd USENIX Security Symposium  261
+
+Program Code
+
+int k=0; 
+int AddColor (int R, int G, int B ) {
+  Color * c = new Color (R,G,B);
+  color_cache [k] = c;
+  return k++;     
+
+}
+void Display (Window * w) { 
+  String s = w→name;
+  int i = w→colorId;
+  Color * c = color_cache[i];
+  DrawFrame (c,…);
+  s = w→Type + s + user→name;  
+  EmitString(s);
+B
+
+F
+
+}
+
+C
+
+1.
+2.
+3.
+4.
+5.
+6.
+7.
+8.
+9.
+10.
+11.
+12.
+13.
+14.
+
+(a) Program code and dependence.
+
+(b) Cross-state execution.
+
+Figure 3: Example for cross-state execution.
+
+on the right, it shows the state of the new address space
+right before the execution of line 11. Note that the pages
+of the old address space are mapped inside the new ad-
+dress space. Each executed statement in the trace is col-
+ored based on the address space it operates on. Partic-
+ularly, lines 4 and 5 execute before the pointer w is re-
+placed at line 8, and hence belong to the new space. In
+contrast, lines 8 and 9 belong to the old space, as their
+values are loaded from locations derived from the re-
+placed w. Line 10 is a confounded instruction, as the
+array color cache belongs to the new space while i
+belongs to the old space. As a result, an invalid color is
+loaded, leading to a crash. However, observe that lines
+10 and 11 are not in the data dependence of B, as such
+we could potentially skip them.
+
+Therefore, given a closure point candidate C and its
+termination point F, DSCRETE scans the original exe-
+cution trace from C to F during the candidate identiﬁ-
+cation phase. For each address dereference it encoun-
+ters, it tests if the address is exclusively dependent on
+the pointer parameter at C.
+If not, it is a confounded
+dereference. DSCRETE further tests if the dereference
+is in the data-dependence graph of B, and if not, marks
+the instruction as an irrelevant dereference to be skipped
+during test execution and later scanning executions. In
+practice, we observed confounded memory dereferences
+in only one of the cases we studied.
+
+Handling trespassing instructions is relatively easier.
+Given a closure point candidate C and its termination
+point F, DSCRETE scans the original execution trace
+from C to F and marks each address dereference that it
+encounters and is dependent on the pointer parameter at
+C. At runtime, if a marked dereference accesses a loca-
+tion in the new space, it is a trespassing access and can
+be skipped.
+
+4 Evaluation
+
+DSCRETE leverages the PIN binary analysis platform
+[19] to perform instrumentation. Since PIN executes be-
+fore the subject binary is loaded, this allows us to map
+the memory image into the new process’s address space
+before the operating system’s loader can claim stack and
+heap regions. DSCRETE relies on minimal OS-speciﬁc
+knowledge (i.e., system call and application binary inter-
+face deﬁnitions), thus DSCRETE can easily be ported to
+any operating system that PIN supports. In the remain-
+der of this section, we present results from evaluating
+DSCRETE with a number of real-world applications and
+focus on a subset which highlight the use of DSCRETE
+and a few critical observations.
+
+4.1 Experimental Setup
+
+Our evaluation used a Ubuntu 12.10 Desktop system as
+the “suspect” machine. Each application was installed
+on the machine and interacted with by the authors to
+generate sufﬁcient allocations and deallocations of data
+structures. We used gdb to capture memory images from
+the application periodically during the system’s use. To
+attain ground truth, we manually instrumented the ap-
+plications to log allocations and deallocations for data
+structures corresponding to the output of forensic inter-
+est (i.e., B in Section 3.1). This log was later processed
+to measure false positives (FP) and false negatives (FN).
+For analysis, we employed a Ubuntu 12.10 virtual ma-
+chine. To recreate the suspect machine’s running envi-
+ronment, we copied the applications and needed conﬁg-
+uration ﬁles from the suspect machine’s hard disk. We
+then performed all forensic investigation within the vir-
+tual machine.
+
+262  23rd USENIX Security Symposium 
+
+USENIX Association
+
+4.5.8.9.10.11.12.13.    ... color_cache [k] = c; return k++;          … String s = w→name; int i = w→colorId;    Color * c = color_cache[i];    DrawFrame (c,…);    s = w→Type + s + user→name;       EmitString(s);0x80...c00color_cache:c:   00x80...c00x80...f40color_cache:c:   0i:   1w→colorId:   1k=0k=1i=1c=0errorVirtual space before line 11old memory mapStateTraceApplication
+
+F
+
+Forensically Interesting
+Data
+Username & Password
+Output Image Content
+Image Content
+
+CenterIM
+convert
+gnome-paint
+gnome-screenshot gdk_pixbuf_save_to_stream Screenshot Content
+
+SSL_write
+fwrite
+gdk_pixbuf_save
+
+gThumb
+
+Nginx
+PDFedit
+
+SQLite3 Shell
+
+top
+Xﬁg
+
+File Info Window Title
+
+gtk_window_set_title
+gdk_pixbuf_save_to_bufferv Image File Content
+HTTP Access Log
+write
+fwrite, fputc
+Edited PDF Content
+fputs
+Database Query Results
+fprintf
+Database Op. Log
+putp
+Process Data
+fprintf
+Figure Content
+
+Size B
+(bytes)
+336
+81902
+670900
+1139791
+85
+20360
+181
+30416
+19
+38
+132
+1001
+
+p% #C
+
+#O #P
+
+46
+5%
+18
+9%
+18
+1%
+5
+1%
+102
+1%
+10
+1%
+25
+5%
+46
+1%
+4
+2%
+2%
+17
+10% 1
+9
+1%
+
+1
+7
+2
+4
+4
+3
+1
+6
+1
+5
+1
+3
+
+1
+2
+2
+3
+2
+3
+1
+3
+1
+1
+1
+3
+
+Table 1: Results from identifying applications’ P functions (#C shows the number of identiﬁed candidates, #O shows
+how many of those produced output, and #P shows the ﬁnal subset which are valid closure points).
+
+4.2 Function Identiﬁcation Effectiveness
+
+This section presents results of isolating the data ren-
+dering function P in each tested application.
+From
+the CenterIM instant messenger, we target the compo-
+nent which emits the user’s login and password (still in
+plain text) to an SSL socket. Also, given the impor-
+tance of image content to investigations, we isolate im-
+age rendering functions from three common image ed-
+itors: convert, gnome-paint, gThumb, as well as the
+gThumb GUI function which displays the current im-
+age’s name to the window title. The output function
+of gnome-screenshot can allow an investigator to see
+what screen-shot a suspect was capturing. Addition-
+ally, we reuse Xfig’s ﬁgure saving P function to re-
+construct a vector ﬁgure that was being worked on. As
+we introduced in Section 1, the PDF saving functional-
+ity of PDFedit allows investigators to recover the edited
+PDF ﬁle. For internal application data, we identiﬁed P
+functions for SQLite’s query results and operations log
+(more on how these scanner+render tools are used later
+in this section). It is very common for attackers to tam-
+per with server log ﬁles, so we isolated the Nginx web-
+server’s connection logging function, thus an investigator
+can compare with the uncovered in-memory connections.
+Finally, for details on all running processes in a suspect
+system, we identiﬁed the process data printing logic in
+the top utility.
+
+Table 1 shows a summary of the results from each of
+these applications. The application name and F function
+are shown in Columns 1 and 2 respectively. Column 3
+details the forensically interesting data that were to be
+emitted by F(B) and Column 4 shows the size of B in
+bytes. The percentage of the data dependence graphs
+used to generate candidates is shown in Column 5. Fi-
+
+nally Columns 6 to 8 show the number of candidates
+identiﬁed by our algorithm (#C), how many of those pro-
+duced any output (#O), and the ﬁnal subset which ac-
+curately recreated B and could be used for valid closure
+points (#P), respectively.
+
+From Table 1 we make the following observations:
+First, our algorithm/heuristics used to identify closure
+point candidates are accurate enough to limit the num-
+ber of candidates to a reasonable search space. Although
+candidates are tested automatically during the candidate
+tester’s execution, we aim to minimize the number of
+candidates to test. From Table 1, we see that 11 out of the
+12 applications have less than 50 candidates. The only
+application with more than 50, gThumb, has 102, and as
+we see in Row 5 of the table, they are drastically nar-
+rowed down by the candidate tester. Manual investiga-
+tion revealed that gThumb’s larger number of candidates
+was due to extra data dependencies caused by another
+parameter to its F function (gtk_window_set_title).
+
+The second observation we make is that, of the total
+number of candidates identiﬁed, very few will be true
+closure points. This is intuitive since there is only one
+true entry to the P function in the application. Third,
+since the number of candidates which produced valid
+output is so small, it is relatively simple for a DSCRETE
+user to identify which candidate accurately reproduced
+B.

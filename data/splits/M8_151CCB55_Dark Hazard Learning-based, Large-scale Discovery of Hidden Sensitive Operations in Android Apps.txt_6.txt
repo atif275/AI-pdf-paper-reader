@@ -1,0 +1,57 @@
+13: Trapdoor on view. the app shown in Figure 13, each time when its view is clicked
+upon, the app checks whether the coordinates of the touch lie
+within a rectangle at the middle of the view with a height of
+50 pixels and the width half of the whole view; only when
+this “trapdoor” is hit, will the app invoke its hidden activities,
+including sending SMS. Although it is not entirely clear whether
+these apps are actually malicious, this trick indeed makes it
+harder for the UI automation tools to trigger sensitive HSO
+operations. Click interval. Another UI-based trigger technique found in
+our study is for detecting the presence of a human user. The
+approach leverages the observation that these automatic tools are
+designed to aggressively explore user interfaces, while a human
+always has a delay between her consecutive interactions with the
+app. Therefore, the app (com.unjiaoyou.mm) monitors the time
+interval between two clicks, as illustrated in Figure 14, under
+the function unFastDoubleClick(): it starts collecting
+user information (phone number, serial number of SIM card
+and IMSI) when the interval is greater than 0.5 seconds and
+simply exits OnClickListener otherwise. Platform-speciﬁc attribute. Most known HSO techniques for
+detecting emulators rely on device ID or Build information. However, HSOMINER found a new approach that differentiates
+mobile and desktop systems from an executable’s platform-
+speciﬁc content. Speciﬁcally, an app playing this trick reads
+from /system/bin/linker to inspect its e_machine
+ﬁeld (which is 19th and 20th byte) in the ELF format. This
+ﬁeld is 0 for ARM and 3 for X86, which discloses whether the
+system is running on a real mobile device or in an emulator. Also discovered in the app is a class that reads memory map to
+
+12
+
+Fig. 14: Click interval. determine the existence of /system/bin/linker64. These
+conditions (whether running on emulator or current system is
+64bit) serve as a trigger for hidden behaviors, which includes
+unpacking and dynamically loading hidden code. Broadcast relay. In addition to the novel trigger conditions, we
+also observed some interesting hidden behaviors that provide
+layer of protection for suspicious activities. an additional
+Speciﬁcally, we found that an app continuously monitors
+phone state change by registering a BroadcastReceiver
+receiver1. Interestingly, this receiver further deﬁnes another
+BroadcastReceiver receiver2, loads its code from
+the app’s resource ﬁle and invokes it through reﬂection. Also,
+receiver1 did not cause any alarm on VirusTotal while
+receiver2 was ﬂagged. This approach could make the
+hidden activities even more difﬁcult to detect. Version inference. Our study also shows that the behaviors
+under cover could be subtler than they appear to be. As a promi-
+nent example, we discovered an app that once its hidden path is
+triggered, invokes setMobileDataEnabled, compares the
+mobile state (acquired using getMobileDataEnabled) be-
+fore and after the invocation, and sends the comparison result to
+its server. A close look at the app’s code reveals that this unusual
+operation actually serves the purpose of inferring the version
+of the current OS: the API setMobileDataEnabled is
+available before Android L but no longer supported afterwards;
+this can be revealed from whether the attempt to call that API
+can go through. Indeed, we found that the app puts the inferred
+version ID in the message it sends out. Apparently, it does
+not want to directly call Build.Version to get the version
+number and instead uses the inference to hide its intention. V.

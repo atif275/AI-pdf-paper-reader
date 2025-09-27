@@ -1,0 +1,646 @@
+Unless stated otherwise,
+all information given afterwards was obtained through
+reverse engineering. We found four operation classes, namely RegOp, LdOp,
+StOp, and SpecOp, that are used for arithmetic and logic
+operations, memory reads, memory writes, and special
+operations such as write program counter, respectively. The structure of the four operation classes is shown in
+Table 2. The different operation classes can be distin-
+guished by the op class ﬁeld at bit locations 37 to 39. RegOp and SpecOp share the same op class ﬁeld encod-
+ing but have disjunct encodings for the operation type
+ﬁeld. The unlabeled ﬁelds indicate unused or unknown
+bit locations. RegOp supports operation types such as
+arithmetic, comparators, and logic operations. The mul
+and imul operation types must be the ﬁrst microinstruc-
+tion within a triad in order to work. SpecOp enables
+to write the x86 program counter and to conditionally
+branch to microcode. If the conditional branch is taken,
+the microcode sequencer continues decoding at the given
+address. In case the conditional branch is not taken, the
+sequence word determines further execution. The condi-
+tion to be evaluated is encoded in the 4 high bits of the
+5-bit cc ﬁeld. Bit 0 of the cc ﬁeld inverts the condition
+if set. The available condition encodings match the ones
+given in patent RISC86 [24], p. 37. The write-program-
+counter SpecOp must be placed third within a triad in
+order to work. We found that LdOp and StOp have their
+own operation types. Our collection of operation types is
+incomplete, because it was impossible to observe the in-
+ternal state of the CPU. We show encoding details for the
+operation types we found in the Appendix in Table 5. The
+ﬁelds reg1, reg2 and reg3 encode the microcode registers. In addition to the general-purpose registers, microcode
+can access a number of internal registers. Their content is
+only stored until the microinstruction has been decoded. The special pcd register is read-only and contains the
+address of the next macroinstruction to decode. This is
+valuable information to implement relative x86 jumps
+in microcode. The microarchitecture also contains a mi-
+crocode substitution engine, which automatically replaces
+operand ﬁelds in the microinstruction with operands from
+the macroinstruction. The ﬁrst two x86 operands can be
+accessed in microcode with the register encodings regmd
+and regd. We refer to Table 6 in the Appendix for en-
+coding details of the microcode registers. We did not
+ﬁnd the substitution mechanism for immediate values en-
+coded in the macroinstruction. To solve this issue, we
+read the x86 instruction bytes from main memory and
+extract the immediate. The sw ﬁeld swaps source and des-
+
+tination registers. The 3o ﬁeld enables the three operand
+mode and allows RegOp microinstructions of the form
+reg2:= reg1 op reg3/imm. The ﬂags ﬁeld decides
+whether the resulting ﬂags of the current RegOp microin-
+struction should be committed to the x86 ﬂags register. The rmod ﬁeld switches between reg3 and a 16-bit im-
+mediate value. The sequence word, see Table 3, contains
+an action ﬁeld at bit locations 14 to 16 that may indi-
+cate a branch to the triad at the given address, a branch
+to the following triad, or stop decoding of the current
+macroinstruction. Our disassembler has a coverage of
+approximately 40% of the instructions contained in ex-
+isting microcode patches. However, we ignored bits in
+unknown ﬁelds of recognised microinstructions whose
+meaning we could not determine. We designed automated
+test cases that, e.g., permute the bits of an unknown mi-
+croinstruction ﬁeld to provoke observable differences in
+the ﬁnal CPU state. Our result ﬁlter discarded outputs
+that match the expected CPU state. We then manually in-
+spected the remaining interesting CPU states and inferred
+the meaning of the new encoding. 5.3
+
+Intercepting x86 Instructions
+
+Currently, we can only intercept vector instructions by
+writing related triad addresses from the heat maps into the
+match registers. We are uncertain whether a mechanism
+for hooking direct path instructions exists. It is relatively
+simple to replace the logic of a vector path instruction;
+however, it appeared challenging to add logic, because
+the original semantics must be preserved. To solve this
+issue, we leverage the two microcode hook concepts from
+Section 4.3. In the following we describe in detail the
+practical application of both concepts. (1) After executing
+the added logic, we jump back to microcode ROM. (2)
+After execution of the added logic we implement the
+semantics of the macroinstruction in microcode ourselves
+and indicate sequence complete in the last triad. This
+way, we successfully hooked shrd and imul vector path
+instructions. We also successfully intercepted the div instruction
+using the ﬁrst method. One fundamental limitation of
+hooking with match registers is that one cannot jump
+back to the intercepted triad, because the match register
+would redirect control again, essentially creating an end-
+less loop. We are not aware of a feature to temporarily
+ignore a match register. Thus we need to intercept a negli-
+gible triad and, after execution of our logic, jump back to
+the subsequent triad, essentially skipping one triad. We
+inferred the observable part of the logic of div heat map
+triads. We proceeded by iteratively branching directly
+to the triads with a known CPU state with a match reg-
+ister hook set to the following triad. With this method
+we found one triad we can skip without visibly changing
+
+Index
+RegOp
+LdOp
+StOp
+SpecOp
+
+63
+-
+-
+-
+-
+
+62
+
+54
+
+type
+type
+type
+
+type
+
+cc
+
+52
+53
+sw 3o
+sw 3o
+sw 3o
+sw 3o
+
+51 46
+reg1
+reg1
+reg1
+reg1
+
+45
+-
+
+40
+-
+
+ﬂags
+-
+-
+-
+
+39 37
+000
+001
+010
+000
+
+36 30
+size
+-
+-
+size
+size
+
+-
+-
+
+29 24
+reg2
+reg2
+reg2
+reg2
+
+23
+rmod
+rmod
+rmod
+
+22 16
+-
+-
+-
+
+-
+
+15
+
+0
+
+imm16/reg3
+imm16/reg3
+imm16/reg3
+imm16/addr12
+
+Table 2: The four operation classes and their microinstruction encoding. 0
+
+6 Hardware Analysis
+
+Index
+next triad
+branch
+complete
+
+31
+
+17
+
+-
+-
+-
+
+16 14
+000
+010
+110
+
+13 12
+
+11
+-
+
+-
+
+address
+
+-
+
+Table 3: Sequence word encoding. the result. Speciﬁcally, we can intercept triad 0x7e5 per
+match register, induce the desired behavior, and ﬁnally
+jump back to address 0x7e6 via sequence word. It should
+be noted that the hook is in the middle of the calculation. Thus the source and destination general-purpose registers
+as well as some internal microcode registers hold interme-
+diate results, which need to be preserved if the correctness
+of the ﬁnal result matters. 5.4 Microcode RTL
+
+We developed a microcode register transfer language
+based on the syntax of Intel x86 assembly language, be-
+cause for the implementation of microprograms it is im-
+practical to manually assemble bit vectors. In the follow-
+ing, we show a template for a typical microinstruction in
+our microcode RTL:
+
+insn op1, op2[, op3]
+
+The insn ﬁeld deﬁnes the operation. It is followed by
+one to three operands of which the ﬁrst one is always the
+destination and only the last one may be an immediate. In two-operand mode, the ﬁrst operand is the destination
+and the source. There are dedicated load and store instruc-
+tions. Memory addressing currently supports only one
+register, i.e., ld eax, [ebx]. The size of arithmetic oper-
+ations is implicitly speciﬁed by the destination operand’s
+size. Memory reads always fetch a whole native system
+word, and the size of memory writes is speciﬁed by the
+source operand’s size. The conditional microcode branch
+encodes the condition in the ﬁrst operand and the branch
+target in the second operand, i.e. jcc nZF, 0xfe5. The
+assembler automatically resolves constraints such as mul
+must be placed ﬁrst in a triad and write-program-counter
+must be placed last. Strictly speaking the sequence words
+are not instructions, thus we cover them by directives such
+as .sw complete and .sw branch 0x7e6. The branch
+to next triad sequence words are added implicitly. In addition to the black box microcode reverse engineer-
+ing presented in the previous section, we analyzed the
+CPU’s hardware in a parallel approach. The goal of hard-
+ware analysis was to read and analyze the non-volatile
+microcode ROM to support reverse engineering of the mi-
+crocode encoding. Furthermore, this allows us to analyze
+the actual implementation of microcoded macroinstruc-
+tions. Our chosen Device Under Test (DUT) is a Sempron
+3100+ (SDA3100AIP3AX) with a 130nm technology size,
+since it features the largest size of the target CPU fam-
+ily (which facilitates our analysis). Note that the larger
+technology size allows for additional tolerance margins
+in both the delayering and the imaging of the individual
+structures. Similar to any common microcontroller or
+CPU, the DUT is built using a CMOS process with mul-
+tiple layers. In contrast to traditional microcontrollers,
+general-purpose x86 CPUs feature a much larger die size
+and are stacked up to 12 layers, which increases hardware
+reverse engineering effort. We expected the targeted non-volatile microcode ROM
+to be stored in a cell array architecture. Other mem-
+ory types to implement microcode ROM, such as ﬂash,
+Electrically Erasable Programmable Read-only Mem-
+ory (EEPROM), and RAM, are either too slow, unnec-
+essarily large, or volatile. Note that the general die structure is almost identical to
+the die shot provided in [21], which helped our initial anal-
+ysis identify our Region Of Interest (ROI), the microcode
+ROM. 6.1 Delayering
+
+After removing the heat sink with a drill, we fully decap-
+sulated the die with fuming nitric acid [46]. In order to
+visualize the ROM array, we delayered (e.g., removed in-
+dividual stacked layers) from the top of the die. The main
+challenge during delayering is to uniformly skim planar
+surfaces parallel to the individual layers. Typically, the
+delayering process alternates between removing a layer
+and imaging the layer beneath it [46]. Focusing on our
+ROI, we were able to neglect other areas of the chip re-
+sulting in a more planar surface in important region(s). Note that hardware reverse engineering of the whole CPU
+
+microarchitecture would require a more controlled delay-
+ering process and several months to acquire and process
+the whole layout. The interested reader is referred to our
+die shot in Figure 3 in the Appendix. In order to remove layers, we used a combined ap-
+proach of Chemical Mechanical Polishing (CMP) and
+plasma etching. During inspection of the seventh layer,
+we encountered the expected ROM array structure. We
+acquired images of individual layers using a Scanning
+Electron Microscope (SEM) since optical microscopy
+reaches diffraction limits at this structure size. Compared
+to colored and more transparent images from optical mi-
+croscopy, SEM images only provide a gray-scale channel,
+but with higher magniﬁcation. In SEM images, different
+materials can be identiﬁed due to brightness yield. We encountered multiple regular NOR ROM arrays
+using contact layer (vias) for programming. In NOR
+ROM with active layer programming, the logic state is
+encoded by the presence or absence of a transistor [52]. In our case an advanced bitline-folding architecture [31]
+encodes the logic state by either placing a via on the right
+or the left bitline. Note another property of this ROM type
+is that only a single via may be set at any time; setting
+both will result in a short circuit. Overall, we identiﬁed three ROM blocks consisting of 8
+subarrays. Each of the 3 ROM blocks has the capability to
+store 30 kB. Note that our results match the visible blocks
+in [21]. It is important to note that the vias’ positions
+are hardwired and cannot be changed after shipping. The
+only possible way to patch bugs in the ROM is to employ
+the microcode update procedure described in Section 3.3. 6.2 Microcode Extraction
+
+In Figure 2, we highlighted how bits are programmed
+by this memory type. Bright spots represent a via going
+down from a metal line, which is either connected to GND
+or VCC. We chose to represent the individual cells as set
+to logical ’1’ if the left via was set and ’0’ if the right one
+was set. This convention does not necessarily correspond
+to the correct runtime interpretation. However, permuta-
+tions are commonly applied to the ROM memory, hence a
+misinterpretation can be corrected in a later analysis step. In order to analyze the microcode ROM bits for any
+permutations, we processed the acquired SEM images
+with rompar [7]. Using its image processing capabilities,
+we transformed the optical via positions into bit values. Microcode ROM Bit Analysis. In order to group the
+bit values into microinstructions, we carefully analyzed
+the ROM structure and we made two crucial observations:
+(1) Each alternating column of bits is inverted due to
+mirroring of existing cells, which saves space on the die. (2) Since the memory type employs a transposed bitline
+
+Figure 2: Partially interpreted bits in one ROM subarray. architecture [31], the bit inversion has to be adjusted to
+each segment. With both observations in mind, we were able to derive
+microinstructions from the images. Note that we also had
+to interleave the subarrays respectively to acquire 64 bits
+(size of a microinstruction) per memory row. Hence, the
+ROM allows us to ﬁnd more complex microinstructions
+and experimentally reverse engineer their meaning. 7 Microprograms
+
+In this section, we demonstrate the effectiveness of our re-
+verse engineering effort by presenting microprograms that
+successfully augment existing x86 instructions and add
+foreign logic. With this paper, we also publish microcode
+patches [42] that are compiled from scratch and run on
+unmodiﬁed AMD CPUs, namely K8 Sempron 3100+ and
+K10 Athlon II X2 260/280. We found that the microcode
+ROM content varies between different processors, but the
+macroinstruction entry points into the microcode ROM
+are constant. Thus we assume our microcode patches are
+compatible with a wider range of K8/K10-based CPUs. We discuss additional applications of microcode in Sec-
+tion 8. 7.1
+
+Instrumentation
+
+Instrumentation monitors the execution of a program and
+may produce metadata or instruction traces. It is used
+by program analysis, system defenses, antivirus software,
+and performance optimization during software develop-
+ment. It has been proven challenging to implement perfor-
+mant instrumentation for COTS binaries. Several mech-
+anisms exist such as function hooking, binary rewriting,
+virtual machine introspection, and in-place emulation. However, they come with drawbacks such as coarse gran-
+ularity, uncertain coverage, and high performance over-
+head. An instrumentation framework with CPU support
+based on microcode may evade many of the disadvantages. It should be noted that microcode also has limitations
+such as only 8 match registers. Currently we can only
+intercept vector path x86 instructions and the hooks are
+machine-wide, i.e., not limited to one user-space process. For demonstration purposes we implemented a simple
+instrumentation that counts the occurrences of the div
+instruction during execution. See Listing 1 for a high-
+level representation of the instrumentation logic; we refer
+the interested reader to Listing 7 in Appendix A.3 for a
+detailed RTL implementation. if ( esi == magic ) {
+
+temp = dword [ edi ]
+temp += 1
+dword [ edi ] = temp
+
+}
+
+Listing 1: High-level description of the instrumentation
+logic implemented in microcode that counts the div
+instructions during execution. 7.2 Remote Microcode Attacks
+
+Executing microcode Trojans is not limited to a local at-
+tacker. An injected microcode hook may lie dormant
+within a vector path macroinstruction, such as a div
+reg32, and it is triggered as soon as a speciﬁc trig-
+ger condition is met within an attacker-controlled web
+page. This is possible due to Just-in-Time (JIT) and
+Ahead-of-Time (AOT) compilers embedded in modern
+web browsers. They allow to emit speciﬁc machine code
+instructions only utilizing JavaScript (JS). Consider a
+microcode Trojan for the div instruction. We provide a
+high-level description of the Trojan logic in Listing 2. if ( eax == A && ebx == B)
+
+eip = eip + 1
+
+Listing 2: High-level description of the microcode
+Trojan implemented in microcode that increments the
+eip to execute x86 instructions in a disaligned fashion. If a div ebx instruction is executed while eax con-
+tains the value A (dividend) and ebx contains the value
+B (divisor),
+then the instruction pointer eip is in-
+creased, and execution continues in a misaligned way
+after the ﬁrst byte of the instruction following the
+div ebx instruction. If the trigger condition is not
+met, the division is executed as expected. Hence, le-
+gitimate machine instructions as shown in Listing 3
+
+may be misused to hide and execute arbitrary code. B8 0 A000000
+BB 0 B000000
+F7F3
+05 909090 CC
+
+mov eax , 0 xA
+mov ebx , 0 xB
+div ebx
+add eax , 0 xCC909090
+
+Listing 3: x86 machine code to trigger the div Trojan
+in Listing 2. Due to the microcode Trojan within div ebx, which is
+triggered when the condition eax == A && ebx == B
+is met, the instruction following the division is executed
+starting at its second byte (Listing 4). B8 0 A000000
+BB 0 B000000
+F7F3
+05
+90
+90
+90
+CC
+
+mov eax , 0 xA
+mov ebx , 0 xB
+div ebx
+/* SKIPPED */
+nop
+nop
+nop
+int3
+
+Listing 4: x86 hidden payload executed due to the
+triggered microcode Trojan. As shown in Listing 4, the hidden nop and int3 instruc-
+tions within the constant value of the add instruction are
+executed instead of the legitimate add itself. Note that
+many add instructions can be used to hide an arbitrary
+payload (i.e., execve()) instead of nop and int3. We were able to emit appropriate machine code in-
+structions using the ASM.JS subset of the JS language
+in Mozilla Firefox 50. ASM.JS compiles a web page’s
+JS code before it is actually transformed into native ma-
+chine code. We hide our payload within four-byte JS
+constants of legitimate instructions similar to previous
+JIT Spraying attacks [12, 51]. Since we also control the
+dividend and divisor of the division, we eventually trigger
+the microcode Trojan in the div instruction, which in turn
+starts to execute our payload. Thus, we achieved to re-
+motely activate the microcode hook and use it to execute
+remotely controlled machine code. We refer the interested
+reader to the ASM.JS code in Listing 9 in Appendix A.4. While usually constant blinding is used in JIT compilers
+to prevent the injection of valid machine code into JS con-
+stants, recent research has shown that browsers such as
+Microsoft Edge or Google Chrome fail to blind constants
+in certain cases [38]. Hence, we assume that remotely
+triggering a microcode Trojan and executing hidden code
+within other browsers (i.e., Edge or Chrome) is possible,
+too. 7.3 Cryptographic Microcode Trojans
+
+In order to demonstrate further severe consequences of
+microcode Trojans, we detail how such Trojans facili-
+
+tate implementation attacks on cryptographic algorithms. More precisely, we present how microcode Trojans en-
+able both (1) a bug attack (representative for Fault Injec-
+tion (FI) [13]) and (2) a timing attack for Side-Channel
+Analysis (SCA) [34]. mov
+add
+mov
+adc
+shrd
+
+eax , dword [ esp +0 xd0 ]
+eax , 0 x2000000
+ebx , dword [ esp +0 xd4 ]
+ebx , 0 x0
+eax , ebx , 0 x1a
+
+7.3.1 Preliminaries and Goal
+
+Elliptic Curve Cryptography (ECC) has become the preva-
+lent public-key cryptographic primitive in real-world sys-
+tems. In particular, numerous cryptographic libraries, e.g.,
+OpenSSL and libsodium, employ Curve25519 [10]. Note
+that the critical scalar multiplication is generally imple-
+mented through a Montgomery ladder whose execution is
+expected to be constant time, see RFC7748 [1]. Bug Attack. Bug attacks [9, 11] are associated with
+FI; however, they are conceptionally distinct. While FI
+mainly considers faults injected by an adversary, bug
+attacks rely on inherent computation bugs [47] and do
+neither suppose environmental tampering nor physical
+presence. Timing Attack. Timing attacks [34] against crypto-
+graphic implementations are based on careful analysis of
+their execution time [14, 57]. Nowadays most libraries
+employ constant-time implementations as an effective
+countermeasure. Our goal for each attack is to enable disclosure of the
+private key from ECDH key exchange. In order to realize
+microcode Trojans which facilitate such attacks, we have
+to arm a microcoded x86 instruction (used in scalar mul-
+tiplication) with (1) an input-dependent trigger and (2) a
+payload inducing a conditional fault or additional time,
+see Listing 5. if ( regmd == A)
+
+regmd = regmd + C
+
+Listing 5: High-level microcode Trojan description
+within an x86 instruction to trigger a conditional bug
+using the ﬁrst operand (regmd) of the x86 instruction
+and the immediate constants A and C. 7.3.2 Implementation
+
+For both attacks, we use the constant-time ECC reference
+implementation from libsodium [35] compiled for 32-bit
+architectures. Since Curve25519 employs reduced-degree
+reduced-coefﬁcient polynomials for arithmetic and the
+implementation uses 64-bit data types, the following C
+code is compiled to assembly in Listing 6:
+
+carry = (h + (i64) (1L << 25)) >> 26;
+
+Listing 6: x86 machine code implementing 64-bit right
+shift using the shrd instruction. This line of code processes internal (key-dependent)
+data as well as adversary-controlled (public-key depen-
+dent) data. We can remotely trigger the condition in the
+microcoded shrd instruction to apply both the bug attack
+and the timing attack. Note that in case of a timing-attack,
+we conditionally execute several nop instructions to in-
+duce a data-dependent timing difference. For a detailed RTL implementation of the bug attack,
+we refer the interested reader to Listing 8 in Appendix A.3. We emphasize that the necessary primitives for bug at-
+tacks and timing side channel attacks can be created via
+microcode Trojans. This way, even state-of-the-art cryp-
+tographic implementations can be undermined. 8 Discussion
+
+8.1 Security Implications
+
+We demonstrated that malware can be implemented in
+microcode. Furthermore, malicious microcode updates
+can be applied to unmodiﬁed K8 and K10-based AMD
+CPUs. This poses a certain security risk. However, in a re-
+alistic attack scenario, an adversary must overcome other
+security measures. A remote attacker has to bypass ap-
+plication and operating system isolation in order to apply
+a microcode update. An attacker with system privileges
+might as well leverage less complex mechanisms with
+better persistence and stealth properties than microcode
+malware. An attacker with physical access may be able
+to embed a malicious microcode update into the BIOS
+or UEFI, i.e., in an evil maid scenario [44]. However,
+she has to overcome potential security measures such as
+TPM or signing of the UEFI ﬁrmware. Physical access
+also enables alternative attack vectors such as cloning
+the entire disk, or in case of full disk encryption, tamper
+with the MBR or bootloader. Other adversary models
+to provide malicious microcode (either through updates
+or directly in microcode ROM) become more realistic,
+i.e., intelligence agencies or untrusted foundries. From
+a hardware Trojan’s perspective [58], microcode Trojans
+provide post-manufacturing versatility, which is indis-
+pensable for the heterogeneity in operating systems and
+applications running on general-purpose CPUs. Even though AMD emphasizes that their chips are
+secure [25], the microcode update scheme of K8 and K10
+shows once more that security by obscurity is not reliable
+
+and proper encryption, authentication, and integrity have
+to deployed. It should be noted that attacks leveraging microcode will
+be highly hardware-speciﬁc. Current AMD processors
+employ strong cryptographic algorithms to protect the
+microcode update mechanism [15]. Microcode and its
+effects on system security for current CPUs are unknown
+with no veriﬁable trust anchor. Both experts and users are
+unable to examine microcode updates for (un)intentional
+bugs. 8.2 Constructive Microcode Applications
+
+We see great potential for constructive applications of
+microcode in COTS CPUs. We already discussed that
+microcode combines many advantages for binary instru-
+mentation, see Section 7.1. This could aid program trac-
+ing, bug ﬁnding, tainting, and other applications of dy-
+namic program analysis. Furthermore, microcode could
+boost the performance of existing system defenses. Mi-
+crocode updates could also enable domain-speciﬁc in-
+struction sets, e.g., special instructions that boost program
+performance or trustworthy security measures (similar to
+Intel SGX [17]). Hence, the view on microcode and its detailed embed-
+ding in the overall CPU architecture are a relevant topic
+for future research. 8.3 Generality
+
+In addition to x86 CISC CPUs from Intel, AMD, and
+VIA, microcode is also used in CPUs based on RISC
+methodologies. For example, reverse engineering of an
+ARM1 processor [33] disclosed the presence of a decode
+Programmable Logic Array (PLA) storing microinstruc-
+tions. The Intel i960 used microcode to implement several
+instructions [28]. Another noteworthy CPU is the EAL
+7 certiﬁed AAMP7G by Rockwell Collins [19]. Its sepa-
+ration kernel microcode to realize Multiple Independent
+Levels of Security (MILS) is accompanied with a formal
+proof. 8.4 Future Work
+
+In future work we aim to further explore the microarchi-
+tecture and its security implications on system security. We want to highlight microcode capabilities and foster
+the security and computer architecture communities to
+incorporate this topic into their future research. We re-
+quire further knowledge of implemented microarchitec-
+tures and update mechanisms to address both attack- and
+defense-driven research. For example, an open-source
+CPU variant for the security community can lead to in-
+
+strumentation frameworks and system defenses based on
+performant microprograms. 9 Conclusion
+
+In this paper we successfully changed the behavior of
+common, general-purpose CPUs by modiﬁcation of the
+microcode. We provided an in-depth analysis of mi-
+crocode and its update mechanism for AMD K8 and K10
+architectures. In addition, we presented what can be ac-
+complished with this technology: First, we showed that
+augmenting existing instructions allows us to implement
+CPU-assisted instrumentation, which can enable high-
+performance defensive solutions in the future. Second,
+we demonstrated that malicious microcode updates can
+have security implications for software systems running
+on the hardware. Acknowledgement
+
+We thank the reviewers for their valuable feedback. Part
+of this work was supported by the European Research
+Council (ERC) under the European Unions Horizon 2020
+research and innovation programme (ERC Starting Grant
+No. 640110 (BASTION) and ERC Advanced Grant No. 695022 (EPoCH)).

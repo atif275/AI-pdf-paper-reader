@@ -1,0 +1,309 @@
+i f
+
+r e t u r n * a − *b ;
+
+( s t a t i c s t r c m p
+
+r e a d ( 0 , user command , 1 0 ) ;
+
+( ” f i r s t c m d ” , user command ) == 0 ) {
+
+cmd1 ( ) ;
+
+}
+
+e l s e
+
+i f
+
+( s t a t i c s t r c m p
+
+( ” second cmd ” , user command ) == 0 ) {
+cmd2 ( ) ;
+
+i f
+
+( s t a t i c s t r c m p
+
+( ” c r a s h c m d ” , user command ) == 0 ) {
+a b o r t ( ) ;
+
+}
+e l s e
+
+}
+
+r e t u r n 0 ;
+
+14
+15
+16
+
+17
+18
+19
+
+20
+21
+22
+23
+24 }
+
+Listing 11.
+discovery of new state transitions.
+
+An example of minimal state representation limiting
+
+This listing demonstrates a state-transition which occurs
+in multiple command handlers. Since each branch relies on
+static_strcmp, AFL itself will not be able to distinguish
+between state-transitions
+invocations of
+static_strcmp. Driller uses the same metric to determine
+which state-transitions need to be solved. As such, Driller will
+not try to solve for the if statement on line 3 more than once,
+even though it is used for different comparisons. Additionally,
+inputs which have one or two additional matching characters
+
+inside different
+
+14
+
+would not be considered interesting by AFL. Of course if the
+entire string was discovered by Driller, AFL would ﬁnd it
+interesting and adopt it. Driller attempts to mitigate the effects
+of this problem with the symbolic explorer stub (described
+in V-D3) invoked at each new state transition. However, we
+believe this is an imperfect solution and ultimately a better
+representation of state might be required.
+
+Another limitation of Driller is the case when user input is
+treated as generic input in one component and speciﬁc input
+in another. Consider the program presented in Listing 12.
+
+This application reads a command and a hash from
+the user and veriﬁes the hash. This compartment, spanning
+treats the command as generic input
+lines 1 through 11,
+and the hash as speciﬁc input. After
+the
+the provided
+in multiple stages,
+application checks,
+command was “CRASH!!”. Fundamentally, this reclassiﬁes
+the user_command as speciﬁc input, as it must be matched
+exactly. This triggers a case that reduces Driller to a symbolic
+execution engine, as explained below.
+
+this, however,
+that
+
+char user command [ 1 0 ] ;
+i n t u s e r h a s h ;
+
+r e a d ( 0 , user command , 1 0 ) ;
+r e a d ( 0 , u s e r h a s h ,
+
+s i z e o f ( i n t ) ) ;
+
+( u s e r h a s h ! = h a s h ( user command ) ) {
+
+p u t s ( ” Hash m i s m a t c h ! ” ) ;
+r e t u r n 1 ;
+
+( s t r n c m p ( ”CRASH” , user command , 5 ) == 0 ) {
+
+p u t s ( ” Welcome t o c o m p a r t m e n t 3 ! ” ) ;
+i f
+
+( user command [ 5 ] == ’ ! ’ ) {
+
+p a t h e x p l o s i o n f u n c t i o n ( ) ;
+i f
+
+( user command [ 6 ] == ’ ! ’ ) {
+
+p u t s ( ”CRASHING” ) ;
+a b o r t ( ) ;
+
+}
+
+i f
+
+1 i n t main ( v o i d ) {
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25 }
+
+r e t u r n 0 ;
+
+i f
+
+}
+
+}
+
+}
+
+Listing 12. An example of input being used as generic input in one
+place and speciﬁc input in another. A crashing input for this binary
+is ”CRASH!!” followed by its hash.
+
+Passing through the ﬁrst stage, into compartment 3, is
+straightforward – Driller’s concolic execution engine will
+identify an input that starts with “CRASH” and its correspond-
+ing hash (as this is a forward-calculation of a hash, there is no
+concern with having to “crack” the hash; Driller merely needs
+to calculate it). However, after this, the fuzzer will no longer
+function for exploring this compartment. This is because any
+random mutations to either the hash or the input will likely
+cause execution to fail to proceed from compartment 1. Thus,
+the fuzzer will quickly get stuck, and Driller will invoke the
+concolic execution engine again. This invocation will guide
+Driller to compartment 4, on line 16, and hand execution back
+to the fuzzer. However, the fuzzer will again fail to proceed,
+decide that it is stuck, and trigger concolic execution.
+
+This cycle will continue, making the fuzzing component
+symbolic
+
+reducing Driller
+
+essentially
+
+and
+
+to
+
+useless
+
+a
+
+function (path_explosion_function)
+
+in this application, compartment 4
+exploration. Worse,
+calls
+that
+causes a path explosion. Without the mitigating effects of
+its fuzzing engine, Driller is unable to reach compartment 5
+(lines 18 and 19) and trigger the bug.
+
+This represents a limitation in Driller: in certain cases, the
+fuzzing component can become effectively disabled, robbing
+Driller of its advantage. A potential future step in mitigating
+this issue is the ability to generate “semi-symbolic” fuzzing
+input. For example, the concolic engine might pass a set of
+constraints to the fuzzer to ensure that the inputs it generated
+conform to some speciﬁcation. This would take advantage
+of the concept of generational fuzzing [18] to create “input
+generators” to aid the fuzzer
+in reaching and exploring
+application compartments.
+
+The limitation exempliﬁed by Listing 12 shows how a
+speciﬁc input can prevent the fuzzer from effectively mutating
+the generic input. However, for other types of speciﬁc input,
+even with multiple components, AFL can still fuzz the deeper
+components. Even in the most difﬁcult cases, such as hash
+checks, Driller will still be able to mutate any input that is
+unrelated to the hash, such as input after the hash is checked.
+We do expect some decrease in performance after Driller
+has found multiple components. This is because AFL has no
+knowledge of the constraints from the symbolic execution
+engine, so there will be a fraction of the fuzzing cycles
+wasted trying to mutate speciﬁc inputs.
+
+VIII. CONCLUSION
+
+In this paper, we presented Driller, a tool that combines
+the best of dynamic fuzzing and concolic execution to
+efﬁciently ﬁnd bugs buried in a binary. We introduce the
+concept of a compartment of a binary, which largely separate
+functionality and code. Within Driller, fuzzing provides a fast
+and cheap overview of a compartment, effectively exploring
+loops and simple checks, but often fails to transition between
+compartments. Selective concolic execution gets into state
+explosions when considering loops and inner checks, but is
+highly effective at ﬁnding paths between compartments of
+a binary. By combining these two techniques, where each
+individually fails, Driller is able to explore a greater space of
+functionality within the binary.
+
+We evaluated Driller on 126 binaries from the DARPA
+Cyber Grand Challenge Qualifying Event. Driller
+found
+77 crashes, a substantial improvement over basic fuzzing’s
+68 crashes. We believe the technique shows promise for
+general-purpose bug-ﬁnding in all categories of binaries.
+
+ACKNOWLEDGMENTS
+
+We would like to thank all contributors to the DARPA Cy-
+ber Grand Challenge organization (for providing an excellent
+testing ground for our tool), Michal Zalewski (his public tool,
+AFL, and documentation proved immensely useful), Secure
+Business Austria, the contributors of angr, and of course, all
+our fellow Shellphish CGC team members, donfos in particu-
+lar. This material is based on research sponsored by DARPA
+under agreement number N66001-13-2-4039. The U.S. Gov-
+ernment is authorized to reproduce and distribute reprints for
+
+15
+
+Governmental purposes notwithstanding any copyright nota-
+tion thereon. The views and conclusions contained herein are
+those of the authors and should not be interpreted as neces-
+sarily representing the ofﬁcial policies or endorsements, either
+expressed or implied, of DARPA or the U.S. Government.
+
+REFERENCES
+
+[1] T. Avgerinos, A. Rebert, S. K. Cha, and D. Brumley. Enhancing
+symbolic execution with veritesting. In Proceedings of the International
+Conference on Software Engineering (ICSE), pages 1083–1094. ACM,
+2014.
+
+[2] F. Bellard. QEMU, a fast and portable dynamic translator. In USENIX
+Annual Technical Conference, FREENIX Track, pages 41–46, 2005.
+
+[3] S. Bucur.
+
+Improving Scalability of Symbolic Execution for Software
+with Complex Environment Interfaces. PhD thesis, ´Ecole Polytechnique
+F´ed´erale de Lausanne, 2015.
+
+[4] C. Cadar, D. Dunbar, and D. R. Engler. KLEE: Unassisted and
+automatic generation of high-coverage tests for complex systems
+In Proceedings of the USENIX Symposium on Operating
+programs.
+Systems Design and Implementation (OSDI), 2008.
+
+[5] C. Cadar, V. Ganesh, P. M. Pawlowski, D. L. Dill, and D. R. Engler.
+EXE: Automatically generating inputs of death. ACM Transactions on
+Information and System Security (TISSEC), 12(2):10, 2008.
+
+[6] G. Campana. Fuzzgrind: un outil de fuzzing automatique. In Actes du
+7`eme symposium sur la s´ecurit´e des technologies de linformation et
+des communications (SSTIC), 2009.

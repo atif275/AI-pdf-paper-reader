@@ -1,0 +1,7 @@
+VII. DISCUSSION
+
+Driller carries out a uniﬁed analysis by leveraging both
+symbolic execution and fuzzing. This allows Driller to address
+some of the drawbacks of each analysis with its complement. In this section, we will discuss the limitations of Driller and
+future directions of research to further augment automated
+vulnerability extraction. A.

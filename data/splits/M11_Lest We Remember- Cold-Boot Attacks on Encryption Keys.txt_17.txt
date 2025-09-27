@@ -1,0 +1,10 @@
+gutmann, P. data remanence 
+in semiconductor devices. In 
+Proceedings of the 10th USENIX 
+Security Symposium (august 2001), 
+39–54. 11. Heninger, n., shacham, H. Improved 
+
+rsa private key reconstruction for 
+cold boot attacks. Cryptology ePrint 
+archive, report 2008/510, december 
+2008.

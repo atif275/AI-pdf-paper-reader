@@ -1,0 +1,52 @@
+Twice the Bits, Twice the Trouble:
+Vulnerabilities Induced by Migrating to 64-Bit Platforms
+
+Christian Wressnegger, Fabian Yamaguchi, Alwin Maier, and Konrad Rieck
+
+Institute of System Security
+TU Braunschweig
+
+Abstract
+Subtle ﬂaws in integer computations are a prime source for
+exploitable vulnerabilities in system code. Unfortunately,
+even code shown to be secure on one platform can be vul-
+nerable on another, making the migration of code a notable
+security challenge. In this paper, we provide the ﬁrst study
+on how code that works as expected on 32-bit platforms can
+become vulnerable on 64-bit platforms. To this end, we sys-
+tematically review the eﬀects of data model changes between
+platforms. We ﬁnd that the larger width of integer types
+and the increased amount of addressable memory introduce
+previously non-existent vulnerabilities that often lie dormant
+in program code. We empirically evaluate the prevalence
+of these ﬂaws on the source code of Debian stable (“Jessie”)
+and 200 popular open-source projects hosted on GitHub. Moreover, we discuss 64-bit migration vulnerabilities that
+have been discovered as part of our study, including vulnera-
+bilities in Chromium, the Boost C++ Libraries, libarchive,
+the Linux Kernel, and zlib. Keywords
+Software security; Data models; Integer-based vulnerabilities
+
+1. INTRODUCTION
+
+64-bit CPU architectures have become the main platform
+for server and desktop systems. While 64-bit computing has
+been used in research systems for almost four decades, it
+took until 2003 for the underlying architectures to reach the
+mass market. Since then, all major operating systems have
+been ported to support 64-bit architectures, including Linux,
+Windows and OS X. Software running on these systems
+beneﬁts from a huge address space that enables operating
+with Gigabytes of memory and provides the basis for memory-
+demanding computations. The migration of software from one to another platform
+may seem like a straight-forward task and, after over 10
+years, one might expect that technical obstacles introduced
+by 64-bit data models have long been resolved. However,
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full citation
+on the ﬁrst page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org. CCS’16, October 24 - 28, 2016, Vienna, Austria
+c(cid:13) 2016 Copyright held by the owner/author(s). Publication rights licensed to ACM. ISBN 978-1-4503-4139-4/16/10. .

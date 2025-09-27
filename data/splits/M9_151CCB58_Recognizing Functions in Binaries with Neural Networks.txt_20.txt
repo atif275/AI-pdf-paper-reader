@@ -1,0 +1,3 @@
+P. Practical analysis of
+stripped binary code. ACM SIGARCH Computer Architecture
+News 33, 5 (2005), 63–68. [7] JACOBSON, E.

@@ -1,0 +1,60 @@
+11 Acknowledgements
+
+We thank Zhiqiang Lin and Dongyan Xu for the RE-
+WARDS code and their helpful comments. We also thank
+William Lovas for his advise and our anonymous review-
+ers for their useful comments and suggestions. This work
+was supported by the National Research Foundation of Ko-
+rea Grant funded by the Korean Government [NRF-2009-
+352-D00282]. This material is also based upon work sup-
+ported by the National Science Foundation under Grant No.
+0953751. Any opinions, ﬁndings, and conclusions or rec-
+ommendations expressed in this material are those of the
+authors and do not necessarily reﬂect the views of the Na-
+tional Science Foundation.
+
+References
+
+[1] Binary analysis platform (BAP). http://bap.ece.
+
+cmu.edu.
+
+[2] The IDA Pro disassembler and debuger. http://www.
+
+hex-rays.com/idapro/.
+
+[3] BitBlaze binary analysis project. http://bitblaze.
+
+cs.berkeley.edu, 2007.
+
+[4] A. Appel. Modern Compiler Implementation in ML. Cam-
+
+bridge University Press, 1998.
+
+[5] G. Balakrishnan. WYSINWYX: What You See Is Not What
+You eXecute. PhD thesis, Computer Science Department,
+University of Wisconsin at Madison, Aug. 2007.
+
+[6] G. Balakrishnan and T. Reps. Analyzing memory accesses
+in x86 executables. In Proceedings of the International Con-
+ference on Compiler Construction, 2004.
+
+[7] G. Balakrishnan and T. Reps. DIVINE: Discovering vari-
+In Proceedings of the International
+ables in executables.
+Conference on Veriﬁcation Model Checking and Abstract In-
+terpretation, Jan. 2007.
+
+[8] D. Brumley. Carnegie mellon university security group.
+
+http://security.ece.cmu.edu.
+
+[9] K. Crary. Toward a foundational typed assembly language.
+In Symposium on Principles of Programming Languages,
+2003.
+
+[10] E. Dolgova and A. Chernov. Automatic reconstruction of
+data types in the decompilation problem. Programming and
+Computer Software, 35(2):105 – 119, Mar. 2009.
+
+18

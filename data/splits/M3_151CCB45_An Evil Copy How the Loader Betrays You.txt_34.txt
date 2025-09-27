@@ -1,0 +1,3 @@
+Vijayakumar, and T. Jaeger, “Sprobes: Enforcing kernel code
+integrity on the trustzone architecture,” in Proceedings of the 3rd IEEE
+Mobile Security Technologies Workshop (MoST 2014), May 2014. [23] E.

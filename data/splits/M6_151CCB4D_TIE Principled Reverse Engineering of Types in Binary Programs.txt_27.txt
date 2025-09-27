@@ -1,0 +1,3 @@
+Mycroft. Type-based decompilation. In European Sym-
+
+posium on Programming, Mar. 1999.

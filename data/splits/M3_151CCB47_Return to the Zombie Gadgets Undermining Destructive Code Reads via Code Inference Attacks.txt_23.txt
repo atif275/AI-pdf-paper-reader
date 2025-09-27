@@ -1,0 +1,4 @@
+Gisbert and I. Ripoll, “On the effectiveness of nx,
+ssp, renewssp, and aslr against stack buffer overﬂows,”
+in IEEE International Symposium on Network Computing
+and Applications, 2014, pp. 145–152.

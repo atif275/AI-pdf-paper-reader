@@ -1,0 +1,3 @@
+2005. Efﬁcient intrusion detection using au-
+tomaton in-lining. In Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los
+Alamitos, CA, 18–31. GOVINDAVAJHALA, S. AND APPEL, A. W.

@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper addresses the security challenges associated with migrating software from 32-bit to 64-bit platforms. It focuses on how integer computation flaws, which were not problematic on 32-bit systems, can become exploitable vulnerabilities on 64-bit systems due to changes in data models and integer type widths.",
+  "2": "The paper proposes a systematic study of vulnerabilities induced by migrating to 64-bit platforms. It identifies insecure programming patterns and the root causes of these vulnerabilities, focusing on changes in integer widths and the larger addressable memory space. The authors also empirically evaluate the prevalence of these flaws in Debian stable and popular GitHub projects.",
+  "3": "The authors conducted an empirical analysis by reviewing source code from Debian stable and 200 popular open-source projects on GitHub. They searched for integer truncations, signedness issues, and other flaws that could lead to vulnerabilities due to 64-bit migration. The evaluation also included case studies on specific vulnerabilities discovered in well-known software like Chromium and the Linux Kernel.",
+  "4": "Future research opportunities could include developing more sophisticated tools for automatically detecting and mitigating 64-bit migration vulnerabilities. Another area could be the exploration of the impact of other platform migrations (e.g., different operating systems or hardware architectures) on software security. Additionally, research could focus on refining methods for educating developers about the subtleties and security implications of data model changes in software migration."
+}
+```

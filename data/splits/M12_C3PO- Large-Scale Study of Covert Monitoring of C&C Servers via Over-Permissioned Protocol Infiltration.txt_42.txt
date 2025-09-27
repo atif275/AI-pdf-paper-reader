@@ -1,0 +1,3 @@
+S. K. Cha, T. Avgerinos, A. Rebert, and D. Brumley, “Unleashing Mayhem on
+Binary Code,” in Proceedings of the 33rd IEEE Symposium on Security and Privacy
+(S&P), San Francisco, CA, May 2012, pp. 380–394.

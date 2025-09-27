@@ -1,0 +1,3 @@
+Burow, S. A. Carr, J. Nash, P. Larsen, M. Franz, S. Brunthaler,
+and M. Payer, “Control-Flow Integrity: Precision, Security, and Perfor-
+mance,” ACM Computing Surveys, 2017. [12] N.

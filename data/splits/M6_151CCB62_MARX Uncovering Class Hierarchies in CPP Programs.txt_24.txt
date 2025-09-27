@@ -1,0 +1,6 @@
+Song. VTrust: Regaining Trust on Virtual Calls. In Symposium on Network
+and Distributed System Security (NDSS), 2016. IDAPython. https://github.com/idapython. Itanium C++ ABI. https://mentorembedded.github.io/cxx-abi/abi.html. [2]
+[3]
+[4] SysBench. http://sysbench.sourceforge.net. [5] Valgrind. http://www.valgrind.org/. [6] C++ ABI for the ARM Architecture. http://infocenter.arm.com/help/
+
+topic/com.arm.doc.ihi0041e/IHI0041E cppabi.pdf, 2015. [7] M.

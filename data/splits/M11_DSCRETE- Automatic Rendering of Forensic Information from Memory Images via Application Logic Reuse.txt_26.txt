@@ -1,0 +1,6 @@
+18th Annual Network and
+Distributed System Security Symposium (2011). [17] LIN, Z., ZHANG, X., AND XU, D. Automatic reverse engineer-
+ing of data structures from binary execution. In Proc. 17th Annual
+Network and Distributed System Security Symposium (2010). [18] LIN, Z., ZHANG, X., AND XU, D. Reuse-oriented camouﬂag-
+ing trojan: Vulnerability detection and attack construction. In
+Proc.

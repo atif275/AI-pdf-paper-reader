@@ -1,0 +1,33 @@
+These warnings are exclusive to 64 bit and do not
+occur on 32-bit platforms. By contrast, sign comparisons
+only slightly increase due to the 64-bit migration. However,
+in line with the examples given in Section 3.1.2 migration
+vulnerabilities often occur on 64-bit platforms due to com-
+parisons that remain signed rather than being implicitly
+converted to unsigned. Hence, the amount of warnings per
+package resolved in comparison to a 32-bit platform has to
+be taken into account as well, such that in total 15% of the
+warnings can be considered critical. Finally, we look at implicit type conversion caused by the
+migration process from 32-bit to 64-bit platforms in more de-
+tail. Table 5 shows the absolute number of warnings for basic
+types that are 4 bytes wide for Debian 32 bit (ILP32), but
+are 8 bytes wide one Debian 64 bit (LP64), hence represent-
+ing reasonable suspects for 64-bit migration vulnerabilities. In total we record more than 45,000 warnings of this kind,
+suggesting a huge potential for misuse. Especially, the con-
+version from size_t to int and vice versa appears to be
+problematic in practice, spawning over 21,000 warnings in
+core packages of Debian stable. 4.2 Patterns of 64-bit Migration Issues
+
+Of course, not all implicit type conversions indicate a bug
+or even a vulnerability. We hence narrow down this vast
+amount of suspect locations by speciﬁcally looking for code
+patterns that may cause unintended operations on 64-bit
+platforms. To this end, we make use of techniques from
+control-ﬂow and data-ﬂow analysis to model speciﬁc patterns
+of 64-bit migration issues. In particular, we characterize
+patterns from the 5 categories presented in Section 3 on
+the basis of practical examples and count the occurrences
+of these in two code bases: we again consider the packages
+from Debian stable described in the previous section and
+additionally examine the 200 (at the time of writing) most
+popular C/C++ projects on GitHub. P1.

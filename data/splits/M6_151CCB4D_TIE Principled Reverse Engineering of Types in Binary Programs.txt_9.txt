@@ -1,0 +1,188 @@
+More details about the speciﬁcs of our algorithm
+can be found elsewhere [8]. T
+
+τ data
+
+τ base
+
+τ reg
+
+τ reﬁned
+
+τ mem
+
+τ R
+
+τ fun
+
+constraints
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+τ data | τ fun | (cid:62) | ⊥ | T ∩ T | T ∪ T | T → T
+
+τ base | τ mem
+
+τ reg | τ reﬁned
+
+reg1 t | reg8 t | reg16 t | reg32 t
+
+numn t | uintn t | intn t (n = 8,16, 32) |
+
+ptr(T ) | code t
+
+{∀ addresses i|li : Ti}
+
+{var1 : T1, · · · , varn : Tn}
+
+τ mem → τ R → T
+
+T = T | T <: T
+
+| constraints ∧ constraints
+
+| constraints ∨ constraints
+
+Figure 6. Type lattice showing the hierarchy
+of types in τ base
+
+Figure 5. Types and constraints of TIE
+
+which we explain below. 6 TIE: Type Inference on Binary Code
+
+6.1 Type System
+
+The input to the type reconstruction phase of TIE is the
+BIL code annotated with simple register types. Type recon-
+struction in TIE is the process of collecting and analyzing
+hints based upon how binary operations treat variables in
+order to infer high-level types. We use subtype theory to ex-
+press the amount of uncertainty that may exist on the exact
+higher-level type of a variable. For example, we may know
+that a variable is used as an integer, but not know whether it
+is signed or not. In our system we have a number supertype
+which is less speciﬁc than either a signed or an unsigned
+integer. TIE enriches the basic binary-code types from BIL to
+
+include:
+
+• (cid:62), which corresponds to a variable being “any” type,
+and ⊥, which corresponds to a variable being used in
+a type-inconsistent manner. • Numbers (numn t), signed integers (intn t), and
+
+unsigned integers (uintn t). • Pointers of type ptr(T ) where T is some other type
+
+in the system. • Records of a ﬁxed number of variables, which map the
+variable name vari to its type Ti. We also distinguish
+the memory type τmem, which maps each memory cell
+address to the type stored at that address. • General function types T1 → T2. In addition, we de-
+note by τf un the type for high-level C functions we in-
+fer, which takes the current memory state and a list of
+registers as arguments, and returns something of type
+T . • Intersection types (T ∩ T ) and union types (T ∪ T ),
+
+The base integer types in TIE form a subtyping lattice,
+shown in Figure 6. We omit additional edges between
+base types to keep the diagram simple, e.g., reg16 t <:
+reg32 t, though they do exist in our type system. The
+subtyping relationships are extracted from the lattice as fol-
+lows: if S ← T is an edge in the lattice, then S <: T (i.e.,
+think of “<:” as an arrow in the lattice). Following multiple
+edges in the lattice corresponds to the transitive nature of
+subtyping. Since a type hierarchy is a lattice, the (cid:117) and (cid:116)
+operations are also applied in the context of subtyping, e.g.,
+T1 (cid:117) T2 = M where M is the greatest lower bound of types
+T1 and T2 in the subtyping hierarchy. Intersection and Union Types. TIE’s type system has in-
+tersection (∩) and union (∪) types. Mathematically, some-
+thing is of type T1 ∩ T2 if it can be described by both types,
+e.g., if T1 is the C type for signed characters of range -128
+to 127 and T2 is the C type for unsigned characters of range
+0 to 255, then T1 ∩ T2 is the type for range 0 to 127. In
+our type system, we use intersection types during constraint
+solving where something is of type T1 ∩ T2 if it is the order-
+theoretic meet (i.e., greatest lower bound) of T1 (cid:117) T2. The dual of intersection types is union type T1 ∪ T2,
+corresponding to the order-theoretic join (i.e., lowest upper
+bound) T1 (cid:116) T2. The values of T1 ∪ T2 include the union
+of values from both types. Note that union types are not the
+same as sum types. A sum type adds a tag, while a union
+type extends the range of values. Output. The output of type inference is an upper and
+lower bound on the type for each variable. The user is then
+free to pick either as the inferred type. Of course if we
+can completely infer the type we output the same type for
+the upper and lower bound. However, outputting a range is
+much more general, and can make explicit the uncertainty
+due to the nature of the problem. For example, C unions
+may be compiled down so that a single stack slot holds dif-
+
+8
+
+reg32_tnum32_tptr(α)⊥⊥int32_tuint32_treg16_tnum16_tint16_tuint16_treg8_treg1_tnum8_tint8_tuint8_tcode_tC types
+
+Corresponding types in our type system
+
+int
+
+unsigned int
+
+short int
+
+unsigned short int
+
+char
+
+unsigned char
+
+* (pointer)
+
+void *
+
+void
+
+union
+
+struct, [] (array)
+
+int32 t
+
+uint32 t
+
+int16 t
+
+uint16 t
+
+int8 t
+
+uint8 t
+
+ptr(α)
+
+ptr((cid:62))
+
+⊥
+
+T ∪ T
+
+{li : Ti}
+
+function
+
+τ mem → R → T (:τ fun)
+
+Table 1. Mapping between the C types the
+types in our type system.

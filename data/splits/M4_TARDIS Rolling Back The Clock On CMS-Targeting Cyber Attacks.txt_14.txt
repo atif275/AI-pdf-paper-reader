@@ -1,0 +1,7 @@
+2016. [13] S. Sitaraman and S. Venkatesan, “Forensic analysis of
+ﬁle system intrusions using improved backtracking,” in
+Proc. 3rd IEEE International Workshop on Information
+Assurance, IEEE, College Park, MD, USA, Mar. 2005. [14] K. Pei, Z. Gu, B. Saltaformaggio, S. Ma, F. Wang,
+Z. Zhang, L. Si, X. Zhang, and D. Xu, “HERCULE:
+attack story reconstruction via community discovery on
+correlated log graph,” in Proc. 32nd ACSAC, 2016.

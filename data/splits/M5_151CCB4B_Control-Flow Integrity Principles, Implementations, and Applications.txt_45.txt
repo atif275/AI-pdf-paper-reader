@@ -1,0 +1,8 @@
+2002. Call graph extraction in the presence of function pointers. In Proceedings
+of the 2nd International Conference on Software Engineering Research and Practice. ACM, New
+York. AVIJIT, K., GUPTA, P., AND GUPTA, D. 2004. TIED, LibsafePlus: Tools for runtime buffer overﬂow
+protection. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 45–
+56. BASU, S. AND UPPULURI, P. 2004. Proxy-annotated control ﬂow graphs: Deterministic context-
+sensitive monitoring for intrusion detection. In Proceedings of the International Conference on
+Distributed Computing and Internet Technology (ICDCIT’04). Springer, Berlin, 353–362. BAUER, L., LIGATTI, J., AND WALKER, D. 2005. Composing security policies with polymer. In Proceed-
+ings of the ACM Conference on Programming Language Design and Implementation (PLDI’05). ACM, New York, 305–314. BHATKAR, S., DUVARNEY, D. C., AND SEKAR, R.

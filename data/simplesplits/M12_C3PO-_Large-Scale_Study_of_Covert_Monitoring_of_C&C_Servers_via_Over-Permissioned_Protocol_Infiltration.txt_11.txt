@@ -1,0 +1,169 @@
+[Accessed: 2020-08-14].
+Latest steam malware shows signs of rat activity, https://blog.malwarebytes.
+com/cybercrime/2016/03/latest-steam-malware-shows-sign-of-rat-activity/,
+[Accessed: 2020-08-20].
+
+[60]
+
+[61]
+
+[62]
+
+[63]
+
+[64]
+
+[65]
+
+[66]
+
+[67]
+
+Virustotal, [Accessed: 2021-01-11]. [Online]. Available: https://www.virustotal.
+com/.
+L. Böck, E. Vasilomanolakis, M. Mühlhäuser, and S. Karuppayah, “Next Genera-
+tion P2P Botnets: Monitoring Under Adverse Conditions,” in Proceedings of the
+21th International Symposium on Research in Attacks, Intrusions and Defenses
+(RAID), Crete, Greece, Sep. 2018, pp. 511–531.
+S. Karuppayah, L. Böck, T. Grube, S. Manickam, M. Mühlhäuser, and M. Fischer,
+“Sensorbuster: On Identifying Sensor Nodes in P2P Botnets,” in Proceedings of
+the 12th International Conference on Availability, Reliability and Security (ARES),
+Reggio Calabria, Italy, Oct. 2017, pp. 1–6.
+P. M. Pondkule and B. Padmavathi, “BotShark—Detection and Prevention of
+Peer-to-peer Botnets by Tracking Conversation using CART,” in Proceedings
+of the International Conference of Electronics, Communication and Aerospace
+Technology (ICECA), IEEE, vol. 1, 2017, pp. 291–295.
+S. Karuppayah, M. Fischer, C. Rossow, and M. Mühlhäuser, “On Advanced
+Monitoring in Resilient and Unstructured P2P Botnets,” IEEE, 2014, pp. 871–
+877.
+J. Caballero, P. Poosankam, C. Kreibich, and D. Song, “Dispatcher: Enabling
+Active Botnet Infiltration Using Automatic Protocol Reverse-engineering,” in
+Proceedings of the 16th ACM Conference on Computer and Communications
+Security (CCS), Chicago, Illinois, Nov. 2009, pp. 621–634.
+C. Y. Cho, J. Caballero, C. Grier, V. Paxson, and D. Song, “Insights from the
+Inside: A View of Botnet Management from Infiltration,” in Proceedings of the
+3rd USENIX Workshop on Large-Scale Exploits and Emergent Threats (LEET),
+vol. 10, San Jose, CA, Apr. 2010, pp. 1–1.
+J. Ma, K. Levchenko, C. Kreibich, S. Savage, and G. M, “Unexpected Means
+of Protocol Inference,” in Proceedings of the Internet Measurement Conference
+(IMC), Rio de Janeiro, Brazil, Oct. 2006, pp. 313–326.
+
+[68] W. Cui, J. Kannan, and H. J. Wang, “Discoverer: Automatic Protocol Reverse
+Engineering from Network Traces,” in Proceedings of the 26th USENIX Security
+Symposium (Security), Vancouver, BC, Canada, Aug. 2017, pp. 1–14.
+The protocol informatics project. [Online]. Available: http://www.baselineresear
+ch.net/PI/.
+
+[69]
+
+[70] H. Dreger, A. Feldmann, M. Mai, V. Paxson, and R. Sommer, “Dynamic Application-
+
+layer Protocol Analysis for Network Intrusion Detection,” in Proceedings of
+the 15th USENIX Security Symposium (Security), Vancouver, Canada, Jul. 2006,
+pp. 257–272.
+J. Caballero, H. Yin, Z. Liang, and D. Song, “Polyglot: Automatic Extraction
+of Protocol Message Format Using Dynamic Binary Analysis,” in Proceedings
+of the 14th ACM Conference on Computer and Communications Security (CCS),
+Alexandria, VA, Nov. 2007, pp. 317–329.
+Z. Lin, X. Jiang, D. Xu, and X. Zhang, “Automatic Protocol Format Reverse
+Engineering through Context-Aware Monitored Execution,” in Proceedings of
+the 15th Annual Network and Distributed System Security Symposium (NDSS),
+vol. 8, San Diego, CA, Feb. 2008, pp. 1–15.
+P. M. Comparetti, G. Wondracek, C. Kruegel, and E. Kirda, “Prospex: Protocol
+Specification Extraction,” in Proceedings of the 30th IEEE Symposium on Security
+and Privacy (S&P), Oakland, CA, May 2009, pp. 110–125.
+C. Cadar and D. Engler, “Execution Generated Test Cases: How to Make Systems
+Code Crash Itself,” in Proceedings of the International SPIN Workshop on Model
+Checking of Software, Springer, San Francisco, CA, USA, Aug. 2005, pp. 2–23.
+V. Chipounov, V. Georgescu, C. Zamfir, and G. Candea, “Selective Symbolic Exe-
+cution,” in Proceedings of the 5th Workshop on Hot Topics in System Dependability
+(HotDep), Estoril, Portugal, Jun. 2009.
+S. K. Cha, T. Avgerinos, A. Rebert, and D. Brumley, “Unleashing Mayhem on
+Binary Code,” in Proceedings of the 33rd IEEE Symposium on Security and Privacy
+(S&P), San Francisco, CA, May 2012, pp. 380–394.
+J. C. King, “Symbolic Execution and Program Testing,” 7, vol. 19, ACM, 1976,
+pp. 385–394.
+R. S. Boyer, B. Elspas, and K. N. Levitt, “SELECT — A Formal System for
+Testing and Debugging Programs by Symbolic Execution,” 6, vol. 10, ACM,
+1975, pp. 234–245.
+L. A. Clarke, “A System to Generate Test Data and Symbolically Execute
+Programs,” 3, IEEE, 1976, pp. 215–222.
+F. Peng, Z. Deng, X. Zhang, D. Xu, Z. Lin, and Z. Su, “X-force: Force-executing
+Binary Programs for Security Applications,” in Proceedings of the 23rd USENIX
+Security Symposium (Security), San Diego, CA, Aug. 2014, pp. 829–844.
+K. Kim, I. L. Kim, C. H. Kim, Y. Kwon, Y. Zheng, X. Zhang, and D. Xu, “J-force:
+Forced Execution on Javascript,” in Proceedings of the 26th International World
+Wide Web Conference (WWW), Perth, Australia, 2017, pp. 897–906.
+A. Naderi-Afooshteh, Y. Kwon, A. Nguyen-Tuong, A. Razmjoo-Qalaei, M.-R.
+Zamiri-Gourabi, and J. W. Davidson, “MalMax: Multi-Aspect Execution for
+Automated Dynamic Web Server Malware Analysis,” in Proceedings of the 26th
+ACM Conference on Computer and Communications Security (CCS), London, UK,
+Nov. 2011, pp. 1849–1866.
+C. Zuo and Z. Lin, “Smartgen: Exposing Server Urls of Mobile Apps with
+Selective Symbolic Execution,” in Proceedings of the 26th International World
+Wide Web Conference (WWW), Perth, Australia, 2017, pp. 867–876.
+
+[71]
+
+[72]
+
+[73]
+
+[74]
+
+[75]
+
+[76]
+
+[77]
+
+[78]
+
+[79]
+
+[80]
+
+[81]
+
+[82]
+
+[83]
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3364[84]
+
+[85]
+
+[86]
+
+[87]
+
+[88]
+
+[89]
+
+L. Martignoni, E. Stinson, M. Fredrikson, S. Jha, and J. C. Mitchell, “A Layered
+Architecture for Detecting Malicious Behaviors,” in Proceedings of the 11th
+International Symposium on Research in Attacks, Intrusions and Defenses (RAID),
+Cambridge, Massachusetts, Sep. 2008, pp. 78–97.
+E. Kirda, C. Kruegel, G. Banks, G. Vigna, and R. Kemmerer, “Behavior-based
+Spyware Detection,” in Proceedings of the 15th USENIX Security Symposium
+(Security), Vancouver, Canada, Jul. 2006, p. 694.
+E. Stinson and J. C. Mitchell, “Characterizing Bots’ Remote Control Behavior,”
+in Proceedings of the Conference on Detection of Intrusions and Malware, and
+Vulnerability Assessment (DIMVA), Lucerne, CH, Jul. 2007, pp. 89–108.
+C. Kolbitsch, P. M. Comparetti, C. Kruegel, E. Kirda, X.-y. Zhou, and X. Wang,
+“Effective and Efficient Malware Detection at the End Host,” in Proceedings of
+the 18th USENIX Security Symposium (Security), vol. 4, Montreal, Canada, Aug.
+2009, pp. 351–366.
+Y. Aafer, W. Du, and H. Yin, “Droidapiminer: Mining Api-level Features for
+Robust Malware Detection in Android,” in International Conference on Security
+and Privacy in Communication Systems, Springer, 2013, pp. 86–103.
+G. J. Széles and A. Coleşa, “Malware Clustering Based on Called API During
+Runtime,” in Proceedings of the International Workshop on Information and
+Operational Technology and Security (IOSec), Crete, GR, Sep. 2018, pp. 110–121.
+
+[90]
+
+[91]
+
+[92]

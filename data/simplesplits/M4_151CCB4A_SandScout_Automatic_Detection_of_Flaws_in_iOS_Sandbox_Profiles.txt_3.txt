@@ -1,0 +1,156 @@
+2) Policy Modeling1) Sandbox Decompilation3) Policy AnalysisiOS FirmwareCompiledSandboxProﬁlesSBPL to Prolog Compiler4) Attack Veriﬁcation File PathsTo AttackProlog Engine (Uniﬁcation)Prolog QueriesProlog FactsVeriﬁed AttacksProlog RulesSBPL SemanticsSecurity RequirementsSBPL ProﬁlesProﬁle 1Proﬁle nAttack TesterSandbox Decompiler (SandBlaster)...706We chose to use Prolog for three reasons. First, Prolog
+was used for evaluation of security policies in prior work [30,
+24]. Second, Prolog is capable of handling the regular ex-
+pressions that can appear in Apple sandbox proﬁles. Third,
+Prolog is suﬃciently extensible for incorporating additional
+iOS security mechanisms in future work.
+
+Our analysis focuses on the container proﬁle because it
+sandboxes third party applications, for which we can con-
+struct a common set of security requirements. SandScout
+can also analyze the other sandbox proﬁles extracted from
+iOS; however since they are primarily used for trusted sys-
+tem apps, the threat model is diﬀerent.
+(1) Sandbox Decompilation: To extract and decompile
+sandbox proﬁles, we created SandBlaster. SandBlaster de-
+compiles sandbox proﬁles directly from iOS ﬁrmware images,
+which can be downloaded directly from Apple [4]. Sand-
+Blaster is the ﬁrst tool to fully decompile sandbox proﬁles
+for iOS 7, 8, and 9 into human readable and compilable
+SandBox Proﬁle Language (SBPL). While Blazakis [3] pre-
+viously created a sandbox proﬁle decompiler, his tool cannot
+decompile modern iOS sandbox proﬁles (i.e., iOS 7, 8, and
+9). Esser [31] also created a sandbox analysis tool, but it
+only produces intermediate information (i.e., graphs), which
+are insuﬃcient for our analysis.
+
+We chose to work with decompiled SBPL proﬁles for three
+reasons. First, we want Apple to be able to use the origi-
+nal SBPL proﬁles as input to our system. Second, under-
+standing SBPL proﬁles provides insight into how developers
+might make mistakes. Third, the ability to modify and run
+our decompiled SBPL proﬁles helped us test our results and
+reverse engineer SBPL semantics.
+(2) Policy Modeling: We model iOS sandbox proﬁles as
+collections of Prolog facts. We created a compiler, which
+uses a context free grammar to automatically parse and
+recursively translate SBPL into Prolog facts. Nesting of
+metaﬁlters as shown in Section 2 makes converting from
+SBPL to Prolog nontrivial. We handle combinations of log-
+ical ANDs and logical ORs by formatting the Prolog facts
+in disjunctive normal form.
+(3) Policy Analysis: We model the security requirements
+of stakeholders as Prolog queries. The queries discussed in
+this paper are not intended to be comprehensive, but they
+provide practical demonstrations of the ﬂaws SandScout can
+detect. The following is an example of a security require-
+ment: No third-party application should have direct write
+access to system ﬁles. A query representing this require-
+ment may match harmless sandbox rules (e.g., write access
+to /dev/null), but we demonstrate that it can also detect
+signiﬁcant vulnerabilities. SandScout is extensible and can
+process more queries than those demonstrated in this paper.
+We model proﬁle-independent semantics of SBPL as Pro-
+log rules. For example, the knowledge that file-read* access
+implies file-read-data and file-read-metadata can be rep-
+resented as a Prolog rule. Since these Prolog rules are true
+for every SBPL proﬁle, they only need to be deﬁned once.
+Note that sandbox rules and Prolog rules are not the same
+thing. A sandbox rule allows or denies an operation for a
+given set of ﬁlters. A Prolog rule is a clause that represents
+a logical relationship between Prolog facts.
+(4) Attack Veriﬁcation: To remove any false positives
+produced by our queries, we have created an iOS appli-
+cation for testing attacks that abuse sandbox misconﬁgu-
+
+rations. This app implements a collection of Objective-C
+functions for testing operations on ﬁle paths (e.g., moving
+ﬁles, querying databases, creating hard links, etc.). The ap-
+plication also includes functions that perform more complex
+attacks such as copying a given number of 10 MB ﬁles to a
+given directory in order to consume storage space. The app
+reports on which attacks are successful and outputs error
+messages for those attacks that fail.
+Summary of Findings: We have used SandScout to eval-
+uate the container sandbox proﬁle from iOS 9.0.2. Sand-
+Scout detected sandbox rules vulnerable to seven attacks.
+Each of these attacks has been disclosed to Apple, and has
+been successfully tested on iOS 9.3.1 (Latest version at the
+time of experiments). These attacks can be more broadly
+categorized as follows.
+
+• Bypassing Privacy Settings: By creating a hard link to
+the AddressBook database while an app has access to
+it, that app can keep access even after the user revokes
+access through Privacy Settings. The app can place
+the hard link into a directory accessible to other apps
+that have never been granted access to the AddressBook
+through Privacy Settings.
+
+• Privacy Leaks: We have identiﬁed several system ﬁles
+containing sensitive user data that the container proﬁle
+allows third-party applications to read. These unpro-
+tected ﬁles contain information on the user’s location
+search history, media contents, the user’s name, and
+the names of computers that have synced to the de-
+vice. Third-party apps can also read the metadata of
+all directory ﬁles and learn potentially sensitive infor-
+mation about the user and the device. We also iden-
+tify 4 ﬁle paths that are both readable and writable to
+third-party apps, which allows applications to easily
+leak information to other apps.
+
+• System Damage: Third-party apps can abuse write
+access to system ﬁles by deleting, moving, or changing
+permissions to prevent legitimate access to these ﬁles.
+These apps can also consume all storage space on the
+hard drive by creating new system ﬁles or appending
+data to existing ones. This storage space is not released
+by uninstalling the third-party app nor does it appear
+in the Storage Manager as being used by the app.
+
+4. DESIGN
+
+SandScout detects attacks against iOS sandbox proﬁle
+vulnerabilities in four steps. First, we automatically de-
+compile the sandbox proﬁles with our tool, SandBlaster.
+Second, we use our SBPL to Prolog compiler to automati-
+cally model the decompiled sandbox proﬁles as Prolog facts.
+Third, we use Prolog rules and queries to automatically de-
+tect sandbox misconﬁgurations that violate security require-
+ments. Fourth, we use our attack testing application to eval-
+uate the consequences of abusing these misconﬁgurations.
+
+4.1 Decompiling Sandbox Proﬁles
+
+As discussed in Section 2, sandbox proﬁles are written in
+the SandBox Proﬁle Language (SBPL) and compiled into
+binary blobs representing graphs used to rapidly query the
+policies they deﬁne. Our tool, SandBlaster, extracts and
+decompiles sandbox proﬁles from this compiled format back
+into their original language.
+
+707Note that SandBlaster expands upon the work of Blaza-
+kis [21] and Esser
+[31]. Distinctions between SandBlaster
+and prior work are discussed in Section 7. A full, techni-
+cal description of SandBlaster is available in our technical
+report [27]. Here, we limit our description to the key novel
+contributions of the tool.
+
+We use a combination of our own scripts, existing tools [9,
+5, 10, 8, 19], and information shared by reverse engineers [21,
+31] to perform the initial steps of sandbox proﬁle extraction.
+This process consists of decrypting iOS ﬁrmware, extracting
+binary proﬁles, and processing ﬁlter types and ﬁlter values.
+The novelty of SandBlaster is the conversion of the graph
+structure of a compiled sandbox proﬁle into valid, hu-
+man readable SBPL. This conversion requires reconstructing
+graph connections into their respective metaﬁlter compo-
+nents. Within the compiled sandbox proﬁle, each sandbox
+operation (e.g., file-read-data) is represented by a directed
+acyclic graph. This graph contains two terminal nodes for
+the allow and deny decisions. Nonterminal nodes represent
+ﬁlters (e.g., literal "/var/myFile"). Edges represent the
+presence or absence of metaﬁlters (e.g., require-all). An
+example graph is shown in step 1 of Figure 2.

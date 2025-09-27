@@ -1,0 +1,7 @@
+2004. Privtrans: Automatically partitioning programs for privi-
+lege separation. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA,
+57–72. BUDIU, M., ERLINGSSON, ´U., AND ABADI, M. 2006. Architectural support for software-based pro-
+tection. In Proceedings of the 1st Workshop on Architectural and System Support for Improving
+Software Dependability (ASID’06). ACM, New York, 42–51. CHEN, S., XU, J., SEZER, E. C., GAURIAR, P., AND IYER, R. 2005. Non-control-data attacks are re-
+alistic threats. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA,
+177–192. CHIUEH, T. AND HSU, F.

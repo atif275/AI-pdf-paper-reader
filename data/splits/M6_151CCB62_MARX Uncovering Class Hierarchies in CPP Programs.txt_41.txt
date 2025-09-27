@@ -1,0 +1,8 @@
+Lettner, B. Kollenda, A. Homescu, P. Larsen, F. Schuster, L. Davi,
+A.-R. Sadeghi, T. Holz, and M. Franz. Subversive-C: Abusing and
+Protecting Dynamic Message Dispatch. In USENIX Annual Technical
+Conference, 2016. [19]
+
+[20] Y. Liu, T. Zhou, K. Chen, H. Chen, and Y. Xia. Thwarting Memory
+Disclosure with Efﬁcient Hypervisor-enforced Intra-domain Isolation. In ACM Conference on Computer and Communications Security (CCS),
+2015. [21] A. Prakash, X. Hu, and H.

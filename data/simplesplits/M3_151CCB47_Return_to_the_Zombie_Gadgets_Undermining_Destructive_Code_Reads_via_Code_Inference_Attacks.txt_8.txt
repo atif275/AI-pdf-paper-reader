@@ -1,0 +1,177 @@
+The two more effective transformations, which happen to
+always allow for implicit code disclosure, achieve a combined
+coverage of 68.72%. In other words, by focusing only on reg-
+ister reassignment and register preservation code reordering,
+an attacker can infer the state of 90.44% of all randomized
+gadgets (i.e., including the 21.72% of the gadgets that cannot
+be randomized by any of the transformations of Pappas et al.
+[35]). Based on these results, and considering that further
+inference against instruction substitution and basic block re-
+ordering is likely possible, we conclude that in-place code
+randomization is not sufﬁcient for use in conjunction with
+binary-level execute-only memory protections.
+
+575356895E5B5FC3Destructive Reads (2 bytes)Inferred BytesCBpush edipush ebxpush esimov  ebx,ecxpop  esipop  ebxpop  ediret508B45088D4DFC5150FFD7push eaxeaxmov  ,[ebp+0x8]lea  ecx,[ebp-0x4]push ecxpush eaxcall ediDestructive Read (1 byte)Inferred BytesRandomized gadgets (%)01020304050607080(A) Instruction Substitution(B) Instruction Reordering(C) Register Reassignment(D) Reg. Preserv. ReorderingInferable gadgets (C ∪ D)All (A ∪ B ∪ C ∪ D)be to re-randomize each time a library is loaded. Of course,
+such re-randomization would need to be performed in a way
+that does not hinder one’s ability to support shared libraries.
+More challenging still is the design and implementation of
+practical techniques for re-randomizing all libraries each time
+a process loads (for example, in a new browser tab). The use
+of position independent code [30] will likely be required to
+achieve that goal, though the challenges of supporting shared
+libraries seem rather demanding. An alternative might be to
+use the frameworks suggested by Crane et al. [17] and Bigelow
+et al. [8] as a base for frequent re-randomizations. While these
+approaches appear to offer at least one path forward, they
+currently offer no support for closed-source applications.
+
+VII. CONCLUSION
+The emergence of JIT-ROP attacks that leverage memory
+leak vulnerabilities to bypass code diversiﬁcation protections
+has prompted active research on defenses that enforce execute-
+only memory, which prevents the runtime disclosure of code
+by prohibiting read accesses on executable memory. From a
+practical perspective, only a few of those approaches [45, 4]
+can be applied for the protection of the complex COTS pro-
+grams that are being targeted by current in-the-wild exploits,
+such as closed-source browsers and document viewers.
+
+In this paper, we show that the recently proposed notion
+of destructive code reads [45, 48], which enforces a relaxed
+property of allowing data reads from executable memory, but
+prevents the subsequent execution of previously read data,
+is at best fragile. Although this approach seemingly strikes
+a balance between compatibility with complex binaries and
+protection against runtime code disclosure attacks, giving an
+attacker the ability to perform reads even in a destructive way
+is enough to undermine any offered protection.
+
+To demonstrate this, we presented four ways in which an
+attacker can pinpoint the location and state of gadgets. In
+particular, code cloning via JIT code generation and code
+non-persistence via shared library or process reloading rely
+on destructively reading copies of generated or existing code,
+allowing the reuse of gadgets that have not been previously
+read, while code inference relies on reading preceding bytes
+related to the randomized state of gadgets. These techniques
+highlight the need for further research in binary-compatible
+code randomization schemes tailored for use in conjunction
+with execute-only memory protection, that will prevent gadget
+inference through code cloning or implicit reads.
+
+VIII. ACKNOWLEDGMENTS
+
+We express our gratitude to Nathan Otterness, Micah Mor-
+ton and Teryl Taylor for insightful discussions. We also thank
+the anonymous reviewers for their suggestions on how to im-
+prove the paper. This work is supported in part by the National
+Science Foundation under awards 1421703 and 1127361 (with
+a supplement from the Department of Homeland Security
+under its Transition to Practice program), and the Ofﬁce of
+Naval Research under award N00014-15-1-2378. Any opin-
+ions, ﬁndings, and conclusions or recommendations expressed
+
+herein are those of the authors and do not necessarily reﬂect
+the views of the National Science Foundation, the Department
+of Homeland Security, or the Ofﬁce of Naval Research.
+
+REFERENCES
+
+[1] “Intercom: Cross-window message broadcast interface.”
+[Online]. Available: https://github.com/diy/intercom.js
+[2] M. Athanasakis, E. Athanasopoulos, M. Polychronakis,
+G. Portokalidis, and S. Ioannidis, “The devil is in the
+constants: Bypassing defenses in browser JIT engines,” in
+Symposium on Network and Distributed System Security,
+2015.
+
+[3] M. Backes and S. N¨urnberger, “Oxymoron: Making ﬁne-
+grained memory randomization practical by allowing
+code sharing,” in USENIX Security Symposium, 2014, pp.
+433–447.
+
+[4] M. Backes, T. Holz, B. Kollenda, P. Koppe,
+S. N¨urnberger, and J. Pewny, “You can run but
+in
+you can’t
+executable code,” in ACM Conference on Computer and
+Communications Security, 2014, pp. 1342–1353.
+
+read: Preventing disclosure exploits
+
+[5] A. Barresi, K. Razavi, M. Payer, and T. R. Gross,
+“Cain: Silently breaking ASLR in the cloud,” in USENIX
+Workshop on Offensive Technologies, 2015.
+
+[6] E. Bhatkar, D. C. Duvarney, and R. Sekar, “Address
+obfuscation: an efﬁcient approach to combat a broad
+range of memory error exploits,” in USENIX Security
+Symposium, 2003, pp. 105–120.
+
+[7] S. Bhatkar, R. Sekar, and D. C. DuVarney, “Efﬁcient
+techniques for comprehensive protection from memory
+error exploits,” in USENIX Security Symposium, 2005,
+pp. 17–17.
+
+[8] D. Bigelow, T. Hobson, R. Rudd, W. Streilein, and
+H. Okhravi, “Timely rerandomization for mitigating
+memory disclosures,” in ACM Conference on Computer
+and Communications Security, 2015, pp. 268–279.
+[9] D. Blazakis, “Interpreter exploitation,” in USENIX Work-
+
+shop on Offensive Technologies, 2010, pp. 1–9.
+
+[10] T. K. Bletsch, X. Jiang, V. W. Freeh, and Z. Liang,
+“Jump-oriented programming: a new class of code-reuse
+attack.” in ACM Asia Conference on Computer and
+Communications Security, 2011, pp. 30–40.
+
+[11] K. Braden, S. Crane, L. Davi, M. Franz, P. Larsen,
+C. Liebchen, and A.-R. Sadeghi, “Leakage-resilient lay-
+out randomization for mobile devices,” in Symposium on
+Network and Distributed System Security, 2016.
+
+[12] S. Brookes, R. Denz, M. Osterloh, and S. Taylor, “Ex-
+oshim: Preventing memory disclosure using execute-
+only kernel code,” in International Conference on Cyber
+Warfare and Security, 2016, p. To appear.
+
+[13] N. Carlini and D. Wagner, “ROP is still dangerous:
+Breaking modern defenses,” in USENIX Security Sym-
+posium, 2014, pp. 385–399.
+
+[14] N. Carlini, A. Barresi, M. Payer, D. Wagner, and T. R.
+Gross, “Control-ﬂow bending: On the effectiveness of
+
+control-ﬂow integrity,” in USENIX Security Symposium,
+2015, pp. 161–176.
+
+ond ACM Workshop on Moving Target Defense (MTD),
+2015, pp. 49–53.
+
+[15] S. Checkoway, L. Davi, A. Dmitrienko, A.-R. Sadeghi,
+H. Shacham, and M. Winandy, “Return-oriented pro-
+gramming without returns,” in ACM Conference on Com-
+puter and Communications Security, 2010, pp. 559–572.
+[16] S. Crane, C. Liebchen, A. Homescu, L. Davi, P. Larsen,
+A.-R. Sadeghi, S. Brunthaler, and M. Franz, “Readactor:
+Practical code randomization resilient to memory disclo-
+sure,” in IEEE Symposium on Security and Privacy, 2015,
+pp. 763 – 780.
+
+[17] S. J. Crane, S. Volckaert, F. Schuster, C. Liebchen,
+P. Larsen, L. Davi, A.-R. Sadeghi, T. Holz, B. De Sut-
+ter, and M. Franz, “It’s a trap: Table randomization
+and protection against function-reuse attacks,” in ACM
+Conference on Computer and Communications Security,
+2015, pp. 243–255.
+
+[18] L. Davi, C. Liebchen, A.-R. Sadeghi, K. Z. Snow, and
+F. Monrose, “Isomeron: Code randomization resilient to
+(just-in-time) return-oriented programming,” in Sympo-
+sium on Network and Distributed System Security, 2015.
+[19] L. V. Davi, A. Dmitrienko, S. N¨urnberger, and A.-R.
+Sadeghi, “Gadge me if you can: Secure and efﬁcient ad-
+hoc instruction-level randomization for x86 and ARM,”
+in ACM Asia Conference on Computer and Communica-
+tions Security, 2013, pp. 299–310.

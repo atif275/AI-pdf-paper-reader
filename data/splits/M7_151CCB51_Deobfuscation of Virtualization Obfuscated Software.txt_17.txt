@@ -1,0 +1,6 @@
+Even if we take into account the relevant instructions, we need
+to account for them properly. Previous work by Sharif, et al [13]
+has built control ﬂow graphs for the original program and the deob-
+fuscated program to demonstrate similarity between the two. This
+approach becomes more difﬁcult as the programs get larger and
+more complex.

@@ -1,0 +1,2 @@
+Esser. ios8 containers, sandboxes and entitlements. http://www.slideshare.net/i0n1c/ruxcon-2014-stefan-
+esser-ios8-containers-sandboxes-and-entitlements. Accessed: 2015-11-6.

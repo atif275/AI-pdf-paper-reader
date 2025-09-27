@@ -1,0 +1,3 @@
+ACM, 2012. [42] A. Machiry, R. Tahiliani, and M. Naik. Dynodroid: An input generation
+system for android apps. In Proceedings of the 2013 9th Joint Meeting
+on Foundations of Software Engineering, pages 224–234.

@@ -1,0 +1,99 @@
+[33] Y. Feng, S. Anand, I. Dillig, and A. Aiken. Apposcopy: Semantics-based
+detection of android malware through static analysis. In Proceedings of
+the 22nd ACM SIGSOFT International Symposium on Foundations of
+Software Engineering, pages 576–587. ACM, 2014.
+
+[34] Y. Fratantonio, A. Bianchi, W. Robertson, E. Kirda, C. Kruegel, and
+G. Vigna. Triggerscope: Towards detecting logic bombs in android
+applications. 2016.
+
+[35] Y. Jing, Z. Zhao, G.-J. Ahn, and H. Hu. Morpheus: automatically
+generating heuristics to detect android emulators. In Proceedings of the
+
+[36] M. G. Kang, H. Yin, S. Hanna, S. McCamant, and D. Song. Emulating
+emulation-resistant malware. In Proceedings of the 1st ACM workshop
+on Virtual machine security, pages 11–22. ACM, 2009.
+
+[37] A. Kapravelos, Y. Shoshitaishvili, M. Cova, C. Kruegel, and G. Vigna.
+Revolver: An automated approach to the detection of evasive web-based
+malware. In Presented as part of the 22nd USENIX Security Symposium
+(USENIX Security 13), pages 637–652, 2013.
+
+[38] D. Kirat and G. Vigna. Malgene: Automatic extraction of malware
+analysis evasion signature. In Proceedings of the 22nd ACM SIGSAC
+Conference on Computer and Communications Security, pages 769–780.
+ACM, 2015.
+
+[39] D. Kirat, G. Vigna, and C. Kruegel. Barecloud: bare-metal analysis-
+based evasive malware detection. In 23rd USENIX Security Symposium
+(USENIX Security 14), pages 287–301, 2014.
+
+[40] M. Lindorfer, C. Kolbitsch, and P. M. Comparetti. Detecting environment-
+sensitive malware. In International Workshop on Recent Advances in
+Intrusion Detection, pages 338–357. Springer, 2011.
+
+[41] L. Lu, Z. Li, Z. Wu, W. Lee, and G. Jiang. Chex: statically vetting
+android apps for component hijacking vulnerabilities. In Proceedings of
+the 2012 ACM conference on Computer and communications security,
+pages 229–240. ACM, 2012.
+
+[42] A. Machiry, R. Tahiliani, and M. Naik. Dynodroid: An input generation
+system for android apps. In Proceedings of the 2013 9th Joint Meeting
+on Foundations of Software Engineering, pages 224–234. ACM, 2013.
+
+[43]
+
+J. Oberheide and C. Miller. Dissecting the android bouncer. Summer-
+Con2012, New York, 2012.
+
+[44] D. Octeau, P. McDaniel, S. Jha, A. Bartel, E. Bodden, J. Klein, and
+Y. Le Traon. Effective inter-component communication mapping in
+android: An essential step towards holistic security analysis. In Presented
+as part of the 22nd USENIX Security Symposium (USENIX Security 13),
+pages 543–558, 2013.
+
+[45] T. Petsas, G. Voyatzis, E. Athanasopoulos, M. Polychronakis, and
+S. Ioannidis. Rage against the virtual machine: hindering dynamic
+analysis of android malware. In Proceedings of the Seventh European
+Workshop on System Security, page 5. ACM, 2014.
+
+[46] Z. Qu, V. Rastogi, X. Zhang, Y. Chen, T. Zhu, and Z. Chen. Autocog:
+Measuring the description-to-permission ﬁdelity in android applications.
+In Proceedings of the 2014 ACM SIGSAC Conference on Computer and
+Communications Security, pages 1354–1365. ACM, 2014.
+
+[47] A. Reina, A. Fattori, and L. Cavallaro. A system call-centric analysis
+and stimulation technique to automatically reconstruct android malware
+behaviors. EuroSec, April, 2013.
+
+[48] T. Vidas and N. Christin. Evading android runtime analysis via sandbox
+detection. In Proceedings of the 9th ACM symposium on Information,
+computer and communications security, pages 447–458. ACM, 2014.
+
+[49] H. Wang, Y. Guo, Z. Ma, and X. Chen. Wukong: A scalable and accurate
+two-phase approach to android app clone detection. In Proceedings of
+the 2015 International Symposium on Software Testing and Analysis,
+pages 71–82. ACM, 2015.
+
+[50] L. Weichselbaum, M. Neugschwandtner, M. Lindorfer, Y. Fratantonio,
+V. van der Veen, and C. Platzer. Andrubis: Android malware under
+the magnifying glass. Vienna University of Technology, Tech. Rep.
+TRISECLAB-0414, 1:5, 2014.
+
+[51] W. Yang, X. Xiao, B. Andow, S. Li, T. Xie, and W. Enck. Appcontext:
+Differentiating malicious and benign mobile app behaviors using context.
+In 2015 IEEE/ACM 37th IEEE International Conference on Software
+Engineering, volume 1, pages 303–313. IEEE, 2015.
+
+[52] M. Zhang, Y. Duan, H. Yin, and Z. Zhao. Semantics-aware android
+malware classiﬁcation using weighted contextual api dependency graphs.
+In Proceedings of the 2014 ACM SIGSAC Conference on Computer and
+Communications Security, pages 1105–1116. ACM, 2014.
+
+[53] C. Zheng, S. Zhu, S. Dai, G. Gu, X. Gong, X. Han, and W. Zou.
+Smartdroid: an automatic system for revealing ui-based trigger conditions
+in android applications. In Proceedings of the second ACM workshop on
+Security and privacy in smartphones and mobile devices, pages 93–104.
+ACM, 2012.
+
+15

@@ -1,0 +1,6 @@
+Brunthaler, and M. Franz, “Readactor: Practical code randomization
+resilient to memory disclosure,” in 2015 IEEE Symposium on Security
+and Privacy (S&P 2015), 18-20 May 2015, San Jose, California, USA,
+2015. [16]
+
+J.

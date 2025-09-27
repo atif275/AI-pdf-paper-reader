@@ -1,0 +1,13 @@
+Kirda. Inspector gadget: Automated extraction of propri-
+etary gadgets from malware binaries. In 2010 IEEE
+Symposium on Security and Privacy (SP), pages
+29–44, 2010. [25] J. Lee, T. Avgerinos, and D. Brumley. Tie: Prin-
+cipled reverse engineering of types in binary pro-
+grams. In Proceedings of the Annual Network and
+Distributed System Security Symposium (NDSS),
+2011. [26] F. Li. A detailed analysis of an advanced persistent
+
+threat malware. SANS Institute, 2011. [27] J. Lim, T. Reps, and B. Liblit. Extracting ﬁle
+In Proceedings of the
+formats from executables. 13th Working Conference on Reverse Engineering
+(WCRE), 2006. [28] Z. Lin, X. Jiang, D. Xu, and X.

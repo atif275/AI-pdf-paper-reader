@@ -1,0 +1,10 @@
+[55] C. Wu, Y. Zhou, K. Patel, Z. Liang, and X. Jiang. Airbag:
+
+Boosting smartphone resistance to malware infection. In
+NDSS, 2014. [56] L. Wu, M. Grace, Y. Zhou, C. Wu, and X. Jiang. The
+
+impact of vendor customizations on android security. In
+CCS, 2013. [57] M. Xia, L. Gong, Y. Lyu, Z. Qi, and X. Liu. Eﬀective
+real-time android application auditing. In S&P, 2015. [58] R. Xu, H. Sa¨ıdi, and R. Anderson. Aurasium: Practical
+policy enforcement for android applications. In USENIX
+Security, 2012. [59] L.

@@ -1,0 +1,101 @@
+A more complete listing would include many
+more reserve words. However, for the sake of our com-
+piler, it was suﬃcient to match most reserve words with
+the TK VARIABLE token. Yacc uses a context free grammar that recursively pro-
+cesses a tokenized input. The grammar we deﬁned for SBPL
+is presented in Figure 3. Our implementation assumes a
+correctly written SBPL proﬁle is taken as input. However,
+the implementation could be expanded to detect additional
+syntactic or semantic errors in SBPL proﬁles. Our current
+grammar allows us to recognize and process metaﬁlters and
+implied metaﬁlters. For example, when Yacc detects a re-
+quireAll expression we appropriately process the results of
+the objList expression inside it. While Yacc distinguishes metaﬁlters, we must produce our
+output in DNF. Our algorithm produces DNF by processing
+a list of strings for each sandbox rule. For requireAll ex-
+pressions, we append all elements of the processed objList to
+each string in our list. For requireAny expressions, we create
+a new string for each element of the processed objList. Each
+new string is prepended with existing strings from our list
+of strings on the list. When a require-not metaﬁlter is de-
+tected, we apply the not Prolog functor to the object inside
+
+the require-not. Our grammar asssumes that require-not
+metaﬁlters will not contain other metaﬁlters, however, they
+If the object inside the
+may contain implied metaﬁlters. require-not is a regex ﬁlter, we must process the implied
+require-any metaﬁlter. To do this, we use De Morgan’s laws
+and treat the result as a require-all metaﬁlter applied to
+each negated regex ﬁlter. We attempt to preserve as much similarity as possible
+when converting SBPL to Prolog, but some characters could
+not be preserved. For example, the file-write* operation
+must be converted to file-writeSTAR in Prolog because Pro-
+log does not recognize ‘*’ as part of a functor name. 4.3 Policy Analysis
+
+SandScout analyzes sandbox proﬁles using Prolog queries. In this subsection, we describe how to construct useful
+queries. Doing so also requires deﬁning a collection of Pro-
+log rules that model SBPL semantics (e.g., file-readSTAR is
+one of the read operations). Finally, we describe the three
+queries used for our vulnerability evaluation in Section 5. Note that our current queries are limited to ﬁle access
+operations on the container sandbox proﬁle. The complete
+information for ﬁle access control policy is available within
+the policy itself. Other policies (e.g., those that protect
+inter-process services and driver services) require a deeper
+understanding of the semantic operations within system pro-
+cesses. We plan to build automated program analysis tools
+to consider these semantics in future work. Furthermore,
+since we found the ﬁle access control operations to contain
+a signiﬁcant number of vulnerabilities, we limit this paper
+to those operations. Finally, while SandScout can process
+other sandbox proﬁles, we chose to focus on the container
+proﬁle because it is shared by all third-party applications
+and hence provides the greatest attack surface. 4.3.1 Modeling SBPL and iOS Semantics
+
+To eﬀectively query the Prolog version of a sandbox pro-
+ﬁle, we must ﬁrst encode additional semantics of SBPL and
+iOS. We accomplish this using additional Prolog rules. The ﬁrst type of Prolog rules we deﬁne address ar-
+eas where ﬁle access ﬁlters overlap. For example, sub-
+path("/var") and literal("/var/myFile") will both match
+/var/myFile. We use this technique to limit one of our
+queries to those ﬁles in /private/var/mobile/ which are more
+likely to contain user data than other system ﬁles. Our abil-
+ity to detect overlaps for regular expressions is limited. We
+use the regex [12] library package for SWI-Prolog [17] to de-
+termine if a literal ﬁle path satisﬁes a regular expression. However determining if two regular expressions or a regular
+expression and a subpath overlap is more complex. If Pro-
+log is provided with a ﬁnite set of literal ﬁle paths to test,
+this can be accomplished, but it is not part of our current
+implementation. The container sandbox proﬁle is used to conﬁne a variety
+of applications that may be assigned diﬀerent capabilities. Therefore, it is desirable to ask queries from diﬀerent envi-
+ronment settings. For example, we can deﬁne Prolog rules
+for describing the set of all capabilities, system capabilities,
+or capabilities of third party applications. Note that entitle-
+ments and extensions are capabilities a process may possess,
+but some capabilities are only available to system applica-
+tions. We found that all sandbox rules providing access to third
+
+709party directories required the sandbox.container extension. Note that all third party applications have dedicated direc-
+tories where they may read and write private ﬁles. We con-
+sider ﬁles outside of these dedicated third party directories
+to be system ﬁles. Finally, we encountered a special ﬁlter called vnode-type. This ﬁlter matches any ﬁle that has the type speciﬁed by
+the vnode-type’s ﬁlter value (e.g., vnode-type(directory)). Therefore, this ﬁlter has the potential to match ﬁles regard-
+less of their ﬁle path, and it should be considered when mak-
+ing queries. To encode the semantics of the iOS environment, we pro-
+vide several predeﬁned lists. Note that the ‘ ’ character in
+prolog will match any value. Caps is the list of all capabilities
+(i.e., [extension(_), entitlement(_)]). SysCaps is the list of
+all capabilities reserved for system applications. Files is
+the list of all ﬁlters that match ﬁle paths (i.e., [literal(_),
+subpath(_), regex(_)]). SysPaths is the list of all ﬁlters that
+match ﬁle paths to system ﬁles. Note that we consider any
+ﬁle not inside a directory dedicated to a third party applica-
+tion to be a system ﬁle (e.g., the Address Book or Preference
+ﬁles). Reads is the list of all read operations. Writes is the
+list of all write operations. 4.3.2 Example Policy Queries
+
+We now describe the three policy queries that we use to
+analyze the container sandbox proﬁle in Section 5. These
+queries are stated as invariants that must hold over the pol-
+icy. Any Prolog facts that match these queries are potential
+violations. Note that the queries listed below are simpliﬁed
+for readability.

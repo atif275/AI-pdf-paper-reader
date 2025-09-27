@@ -1,0 +1,5 @@
+Han. Cracking app isolation on
+apple: Unauthorized cross-app resource access on mac
+os. In Proceedings of the 22nd ACM SIGSAC
+Conference on Computer and Communications
+Security, pages 31–43.

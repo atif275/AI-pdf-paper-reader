@@ -1,0 +1,3 @@
+[47] P. Wrench and B. Irwin, “A sandbox-based approach to the
+deobfuscation and dissection of php-based malware,” Saiee
+Africa Research Journal, 2015. [48] A.

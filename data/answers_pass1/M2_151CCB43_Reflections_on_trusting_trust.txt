@@ -1,0 +1,8 @@
+```json
+{
+  "1. What problem is the paper focused on?": "The paper is focused on the problem of trusting software that may contain hidden malicious code, such as Trojan horses, even when the source code appears trustworthy. It emphasizes the risks involved in using software compiled by potentially compromised compilers.",
+  "2. What solutions/techniques are proposed?": "The paper does not propose specific solutions to prevent the described attacks but rather illustrates the depth of the problem by describing how a compiler can be modified to include a Trojan horse that perpetuates itself in future compilations, affecting even clean source code.",
+  "3. How did they evaluate their work?": "The evaluation is demonstrated through a hypothetical example where the author describes inserting a Trojan horse into a compiler, which then inserts malicious code into the login command. This example shows how deeply such a threat can be embedded and how difficult it can be to detect.",
+  "4. What future research opportunities can you think of?": "Future research could focus on developing methods to detect and mitigate compiler-based security threats, creating more secure compilation processes, and designing verification techniques that can ensure the integrity of compilers and the binaries they produce."
+}
+```

@@ -1,0 +1,259 @@
+et.
+
+al.
+
+Acknowledgment
+
+particular, we
+
+The authors would like to thank the anonymous
+reviewers for their constructive comments and feedback.
+In
+thank Professor Alexandros
+Kapravelos for his guidance while shepherding this
+paper as well as our collaborators at CodeGuard for
+their insightful comments and suggestions throughout
+this research. This work was supported, in part, by NSF
+contract
+under Award 1916550, DARPA under
+under an
+HR00112190087, and Cisco
+unrestricted
+opinions, ﬁndings, and
+conclusions in this paper are those of the authors and
+do not necessarily reﬂect the views of our sponsors or
+collaborators.
+
+Systems
+
+Any
+
+gift.
+
+References
+
+[1]
+
+Is WordPress Really A 10 Billion Dollar Economy? https:
+/ / www . presstitan . com / is - wordpress - really - a - 10 -
+billion-dollar-economy/, [Accessed: 2020-05-08].
+
+[2] Y. Zhou, Z. Wang, W. Zhou, and X. Jiang, “Hey, you, get
+oﬀ of my market: Detecting malicious apps in oﬃcial and
+alternative android markets.,” in Proc. 19th NDSS, San
+Diego, CA, Feb. 2012.
+
+[3] N. Jagpal, E. Dingle, J.-P. Gravel, P. Mavrommatis,
+N. Provos, M. A. Rajab, and K. Thomas, “Trends and
+lessons from three years ﬁghting malicious extensions,” in
+Proc. 24th USENIX Sec., Washington, DC, Aug. 2015.
+
+[4] A. Kapravelos, C. Grier, N. Chachra, C. Kruegel, G. Vigna,
+and V. Paxson, “Hulk: Eliciting malicious behavior in
+browser extensions,” in Proc. 23rd USENIX Sec., San
+Diego, CA, Aug. 2014.
+
+[5] R. Duan, O. Alrawi, R. Pai Kasturi, R. Elder,
+B. Saltaformaggio, and W. Lee, “Towards Measuring
+Supply Chain Attacks on Package Managers,” in Proc.
+2021 NDSS, San Diego, CA, Feb. 2021.
+
+[6] K. Soska and N. Christin, “Automatically detecting
+vulnerable websites before they turn malicious,” in Proc.
+23rd USENIX Sec., San Diego, CA, Aug. 2014.
+
+[28] Why You Should Stop Using Nulled WordPress Plugins and
+Themes, https : / / kinsta . com / blog / nulled - wordpress -
+plugins-themes/, [Accessed: 2020-10-07].
+
+[7]
+
+J. Dahse and T. Holz, “Static detection of second-order
+vulnerabilities in web applications,” in Proc. 23rd USENIX
+Sec., San Diego, CA, Aug. 2014.
+
+[29] M. Backes, S. Bugiel, and E. Derr, “Reliable third-party
+library detection in android and its security applications,”
+in Proc. 23rd ACM CCS, Vienna, Austria, Oct. 2016.
+
+[8] L. Invernizzi, P. M. Comparetti, S. Benvenuti, C. Kruegel,
+M. Cova, and G. Vigna, “Evilseed: A guided approach to
+ﬁnding malicious web pages,” in Proc. 33rd IEEE S&P, San
+Francisco, CA, May 2012.
+
+[9] R. P. Kasturi, Y. Sun, R. Duan, O. Alrawi, E. Asdar, V. Zhu,
+Y. Kwon, and B. Saltaformaggio, “TARDIS: Rolling Back
+The Clock On CMS-Targeting Cyber Attacks,” in Proc. 41st
+IEEE S&P, Online Conference, May 2020.
+
+[10]
+
+Is That WordPress Plugin Safe? 15 Warning Signs to Skip
+Downloading, https : / / premium . wpmudev . org / blog / is -
+that - wordpress - plugin - safe - 15 - warning - signs - to -
+skip-downloading/, [Accessed: 2020-08-19].
+
+[11] WPScan Vulnerability Database, https://wpvulndb.com/
+
+plugins, [Accessed: 2020-05-09].
+
+[12] RIPSTECH Vulnerability Detection, https://www.ripstec
+
+h.com/, [Accessed: 2020-05-09].
+
+[13] WebARX: Protect websites from plugin vulnerabilities, htt
+
+ps://www.webarxsecurity.com/, [Accessed: 2020-05-09].
+
+[14]
+
+9 WordPress Plugins Targeted in Coordinated 4.5-Year
+Spam
+Campaign,
+https://www.wordfence.com/blog/2017/09/coordinated-
+plugin-spam/, [Accessed: 2020-05-08].
+
+[15] WP-VCD: The Malware You Installed On Your Own Site,
+https://www.wordfence.com/wp- content/uploads/2019/
+11/Wordfence- WP- VCD- Whitepaper.pdf, [Accessed: 2020-
+06-27].
+
+[30] Display Widgets Plugin Permanently Removed from
+WordPress.org Due
+:
+//wptavern.com/display- widgets- plugin- permanently-
+removed- from- wordpress- org- due- to- malicious- code,
+[Accessed: 2020-10-12].
+
+to Malicious Code, https
+
+[31] Abandoned and Removed Plugin Alerts, https://www.wo
+rdfence.com/blog/2017/06/abandoned- removed- plugin-
+alerts/, [Accessed: 2020-10-12].
+
+[32]
+
+SweetCAPTCHA Service Used to Distribute Adware, https:
+/ / blog . sucuri . net / 2015 / 06 / sweetcaptcha - service -
+used-to-distribute-adware.html, [Accessed: 2020-10-12].
+
+[33] Y. Li, J. Huang, A. Ikusan, M. Mitchell, J. Zhang, and R. Dai,
+“Shellbreaker: Automatically detecting php-based malicious
+web shells,” Computers & Security, vol. 87, p. 101 595, 2019.
+
+[34] H. Cui, D. Huang, Y. Fang, L. Liu, and C. Huang,
+“Webshell detection based on random forest–gradient
+boosting decision tree algorithm,” in 2018 IEEE Third
+International Conference on Data Science in Cyberspace
+(DSC), IEEE, 2018, pp. 153–160.
+
+[35] N. Popov, A PHP parser written in PHP, Jul. 2019. [Online].
+Available: https://github.com/nikic/PHP-Parser.
+
+[36] V. Total, “Virustotal-free online virus, malware and url
+
+scanner,” Online: https://www. virustotal.com/en, 2012.
+
+[37] URLHaus
+
+online
+
+scanner,
+virus, malware
+author=URLHaus, https://www.urlhaus.com, [Accessed:
+2021-26-04].
+
+and url
+
+[16] WordPress Themes, https : / / wordpress . org / plugins/,
+
+[38] CMS Market Share, https://w3techs.com/technologies/
+
+[Accessed: 2020-08-08].
+
+overview/content_management, [Accessed: 2020-06-12].
+
+[17] WordPress Themes, https : / / wordpress . org / themes/,
+
+[Accessed: 2020-08-08].
+
+[18] Github, https://github.com/, [Accessed: 2020-08-08].
+
+[19] CodeCanyon, https://codecanyon.net/, [Accessed: 2020-
+
+08-08].
+
+[20] ThemeForest, https://themeforest.net/, [Accessed: 2020-
+
+08-08].
+
+[21] WPMU DEV, https://premium.wpmudev.org/, [Accessed:
+
+2020-08-08].
+
+[22] Easy Digital Downloads, https://easydigitaldownloads.
+
+com/, [Accessed: 2020-08-08].
+
+[23] The 10 Million Dollar Plugin: Choco Drops + Admob
+Reskin,
+(Android
+https : / / codecanyon . net / item / choco - drops - admob -
+android - studio - eclipse - easy - reskin / 21423129,
+[Accessed: 2020-07-29].
+
+Eclipse)
+
+Studio
+
+Easy
+
++
+
+[24] PLR Products, https://www.plrproducts.com/keyword-
+
+swarm-wp-plugin/, [Accessed: 2020-08-18].
+
+[25]
+
+Jeroen Sormani - WordPress Plugin Developer, https://
+jeroensormani.com/, [Accessed: 2020-08-20].
+
+[39] Flatsome | Multi-Purpose Responsive WooCommerce
+Theme, https : / / themeforest . net / item / flatsome -
+multipurpose - responsive - woocommerce - theme / 5484319,
+[Accessed: 2020-09-23].
+
+[40] WPBakery Page Builder for WordPress, https://codec
+anyon . net / item / visual - composer - page - builder - for -
+wordpress/242431, [Accessed: 2020-09-23].
+
+[41] FormCraft - Premium WordPress Form Builder, https :
+//codecanyon.net/item/formcraft- premium- wordpress-
+form-builder/5335056, [Accessed: 2020-09-23].
+
+[42] Gravity Forms, https://www.gravityforms.com/pricing/,
+
+[Accessed: 2020-09-23].
+
+[43] WP Robot 5 - Your Blog On Autopilot, https://wprobot.
+
+net/order/, [Accessed: 2020-09-23].
+
+[44] BeTheme - Responsive Multi-Purpose WordPress Theme,
+https : / / themeforest . net / item / betheme - responsive -
+multipurpose-wordpress-theme/7758048, [Accessed: 2020-
+09-23].
+
+[45] WoodMart - Responsive WooCommerce WordPress Theme,
+https://themeforest.net/item/woodmart- woocommerce-
+wordpress-theme/20264492, [Accessed: 2020-09-23].
+
+[26] VaultPress - Daily and Real-time Backups, https://vault
+
+press.com/, [Accessed: 2020-08-20].
+
+[46]
+
+Internet Archive: Wayback Machine, https://archive.org/
+web/, [Accessed: 2021-05-10].

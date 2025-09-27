@@ -1,0 +1,4 @@
+Jiang. Chex: statically
+
+vetting android apps for component hijacking
+vulnerabilities. In CCS, 2012.

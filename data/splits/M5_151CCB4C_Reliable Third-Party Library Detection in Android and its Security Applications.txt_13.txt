@@ -1,0 +1,6 @@
+[9] M. Egele, D. Brumley, Y. Fratantonio, and C. Kruegel. An empirical study of cryptographic misuse in android
+applications. In CCS’13. ACM, 2013. [10] W. Enck, D. Octeau, P. McDaniel, and C. Swarat. A
+study of android application security. In USENIX
+Security’11. USENIX, 2011. 366[11] S. Fahl, M. Harbach, T. Muders, L. Baumgärtner,
+
+B. Freisleben, and M.

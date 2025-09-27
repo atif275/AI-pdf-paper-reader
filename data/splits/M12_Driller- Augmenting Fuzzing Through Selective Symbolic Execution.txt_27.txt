@@ -1,0 +1,2 @@
+Molnar. SAGE: Whitebox fuzzing
+for security testing. Communications of the ACM, 55(3):40–44, 2012.

@@ -1,0 +1,315 @@
+VI. Case Study
+
+A. Case Study 1: A Global View of Attack Movement
+
+Beyond the
+
+investigation of
+
+found identical provenance
+
+individual websites,
+deploying TARDIS within commercial website backup
+platforms [19]–[23] can provide a global view of the
+evolution of attack campaigns. During our experiments,
+we
+evolution across 5
+diﬀerent WordPress websites between September and
+November 2018. In all of these websites, the adversary
+uses similar tactics of disguised obfuscated code injection
+( O ) in 28 PHP ﬁles in diﬀerent locations over 5 days,
+followed by 83 instances of malware dropped ( M ) to
+then maintaining
+functionalities,
+inject
+presence ( P ) for about 2 months, and eventually
+attempting attack cleanup ( C ) to remove all traces of
+those steps. In each of these cases, the dropped malware
+logging functionalities and fetches
+disables all error
+payloads from a remote server (active at the time of
+investigation) which it executes on the victim web server. It also collects the output buﬀers, sends them back to
+the remote server, and ﬁnally re-enables error logging. These actions were programmed to run every 48 hours. backdoor
+
+E. Performance
+
+Figure 5 shows the time taken by TARDIS to measure
+all the attributes for 306, 830 websites versus the size of
+the websites in terms of the number of ﬁles. TARDIS
+linearly assesses each temporal snapshot to provide a
+
+Fig. 6: Global attack movement in WordPress websites. Interestingly, as shown in Figure 6, each of these
+websites exhibited the same attack phase evolution and
+
+in three websites
+
+(W1413857) was
+(W0697120),
+
+persistence for the same duration. All of these websites
+belong to diﬀerent unique small businesses that just
+happen to build their website upon WordPress. Once the
+attacked,
+ﬁrst WordPress website
+another WordPress website
+completely
+unrelated to the initial website, exhibits the exact same
+injection 6 days later. This is followed by 3 other
+(W1438887, W1467224,
+infections
+W1532897) within the next 10 days. In all ﬁve of these
+websites, the obfuscated code injection phase lasts for 5
+days, malware dropped phase for 1 day, maintain
+presence 51 to 56 days, and ﬁnally, the attack is cleaned
+up by deleting all the injected ﬁles. Since this attack was
+not known to the AV, none of the attacks were ﬂagged
+and the website owners did not attempt rollback. Future Deployment. We are currently working with
+CodeGuard to deploy TARDIS at a global level in their
+backup framework to detect and track large scale attack
+trends. This has required expanding TARDIS to enable
+cross-website modeling and correlation. B. Case Study 2: “User-Friendly” Remote Control
+
+In a Drupal-based website, investigation of the backups
+for a 3 month period (Feb 2019 - Apr 2019) revealed the
+existence of the following phases. 23 Feb
+24 Feb - 3 Mar
+4 Mar
+6 Mar
+7 Mar - 12 Apr
+13 Apr
+
+Obfuscated Code Injection
+Maintain Presence
+Malware Dropped & Defense evasion
+Escalate Privileges
+Maintain Presence
+Attack Cleanup
+
+the attackers
+interface
+
+The integrated AV at the backup site never triggered
+an alert, keeping the website owner in the dark about the
+attack. The compromise window identiﬁed by TARDIS
+showed that the adversary injected obfuscated PHP code
+starting 23 February 2019 and maintained presence for
+the next few days until 3 March 2019. Starting 4 March
+2019, the attacker dropped malware and used defense
+evasion methods: They disguised a PHP ﬁle as an icon
+inside a hidden
+ﬁle and uploaded a backdoor shell
+injected a
+directory. On March 6,
+full-ﬂedged graphical user
+the
+for
+backdoor, giving them full control of the website as
+shown in Figure 7. All of these ﬁles remained in the
+website for over a month. On 13 April 2019, TARDIS
+found that the attackers deleted the earlier injected
+malware to hide their previous footprints. The timeline
+provided by TARDIS reveals that multi-stage attack
+activities persisted in this website during a period of 3
+months and provides a compromise window (23 February
+to 13 April 2019) outside of which the website can be
+safely rolled back. Manual investigation revealed that the
+input
+CVE-2018-7600
+sanitation on Form API (FAPI) AJAX requests, was
+exploited by the attacker. Note that this vulnerability
+was not patched until a month after this attack began. [33] vulnerability,
+
+insuﬃcient
+
+(GUI)
+
+Fig. 7: GUI backdoor injected in a Drupal website. VII. Limitations
+
+to
+
+norm is
+
+collect website
+
+The accuracy of inferring the provenance of attacks is
+limited by the granularity of the backups. The current
+industry
+backups
+nightly [19]–[23]. We have shown that this is suﬃcient for
+recovering the timeline of an attack. However,
+if a
+in
+fast-paced attack goes
+between two consecutive backups, TARDIS would only
+have visibility into ﬁles at the time of the backups. Essentially, TARDIS enables website owners to calibrate
+between the granularity of taking backups (i.e., making
+TARDIS more accurate) versus
+requiring a deeper
+manual inspection when an attack does occur. through multiple
+
+stages
+
+evolution is
+
+As these multi-stage attacks evolve, TARDIS’s spatial
+metric identiﬁcation rules might need to change over
+expected, and TARDIS’s
+time. This
+modular nature makes adding new spatial metrics
+straightforward. Further, TARDIS’s methodology of
+temporal correlation of spatial metrics should stand the
+test of time, as it was designed agnostic to the individual
+metrics and is based on the invariants of the phases
+which multi-stage attacks go through. VIII. Related Work
+
+the
+
+used
+
+been
+
+published which
+
+of hosting providers
+response
+
+Large-Scale Study of Web Attacks. Several studies
+have
+high-interaction
+honeypots
+to understand web attacks on a large
+scale [26], [34], [35]. Further, some techniques tried to
+assess the impact of web application compromises by
+studying
+and
+role
+landscape by studying
+understanding the
+large-scale notiﬁcation campaigns
+to
+TARDIS, Canali
+found attackers
+dropping large volumes of ﬁles on the web server. While
+these techniques focused on attacks targeting a generic
+web application, this research studied the spread of
+multi-stage attacks on CMS-based websites and, more
+speciﬁcally, within production websites. Our study and
+TARDIS were designed to investigate such multi-stage
+attacks based on only nightly website backups. [37]. Similar
+
+et.al. also
+
+[26]
+
+[36]
+
+these
+
+attack
+
+(nightly
+
+log-based
+
+detection,
+
+is
+backups)
+
+advanced multi-stage
+
+level
+ﬁne-grained
+
+already the
+to model
+
+There have been signiﬁcant
+Causality Modeling. advances in identifying the provenance of an attack by
+monitoring the behavior of a system in order
+to
+reconstruct the chain of events that led to the attack [4],
+[7], [12], [13], [17], [38], [39]. Most works which focused
+e.g.,
+on
+Holmes [3] and Sleuth [16], are built on OS audit data
+logs for real-time analytics. and used system-call
+However,
+provenance
+tracking techniques require signiﬁcant instrumentation
+and are hardly deployed by CMS hosting companies. TARDIS leverages what
+industry
+standard
+long-lived
+multi-stage attack progression via temporal correlation of
+spatial metrics and outlier detection. Web Application Security. To preemptively secure
+websites against attack, recent research has focused on
+such as ad
+analyzing particular classes of attacks,
+[44], cross-site
+injection [40]–[42], survey scams [43],
+scripting [45]–[48], PHP code injection [49],
+[50], SQL
+injection [48], [51]–[53], ﬁle inclusion attacks [54], [55],
+etc. These research techniques focus on individual layers
+of web applications. However, since CMSs contain code
+across
+and are marketed to
+less-technical website operators, attack-vector-speciﬁc
+solutions are not commonly deployed. TARDIS is
+attack-vector agnostic and enables the investigation of a
+compromised CMS post-attack. layers
+
+these
+
+all
+
+of
+
+IX. Conclusion
+
+the attack phases and enables
+
+This paper presented a systematic study of the CMS
+attack landscape across 306, 830 unique production
+websites, using TARDIS. Targeting the problem of
+investigating compromises in CMS-based websites using
+only the readily available nightly backups, TARDIS
+provides a novel provenance inference technique that
+reconstructs
+rapid
+recovery from an attack. Using the temporal correlation
+of spatial metrics representing each snapshot, TARDIS
+recovers the compromise window and the progression of
+attack phases. TARDIS uncovered 20,591 websites that
+were victims of long-lived multi-stage attacks and was
+shown to be highly accurate in revealing attacks in
+CMS-based websites, regardless of the underlying CMS. We are working with CodeGuard to informing the
+website owners and remediate the identiﬁed attacks. X. Acknowledgment
+
+The authors would like to thank the anonymous
+reviewers for their constructive comments and feedback. We also thank Professor Manuel Egele for his guidance
+while shepherding this paper, and our collaborators at
+and
+CodeGuard
+suggestions throughout this research. This work was
+supported, in part, by NSF under Award 1916550. Any
+opinions, ﬁndings, and conclusions in this paper are
+
+comments
+
+insightful
+
+their
+
+for
+
+those of the authors and do not necessarily reﬂect the
+views of our sponsors or collaborators. References
+
+[1] W3Techs - Usage of content management systems for
+websites, https://w3techs.com/technologies/overview/
+content_management/all, [Accessed: 2019-01-16]. [2] Popular CMS by Market Share, https : / / websitesetup . org/popular-cms/, [Accessed: 2019-06-30]. [3] S. M. Milajerdi, R. Gjomemo, B. Eshete, R. Sekar, and
+V. Venkatakrishnan, “HOLMES: Real-time apt detection
+through correlation of suspicious information ﬂows,” in
+Proc. 40th IEEE S&P, San Francisco, CA, May 2019.

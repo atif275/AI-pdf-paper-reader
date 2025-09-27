@@ -1,0 +1,11 @@
+R. Mashey. The long road to 64 bits. ACM Queue Maga-
+
+zine, 4(8):24–35, 1996. [28] I. Medeiros and M. Correia. Finding vulnerabilities in software
+ported from 32 to 64-bit CPUs. In Proc. of Conference
+on Dependable Systems and Networks (DSN), 2009. (fast
+abstract). [29] Microsoft Security Research and Defense Blog. Software
+defense: mitigating common exploitation techniques. http:
+//blogs.technet.com/b/srd/archive/2013/12/11/software-
+defense-mitigating-common-exploitation-techniques.aspx,
+2013. [40] The Open Group. 64-bit and data size neutrality. http:
+//www.unix.org/version2/whatsnew/lp64 wp.html, 2000. [41] Viva64. Detect 64-bit portability issues. http://www.viva64. com/en/viva64-tool/, visitied February 2016. [42] T. Wang, T. Wei, Z. Lin, and W.

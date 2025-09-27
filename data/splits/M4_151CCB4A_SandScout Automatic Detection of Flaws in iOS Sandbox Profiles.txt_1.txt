@@ -1,0 +1,74 @@
+SandScout: Automatic Detection of
+Flaws in iOS Sandbox Proﬁles
+
+Luke Deshotels
+North Carolina State
+University
+ladeshot@ncsu.edu
+
+Lucas Davi
+Technische Universität
+Darmstadt, Germany
+lucas.davi@trust.cased.de
+
+R ˘azvan Deaconescu
+University POLITEHNICA of
+Bucharest
+razvan.deaconescu@
+cs.pub.ro
+William Enck
+North Carolina State
+University
+whenck@ncsu.edu
+
+Mihai Chiroiu
+University POLITEHNICA of
+Bucharest
+mihai.chiroiu@
+cs.pub.ro
+Ahmad-Reza Sadeghi
+Technische Universität
+Darmstadt, Germany
+
+ahmad.sadeghi@trust.cased.de
+
+ABSTRACT
+Recent literature on iOS security has focused on the ma-
+licious potential of third-party applications, demonstrating
+how developers can bypass application vetting and code-
+level protections. In addition to these protections, iOS uses
+a generic sandbox proﬁle called “container” to conﬁne ma-
+licious or exploited third-party applications. In this paper,
+we present the ﬁrst systematic analysis of the iOS container
+sandbox proﬁle. We propose the SandScout framework to
+extract, decompile, formally model, and analyze iOS sand-
+box proﬁles as logic-based programs. We use our Prolog-
+based queries to evaluate ﬁle-based security properties of the
+container sandbox proﬁle for iOS 9.0.2 and discover seven
+classes of exploitable vulnerabilities. These attacks aﬀect
+non-jailbroken devices running later versions of iOS. We are
+working with Apple to resolve these attacks, and we expect
+that SandScout will play a signiﬁcant role in the develop-
+ment of sandbox proﬁles for future versions of iOS. 1. INTRODUCTION
+
+The sale of smartphones has out-paced the sale of
+PCs [15]. The two dominant platforms for these smart
+phones are Android and iOS [16]. There has been a sig-
+niﬁcant amount of academic research on Android, in part,
+because of its open-source nature. In contrast, iOS is not
+open-source, and studies of iOS may require signiﬁcant re-
+verse engineering eﬀort. Prior research on iOS security has focused on the follow-
+ing three areas. First, works have demonstrated methods
+for creating iOS malware [48, 22, 33, 52, 40, 47]. Second,
+others emphasize methods to detect malicious behavior ei-
+ther statically [29] or dynamically [28]. Third, new security
+mechanisms [22, 26, 50] have been proposed that hook into
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full cita-
+tion on the ﬁrst page. Copyrights for components of this work owned by others than
+ACM must be honored. Abstracting with credit is permitted. To copy otherwise, or re-
+publish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org. CCS’16, October 24-28, 2016, Vienna, Austria
+c(cid:13) 2016 ACM. ISBN 978-1-4503-4139-4/16/10.

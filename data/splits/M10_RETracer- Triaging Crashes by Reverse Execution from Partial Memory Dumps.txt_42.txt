@@ -1,0 +1,4 @@
+[50] C. Zamﬁr and G. Candea. Execution synthesis: A technique
+for automated software debugging. In Proceedings of the
+Fifth European Conference on Computer Systems (EuroSys),
+pages 321–334, 2010.

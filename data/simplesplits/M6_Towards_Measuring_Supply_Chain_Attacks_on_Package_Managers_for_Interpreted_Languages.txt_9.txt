@@ -1,0 +1,202 @@
+Package Management Security. Previous works studied the
+design and implementation of package managers and proposed
+attacks [75], [76] and defenses [77]–[79]. These works focus
+on designing a more secure package manager with properties
+such as compromise-resilience and supply chain integrity.
+In addition, due to the rising number of vulnerabilities and
+malware in the Npm ecosystem, various works [8]–[12], [80],
+[81] have been proposed to find new vulnerabilities, isolate
+untrusted packages, evaluate risks and remediate issues. Our
+work differs from prior work by studying a corpus of real-
+world supply chain attacks against package managers and
+proposing actionable improvements and suggestions.
+
+Security Tools. We prototype the vetting pipeline in an
+extensible way such that more tools can be added to the
+pipeline to generate better results. For example, static analysis
+tools for various languages [20], [82]–[88] and binaries [89],
+[90] can possibly generate more accurate and comprehensive
+results. Dynamic analysis tools [51], [52], [68], [91]–[95]
+can increase dynamic code coverage and provide support
+
+13
+
+for various platforms and environments. In addition, existing
+threat intelligence services such as VirusTotal [96] and security
+blogs [97] can provide information for the indicators (e.g. file
+hash, URL, IP) identified by analysis tools, thus automating
+the true positive verification process for known attacks.
+
+VII. CONCLUSION
+
+To systematically study the recent supply chain attacks in
+the package manager ecosystem, we propose a comparative
+framework, which reveals relationships among stakeholders.
+We pinpoint the root causes and summarize their attack vectors
+and malicious behaviors. Based on our insights, we compile
+well-known program analysis techniques such as metadata,
+static, and dynamic analysis into a large scale analysis pipeline,
+to reveal various aspects of packages and help detect malicious
+packages. Through iterative verification, we identified and
+reported 7 malware in PyPI and 41 malware in Npm and 291
+malware in RubyGems, out of which, 278 (82%) have been
+removed and 3 have been assigned CVEs.
+
+We will open source the analysis pipeline and provide the
+collected malware samples for research purpose on request, to
+aid future research on improving security of package managers
+and defending supply chain attacks. We also invite the com-
+munity to improve it and RMs to invest in deploying them to
+set a minimum security bar.
+
+ACKNOWLEDGMENT
+
+The authors would like to thank the anonymous reviewers
+for their constructive comments and feedback. We also thank
+Professor William Enck for his guidance while shepherding
+this paper. This work was supported, in part, by ONR under
+grants N00014-17-1-2895, N00014-15-1-2162, N00014-18-1-
+2662 and N00014-19-1-2179, NSF under Award 1916550,
+and Cisco Systems under an unrestricted gift. Any opinions,
+findings, and conclusions in this paper are those of the authors
+and do not necessarily reflect the views of our sponsors or
+collaborators.
+
+REFERENCES
+
+[1]
+
+[2]
+
+J. Forcier, P. Bissex, and W. J. Chun, Python web development with
+Django. Addison-Wesley Professional, 2008.
+P. M. Mulone and M. Reingart, web2py Application Development
+Cookbook. Packt Publishing Ltd, 2012.
+
+[3] M. Grinberg, Flask web development: developing web applications with
+
+[4]
+
+[5]
+
+python. " O’Reilly Media, Inc.", 2018.
+J. Foundation and other contributors, Postmortem for malicious pack-
+ages published on july 12th, 2018, Jul. 2018. [Online]. Available:
+https://eslint.org/blog/2018/07/postmortem- for- malicious- package-
+publishes.
+J. Koljonen, Warning! is rest-client 1.6.13 hijacked? Aug. 2019. [On-
+line]. Available: https://github.com/rest-client/rest-client/issues/713.
+
+[6] Bertus, Cryptocurrency clipboard hijacker discovered in pypi reposi-
+tory, Oct. 2018. [Online]. Available: https://medium.com/@bertusk/
+cryptocurrency - clipboard - hijacker - discovered - in - pypi - repository -
+b66b8a534a8.
+
+[7] N. P. Tschacher, “Typosquatting in programming language package
+managers,” Bachelor’s thesis, Universität Hamburg, Fachbereich Infor-
+matik, Jun. 2016.
+
+[8] M. Zimmermann, C.-A. Staicu, C. Tenny, and M. Pradel, “Small world
+with high risks: A study of security threats in the npm ecosystem,” in
+Proc. 28th USENIX Sec., Santa Clara, CA, Aug. 2019.
+
+[9] N. Vasilakis, B. Karel, N. Roessler, N. Dautenhahn, A. DeHon, and
+J. M. Smith, “Breakapp: Automated, flexible application compartmen-
+talization,” Feb. 2018.
+
+[10] C.-A. Staicu, M. Pradel, and B. Livshits, “Synode: Understanding and
+automatically preventing injection attacks on node. js,” in Proc. 2018
+NDSS, San Diego, CA, Feb. 2018.
+J. C. Davis, E. R. Williamson, and D. Lee, “A sense of time for
+javascript and node. js: First-class timeouts as a cure for event handler
+poisoning,” in Proc. 27th USENIX Sec., Baltimore, MD, Aug. 2018.
+
+[11]
+
+[12] C.-A. Staicu and M. Pradel, “Freezing the web: A study of redos
+vulnerabilities in javascript-based web servers,” in Proc. 27th USENIX
+Sec., Baltimore, MD, Aug. 2018.
+
+[13] C. Cimpanu, Hacker backdoors popular javascript library to steal
+bitcoin funds, Nov. 2018. [Online]. Available: https://www.zdnet.com/
+article/hacker- backdoors- popular- javascript- library- to- steal- bitcoin-
+funds/.
+[14] N. Inc., Plot
+
+to steal cryptocurrency foiled by the npm security
+team, May 2019. [Online]. Available: https : / / blog . npmjs . org / post /
+185397814280/plot-to-steal-cryptocurrency-foiled-by-the-npm.
+L. Tal, The state of open source security report, Feb. 2019. [Online].
+Available: https://snyk.io/opensourcesecurity-2019/.
+
+[15]
+
+[16] R. Loden, Malware in ‘active-support‘ gem, Aug. 2018. [Online].
+
+Available: https://hackerone.com/reports/392311.
+
+[17] C. Cimpanu, Malware found in arch linux aur package repository, Jul.
+2018. [Online]. Available: https://www.bleepingcomputer.com/news/
+security/malware-found-in-arch-linux-aur-package-repository/.
+[18] N. Inc., New pgp machinery, Apr. 2018. [Online]. Available: https :
+
+[19]
+
+[20]
+
+//blog.npmjs.org/post/172999548390/new-pgp-machinery.
+E. W. Durbin, Use two-factor auth to improve your pypi account’s
+security, May 2019. [Online]. Available: https://blog.python.org/2019/
+05/use-two-factor-auth-to-improve-your.html.
+S. Arzt and E. Bodden, “Stubdroid: Automatic inference of precise
+data-flow summaries for the android framework,” in Proc. 38th Inter-
+national Conference on Software Engineering (ICSE), Austin, Texas,
+May 2016.
+
+[21] M. Justicz, Remote code execution on packagist.org, Aug. 2018.
+[Online]. Available: https : / / justi . cz / security / 2018 / 08 / 28 / packagist -
+org-rce.html.
+
+[22] M. Justicz, Remote code execution on rubygems.org, Oct. 2017. [On-
+line]. Available: https://justi.cz/security/2017/10/07/rubygems- org-
+rce.html.
+
+[23] N. Inc., ‘crossenv‘ malware on the npm registry, Aug. 2017. [Online].
+Available: https://blog.npmjs.org/post/163723642530/crossenv-malwar
+e-on-the-npm-registry.
+
+[24] A. Almubayed, “Practical approach to automate the discovery and
+eradication of opensource software vulnerabilities at scale,” Blackhat
+USA, 2019.
+fate0, Package phishing, Jun. 2017. [Online]. Available: http://blog.
+fatezero.org/2017/06/01/package-fishing/.
+
+[25]
+
+[26] M. Braun, A confusing dependency, Dec. 2018. [Online]. Available:
+
+https://blog.autsoft.hu/a-confusing-dependency/.
+
+[28]
+
+[27] A. Baldwin, The package destroyer-of-worlds contained malicious
+code, May 2019. [Online]. Available: https : / / www . npmjs . com /
+advisories/890.
+T. Costa, Strong_password v0.0.7 rubygem hijacked, Jul. 2019. [On-
+line]. Available: https : / / withatwist . dev / strong - password - rubygem -
+hijacked.html.
+L. Tal, Malicious remote code execution backdoor discovered in the
+popular bootstrap-sass ruby gem, Apr. 2019. [Online]. Available: https:
+//snyk.io/blog/malicious-remote-code-execution-backdoor-discovered-
+in-the-popular-bootstrap-sass-ruby-gem/.
+
+[29]
+
+[30] N. Inc., Reported malicious module: Getcookies, May 2018. [Online].
+Available: https://blog.npmjs.org/post/173526807575/reported-malicio
+us-module-getcookies.
+
+[31] Ö. M. Akku¸s, Defcon: Webmin 1.920 unauthenticated remote command
+execution, Aug. 2019. [Online]. Available: https : / / www . pentest . co
+m . tr / exploits / DEFCON - Webmin - 1920 - Unauthenticated - Remote -
+Command-Execution.html.

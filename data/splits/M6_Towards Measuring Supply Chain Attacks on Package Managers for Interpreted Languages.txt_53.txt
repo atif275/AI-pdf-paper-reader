@@ -1,0 +1,10 @@
+[86] N. System, Detect potentially malicious php files, Jul. 2018. [Online]. Available: https://github.com/nbs-system/php-malware-finder. 15
+
+[87] Rubysec, Patch-level verification for bundler, Dec. 2017. [Online]. [88]
+
+[89]
+
+Available: https://github.com/rubysec/bundler-audit. S. Arzt, S. Rasthofer, C. Fritz, E. Bodden, A. Bartel, J. Klein, Y. Le
+Traon, D. Octeau, and P. McDaniel, “Flowdroid: Precise context, flow,
+field, object-sensitive and lifecycle-aware taint analysis for android
+apps,” Jun. 2014.

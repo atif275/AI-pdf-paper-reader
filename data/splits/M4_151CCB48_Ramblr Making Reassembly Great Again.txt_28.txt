@@ -1,0 +1,3 @@
+L. Bruening, “Efﬁcient, Transparent, and Comprehensive Runtime
+Code Manipulation,” Ph.D. dissertation, Massachusetts Institute of
+Technology, 2004. [5] D. Brumley, I. Jager, T. Avgerinos, and E.

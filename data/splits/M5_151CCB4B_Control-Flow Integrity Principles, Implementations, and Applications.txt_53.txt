@@ -1,0 +1,7 @@
+2000. IRM enforcement of java stack inspection. In Proceed-
+
+ings of the IEEE Symposium on Security and Privacy. IEEE, Los Alamitos, CA, 246–255. EVANS, D. AND TWYMAN, A. 1999. Policy-directed code safety. In Proceedings of the IEEE Sympo-
+
+sium on Security and Privacy. IEEE, Los Alamitos, CA. FENG, H., KOLESNIKOV, O., FOGLA, P., LEE, W., AND GONG, W. 2003. Anomaly detection using call
+stack information. In Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los
+Alamitos, CA, 62–77. FENG, H. H., GIFFIN, J. T., HUANG, Y., JHA, S., LEE, W., AND MILLER, B. P.

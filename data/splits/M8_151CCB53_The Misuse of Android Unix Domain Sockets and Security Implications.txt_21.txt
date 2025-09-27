@@ -1,0 +1,4 @@
+Sheth. TaintDroid: an information-ﬂow tracking
+system for realtime privacy monitoring on
+smartphones. ACM Transactions on Computer
+Systems (TOCS), 32(2):5, 2014. [21] Y.

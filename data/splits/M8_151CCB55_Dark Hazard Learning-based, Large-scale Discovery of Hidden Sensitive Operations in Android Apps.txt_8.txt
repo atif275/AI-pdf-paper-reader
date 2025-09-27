@@ -1,0 +1,14 @@
+net/video/8880, November 2013. [18] Virtual machines and how malware authors know when they are being
+https://securityintelligence.com/virtual-machines-malware-
+
+watched. authors-being-watched/, October 2013. [19] Does malware still detect virtual machines? http://www.symantec.com/
+connect/blogs/does-malware-still-detect-virtual-machines, August 2014. [20] Hacking team rcs android source code. https://github.com/hackedteam/
+core-android/blob/master/RCSAndroid/src/com/android/dvci/Core.java,
+December 2014. [21] Mindmac/hideandroidemulator. https://github.com/MindMac/
+
+HideAndroidEmulator, October 2014. [22] Hacking team rcsandroid spying tool listens to calls; roots devices to get
+in. http://blog.trendmicro.com/trendlabs-security-intelligence/hacking-
+team-rcsandroid-spying-tool-listens-to-calls-roots-devices-to-get-in/,
+July 2015. [23] The google android security team’s classiﬁcations for potentially
+harmful applications. https://static.googleusercontent.com/media/source. android.com/en//security/reports/Google Android Security PHA
+classiﬁcations.pdf, April 2016. [24] Xposed module repository. http://repo.xposed.info/, August 2016. [25] S. Arzt, S. Rasthofer, and E.

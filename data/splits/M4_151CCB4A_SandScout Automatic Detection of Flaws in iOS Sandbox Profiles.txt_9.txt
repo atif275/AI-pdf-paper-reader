@@ -1,0 +1,542 @@
+To prevent unauthorized collusion among third-party
+applications, rules providing any combination of write
+and read access to system ﬁles must require capabili-
+ties. ? - allow ( Operation1 , Filters1 ) ,
+allow ( Operation2 , Filters2 ) ,
+member ( Operation1 , Reads ) ,
+member ( Operation2 , Writes ) ,
+member (X , Filters1 ) , member (X , SysPaths ) ,
+member (Y , Filters2 ) , member (Y , SysPaths ) ,
+overlapPaths (X , Y ) ,
+intersection ( Filters1 , Caps ,[]). intersection ( Filters2 , Caps ,[]). Table 2: Attack Veriﬁcation Functions
+
+Parameters
+
+Test
+requestAddressBook
+ﬁleExists
+readFileMetaData
+readFileContent
+createDirectory
+deleteAndHold
+createFileWithContent
+appendFileWithContent
+deleteFile
+lsDirectory
+consumeStorage
+queryDatabase
+createSymLink
+createHardLink
+moveFile
+setPermissions
+
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+directory
+directory, numFiles
+ﬁlePath, query
+source, destination
+source, destination
+source, destination
+ﬁlePath, permissions
+
+4.4 Attack Testing Application
+
+The example queries in Section 4.3.2 may direct us to ﬁle
+paths that are not interesting or exploitable (e.g., a readable
+system ﬁle that does not contain sensitive information). To
+assist in validating the analysis results and detecting sig-
+niﬁcant attacks, we created an application to test several
+types of ﬁle system attacks against iOS. The attack testing
+application also made it easier to create proof of concept
+attacks when reporting our ﬁndings to Apple. If a test fails
+because access is denied or the ﬁle path provided is invalid,
+an appropriate error message is provided. Note that it is important that the attacks are tested on an
+iOS device, as the Xcode iOS simulator fails to validate at-
+tacks conﬁrmed on real devices. We speculate that the iOS
+simulator has a simpliﬁed ﬁle system in which the ﬁles we
+attacked did not exist or were not accessible. The iOS de-
+vice running the attack application does not need to be jail-
+broken. However, jailbroken devices can provide additional
+feedback and insight for creating and evaluating attacks. Table 2 lists the functions provided by our application. The setPermissions function changes the Unix permissions
+(i.e., read, write, or execute) for a ﬁle or directory. The
+deleteAndHold function deletes a ﬁle and replaces that ﬁle
+with a directory of the same name. We use this attack to
+prevent iOS from using the aﬀected ﬁle path. The con-
+sumeStorage function copies a given number of 10 megabyte
+ﬁles to a speciﬁed directory. The requestAddressBook func-
+tion requests access to the AddressBook from the user. If
+the user grants access, the application gains the AddressBook
+sandbox extension. 5. RESULTS
+
+In this section we quantify and categorize the sandbox
+misconﬁgurations detected by our Prolog queries. We also
+present seven classes of attacks that abuse the sandbox mis-
+conﬁgurations detected by SandScout. 5.1 Prolog Query Results
+
+We ran each of the Prolog Queries mentioned in Sec-
+tion 4.3.2 on a collection of Prolog facts representing the
+container proﬁle for iOS 9.0.2. The results of these queries
+
+710Table 3: Query Results for iOS 9.0.2
+
+Metrics
+Matched Facts
+False Negatives
+Exploitable Facts
+Exploitable Paths
+
+Query 1 Query 2 Query 3
+10
+0
+10
+9
+
+20
+1
+8
+4
+
+39
+1
+3
+2
+
+were then evaluated using our attack testing application on
+a jailbroken iPhone 5s running iOS 9.0.2. For each Prolog
+fact matched by a query, we conﬁrm that the ﬁle access op-
+eration indicated by the fact was actually allowed on iOS
+9.0.2. We also look for unique and signiﬁcant attacks that
+are possible because of these facts. Table 3 presents the
+results of our evaluation. In total, SandScout produced 1520 Prolog facts to repre-
+sent the container proﬁle from iOS 9.0.2. Prolog queries can
+provide a signiﬁcant reduction in the search space of rules
+an analyst must evaluate when searching for ﬂaws. For ex-
+ample, Query 1 only produces 10 matching facts. The False Negatives row represents facts that suggested
+more restrictions than we encountered in testing. To the
+best of our knowledge this occurred twice during our tests. First, we encountered a regular expression suggesting that
+we could write data to in a speciﬁc directory as long as the
+ﬁle names matched the expression. During testing on our
+jailbroken iOS 9.0.2 device, we found that we could cre-
+ate and write data to any ﬁle in the directory. Second,
+we were able to read the contents of the /private/var/-
+mobile/Library/Preferences directory when we should have
+only been allowed to read its metadata. Our non-jailbroken
+iOS 9.3.1 device was not able to perform these unusual ac-
+tions. Therefore, we speculate that these false negatives are
+due to imperfections in SandBlaster or artifacts of the jail-
+break process. Some ﬁle paths could not be used for attacks for reasons
+other than access control. Some allowed ﬁlepaths cannot be
+used to read user data because there is no ﬁle at the path
+we are allowed to read. If a third-party application has read
+access to a ﬁlepath (e.g., /var/userSecrets.txt), but such a
+ﬁle does not exist, then Apple may not consider the access to
+be dangerous. Many of the system ﬁles our test application
+was allowed to read did not contain interesting information. Finally, ﬁles in /dev do not function as normal ﬁles, and we
+do not consider them in our tests for Query 3. For example,
+having read and write access to /dev/null does not mean it
+can be used for collusion. Further investigation of attacks
+against /dev ﬁles is left as future work. The Exploitable Facts row shows the number of facts that
+led us to unique, signiﬁcant attacks. The Exploitable Paths
+row represents the number of unique ﬁle paths we were able
+to attack. For example, there may be multiple exploitable
+facts indicating access to the same ﬁle path, but we would
+consider all of these to be 1 exploitable ﬁle path. Matches
+to our queries that are not classiﬁed as Exploitable Facts
+should not be ignored. For example, ﬁles that did not exist
+in the ﬁle system during our testing might be created under
+conditions we are not aware of. It is also possible that some
+ﬁles are only present on devices with unique functionality,
+such as AppleTV devices or an iPad Pro. cess rules. Each of these attack classes has been disclosed to
+Apple and has been tested successfully on a non-jailbroken
+iPod Touch 6 running iOS 9.3.1 (latest version at the time
+of experiments). Many of the vulnerabilities discovered by SandScout can
+be addressed by modifying the sandbox proﬁle. Apple has
+included ﬁxes for most of the vulnerabilities in the upcoming
+release of iOS 10, which we did not yet have the opportu-
+nity to verify at the time of writing. However, some of the
+vulnerabilities required architectural changes, which are ac-
+tively being addressed. To protect against these attacks,
+Apple plans to monitor applications in the App Store for
+corresponding behaviors. 5.2.1 Bypassing Privacy Settings
+
+The following is a Prolog fact that matches Query 1 be-
+cause the AddressBook extension is not a system capability. allow ( file - writeSTAR ,
+
+[ subpath ("/ Library / AddressBook /") ,
+
+extension (" AddressBook ")]). (e.g.,
+
+Full write access allows for the creation of a hard link
+to the AddressBook database, while an app has access to
+it. The hard link allows the application to maintain ac-
+cess to the AddressBook even after the user revokes access
+through Privacy Settings. Hard link based access is not
+limited to the app’s home directory. Malware can also
+place the hard link in a directory accessible to all third-
+party applications
+/private/var/mobile/Library/-
+Caches/com.apple.keyboards/). We found that /private/-
+var/mobile/Library/Caches/com.apple.keyboards/ could be
+used for collusion with Query 3. This allows colluding ap-
+plications to access the AddressBook regardless of the user’s
+Privacy Settings. We disclosed this attack to Apple and
+they partially resolved it through CVE-2015-7001 by adding
+a new sandbox operation, ﬁle-link, which governs the ability
+to create hard links. By using SandBlaster, we detected that
+the following rule was added to the container proﬁle in iOS
+9.1. ( allow file-link
+( require-not
+( subpath
+
+" / Li br a ry /A dd r es sB o ok ") ) )
+
+This sandbox rule prevents us from creating hard links to
+ﬁles in the AddressBook’s directory. However, we have identi-
+ﬁed two methods to bypass this rule and perform the attack
+despite Apple’s patch. First, we can simply move the Ad-
+dressBook directory to a new location, make our hard links,
+and move the AddressBook directory back to its original loca-
+tion. This technique succeeds because we have file-write*
+access to the AddressBook subpath, and moving a ﬁle does not
+change the ﬁle’s inode. Second, our tests suggest that mali-
+cious hard links to the AddressBook are not removed when up-
+dating to newer versions of iOS. Therefore, devices attacked
+before iOS 9 would still be compromised after upgrading to
+later versions, because the new sandbox rule only prevents
+the creation of new hard links to the protected ﬁle paths. Due to the complexities of this attack, a policy-based so-
+lution was not suﬃcient. Apple indicated that they plan to
+move AddressBook access out of process to address the attack. 5.2 Veriﬁed Attacks
+
+5.2.2 Privacy Leaks
+
+We have discovered seven classes of attacks that abuse
+misconﬁgurations in the container sandbox proﬁle’s ﬁle ac-
+
+The container sandbox proﬁle allows third-party applica-
+tions to read several system ﬁles that contain user data. 711Some of these ﬁles contain sensitive data, and we consider
+the leakage of this data to be a breach of user privacy. The following are a subset of the Prolog facts that match
+Query 2. allow ( file - readSTAR ,
+
+[ subpath ("/ Media / iTunes_Control / iTunes /")]). allow ( file - readSTAR ,
+
+[ subpath ("/ Library / Caches / GeoServices /")]). allow ( file - read - metadata ,
+
+[ vnode - type ( directory )]). iTunes Privacy Leaks: The /private/var/mobile/Medi-
+a/iTunes_Control/iTunes directory is readable by any third-
+party application. Within this directory are at least three
+ﬁles containing private data related to iTunes and backing
+up the iOS device. First, there is a database that contains
+titles and metadata for iTunes purchases including books,
+movies, music, podcasts, etc. Second, there is a ﬁle contain-
+ing the user’s name and the names of computers the device
+has backed up to. Third, there is a property list ﬁle that lists
+applications the user has installed via iTunes. The informa-
+tion leaked in this directory is valuable for targeted adver-
+tising and device ﬁngerprinting. Even music taste alone has
+been found to reveal signiﬁcant information about a user[45]. To address this attack, an additional privacy setting was
+added to iOS. The new privacy setting regulates access to
+user media. Maps Privacy Leaks: The /private/var/mobile/Library/-
+Caches/GeoServices directory is readable by any third-party
+application. Within this directory are databases that con-
+tain the locations a user has searched for in the Apple Maps
+application. This application is the default mapping app
+for iOS devices. Third-party applications can read these
+databases and extract the locations a user has searched for
+without obtaining permission to access location data. Third-
+party applications can abuse this information to create tar-
+getted ads or to blackmail users by threatening to reveal
+the history of their location searches. To address this at-
+tack, iOS 10 will move the geo-services cache to /Library/-
+Caches/geod and make the directory only accessible by the
+geod daemon. Metadata Privacy Leaks: The container proﬁle makes
+metadata of all directories and symbolic links on the iOS
+ﬁle system readable by third-party applications. The size
+and timestamps of various directories allows third-party ap-
+plications to infer information about the user. The following
+three examples are only a few of the inferences that can be
+made with the metadata available: 1) time of each photo
+taken; 2) the last time an audio recording was created; 3) the
+last time a game was played. We also ﬁnd that drafts of
+SMS messages are sometimes stored in directories named
+after the phone number of the recipient of the message. For example, a draft of a message to the phone number,
+15551234567, would be stored in the directory in /var/mo-
+bile/Library/SMS/Drafts/+15551234567/. A third-party ap-
+plication can query the existence of directories named after
+certain numbers to determine if the user is sending SMS
+messages to certain people. Note that this last case is in-
+teresting, because the metadata Prolog fact brought it to
+our attention, but is not technically the cause of the ﬂaw. The ability to read the metadata of the directory enhances
+the attack by also leaking the times that the user began or
+modiﬁed the SMS draft. However, we are not aware of SBPL
+
+ﬁlters that can limit the ability to query for the existence
+of ﬁles. Therefore, Apple may need to extend SBPL to ad-
+dress the SMS privacy leak vulnerability. As a short-term
+ﬁx, Apple plans to prevent third-party apps from using stat
+on directories in mobile/Library/SMS. Unauthorized Collusion: iOS provides oﬃcial inter-app
+communication channels, but these require special capabil-
+ities. However, Query 3 allowed us to identify 4 unique
+ﬁle paths that can be abused for unauthorized commu-
+nication between applications without such capabilities. /private/var/mobile/Media/com.apple.itunes.lock_sync and
+/private/var/mobile/Library/Keyboard/LocalDictionary are
+ﬁles that third-party apps can read and write. /private/-
+var/mobile/Library/Caches/com.apple.keyboards/ is a direc-
+tory where third-party apps have full read and write ac-
+cess. /private/var/mobile/Library/DeviceRegistry/ is a di-
+rectory where third-party apps can create any directories
+with names consisting of numbers and capital letters. To
+send a message, an app could create such directories, and
+to receive a message, another app could check for the ex-
+istence of or read the metadata of those directories. To
+iOS 10 will remove write access
+address these attacks,
+to com.apple.itunes.lock_sync, LocalDictionary, and De-
+viceRegistry. Apple indicated an ongoing eﬀort to remove
+the com.apple.keyboards directory from iOS. 5.2.3
+
+System Damage
+
+We have identiﬁed two types of write-based attacks that
+cause system damage because of the misconﬁgurations de-
+tected by Query 1. Each of these attacks can be used for
+ransomware, because the malicious app can undo the dam-
+age after the attacker is paid. These attacks can be undone if
+the user performs a factory reset of the device which deletes
+all user data. Restoring from a backup image of the device
+can also undo the damage, but many users may not have
+backups. Both solutions are troublesome for a user and may
+cause the loss of valuable information. To address the be-
+low described attacks, iOS 10 will remove write access to
+respective ﬁles. However, some cases such as the Address-
+Book directory require architectural changes, as discussed in
+Section 5.2.1. Storage Consumption: Third-party apps can consume
+all available storage space on the device by creating ﬁles
+in system directories or appending large amounts of data
+to system ﬁles. This space is not recovered by uninstalling
+the app, nor does it appear in the Storage Manager as be-
+ing used by the app. We found that copying a large ﬁle is
+the most eﬃcient and stealthy method of consuming space. On an iPod Touch 6th generation, we can consume storage
+space at a rate of approximately 100 megabytes per sec-
+ond with negligible use of the CPU or memory. Attacking
+the AddressBook directory in this way will cause the Storage
+Manager to blame the Contacts application for consuming a
+large amount of storage space. However, the Contacts appli-
+cation is a system application, and it cannot be uninstalled. Blocking Access To System Files: A third-party app
+can delete system ﬁles if it has write access to, and replace
+these ﬁles with directories of the same name. This prevents
+iOS from repairing the ﬁle, because the directory is in the
+way. The directory block is eﬀective because iOS often cre-
+ates ﬁles with randomized ﬁle name extensions and then
+renames them to a non-randomized ﬁle name. If the non-
+
+712randomized ﬁle name is being held by a maliciously placed
+directory, the renaming operation will fail. We speculate
+that this technique helps evade link based attacks by replac-
+ing any links via the renaming operation instead of directly
+writing data to a predictable ﬁle path. Consider the follow-
+ing Prolog fact from the container proﬁle of iOS 9.0.2. allow ( file - writeSTAR ,
+
+[ regex ("^/ EmojiPreferences [.] plist "/ i )]). Note that the regular expression does not end in a $ sym-
+bol, which means it only needs to match the beginning of
+a string. This allows iOS to create ﬁles with randomized
+names such as EmojiPreferences.plist.sfjk32a and rename
+them to EmojiPreferences.plist. Deleting the AddressBook
+database and replacing it with a directory causes observable
+damage to the system. The four eﬀects of the attack are:
+1) The Contacts app will show an empty list instead of con-
+tacts. 2) Adding new contacts will fail. 3) The Contacts
+app will not appear in the storage manager. 4) Backing up
+the device with iTunes will fail. Third-party applications can delete or move system direc-
+tories they have write access to. They can also change the
+Unix permissions of these directories. These actions prevent
+system applications from being able to access the system
+ﬁles in those directories. 6. LIMITATIONS
+
+In this section we discuss the limitations of each compo-
+nent of SandScout. We also propose future work to address
+these limitations. Sandbox Decompiler: SandBlaster is a reverse engineer-
+ing tool, and the sandbox proﬁles it produces have not been
+proven to be semantically equivalent to the originals. How-
+ever, we ﬁnd that it provides signiﬁcant insight, and it was
+If Apple
+suﬃcient to lead us to numerous vulnerabilities. adopts the SandScout framework, this will not be a concern
+for them because they have the original proﬁles in SBPL
+format. Another limitation of SandBlaster is its dependence on
+leaked ﬁrmware keys for decrypting iOS ﬁrmware. Firmware
+keys for an iOS version are usually published [6] by reverse
+engineers a few weeks after the ﬁrmware version is released. Note that ﬁrmware keys are more readily available than jail-
+breaks. At the time of writing, the latest public jailbreak
+is for iOS 9.1, but the latest released ﬁrmware keys are for
+iOS 9.3.1. Policy Modeling: Our SBPL to Prolog compiler makes
+four assumptions. First,
+it assumes the SBPL proﬁle is
+written correctly. With additional engineering, our compiler
+could detect errors in SBPL, but we saw this as unnecessary
+for SandScout. Second, we assume the version information
+will appear on the ﬁrst line, and the default decision on the
+second line. Third, we assume that the ﬁlters and metaﬁl-
+ters we have encountered already are the only ones we need
+to compile. A new ﬁlter or metaﬁlter may not match the
+expressions in our grammar, and the implementation would
+need to be updated. Fourth, we assume that require-not
+metaﬁlters will not contain other metaﬁlters. SandBlaster
+helps us control for this, and we can remove this assumption
+through additional engineering. Policy Analysis: Our Prolog queries are limited to ﬁle ac-
+cess. Reverse engineering the other operations controlled by
+
+the sandbox is left as future work. We do not claim that
+our queries have comprehensively detected all ﬂaws in ﬁle
+access. However, we believe that we have identiﬁed a suﬃ-
+cient number of vulnerabilities to demonstrate SandScout’s
+utility. Our queries do not consider overlaps between regular ex-
+pressions and regular expressions or regular expressions and
+subpaths. We speculate that this can be accomplish by pro-
+viding Prolog with a ﬁnite list of literal ﬁle paths. Prolog
+could then determine if any of the ﬁle paths satisfy both reg-
+ular expressions or the regular expression and the subpath. Attack Veriﬁcation: We used a jailbroken iPhone 5s run-
+ning iOS 9.0.2 for our attack veriﬁcation. We chose to use a
+jailbroken device because it gave us more control and aware-
+ness of the ﬁle system. We chose to analyze the container
+proﬁles from iOS 9.0.2 because this was the latest version of
+iOS that we had running on a jailbroken device. However, it
+is possible that artifacts of the jailbreak aﬀected our tests. In two cases, we encountered false negatives and were able to
+perform actions that our decompiled proﬁle suggested would
+be denied. To address this concern we conﬁrmed that each of
+our 7 attack classes worked on a non-jailbroken iPod Touch
+6 running iOS 9.3.1. Finally, it is possible that we may have missed attack op-
+portunities during attack veriﬁcation. For example, some of
+the ﬁles we had read access to seemed to contain obfuscated
+data. With more analysis these may be found to contain
+sensitive information. 7. RELATED WORK
+
+The initial
+
+iOS security research in academic venues
+focused on privacy threats in third-party applications. PiOS [29] uses static taint analysis to detect privacy leaks. Han et al. [35] compare iOS and Android applications,
+ﬁnding iOS applications access signiﬁcantly more privacy-
+sensitive APIs than Android applications. More recent iOS application security research has fo-
+cused on the potential for malware. Wang et al. [48] pro-
+posed Jekyll attacks, which consider a malicious developer
+that hides vulnerabilities within an application. The work
+demonstrates a fundamental limitation in Apple’s vetting
+process. The concepts behind Jekyll apps were indepen-
+dently discovered by Han et al. [33] and further enhanced
+by Bucicoiu et al. [22]. Jekyll apps leverage the ability to
+call APIs in private frameworks. Wang et al. [47] created
+proof of concept attacks for infecting iOS devices with ma-
+licious applications via exploiting the iTunes synching pro-
+cess. iRiS [28] uses a combination of static and dynamic
+analysis to detect indirect invocation of APIs in private
+frameworks and has detected an ad library that abuses pri-
+vate frameworks. Xing et al. [52] demonstrate a new at-
+tack vector for iOS malware by exploiting cross-application
+interfaces. Finally, Kurtz et al. [40] studied ways for iOS
+applications to ﬁngerprint devices. In the process of their
+analysis, they identiﬁed ﬂaws in the iOS sandbox; however,
+they give no detail on how the ﬂaws were discovered. There have been several eﬀorts to improve iOS security. Davi et al. [26] propose MoCFI to add control-ﬂow integrity
+to iOS applications. If applied, MoCFI would signiﬁcantly
+mitigate Jekyll apps. MoCFI was extended by Werthmann
+et al. [50] to enforce ﬁne-grained access control rules. Their
+PSiOS tool instruments each function call to validate the
+
+713function to be called along with the provided parameters. Unfortunately, PSiOS and MoCFI cause unacceptably high
+performance overhead and require jailbreaks or signiﬁcant
+changes to iOS for them to be implemented. To address
+these issues, XiOS [22] deploys static binary instrumentation
+to insert a reference monitor into existing iOS applications. This reference monitor aims at hiding crucial runtime ad-
+dresses populated by the dynamic loader. While XiOS pre-
+vents the exploits used in existing Jekyll-related attacks, the
+reference monitor resides in the same address space as the
+malicious application. Therefore, an adversary can poten-
+tially compromise the reference monitor or launch runtime
+attacks to bypass the XiOS policy checks. Much of the public knowledge about the Apple’s sandbox-
+ing mechanism is due to the work of non-academic reverse
+engineers. Blazakis was ﬁrst in describing the internals of
+the Apple sandbox [21], and has released a set of tools to
+aid sandboxing analysis. However, signiﬁcant changes to the
+iOS sandbox in iOS 7 prevent his tool from functioning prop-
+erly on iOS 7 or later. The container sandboxing proﬁle for
+iOS 4 has been largely studied by Zovi [25]. He also shared
+a simpliﬁed representation of the iOS 4 container proﬁle. Iozzo [38] gave a presentation on Apple’s sandbox in which
+he suggests potentially vulnerable areas where researchers
+might ﬁnd attacks. His slides include graph visualizations
+of some sandbox proﬁles for OS X. Kydyraliev [41] and the
+iOS Hacker’s Handbook [42] describe the internal mecha-
+nisms of Apple’s dynamic capabilities called sandbox exten-
+sions. An unoﬃcial documentation of the Apple sandbox
+language has been given in a public whitepaper [32]. How-
+ever, this guide is signiﬁcantly outdated and now it only
+covers a minority of the sandboxing operations available for
+iOS. Esser [31] updated Blazakis’s tools to create a sand-
+box extractor and pseudo-decompiler which converts builtin
+iOS sandbox proﬁles into an intermediate graph representa-
+tion. Our own sandbox decompiler uses functionality from
+the tools of Blazakis and Esser, but ours is the ﬁrst tool to
+fully decompile sandboxes for iOS 7, 8, and 9. We are the ﬁrst to systematically analyze sandbox pro-
+ﬁles for iOS. Watson [49] provided a brief overview of iOS
+access control, but his work did not analyze speciﬁc poli-
+cies. Policy analysis itself is a broad area of research. Here,
+we highlight several works using logic-based programming
+in Prolog. PALMS [36] models SELinux policy in Prolog to
+study information ﬂow properties of its MLS enforcement. Similarly, PIDSI [43] uses Prolog to verify ﬂow properties
+of SELinux policy governing trusted programs. Note that
+the iOS SBPL and SELinux policy languages are semanti-
+cally diﬀerent. SBPL assumes one subject, whereas SELinux
+includes many subjects (domains). Therefore, many proper-
+ties modeled in Prolog (e.g., Trusted Computing Base iden-
+tiﬁcation) for SELinux do not directly apply to SBPL. Chen
+et al. [24] used Prolog to model SELinux and AppArmor
+policies in order to evaluate the protection quality of the
+policies with respect to various attack scenarios. In con-
+trast, we seek to automatically identify misconﬁgurations
+that violate the security requirements of stakeholders. An
+early version of Kirin [30] uses Prolog to deﬁne policy invari-
+ants over Android permissions assigned to third-party appli-
+cations to detect dangerous functionality. Our SandScout
+queries are conceptually similar, but SBPL is signiﬁcantly
+more complex than Android’s permission model, including
+system calls and regular expressions. 8. CONCLUSIONS
+
+This paper presented the ﬁrst systematic study of the iOS
+container sandbox proﬁle, which conﬁnes third-party appli-
+cations. Our SandScout framework automatically extracts
+and decompiles binary sandbox proﬁles into human read-
+able SBPL. SandScout then translates the SBPL policies
+into Prolog facts. By modeling sandbox policy as a logic-
+based program, we are able to construct queries to test secu-
+rity properties. We construct three ﬁle-based queries for the
+container sandbox proﬁle and use them to analyze iOS 9.0.2. We then use an assisted veriﬁcation tool to further reﬁne the
+set of potential policy vulnerabilities. In studying the query
+results, we identify seven classes of exploitable vulnerabili-
+ties. Each of these vulnerabilities was also conﬁrmed on a
+non-jailbroken iOS 9.3.1 device. Our analysis of the iOS container sandbox proﬁle is only
+the ﬁrst step in systematically evaluating the access control
+in iOS. First, our Prolog queries are limited to ﬁle-based
+properties. The container sandbox proﬁle also governs other
+security relevant system calls such as Mach IPC. Evaluat-
+ing this policy requires additional semantics from the iOS
+environment, which we plan to incorporate in future work. Furthermore, we plan to extend our analysis to those aspects
+of iOS access control outside of the sandbox. 9. ACKNOWLEDGMENTS
+
+We thank Adwait Nadkarni, Micah Bushouse, Ben
+Andow, Isaac Polinsky, Akash Verma, and the Wolfpack Se-
+curity and Privacy Research (WSPR) lab as a whole for
+their helpful comments. We also thank Dino Dai Zovi for
+his advice on reverse engineering iOS sandbox proﬁles. This work was supported in part by the Army Research
+Oﬃce (ARO) grants W911NF-16-1-0299 and W911NF-
+14-1-0537, the National Science Foundation (NSF) CA-
+REER grant CNS-1253346, the German Science Foundation
+(project S2, CRC 1119 CROSSING), the European Union’s
+Seventh Framework Programme (643964, SUPERCLOUD),
+and the German Federal Ministry of Education and Research
+within CRISP. Any opinions, ﬁndings, conclusions, or rec-
+ommendations expressed in this material are those of the
+authors and do not necessarily reﬂect the views of the fund-
+ing agencies.

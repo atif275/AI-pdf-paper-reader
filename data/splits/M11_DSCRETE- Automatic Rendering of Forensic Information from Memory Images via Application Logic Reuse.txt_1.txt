@@ -1,0 +1,31 @@
+DSCRETE: Automatic Rendering of Forensic 
+Information from Memory Images  
+via Application Logic Reuse
+Brendan Saltaformaggio, Zhongshu Gu, Xiangyu Zhang,  
+and Dongyan Xu, Purdue University
+
+https://www.usenix.org/conference/usenixsecurity14/technical-sessions/presentation/saltaformaggio
+
+This paper is included in the Proceedings of the 23rd USENIX Security Symposium.August 20–22, 2014 • San Diego, CAISBN 978-1-931971-15-7Open access to the Proceedings of  the 23rd USENIX Security Symposium is sponsored by USENIXDSCRETE: Automatic Rendering of Forensic Information from Memory
+Images via Application Logic Reuse
+
+Brendan Saltaformaggio, Zhongshu Gu, Xiangyu Zhang, Dongyan Xu
+Department of Computer Science and CERIAS
+Purdue University, West Lafayette, IN 47907
+bsaltafo, gu16, xyzhang, dxu
+
+@cs.purdue.edu
+
+{
+
+}
+
+Abstract
+
+State-of-the-art memory forensics involves signature-
+based scanning of memory images to uncover data struc-
+ture instances of interest to investigators. A largely unad-
+dressed challenge is that investigators may not be able to
+interpret the content of data structure ﬁelds, even with a
+deep understanding of the data structure’s syntax and se-
+mantics.

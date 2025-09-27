@@ -1,0 +1,6 @@
+[53] M. Weber, Detecting malicious campaigns with machine learning, Oct. 2018. [Online]. Available: https://unit42.paloaltonetworks.com/unit42-
+detecting-malicious-campaigns-machine-learning/. E. Therond, A static analyzer for security purposes. only php language
+is currently supported, Dec. 2018. [Online]. Available: https://github. com/designsecurity/progpilot. [54]
+
+[55] A. A. Project, Airflow is a platform to programmatically author,
+schedule and monitor workflows. Aug.

@@ -1,0 +1,4 @@
+Lee. Automatic reverse
+
+engineering of malware emulators. In Proc. 2009 IEEE
+Symposium on Security and Privacy, May 2009. [14] F.

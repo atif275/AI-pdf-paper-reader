@@ -1,0 +1,4 @@
+[48] J. Werner, G. Baltas, R. Dallara, N. Otterness, K. Z. Snow, F. Monrose, and M. Polychronakis, “No-execute-
+after-read: Preventing code disclosure in commodity
+software.” in ACM Asia Conference on Computer and
+Communications Security, 2016. 

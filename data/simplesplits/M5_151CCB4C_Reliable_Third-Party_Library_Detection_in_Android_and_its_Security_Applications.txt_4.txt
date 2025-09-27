@@ -1,0 +1,248 @@
+scorec(lp, ap) =
+
+# classes in lp that match in ap
+# classes in lp
+
+∈ [0, 1]
+
+This deﬁnition tolerates the addition of classes, i.e. the score
+does not change if the application package has more classes
+than the library packages. However, if the app package con-
+
+tains less classes the similarity score will be smaller than one.
+Given that package hashes may no longer match, the question
+is which app packages should be compared to which library
+packages. A naïve approach would exhaustively compute the
+similarity score for any library/app package combination and
+take the global maximum, i.e. the set of best matching app
+packages. This might introduce false positives when matched
+app packages do not have the same root package and/or the
+package hierarchy is not preserved. For two library packages
+{com.google, com.google.ads} valid candidate packages in-
+clude {a.b, a.b.d} but neither {a.b, a.c} nor {a.b, c.d}.
+While a.b might be a valid candidate for com.google, the
+combination with a.c is invalid as the package hierarchy is no
+longer preserved. In the second invalid example, candidates
+do not have the same root package (a/c). To overcome this
+problem we apply the following four-step approach:
+
+1) Candidate list. We ﬁrst compute for each library
+package (lp) a list of candidate app packages (ap). An app
+package is a candidate if at least 50% of its class hashes
+match (conﬁgurable). An example could look like this:
+
+lp1∶ ap1(0.95), ap2(0.84), ap3(0.75)
+lp3∶ ap6(0.91), ap4(0.60)
+lp2∶ ap7(0.85), ap9(0.82)
+
+In addition, li-
+Every candidate list is sorted by score.
+brary packages are sorted by similarity score of their highest
+candidate match.
+
+2) Package linking. If a library package lp1 with pack-
+age name com.foo has app package candidates starting with
+the same package name, we can remove candidates with
+diﬀerent root packages. In case identiﬁer renaming has been
+applied to the app code, this direct linking no longer works.
+For ﬁltering invalid combinations we therefore have to iden-
+tify potential root packages. If lp1 matches ap1 with package
+name a.b.c we deduce that a.b is one potential library
+root package within the app. By applying this to all pairs
+<lpi, apj> we receive a list of potential root packages.
+
+3) Partitioning. Instead of exhaustively testing all com-
+binations like in the naïve approach, it suﬃces to compute
+the maximum for each partition/root package and then take
+the global maximum. For each root package we pre-ﬁlter
+the candidate list and remove any candidate that does not
+start with the current root package. For the remaining list
+the maximum is computed exhaustively via backtracking.
+To eliminate combinations that do not structurally match
+the library package hierarchy, we deﬁne an abort criterion
+by testing structural equivalence between app packages and
+library packages. More formally, backtracking is aborted if
+the following requirement is violated:
+
+∀api, apj, lpx, lpy,
+api candidateOf lpx, apj candidateOf lpy,
+relationship(api, apj) = relationship(lpx, lpy)
+
+relationship(p1, p2) tests whether p1 is parent, sibling, or
+child of p2 and in case of a parent/child relationship it fur-
+ther determines the package distance (an immediate sub-
+
+360package has distance 1). If, for example, the backtracking
+algorithm traverses ap1, ap6 the calculation is aborted if
+relationship(ap1, ap6) ≠ relationship(lp1, lp3).
+
+4) Global maximum. Finally, we select the maximum
+score over the partitions and sum up the matched classes
+(denoted as sum-classes). The similarity score on class level
+is consequently computed as
+
+simScorec =
+
+sum-classes
+# of classes in library
+
+∈ [0, 1]
+
+We classify a library as partially matched if the score exceeds
+a minimum threshold such as 0.6. This value was determined
+experimentally to ﬁnd a good trade-oﬀ between false-positives
+and false-negatives since a low similarity score might either
+result from dead-code removal (partial library inclusion) or
+from a library version detected that is not in the database. To
+increase precision, the similarity score can also be computed
+on method level if method hashes are included in the proﬁles.
+
+5. LIBRARY AND APP REPOSITORY
+
+In this section, we explain how we established a database
+of third-party libraries and of applications, which we use to
+evaluate our LibScout tool (Section 6) and on which we
+conducted a longitudinal study of third-party libraries used
+in the top apps of Google Play (Section 7).
+
+5.1 Library Database
+
+The foundation of our approach is detecting known libraries
+in Android apps. This requires setting up a library database
+that contains the ground truth in the form of original code
+packages for each available library version.
+
+Identiﬁcation and retrieval of popular libs.
+
+The ﬁrst task to build a library database is to identify
+popular libraries, such as libs that are speciﬁcally developed
+for Android (e.g., ad and analytics libs) or Java support/u-
+tility libraries. In particular advertising libraries are one of
+the most prevalent library types for Android. Google’s devel-
+oper documentation on AdMob mediation networks3 gives a
+good but incomplete view on available ad libraries that are
+compatible to its own AdMob library. Another major source
+of library statistics is provided by the Android third-party
+market AppBrain4. It provides an Ad Detector app to gather
+statistics about the market share of popular libs. Libraries
+are identiﬁed by checking for well-known identiﬁers, such as
+package names, and are categorized into the three groups (ad
+networks, social SDKs, and development tools). In addition
+to such readily-available information, we manually analyzed
+the package trees (cf. Figure 1) of 50 popular apps to identify
+additional libraries based on package names.
+
+Following this ﬁrst bootstrapping step, we retrieve the
+identiﬁed library binaries and, if possible, their complete
+history, since our approach relies on the ground truth in the
+form of the original library code. We found that there are
+diﬀerent ways how library developers distribute their SDK.
+More and more libraries can be found on the maven central
+repository or are hosted on public GitHub repositories. In
+these cases it is trivial to retrieve the entire history. Other li-
+braries, such as the Facebook SDK, are hosted directly at the
+library provider’s website and might have migrated to Maven
+
+3developers.google.com/admob/android/mediation-networks
+4http://www.appbrain.com/stats/libraries/
+
+Category
+
+# Libraries # Library Versions
+
+Android
+Utilities
+Advertising
+Cloud
+SocialMedia
+Analytics
+
+Total
+
+51
+41
+40
+16
+9
+7
+
+164
+
+560
+746
+337
+149
+149
+124
+
+2,065
+
+Table 2: Number of distinct libs and versions per category
+
+(as is the case for the Facebook SDK). Early versions of
+some libraries were distributed as open-source only (without
+pre-compiled binaries), hence it took some eﬀort to compile
+each version with varying build environments. It gets more
+complicated if developer accounts are required to download
+a speciﬁc library (this is common for advertising libraries
+like Tapjoy or Flurry). Moreover, only the most current
+versions of some libraries were available. To still retrieve
+older versions, tricks like URL modiﬁcation or searching for
+lib versions in known Android projects were required.
+
+For each library version we store the binary code, name
+and auxiliary information like version number and release
+date, which are usually available via change log or directly
+from the host server. Moreover, we categorize each library in
+one of the following groups: Advertising, Analytics, Android,
+Cloud, Social-Media, and Utilities.
+
+Library Statistics.
+
+Our current database contains 164 distinct libraries with
+2,065 versions. Table 2 shows the distribution of library/-
+versions across the categories. The database includes the
+most popular libraries for each category. For about 26% of
+all libraries we got less than four versions, however, at the
+same time the database contains more than seven versions
+for 55% of the libraries. The mean number of versions per
+library is 12.59±1.09. For the advertising library Heyzap we
+were able to collect 96 distinct versions. For 2,026 (98.11%)
+of the library versions in our database we were able to collect
+their release dates. From those release dates, we derive that
+the developers of the third party libraries in our data set
+release a new version on average every 117 ± 60 days and just
+in the ﬁrst half of 2016 on average every 77 ± 20 days.
+
+On a commodity laptop the average time for proﬁle ex-
+traction is 2.8 seconds per lib version. The mean number
+of packages, classes, and methods in our library set is <13,
+304, 1701>. This even exceeds the code base of many smaller
+apps. Outliers include the Google Play Service library with
+<85, 3,416, 18,794>. Those results show that many libraries
+are very-complex and/or oﬀer a lot of functionality.
+
+5.2 Play Store Crawler and Repository
+
+Next, we provide an overview of how we selected our
+sample applications from the Google Play Store and built a
+longitudinal version history of those selected apps.
+
+Upper Bound for Version Code.
+
+We bootstrapped building our set of sample applications
+and their history by crawling the top 50 apps for each of the
+20 categories on the Google Play Store in 2-hour intervals
+between September 2015 and July 2016, resulting in 4,666
+distinct apps, which we continue to track even after they left
+
+361Figure 4: Distribution of maximum version codes in our
+initial app set and selected threshold for our crawler.
+
+the top 50 lists. We opted for this approach, because prior
+studies [38, 46] have established that the Google Play Store
+is a “superstar” market in which a small percentage of the
+free applications (i.e., the top apps) account for almost all
+of the downloads. Thus, our sample set represents the apps
+with the largest user bases on Play—together accounting for
+almost 46 bn downloads by July 2016 according to Play.

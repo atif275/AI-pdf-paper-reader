@@ -1,0 +1,3 @@
+McDaniel. Flowdroid: Precise context, ﬂow, ﬁeld, object-sensitive
+and lifecycle-aware taint analysis for Android apps. In
+PLDI’14, 2014.

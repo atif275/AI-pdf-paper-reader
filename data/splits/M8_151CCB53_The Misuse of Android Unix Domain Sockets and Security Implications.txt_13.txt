@@ -1,0 +1,6 @@
+https://www.pnfsoftware.com/. [9] ProGuard. http://proguard.sourceforge.net/. [10] Qualcomm’s cne brings “smarts” to 3g/4g wi-ﬁ
+
+seamless interworking. https://www.qualcomm.com/
+news/onq/2013/07/02/qualcomms-cne-bringing-
+smarts-3g4g-wi-ﬁ-seamless-interworking. [11] Security — Platform Security Architecture. https://source.android.com/security/index. html#android-platform-security-architecture. [12] Xposed development tutorial. https://github.com/
+rovo89/XposedBridge/wiki/Development-tutorial. [13] Y.

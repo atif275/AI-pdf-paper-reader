@@ -1,0 +1,352 @@
+function
+
+library
+
+impacts
+
+from a U RL ∈ Blacklist and replace concealed HTML
+elements (Replace_Content) in the plugins with this
+downloaded content. This
+the website’s
+indexing by search engines.
+9. Downloader. The plugin Downloads content from
+U RL ∈ Blacklist. Note that, if YODA ﬁnds Download
+as an intermediate sink for other attack behaviors, it
+assigns the appropriate attack behavior and does not
+ﬂag the plugin as a downloader.
+10. Function Reconstruction. To evade signature-
+based AVs, attackers break suspicious function names to
+substrings (Str1, Str2, ..) that can then be concatenated
+to form the function name. Attackers then use PHP’s
+Create_F unc to create a function that internally
+performs an eval() or executes this function.
+11. Insert User. The plugin creates a user object
+(Create_U ser) and registers this user account with the
+CMS (Register_U ser). Benign plugins hardly add new
+user accounts
+to the CMS. Diﬀerent from SSO
+backdoor, this user is created for one-time use and this
+user’s contents are not loaded each time a web page is
+requested.
+12. Malvertizing. Attackers monetize plugins to
+serve malicious ads. The plugin Downloads content
+from a U RL ∈ Blacklist and redirects website visitors
+to a malicious site or inserts a downloaded popup
+(Redirect ∨ Insert_P opup in Table 2).
+13. Fake Plugin. Attackers inject full-ﬂedged plugins
+that not only give backdoor access but also run
+malicious code each time the website is loaded. In
+particular, fake plugins
+receive encoded payloads
+(generally using base64 decoding) from superglobal
+variables (Super_Global[Str]), Decode and Exec this
+payload, and then delete it (Delete_P ayload).
+14. Cryptominer. The plugin Downloads a mining
+script from a U RL ∈ Blacklist, writes it to a ﬁle
+(F ile_RW ), changes the ﬁle permission to executable,
+and then Execs the ﬁle.
+
+3.3 Origin of Malicious Plugins
+
+YODA then determines the origin of these malicious
+behaviors. This helps understand the diﬀerent attacker
+entry points within the CMS ecosystem. Our preliminary
+study uncovered that the malicious plugin behaviors
+originate from one of these four sources.
+1. Nulled Plugin Marketplace. Nulled plugins
+commonly include multiple malicious domains (adds
+redundancy during domain takedown) to download
+malicious content on the webserver. If YODA records
+downloader, malvertizing, or spam injection behaviors
+when the eﬀective plugin state was ‘A’, and if the
+plugin contains multiple redundant blacklisted URLs, it
+is categorized as nulled based on its behavior. Also, if
+
+the plugin name contains nulled marketplace metadata
+(e.g., “Shared on VestaThemes.com”), it is categorized
+as nulled based on its metadata. Note that not all
+metadata-based nulled plugins are malicious (§5.3).
+2. Legitimate Plugin Marketplace. YODA marks
+the malicious origin as a legitimate plugin marketplace
+if: (1) one or more malicious behaviors are seen when
+the eﬀective plugin state is ‘A’; or (2) the eﬀective
+plugin state is ‘M’ due to plugin version and/or author
+change4. Since some nulled plugins masquerade as
+legitimate plugins, YODA ﬁrst categorizes nulled
+plugins with redundant malicious domains and excludes
+them from the legitimate marketplace category.
+If YODA ﬁnds (1) fake plugin
+3. Injected Plugin.
+behavior when the eﬀective plugin state was ‘A’, or (2)
+fake plugin and code obfuscation behaviors when the
+eﬀective plugin state is ‘M’, the plugin is categorized as
+an injected plugin. Note, plugins with code obfuscation
+are not always injected plugins. Only if the plugin did
+not originate from nulled or legitimate marketplaces,
+then YODA marks it as an injected plugin since these
+plugins are not sold on marketplaces.
+4. Infected Plugin. We found that malicious plugins
+on the webserver tried to increase the attack’s coverage
+by hijacking other plugins. If YODA found malicious
+behaviors in a plugin with eﬀective plugin state ‘M’ in
+an already compromised website (i.e., it has one or
+more malicious plugins prior to the snapshot under
+analysis), it is marked as infected. If it was infected
+when the eﬀective plugin state was ‘A’, YODA may
+incorrectly label an infected plugin as originating from
+a legitimate marketplace. This
+resolved via
+cross-website veriﬁcation.
+Cross-Website Veriﬁcation. Using backups from
+over 400K web servers, we employ cross-website
+veriﬁcation as an additional guarantee for the malicious
+origin categorization applied at a single-website level.
+Note, legitimate marketplace, nulled marketplace, and
+injected plugin categories are mutually exclusive.
+However, plugins from all of these categories can be
+infected by other malicious plugins on the webserver.
+YODA performs a cross-website comparison of all
+malicious plugins originating from legitimate or nulled
+marketplaces. In particular, if the identiﬁed malicious
+behaviors are common across all websites, then the
+labeled categorization is validated as correct. Otherwise,
+they will be correctly relabeled as infected plugins.
+
+is
+
+3.4 Impact Study
+
+The origin of malicious plugins in §3.3 reveals the broad
+attacker platforms used to victimize CMS users. To
+
+4The eﬀective state can be ‘M’ for several reasons such as code
+customization by the website owner, code injected by an attacker,
+etc. Still, the plugin version or the plugin author does not change.
+
+understand the scale of this impact on the plugin
+marketplaces, YODA extracts the impact metrics
+associated with each plugin (i.e., monetary impact in
+terms of plugin cost and popularity impact in terms of
+the number of downloads) by mapping the plugins in
+our dataset to the plugin marketplace it originated
+from. We chose the 7 most popular plugin markets —
+three unpaid (WordPress Plugins, WordPress Themes,
+and Github) and four paid (ThemeForest, CodeCanyon,
+WPMU DEV, and Easy Digital Downloads) — to
+perform this study. This can be challenging because the
+impact metrics extraction varies between markets due
+to the lack of code consistency.
+
+To
+
+address
+
+this, we
+
+reverse-engineered
+
+the
+plugin-name-to-URL translation for these marketplaces,
+and YODA was programmed to scrape the impact
+metrics. YODA ﬁrst constructs the URL to visit by
+appending the plugin name (e.g., twentytwenty) to the
+market-speciﬁc URL (e.g., https://wordpress.org/
+themes/) and performs a GET request on the eﬀective
+URL (e.g.,https://wordpress.org/themes/twentytwenty)
+to determine if the plugin is in the marketplace. For
+some marketplaces (e.g., CodeCanyon), the required
+URL cannot be constructed solely from the plugin
+name. To address this, a search query is constructed
+using the plugin’s name. The search results are parsed
+to ﬁnd if the target plugin exists in the marketplace.
+This impact metrics extraction can be extended to
+other marketplaces by updating YODA with the new
+plugin-name-to-URL translation and scraping patterns.
+After obtaining the plugin’s marketplace listing (i.e.,
+a successful GET request response), the impact metrics
+extraction is similar across marketplaces, speciﬁc only
+to the web page formatting. All available metadata on
+the listing is stored in a database for easier queries. This
+metadata consists of the plugin’s latest version, plugin
+rating, cost, and the number of sales and downloads,
+which when applied to a large-scale study, reveal the
+impact of these plugins on the community. This data will
+be used to infer any correlations that may exist between
+malicious plugins, their cost, and their popularity.
+
+4 Validating YODA
+
+To validate YODA’s design considerations, we used 120
+unique WordPress websites collected between Apr 2018
+and Feb 2021. 60 were compromised with web-attacks as
+classiﬁed by pattern-based AV and the remaining 60 were
+randomly chosen unbiased websites. We used this dataset
+to establish ground truth and validate YODA’s accuracy
+in detecting plugins and malicious plugin behaviors on
+a local workstation running Ubuntu 16.04 with 32GB
+memory and 8 x 3.60GHz Intel Core i7 CPUs.
+
+Total #Websites: 120
+
+Total #Plugins: 3,168
+
+Plugin Name
+
+#Y
+
+TP
+EM1 C2
+
+FP FN3 LVm LVM
+
+Yoast SEO
+Contact Form 7
+Wordfence Security
+Manage WP - Worker
+Add From Server
+Shield Security
+WP Rocket
+MainWP Child
+Easy WP SMTP
+Amazon Web Services
+Simple Social Icons
+WP Oﬄoad S3 Lite
+Jetpack
+Sharedaddy
+Akismet Anti-Spam
+
+47
+41
+37
+34
+31
+29
+27
+25
+24
+20
+19
+18
+17
+15
+14
+
+27 18
+28 12
+6
+30
+20 14
+19 12
+12 16
+10 15
+6
+18
+12 12
+2
+18
+0
+19
+0
+17
+6
+10
+2
+12
+1
+13
+
+Total Top 15
+
+398
+
+265 122
+
+Total Overall
+
+3,168 2,240 889
+
+2
+1
+1
+0
+0
+1
+2
+1
+0
+0
+0
+1
+1
+1
+0
+
+11
+
+39
+
+0
+0
+0
+0
+0
+0
+0
+1
+0
+0
+0
+0
+0
+0
+0
+
+1
+
+3
+
+26
+23
+3
+14
+16
+4
+10
+11
+9
+6
+15
+7
+2
+13
+1
+
+38
+28
+26
+23
+24
+13
+12
+19
+13
+17
+15
+14
+12
+13
+11
+
+160
+
+278
+
+728 2,060
+
+1: #W where the plugin exactly matches the ground truth plugin.
+2: #W with customized plugins correctly identiﬁed by YODA.
+3: #W with customized plugins incorrectly identiﬁed by YODA.
+
+Table 3: Plugin Detection Evaluation.
+
+4.1 Plugin Detection Evaluation

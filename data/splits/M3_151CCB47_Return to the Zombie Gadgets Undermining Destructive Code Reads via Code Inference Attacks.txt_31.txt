@@ -1,0 +1,12 @@
+[32] L. Liu, J. Han, D. Gao, J. Jing, and D. Zha, “Launching
+return-oriented programming attacks against randomized
+relocatable executables,” in IEEE International Confer-
+ence on Trust, Security and Privacy in Computing and
+Communications, 2011, pp. 37 – 44. [33] Microsoft, “The enhanced mitigation experience toolkit.”
+2016. [Online]. Available: https://support.microsoft.com/
+en-us/kb/2458544/
+
+[34] B. Niu and G. Tan, “Rockjit: Securing just-in-time com-
+pilation using modular control-ﬂow integrity,” in ACM
+Conference on Computer and Communications Security,
+2014, pp. 1317–1328.

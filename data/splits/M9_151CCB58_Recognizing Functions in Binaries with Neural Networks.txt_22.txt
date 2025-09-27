@@ -1,0 +1,6 @@
+P. La-
+beling library functions in stripped binaries. In Proceedings of
+the 10th ACM SIGPLAN-SIGSOFT workshop on Program anal-
+ysis for software tools (2011), ACM, pp. 1–8. [8] KARAMPATZIAKIS, N. Static analysis of binary executables us-
+ing structural svms. In Advances in Neural Information Process-
+ing Systems (2010), pp. 1063–1071.

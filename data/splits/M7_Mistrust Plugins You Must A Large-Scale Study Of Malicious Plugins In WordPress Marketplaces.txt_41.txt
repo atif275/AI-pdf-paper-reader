@@ -1,0 +1,5 @@
+8,
+pp. 5–17, 2017. [73] N. Singh, M. Dayal, R. Raw, and S. Kumar, “Sql injection:
+Types, methodology, attack queries and prevention,” in
+Proc. 3rdComputing for Sustainable Global Development
+(INDIACom), IEEE, New Delhi, India, Mar.

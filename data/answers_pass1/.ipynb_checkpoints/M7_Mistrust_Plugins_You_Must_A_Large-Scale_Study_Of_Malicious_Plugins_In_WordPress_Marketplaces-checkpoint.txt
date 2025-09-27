@@ -1,0 +1,6 @@
+{
+  "1": "The paper addresses the problem of malicious plugins being sold on legitimate WordPress plugin marketplaces, which exploit the trust of website owners and lead to economic losses and security breaches.",
+  "2": "The paper proposes an automated framework named YODA, which is designed to detect malicious plugins, identify their origins, and track their evolution across web servers. YODA also helps in remediation efforts by providing insights into the malicious plugins still active on websites.",
+  "3": "The authors evaluated YODA by analyzing over 400,000 unique web servers dating back to 2012, uncovering 47,337 malicious plugin installs on 24,931 unique websites. They tracked the temporal evolution of these plugins and their economic impact on the plugin ecosystem.",
+  "4": "Future research could explore extending the capabilities of YODA to other content management systems beyond WordPress, improving detection algorithms to handle dynamically generated malicious code, and developing real-time monitoring tools to detect and respond to malicious plugin installations as they occur."
+}

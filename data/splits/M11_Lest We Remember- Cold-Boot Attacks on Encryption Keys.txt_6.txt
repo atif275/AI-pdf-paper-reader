@@ -1,0 +1,55 @@
+4. keY ReconstRuction
+The attacker’s task is more complicated when the memory 
+is  partially  decayed,  since  there  may  be  errors  in  the  cryp-
+tographic  keys  he  extracts,  but  we  find  that  attacks  can 
+remain practical. We have developed algorithms for correct-
+ing errors in symmetric and private keys that can efficiently 
+reconstruct keys when as few as 27% of the bits are known, 
+depending on the type of key. Our  algorithms  achieve  significantly  better  performance 
+than  brute  force  by  considering  information  other  than  the 
+actual key. Most cryptographic software is optimized by stor-
+ing data precomputed from the key, such as a key schedule 
+for block ciphers or an extended form of the private key for 
+RSA. This  data  contains  much  more  structure  than  the  key 
+
+These  results  imply  a  trade-off  between  efficiency  and 
+security. All of the disk encryption systems we studied pre-
+compute  key  schedules  and  keep  them  in  memory  for  as 
+long as the encrypted disk is mounted. While this practice 
+saves some computation for each disk access, we find that it 
+also facilitates attacks. Our algorithms make use of the fact that most decay is 
+unidirectional. In our experiments, almost all bits decayed 
+to a predictable ground state with only a tiny fraction flip-
+ping in the opposite direction. In practice, the probability 
+of decaying to the ground state approaches 1 as time goes 
+on, while the probability of flipping in the opposite direc-
+tion remains tiny—less than 0.1% in our tests. We further 
+assume  that  the  ground  state  decay  probability  is  known 
+to  the  attacker;  it  can  be  approximated  by  comparing  the 
+fractions  of  zeros  and  ones  in  the  extracted  key  data  and 
+assuming  that  these  were  roughly  equal  before  the  data 
+decayed. 4.1. Reconstructing Des keys
+We  begin  with  a  relatively  simple  application  of  these 
+ideas:  an  error-correction  technique  for  DES  keys. Before 
+software  can  encrypt  or  decrypt  data  with  DES,  it  must 
+expand the secret key K into a set of round keys that are used 
+internally by the cipher. The set of round keys is called the 
+key schedule; since it takes time to compute, programs typi-
+cally cache it in memory as long as K is in use. The DES key 
+schedule consists of 16 round keys, each a permutation of 
+a 48-bit subset of bits from the original 56-bit key. Every bit 
+from the key is repeated in about 14 of the 16 round keys. We begin with a partially decayed DES key schedule. For 
+each  bit  of  the  key,  we  consider  the  n  bits  extracted  from 
+memory  that  were  originally  all  identical  copies  of  that 
+key  bit. Since  we  know  roughly  the  probability  that  each 
+bit  decayed  0  →  1  or  1  →  0,  we  can  calculate  whether  the 
+extracted  bits  were  more  likely  to  have  resulted  from  the 
+decay of reptitions of 0 or repetitions of 1. If 5% of the bits in the key schedule have decayed to the 
+ground state, the probability that this technique will get any 
+of the 56 bits of the key wrong is less than 10−8. Even if 25% of 
+
+figure 5: advanced cold-boot attack. in our most powerful attack, the attacker reduces the temperature of the memory chips while the  
+computer is still running, then physically moves them to another  machine configured to read them without overwriting any data. Before  
+powering off the computer, the attacker can spray the chips with “canned air,” holding the container in an inverted position so that it  discharges 
+cold liquid refrigerant instead of gas (left). this cools the chips to around −50∞c (middle). at this temperature, the data will persist for several 
+minutes after power loss with minimal error, even if the memory modules are removed from the computer (right). 94    co mmunic atio ns  of   the ac m   |   May 2009  |   V ol.

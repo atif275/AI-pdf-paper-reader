@@ -1,0 +1,4 @@
+Chong. Temporal search: Detecting hidden malware timebombs
+with virtual machines. In ACM Sigplan Notices, volume 41, pages 25–36. ACM, 2006. [30]
+
+[31] W. Diao, X. Liu, Z. Li, and K.

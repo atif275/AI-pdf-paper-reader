@@ -1,0 +1,199 @@
+3.1.2 Taint Propagation
+
+Starting at the instruction that triggered the crash, we move back-
+ward, instruction by instruction. Section 3.1.5 will explain how we
+incorporate the program’s control ﬂow into this analysis. For each
+instruction, we propagate taint depending on the semantics of the
+instruction. By default, we ﬁrst check if the destination operand
+is tainted. If so, we ﬁrst untaint the destination operand and then
+taint the source operand. For example, the MOV instruction copies
+the value of its source operand to its destination operand and can
+be handled by the default rule. Section 4 contains examples of x86
+instructions that require more complex tainting rules.
+
+When propagating taint to registers, we do not require knowing
+their values. When propagating taint to memory locations, we must
+know their addresses. Even when the memory address is unknown,
+we always propagate taint to the base and index registers of the
+memory operand if they exist. By tainting these registers, we can
+track how the pointer to a corrupted value was derived recursively
+
+and construct a backward data ﬂow graph of multiple dereference
+levels. In Section 3.2, we describe how we use such a backward
+data ﬂow graph to identify a function to blame for the crash.
+
+3.1.3 Concrete Reverse Execution
+
+To compute the address of a memory location, we need to know
+the values of the base and index registers of the memory operand.
+In RETracer, we perform concrete reverse execution to track val-
+ues of registers and memory locations. Similar to taint tracking, we
+keep values at register granularity for registers and at byte granu-
+larity for memory locations.
+
+We can think of an instruction as a function f such that dst =
+f (src) (e.g., MOV dst, src) or such that dst = f (src, dst) (e.g.,
+ADD dst, src). In the former case, the concrete reverse execution of
+the instructions attempts to compute the value of src = f −1(dst).
+This succeeds if we know the value of dst and if f is reversible
+(i.e., if f −1(dst) is a single value). In the latter case, we attempt to
+determine the value of dst before the instruction. This is possible
+if we know the values of src and of dst after the instruction and if
+f is reversible. In either case, if we can obtain the value, we update
+the register or memory location associated with the operand and
+proceed backwards to the next instruction.
+
+The problem is complicated by the fact that many instructions
+are irreversible. Examples include XOR R0, R0 and MOV R0, [R0].
+In these cases, we set the register or memory location’s value to be
+unknown. In cases like MOV R0, [R0], we also cannot propagate taint
+to the memory location [R0] because the value of R0 is unknown.
+
+It is worth noting that instructions on stack and frame point-
+ers [43] are mostly reversible. This allows RETracer to track taint
+on stack memory locations almost completely. On the other hand,
+the problem of missing register values signiﬁcantly affects taint
+propagation to memory locations not controlled by stack or frame
+pointers. The next subsection describes how we use static forward
+analysis to mitigate this problem.
+
+3.1.4
+
+Static Forward Analysis
+
+The key idea of our static forward analysis is to perform a binary
+analysis of individual functions to identify how register values are
+derived.
+
+MOV R0, R1
+MOV R0, [R0]
+
+In the above two-instruction example, our forward analysis will
+ﬁnd that, after executing the ﬁrst instruction, we establish the value
+relation that R0 has the same value as R1. When we perform back-
+ward analysis on the second instruction, we can use this value rela-
+tion to compute R0’s original value (assuming R1’s value is known)
+and propagating taint to [R0]. This lookup is done recursively. For
+example, if we do not know R1’s value, we will check if it can be
+computed from another register or memory location.
+
+This is similar to traditional use-def analysis. But there is an
+important difference. Our goal is to ﬁnd value relations that depend
+on the current register values.
+
+MOV R0, R1
+MOV R1, R2
+MOV R0, [R0]
+
+In the above three-instruction example, after executing the second
+instruction, we will invalidate all the value relations based on R1
+because its value is changed. We then add a new value relation for
+R1 and R2. Thus, we will not use R1 to recover R0’s value at
+the third instruction. In contrast, traditional use-def analysis would
+maintain that R0 was deﬁned by R1 (in the ﬁrst instruction).
+
+Our static forward analysis is conservative in the sense that we
+invalidate value relations with all memory locations if the desti-
+
+nation of a memory write cannot be decided. To decide the des-
+tination of a memory write to the stack, we track how the stack
+pointer is updated. Speciﬁcally, we use two symbolic expressions
+to represent the values of registers pointing to the stack. The ﬁrst
+symbolic expression is stack0 which represents the stack pointer’s
+value at the entry of a function. The second symbolic expression is
+stack1 which represents the stack pointer’s value after stack align-
+ment (e.g., to 8 bytes). We need the second symbolic expression
+because the effect of a stack alignment instruction cannot be deter-
+mined statically. In our static forward analysis, the stack pointer
+and other registers derived from it are all represented by stack0 or
+stack1 plus an offset.
+
+Another advantage of tracking registers based on stack0 and stack1
+
+is that we can directly tell if a register in a memory operand points
+to the stack. If so, we do not propagate taint to this register (since
+RETracer does not triage stack overﬂows). Without this, incorrect
+taint could eventually propagate to the stack pointer. While this
+problem could be ﬁxed, it would complicate our backward taint
+analysis.
+
+3.1.5
+
+Intra-Procedural Analysis
+
+We have presented the basic ideas of backward taint analysis and
+static forward analysis. Next we describe how they are being done
+within a function. Given a function, we ﬁrst divide it into basic
+blocks and construct a control ﬂow graph.
+
+Static forward analysis is done only once, before we perform
+backward taint analysis on a function. Our goal is to compute the
+value relations for all registers before each instruction. For each
+block, we ﬁrst initialize the value relations by merging them from
+all its preceding blocks in the control ﬂow graph. Then we ana-
+lyze each instruction in the basic block to update the value relations
+as described in Section 3.1.4. We repeat this process by iterating
+through all blocks until the value relations converge. When we
+merge value relations from multiple blocks, we mark a register’s
+value to be invalid if its value relations have a conﬂict. This en-
+sures that the static forward analysis will converge.
+
+In the concrete reverse execution, we maintain the current values
+of registers and memory locations for every instruction. We start
+from the crash instruction in its function. We use the crash report
+to obtain initial values of registers and memory locations. Then, we
+execute backward from the crash instruction in its block. For each
+instruction, we update the concrete values of registers and memory
+locations as described in Section 3.1.3. We also leverage the value
+relations inferred from the static forward analysis to recover regis-
+ter values if necessary. For each block, we ﬁrst merge the values
+and taint from all its succeeding blocks in the control ﬂow graph. If
+the concrete values of a register or memory location do not agree,
+we set its value to unknown. We repeat this process by iterating
+through all blocks that are backward reachable from the crash in-
+struction until the values converge.
+
+If the block of the crash instruction is in a loop, the analysis
+above will merge values from multiple iterations. This may over-
+write the original values that led to the crash. To better capture
+these important values, we create a new block that contains the
+instructions up to the crash instruction in its block. We reverse exe-
+cute this new block and propagate the values to its preceding blocks
+only once at the beginning.
+
+In the backward taint analysis, we maintain the currently tainted
+registers and memory locations. We start from the crash instruc-
+tion in its function. As discussed in Section 3.1.1, we set the initial
+taint on the base and index registers of one of the operands of the
+crash instruction. Then, we execute backward from the crash in-
+struction in its block. For each instruction, we propagate the taint
+
+823
+
+as described in Section 3.1.2. For each block, we ﬁrst merge the
+taint from all its succeeding blocks in the control ﬂow graph. Since
+a register or memory location may be tainted at multiple places, we
+keep its taint as a set of program locations where it was tainted.
+When merging the taint of a register or memory location, we sim-
+ply update this set. We repeat this process by iterating through all
+blocks that are backward reachable from the crash instruction un-
+til the taint converges. We also apply the same optimization to the
+block of the crash instruction as in the concrete reverse execution
+to capture the original taint propagation right before the crash.
+
+After completing the analysis of the crash function, we use its
+values and taint at the function entry as the initial values and taint
+for its caller on the stack. Then we perform the backward taint
+analysis on the caller function from the call instruction where the
+caller calls the crash function. We apply the optimization described
+previously to the block of the call instruction to better capture the
+values and taint right before the function call. After we are done
+with this function, we continue the analysis to its caller on the stack.
+
+3.1.6
+
+Inter-Procedural Analysis
+
+We have just described how we perform backward taint analysis
+and static forward analysis within a function. Next we present the
+details on how we handle function calls in these two analyses.

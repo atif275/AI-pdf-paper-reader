@@ -1,0 +1,6 @@
+230–253. C. Lever, P. Kotzias, D. Balzarotti, J. Caballero, and M. Antonakakis, “A Lustrum
+of Malware Network Communication: Evolution and Insights,” in Proceedings
+of the 38th IEEE Symposium on Security and Privacy (S&P), San Jose, CA, May
+2017, pp. 788–804. P. Kotzias, L. Bilge, and J. Caballero, “Measuring PUP Prevalence and PUP Dis-
+tribution through Pay-Per-Install Services,” in Proceedings of the 25th USENIX
+Security Symposium (Security), Austin, TX, Aug. 2016, pp.

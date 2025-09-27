@@ -1,0 +1,5 @@
+Neto. Scien-
+tiﬁc but not academical overview of malware anti-
+debugging, anti-disassembly and anti-vm technolo-
+gies. Blackhat USA’12. [6] D. Brumley, C. Hartwig, Z. Liang, J. Newsome,
+D. Song, and H.

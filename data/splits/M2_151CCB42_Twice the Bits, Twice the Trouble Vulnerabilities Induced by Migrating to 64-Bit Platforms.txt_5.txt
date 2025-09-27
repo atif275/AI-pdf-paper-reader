@@ -1,0 +1,7 @@
+New truncations. As an example for a truncation that
+exclusively happens on 64-bit systems we consider the
+faulty use of the standard library function atol. We
+count all occurrences of atol and relate these to those
+invocations that assign the return value to a variable
+of type int rather than long. In Section 5.1 we discuss
+a real-world vulnerability based on such a truncation.

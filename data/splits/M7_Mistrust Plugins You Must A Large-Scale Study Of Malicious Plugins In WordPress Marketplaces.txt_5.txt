@@ -1,0 +1,38 @@
+Library Function Exists. If the plugin ﬁnds a
+missing
+(Conditional → F unc
+_Exists), it locally implements the function (Create
+_F unc) to redeﬁne it. While it is common to check if a
+function exists, benign plugins do not reimplement
+library functions but instead include the library. 6. Spam Injection. The plugin code contains a
+blacklisted URL (VirusTotal, URLHaus, or in-house
+curated URL list), and it Downloads content from this
+URL and injects the downloaded content to the HTML
+output (Add_Content) each time the website is loaded. 7. Code Obfuscation. The plugin contains (1)
+jumbled obfuscation patterns (Jumbed_Obf us), (2)
+long lines of code with over 50 code instructions in the
+same line (Long_Line) during syntactic analysis, or (3)
+encoded strings passed to Decode and Exec sinks. These are the 3 predominant categories of code
+obfuscation seen in our study. YODA could identify
+diﬀerent obfuscation variants, and the detection module
+is made available as part of the YODA source code. 8. Blackhat SEO. Attackers employ conditional
+checks to detect if the website is being loaded by search
+engine bots
+(SE_Bots), e.g., googlebot, bingbot,
+baiduspider. They Download SEO campaign content
+
+function
+
+library
+
+impacts
+
+from a U RL ∈ Blacklist and replace concealed HTML
+elements (Replace_Content) in the plugins with this
+downloaded content. This
+the website’s
+indexing by search engines. 9. Downloader. The plugin Downloads content from
+U RL ∈ Blacklist. Note that, if YODA ﬁnds Download
+as an intermediate sink for other attack behaviors, it
+assigns the appropriate attack behavior and does not
+ﬂag the plugin as a downloader. 10.

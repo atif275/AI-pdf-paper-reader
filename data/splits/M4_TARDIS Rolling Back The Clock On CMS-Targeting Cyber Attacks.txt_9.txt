@@ -1,0 +1,3 @@
+2013. [8] K. H. Lee, X. Zhang, and D. Xu, “LogGC: Garbage
+collecting audit log,” in Proc. 20th ACM CCS, Berlin,
+Germany, Oct.

@@ -1,0 +1,4 @@
+2016. [74] A. Pramod, A. Ghosh, A. Mohan, M. Shrivastava, and
+R. Shettar, “Sqli detection system for a safer web
+application,” in Proc. 2015IEEE International Advance
+Computing Conference, IEEE, Bangalore, India, Jun. 2015. [75] H. F.

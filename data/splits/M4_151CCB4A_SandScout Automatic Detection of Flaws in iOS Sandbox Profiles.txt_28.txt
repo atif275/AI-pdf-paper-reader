@@ -1,0 +1,4 @@
+Zhou. Launching generic attacks on iOS
+with approved third-party applications. In Applied
+Cryptography and Network Security, ACNS ’13, 2013. [35] J. Han, Q. Yan, D. Gao, J. Zhou, and R. Deng. Comparing mobile privacy protection through
+cross-platform applications. 2013.

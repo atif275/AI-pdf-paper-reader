@@ -1,0 +1,4 @@
+F. Kaashoek, “Ksplice: Automatic reboot-
+less kernel updates,” in Proceedings of the 4th European
+Conference on Computer Systems (EuroSys), Nuremberg,
+Germany, Mar. 2009.

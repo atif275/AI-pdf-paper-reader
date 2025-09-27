@@ -1,0 +1,54 @@
+NNNG AWARD LECTURE 
+
+Nef  ee  ge 
+
+Tr 
+
+  in9 Tr 
+
+To  what  extent  should  one  trust  a  statement  that  a  program  is free  of Trojan 
+horses? Perhaps  it  is  more  important  to  trust  :the people  who  wrote  the 
+,software. KEN  THOMPSON 
+
+INTRODUCTION 
+I  thank  the  ACM  for  this award. I can't  help but  feel 
+that I am  receiving this  honor  for  timing and  serendip- 
+ity as much  as technical  merit. UNIX ~ swept  into  popu- 
+larity with  an  industry-wide  change  from  central  main- 
+f:rames to autonomous  minis. I suspect  that  Daniel Bob- 
+row  I1  would  be  here  instead  of me  if he  could  not 
+afford a  PDP-10  and  had  had  to  "settle"  for  a  PDP-11. Moreover,  the  current  state  of UNIX  is the  result  of the 
+labors of a  large number  of people. There  is an  old adage,  "Dance  with  the one  that 
+brought  you," which  means  that  I should  talk about 
+UNIX. I  have  not worked  on  mainstream  UNIX  in  many 
+years,  yet I continue  to  get  undeserved  credit for the 
+work of others. Therefore,  I am  not  going to talk  about 
+UNIX,  but  I want  to thank  everyone who  has  contrib- 
+uted. That  brings me  to Dennis  Ritchie. Our  collaboration 
+
+has  been  a  thing of beauty. In  the  ten  years that  we 
+have  worked  together,  I can  recall only one  case  of 
+miscoordination of work. On  that  occasion, I discovered 
+that we  both  had  written  the  same  20-line  assembly 
+language program. I compared  the  sources  and  was  as- 
+tounded  to find  that  they  matched  character-for-char- 
+acter. The  result of our  work  together  has  been  far 
+greater than  the  work  that  we  each  contributed. t am  a  programmer. On  my  1040  form,  that  is what   
+put  down  as my  occupation. As a  programmer,  I write 
+
+UNIX is a  trademark  of ATT&T Bell  Laboratories. (©1984  0001-0782/84/0800-0761 75¢ 
+
+programs. I would  like  to  present  to  you  the  cutest 
+program  I ever wrote. I  will do  this  in  three  stages and 
+try  to bring  it together  at  the  end. STAGE  I 
+In  college,  befere  video games,  we  would  amuse  our- 
+selves  by posing programming  exercises. One  of the 
+favorites was  to  write  the  shortest  self-reproducing pro- 
+gram,  Since  this  is an  exercise  divorced  from  reality, 
+the  usual  vehicle  was  FORTRAN. Actually, FORTRAN 
+was  the  language  of choice  for the  same  reason  that 
+three-legged  races  are  popular. More  precisely stated,  the  problem  is to  write  a 
+
+source  program  that,  when  compiled and  executed,  will 
+produce  as  output  an  exact  copy of its source. If you 
+have  never  done  this,  I urge  you  to  try it on  your  own.

@@ -1,0 +1,175 @@
+allow ( file - readSTAR ,
+
+[ subpath ("/ Media / iTunes_Control / iTunes /")]).
+
+allow ( file - readSTAR ,
+
+[ subpath ("/ Library / Caches / GeoServices /")]).
+
+allow ( file - read - metadata ,
+
+[ vnode - type ( directory )]).
+
+iTunes Privacy Leaks: The /private/var/mobile/Medi-
+a/iTunes_Control/iTunes directory is readable by any third-
+party application. Within this directory are at least three
+ﬁles containing private data related to iTunes and backing
+up the iOS device. First, there is a database that contains
+titles and metadata for iTunes purchases including books,
+movies, music, podcasts, etc. Second, there is a ﬁle contain-
+ing the user’s name and the names of computers the device
+has backed up to. Third, there is a property list ﬁle that lists
+applications the user has installed via iTunes. The informa-
+tion leaked in this directory is valuable for targeted adver-
+tising and device ﬁngerprinting. Even music taste alone has
+been found to reveal signiﬁcant information about a user[45].
+To address this attack, an additional privacy setting was
+added to iOS. The new privacy setting regulates access to
+user media.
+Maps Privacy Leaks: The /private/var/mobile/Library/-
+Caches/GeoServices directory is readable by any third-party
+application. Within this directory are databases that con-
+tain the locations a user has searched for in the Apple Maps
+application. This application is the default mapping app
+for iOS devices. Third-party applications can read these
+databases and extract the locations a user has searched for
+without obtaining permission to access location data. Third-
+party applications can abuse this information to create tar-
+getted ads or to blackmail users by threatening to reveal
+the history of their location searches. To address this at-
+tack, iOS 10 will move the geo-services cache to /Library/-
+Caches/geod and make the directory only accessible by the
+geod daemon.
+Metadata Privacy Leaks: The container proﬁle makes
+metadata of all directories and symbolic links on the iOS
+ﬁle system readable by third-party applications. The size
+and timestamps of various directories allows third-party ap-
+plications to infer information about the user. The following
+three examples are only a few of the inferences that can be
+made with the metadata available: 1) time of each photo
+taken; 2) the last time an audio recording was created; 3) the
+last time a game was played. We also ﬁnd that drafts of
+SMS messages are sometimes stored in directories named
+after the phone number of the recipient of the message.
+For example, a draft of a message to the phone number,
+15551234567, would be stored in the directory in /var/mo-
+bile/Library/SMS/Drafts/+15551234567/. A third-party ap-
+plication can query the existence of directories named after
+certain numbers to determine if the user is sending SMS
+messages to certain people. Note that this last case is in-
+teresting, because the metadata Prolog fact brought it to
+our attention, but is not technically the cause of the ﬂaw.
+The ability to read the metadata of the directory enhances
+the attack by also leaking the times that the user began or
+modiﬁed the SMS draft. However, we are not aware of SBPL
+
+ﬁlters that can limit the ability to query for the existence
+of ﬁles. Therefore, Apple may need to extend SBPL to ad-
+dress the SMS privacy leak vulnerability. As a short-term
+ﬁx, Apple plans to prevent third-party apps from using stat
+on directories in mobile/Library/SMS.
+Unauthorized Collusion: iOS provides oﬃcial inter-app
+communication channels, but these require special capabil-
+ities. However, Query 3 allowed us to identify 4 unique
+ﬁle paths that can be abused for unauthorized commu-
+nication between applications without such capabilities.
+/private/var/mobile/Media/com.apple.itunes.lock_sync and
+/private/var/mobile/Library/Keyboard/LocalDictionary are
+ﬁles that third-party apps can read and write. /private/-
+var/mobile/Library/Caches/com.apple.keyboards/ is a direc-
+tory where third-party apps have full read and write ac-
+cess. /private/var/mobile/Library/DeviceRegistry/ is a di-
+rectory where third-party apps can create any directories
+with names consisting of numbers and capital letters. To
+send a message, an app could create such directories, and
+to receive a message, another app could check for the ex-
+istence of or read the metadata of those directories. To
+iOS 10 will remove write access
+address these attacks,
+to com.apple.itunes.lock_sync, LocalDictionary, and De-
+viceRegistry. Apple indicated an ongoing eﬀort to remove
+the com.apple.keyboards directory from iOS.
+
+5.2.3
+
+System Damage
+
+We have identiﬁed two types of write-based attacks that
+cause system damage because of the misconﬁgurations de-
+tected by Query 1. Each of these attacks can be used for
+ransomware, because the malicious app can undo the dam-
+age after the attacker is paid. These attacks can be undone if
+the user performs a factory reset of the device which deletes
+all user data. Restoring from a backup image of the device
+can also undo the damage, but many users may not have
+backups. Both solutions are troublesome for a user and may
+cause the loss of valuable information. To address the be-
+low described attacks, iOS 10 will remove write access to
+respective ﬁles. However, some cases such as the Address-
+Book directory require architectural changes, as discussed in
+Section 5.2.1.
+Storage Consumption: Third-party apps can consume
+all available storage space on the device by creating ﬁles
+in system directories or appending large amounts of data
+to system ﬁles. This space is not recovered by uninstalling
+the app, nor does it appear in the Storage Manager as be-
+ing used by the app. We found that copying a large ﬁle is
+the most eﬃcient and stealthy method of consuming space.
+On an iPod Touch 6th generation, we can consume storage
+space at a rate of approximately 100 megabytes per sec-
+ond with negligible use of the CPU or memory. Attacking
+the AddressBook directory in this way will cause the Storage
+Manager to blame the Contacts application for consuming a
+large amount of storage space. However, the Contacts appli-
+cation is a system application, and it cannot be uninstalled.
+Blocking Access To System Files: A third-party app
+can delete system ﬁles if it has write access to, and replace
+these ﬁles with directories of the same name. This prevents
+iOS from repairing the ﬁle, because the directory is in the
+way. The directory block is eﬀective because iOS often cre-
+ates ﬁles with randomized ﬁle name extensions and then
+renames them to a non-randomized ﬁle name. If the non-
+
+712randomized ﬁle name is being held by a maliciously placed
+directory, the renaming operation will fail. We speculate
+that this technique helps evade link based attacks by replac-
+ing any links via the renaming operation instead of directly
+writing data to a predictable ﬁle path. Consider the follow-
+ing Prolog fact from the container proﬁle of iOS 9.0.2.
+
+allow ( file - writeSTAR ,
+
+[ regex ("^/ EmojiPreferences [.] plist "/ i )]).
+
+Note that the regular expression does not end in a $ sym-
+bol, which means it only needs to match the beginning of
+a string. This allows iOS to create ﬁles with randomized
+names such as EmojiPreferences.plist.sfjk32a and rename
+them to EmojiPreferences.plist. Deleting the AddressBook
+database and replacing it with a directory causes observable
+damage to the system. The four eﬀects of the attack are:
+1) The Contacts app will show an empty list instead of con-
+tacts. 2) Adding new contacts will fail. 3) The Contacts
+app will not appear in the storage manager. 4) Backing up
+the device with iTunes will fail.
+
+Third-party applications can delete or move system direc-
+tories they have write access to. They can also change the
+Unix permissions of these directories. These actions prevent
+system applications from being able to access the system
+ﬁles in those directories.
+
+6. LIMITATIONS
+
+In this section we discuss the limitations of each compo-
+nent of SandScout. We also propose future work to address
+these limitations.
+Sandbox Decompiler: SandBlaster is a reverse engineer-
+ing tool, and the sandbox proﬁles it produces have not been
+proven to be semantically equivalent to the originals. How-
+ever, we ﬁnd that it provides signiﬁcant insight, and it was
+If Apple
+suﬃcient to lead us to numerous vulnerabilities.
+adopts the SandScout framework, this will not be a concern
+for them because they have the original proﬁles in SBPL
+format.

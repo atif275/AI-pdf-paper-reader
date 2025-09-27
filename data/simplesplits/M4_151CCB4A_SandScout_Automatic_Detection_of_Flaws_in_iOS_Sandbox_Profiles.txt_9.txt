@@ -1,0 +1,219 @@
+Our analysis of the iOS container sandbox proﬁle is only
+the ﬁrst step in systematically evaluating the access control
+in iOS. First, our Prolog queries are limited to ﬁle-based
+properties. The container sandbox proﬁle also governs other
+security relevant system calls such as Mach IPC. Evaluat-
+ing this policy requires additional semantics from the iOS
+environment, which we plan to incorporate in future work.
+Furthermore, we plan to extend our analysis to those aspects
+of iOS access control outside of the sandbox.
+
+9. ACKNOWLEDGMENTS
+
+We thank Adwait Nadkarni, Micah Bushouse, Ben
+Andow, Isaac Polinsky, Akash Verma, and the Wolfpack Se-
+curity and Privacy Research (WSPR) lab as a whole for
+their helpful comments. We also thank Dino Dai Zovi for
+his advice on reverse engineering iOS sandbox proﬁles.
+
+This work was supported in part by the Army Research
+Oﬃce (ARO) grants W911NF-16-1-0299 and W911NF-
+14-1-0537, the National Science Foundation (NSF) CA-
+REER grant CNS-1253346, the German Science Foundation
+(project S2, CRC 1119 CROSSING), the European Union’s
+Seventh Framework Programme (643964, SUPERCLOUD),
+and the German Federal Ministry of Education and Research
+within CRISP. Any opinions, ﬁndings, conclusions, or rec-
+ommendations expressed in this material are those of the
+authors and do not necessarily reﬂect the views of the fund-
+ing agencies.
+
+10. REFERENCES
+[1] AceDeceiver: First iOS Trojan Exploiting Apple DRM
+
+Design Flaws to Infect Any iOS Device.
+http://researchcenter.paloaltonetworks.com/2016/03/
+acedeceiver-ﬁrst-ios-trojan-exploiting-apple-drm-
+design-ﬂaws-to-infect-any-ios-device/. Accessed:
+2016-05-05.
+
+[2] Antid0te 2.0 - aslr in ios. http:
+
+//conference.hackinthebox.org/hitbsecconf2011ams/
+materials/D1T1%20-%20Stefan%20Esser%20-
+%20Antid0te%202.0%20-%20ASLR%20in%20iOS.pdf.
+Accessed: 2016-02-15.
+[3] The apple sandbox. https:
+
+//media.blackhat.com/bh-dc-11/Blazakis/BlackHat
+DC 2011 Blazakis Apple%20Sandbox-Slides.pdf.
+Accessed: 2016-02-15.
+
+[4] Download.
+
+https://developer.apple.com//ios/download/.
+Accessed: 2016-04-20.
+
+714[5] dsc extractor.cpp.
+
+https://opensource.apple.com/source/dyld/dyld-195.
+6/launch-cache/dsc extractor.cpp. Accessed:
+2016-05-19.
+[6] Firmware Keys.
+
+https://www.theiphonewiki.com/wiki/Firmware Keys.
+Accessed: 2016-04-19.
+
+[7] iTunes Preview.
+
+https://itunes.apple.com/us/genre/ios/id36?mt=8.
+Accessed: 2016-05-04.
+
+[8] Joker. http://newosxbook.com/tools/joker.html.
+
+Accessed: 2016-05-19.
+[9] Lekensteyn/dmg2img.
+
+https://github.com/Lekensteyn/dmg2img. Accessed:
+2016-05-19.
+
+[10] lzssdec.cpp. http://nah6.com/˜itsme/cvs-
+
+xdadevtools/iphone/tools/lzssdec.cpp. Accessed:
+2016-05-19.
+
+[11] Multiple iOS apps found to be harvesting Snapchat
+
+user credentials. http://9to5mac.com/2016/03/08/ios-
+apps-snapchat-harvest-credentials/. Accessed:
+2016-05-05.
+[12] Package ”regex”.
+
+http://www.swi-prolog.org/pack/list?p=regex.
+Accessed: 2016-05-19.
+
+[13] Pirated App Store client for iOS found on Apple’s App
+Store. https://www.helpnetsecurity.com/2016/02/22/
+pirated-app-store-client-ios-found-apples-app-store/.
+Accessed: 2016-05-05.
+[14] PLY (Python Lex-Yacc).
+
+http://www.dabeaz.com/ply/. Accessed: 2016-05-17.
+
+[15] Smart phones overtake client PCs in 2011.
+
+http://www.canalys.com/newsroom/smart-phones-
+overtake-client-pcs-2011. Accessed: 2016-05-18.
+[16] Smartphone OS Market Share, 2015 Q2. http://www.
+idc.com/prodserv/smartphone-os-market-share.jsp.
+Accessed: 2016-05-18.
+
+[17] SWI Prolog. http://www.swi-prolog.org/. Accessed:
+
+2016-05-19.
+
+[18] Trustedbsd mandatory access control (mac)
+
+framework. http://www.trustedbsd.org/mac.html.
+Accessed: 2015-11-06.
+
+[19] VFDecrypt.
+
+https://www.theiphonewiki.com/wiki/VFDecrypt.
+Accessed: 2016-05-19.
+
+[20] M. Alam, J.-P. Seifert, Q. Li, and X. Zhang. Usage
+control platformization via trustworthy selinux. In
+Proceedings of the 2008 ACM symposium on
+Information, computer and communications security,
+pages 245–248. ACM, 2008.
+
+[21] D. Blazakis. The apple sandbox. Arlington, VA,
+
+January, 2011.
+
+[22] M. Bucicoiu, L. Davi, R. Deaconescu, and A.-R.
+
+Sadeghi. Xios: Extended application sandboxing on
+ios. In ACM Symposium on Information, Computer
+and Communications Security, ASIACCS ’15, 2015.
+[23] S. Byford. Apple removes malware-infected App Store
+apps after major security breach. The Verge, Sept. 15.
+http://www.theverge.com/2015/9/20/9362585/
+xcodeghost-malware-app-store-security.
+
+[24] H. Chen, N. Li, and Z. Mao. Analyzing and comparing
+
+the protection quality of security enhanced operating
+systems. In NDSS, pages 11–16, 2009.
+
+[25] D. A. Dai Zovi. Apple ios 4 security evaluation. Black
+
+Hat USA, 2011.
+
+[26] L. Davi, A. Dmitrienko, M. Egele, T. Fischer, T. Holz,
+R. Hund, S. N¨urnberger, and A.-R. Sadeghi. Mocﬁ: A
+framework to mitigate control-ﬂow attacks on
+smartphones. In NDSS, 2012.
+
+[27] R. Deaconescu, L. Deshotels, M. Bucicoiu, W. Enck,
+L. Davi, and A.-R. Sadeghi. Sandblaster: Reversing
+the apple sandbox. Technical Report
+arXiv:1608.04303, Aug 2016.
+
+[28] Z. Deng, B. Saltaformaggio, X. Zhang, and D. Xu.
+
+iris: Vetting private api abuse in ios applications. In
+Proceedings of the 22nd ACM SIGSAC Conference on
+Computer and Communications Security, pages 44–56.
+ACM, 2015.
+
+[29] M. Egele, C. Kruegel, E. Kirda, and G. Vigna. Pios:
+Detecting privacy leaks in ios applications. In NDSS,
+2011.
+
+[30] W. Enck, M. Ongtang, and P. McDaniel. Mitigating
+
+Android Software Misuse Before It Happens. Technical
+Report NAS-TR-0094-2008, Network and Security
+Research Center, Department of Computer Science
+and Engineering, Pennsylvania State University,
+University Park, PA, USA, Sep 2008.
+
+[31] S. Esser. ios8 containers, sandboxes and entitlements.
+http://www.slideshare.net/i0n1c/ruxcon-2014-stefan-
+esser-ios8-containers-sandboxes-and-entitlements.
+Accessed: 2015-11-6.
+
+[32] fG! Apple’s sandbox guide v 1.0.
+
+http://reverse.put.as/wp-content/uploads/2011/09/
+Apple-Sandbox-Guide-v1.0.pdf. Accessed: 2015-02-04.
+
+[33] J. Han, S. M. Kywe, Q. Yan, F. Bao, R. Deng,
+
+D. Gao, Y. Li, and J. Zhou. Launching generic attacks
+on ios with approved third-party applications. In
+Applied Cryptography and Network Security, pages
+272–289. Springer, 2013.
+
+[34] J. Han, S. M. Kywe, Q. Yan, F. Bao, R. Deng, D. Gao,
+Y. Li, and J. Zhou. Launching generic attacks on iOS
+with approved third-party applications. In Applied
+Cryptography and Network Security, ACNS ’13, 2013.
+
+[35] J. Han, Q. Yan, D. Gao, J. Zhou, and R. Deng.
+
+Comparing mobile privacy protection through
+cross-platform applications. 2013.
+
+[36] B. Hicks, S. Rueda, L. S. Clair, T. Jaeger, and
+
+P. McDaniel. A Logical Speciﬁcation and Analysis for
+SELinux MLS Policy. ACM Transaction on
+Information and System Security, 13(3), 2010.
+[37] B. Hicks, S. Rueda, L. St Clair, T. Jaeger, and
+
+P. McDaniel. A logical speciﬁcation and analysis for
+selinux mls policy. ACM Transactions on Information
+and System Security (TISSEC), 13(3):26, 2010.

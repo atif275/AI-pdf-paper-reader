@@ -1,0 +1,171 @@
+DSCRETE intuitively renders such additional evi-
+dence, allowing an investigator to quickly determine if it
+is forensically valuable. In our experiment with top,
+
+the true number of
+proc_t instances is 382, whereas while executing top
+only 31 processes were displayed at a time. Since all
+382 proc_t structures were in top’s memory image,
+DSCRETE was able to uncover and present each as they
+would have been displayed by the original top process. Another example is gThumb, which displays an im-
+age being edited and other images in the same direc-
+tory. gThumb’s memory contained valid data structures
+for 63 images: 56 GUI icons and 7 suspect images,
+and DSCRETE recovered them all, including the 7 sus-
+pect images. More importantly, 3 of the 7 suspect im-
+ages were not being displayed by the GUI. Without
+DSCRETE, determining which raw data structures were
+icons and which were evidence would require extensive
+manual effort. With DSCRETE, an investigator can im-
+mediately see the distinction. Note also, that those GUI
+icons are not false positives. Instead, they are valid and
+relevant image data structures, because the investigator
+may use such GUI artifacts to infer which application
+screen the suspect was focusing on. 5 Discussion and Future Work
+
+Still at its early stage, DSCRETE represents a new ap-
+proach for digital evidence collection. The prototype
+presented here has several limitations that will be ad-
+dressed in our future work. As mentioned in Section 3.5, cross-state execution
+may cause conﬂicting memory access patterns (i.e., con-
+founded or trespassing instructions). DSCRETE selec-
+tively skips unnecessary instructions which may cause
+cross-state conﬂicts. However, this method is limited to
+the instructions recorded during tracing, and cannot rea-
+son about instructions that were not executed. Although
+we did not encounter such complications in our exper-
+iments, we do believe that they exist and will explore
+using static dependence analysis in the future. DSCRETE relies on each application’s own render-
+ing logic to differentiate between valid and invalid in-
+put (data structures to be rendered). As we see in Section
+3.4, this can be problematic if the rendering function per-
+forms very little input processing and validation. Our
+experiment suggests that this problem exists for highly
+simpliﬁed data structures, which may still be of foren-
+
+sic value. Handling such data structures is our ongo-
+ing work. Additionally, since DSCRETE reuses appli-
+cation binary logic, an interesting problem is to handle
+data which contains exploits against the rendering logic. Another current limitation which we leave for future
+work is replacing multiple input data dependencies for a
+rendering function. Currently, DSCRETE identiﬁes and
+replaces only a single data structure pointer seen as in-
+put to P. However, it is assumable that a single appli-
+cation output be generated from multiple unrelated data
+structures. Although we have not encountered such need,
+the problem is realistic and requires enhancements to the
+closure point identiﬁcation and the scanning algorithms. Like many binary analysis-based tools, DSCRETE is
+not yet ready to handle self-modifying code or bina-
+ries with highly obfuscated control ﬂows, which may
+cause problems in dependence detection or state cross-
+ing. However, these problems are common in malware
+programs and hence worth solving. One future direction
+is to develop DSCRETE on an obfuscation-resistant bi-
+nary analysis platform (e.g., [29]). The methodology used in DSCRETE is designed to
+operate directly on a target machine binary. As such, it
+is not applicable to programs written in interpreted lan-
+guages (e.g., Java). Such programming languages add
+layers of indirection between the machine instructions
+observed by DSCRETE and the application’s true syntax
+and semantics (i.e., data structures and rendering func-
+tions). Developing new techniques to handle programs
+written in interpreted languages is an intriguing direction
+for our future research. 6 Related Work
+
+Memory Image Forensics. Previous research in mem-
+ory forensics has mainly centered around uncovering
+data structure instances using signature-based brute force
+scanning. Such techniques can be roughly classiﬁed into
+value-invariant based [2,3,9,21,23,26,27] and structural-
+invariant based [5, 15, 16]. Value-invariant signatures seek to classify data struc-
+tures by the expected value(s) of their ﬁelds. More re-
+cently, DEC0DE [27] enhances value-based signatures
+with probabilistic ﬁnite state machines to recover ev-
+idence from smartphones. Structural-invariant based
+signatures are derived by mapping interconnected data
+structures. SigGraph [16] uses such signatures for brute-
+force memory image scanning. Later, DIMSUM [15] at-
+tempts to probabilistically locate data structure instances
+in un-mappable memory. Further, numerous forensic
+tools and reverse engineering systems [7, 14, 17, 20, 29]
+make use of data structure traversal. Compared with these techniques, DSCRETE does not
+require data structure deﬁnitions or data structure ﬁeld
+
+USENIX Association  
+
+23rd USENIX Security Symposium  267
+
+value proﬁles as input. Moreover, DSCRETE can intu-
+itively interpret data structure contents (e.g., rendering
+an image in memory). To the best of our knowledge, no
+existing memory forensic tool has similar capability. Binary reverse engineering techniques [14, 17, 24] can
+reverse engineer data structure deﬁnitions (e.g., ﬁeld
+types) from binaries. They can also reverse engineer se-
+mantic information to a certain extent. As such, they can
+be used in forensic analysis. However, these techniques
+can only reverse engineer semantics of generic data such
+as timestamps and IP addresses. Such approaches are
+hardly applicable to interpreting contents of application-
+speciﬁc and encoded data structure ﬁelds. Binary Component Identiﬁcation and Reuse. At the
+heart of the DSCRETE technique is application logic
+reuse. DSCRETE uses dynamic binary program trac-
+ing to identify which functional component of a binary
+application is responsible for generating forensically in-
+teresting output. It hence shares some common under-
+lying techniques with existing binary identiﬁcation and
+reuse techniques [4, 12, 18] and program feature identiﬁ-
+cation [11, 28]. Similar to how DSCRETE employs a data dependence
+graph, Wong et. al. [28] use program slicing to identify
+the code region for a program feature. To further under-
+stand which application components contribute to an ob-
+served runtime behavior, Greevy et al. [11] use feature-
+driven dynamic analysis to isolate computational units
+of an application. In contrast, DSCRETE uses only an
+application’s data dependence to identify candidates for
+later construction of a memory scanner+renderer. Binary Code Reutilization (BCR) [4] involves using
+a combination of dynamic and static binary analysis to
+identify and extract malware encryption and decryption
+functions. The goal of BCR was to reuse such extracted
+logic as a functional component in a different program
+developed by the user. Inspector Gadget [12] uses dy-
+namic slicing to identify speciﬁc malware behavior for
+extraction and later reuse/analysis. Lin et al. [18] sug-
+gested using dynamic slicing to identify applications’
+functional components to compose reuse-based trojan at-
+tacks. DSCRETE does not aim to extract application
+logic from a target binary, but rather re-execute it in-
+place to scan a memory image and render subject data
+structure contents. Virtuoso [8] involves using dynamic slicing to identify
+logic from in-guest applications which could be reused
+for virtual machine introspection. However, Virtuoso
+is not able to handle input that is not encountered dur-
+ing off-line training. A DSCRETE-generated scanner
+can handle any input that the original P function could
+handle. Later, VMST [10] and Hybrid-Bridge [22] use
+system-wide instruction monitoring to allow introspec-
+tion of one VM’s kernel data from another. VMST redi-
+
+rects memory accesses for every instruction of the reused
+logic, whereas DSCRETE only needs to replace the data
+structure pointer at the closure point. Further, VMST re-
+lies on system call deﬁnitions to start logic reuse, while
+DSCRETE must automatically identify such a starting
+point (i.e., the closure point) in the subject binary. 7 Conclusion
+
+We have presented DSCRETE, a data structure con-
+tent reverse engineering technique which reuses appli-
+cation logic from a subject binary program to uncover
+and render forensically interesting data in a memory im-
+age. DSCRETE is able to recreate intuitive, human-
+observable application output from the memory image,
+without the burden of reverse engineering data structure
+deﬁnitions. Our experiments with DSCRETE show that
+this technique is able to effectively identify interpreta-
+tion/rendering functions in a variety of real-world ap-
+plications, and DSCRETE-generated scanner+renderer
+tools can uncover and render various types of data struc-
+ture contents (e.g., images, ﬁgures, and formatted ﬁles
+and messages) from memory images with high accuracy. Acknowledgment
+
+We would like to thank the anonymous reviewers for
+their insightful comments.

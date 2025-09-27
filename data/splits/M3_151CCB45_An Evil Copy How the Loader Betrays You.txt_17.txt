@@ -1,0 +1,5 @@
+6, pp. 335–350, 2007. (2003) Address Space Layout Randomization (ASLR). [40] P. Team. http://pax.grsecurity.net/docs/aslr.txt. [41] C. Tice, T. Roeder, P. Collingbourne, S. Checkoway,
+
+´U. Erlingsson,
+L. Lozano, and G. Pike, “Enforcing forward-edge control-ﬂow integrity
+in gcc & llvm,” in USENIX Security Symposium, 2014. [42] H.

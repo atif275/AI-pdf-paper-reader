@@ -1,0 +1,6 @@
+REFERENCES
+
+[1] T. Avgerinos, A. Rebert, S. K. Cha, and D. Brumley. Enhancing
+symbolic execution with veritesting. In Proceedings of the International
+Conference on Software Engineering (ICSE), pages 1083–1094. ACM,
+2014. [2] F.

@@ -1,0 +1,4 @@
+Cui, and T. Jaeger, “GRIFFIN: Guarding control ﬂows
+using intel processor trace,” in Proceedings of the 22nd International
+Conference on Architectural Support for Programming Languages and
+Operating Systems (ASPLOS). ACM, 2017.

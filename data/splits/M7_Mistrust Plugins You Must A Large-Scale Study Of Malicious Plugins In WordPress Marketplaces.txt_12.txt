@@ -1,0 +1,37 @@
+[9] R. P. Kasturi, Y. Sun, R. Duan, O. Alrawi, E. Asdar, V. Zhu,
+Y. Kwon, and B. Saltaformaggio, “TARDIS: Rolling Back
+The Clock On CMS-Targeting Cyber Attacks,” in Proc. 41st
+IEEE S&P, Online Conference, May 2020. [10]
+
+Is That WordPress Plugin Safe? 15 Warning Signs to Skip
+Downloading, https : / / premium . wpmudev . org / blog / is -
+that - wordpress - plugin - safe - 15 - warning - signs - to -
+skip-downloading/, [Accessed: 2020-08-19]. [11] WPScan Vulnerability Database, https://wpvulndb.com/
+
+plugins, [Accessed: 2020-05-09]. [12] RIPSTECH Vulnerability Detection, https://www.ripstec
+
+h.com/, [Accessed: 2020-05-09]. [13] WebARX: Protect websites from plugin vulnerabilities, htt
+
+ps://www.webarxsecurity.com/, [Accessed: 2020-05-09]. [14]
+
+9 WordPress Plugins Targeted in Coordinated 4.5-Year
+Spam
+Campaign,
+https://www.wordfence.com/blog/2017/09/coordinated-
+plugin-spam/, [Accessed: 2020-05-08]. [15] WP-VCD: The Malware You Installed On Your Own Site,
+https://www.wordfence.com/wp- content/uploads/2019/
+11/Wordfence- WP- VCD- Whitepaper.pdf, [Accessed: 2020-
+06-27]. [30] Display Widgets Plugin Permanently Removed from
+WordPress.org Due
+:
+//wptavern.com/display- widgets- plugin- permanently-
+removed- from- wordpress- org- due- to- malicious- code,
+[Accessed: 2020-10-12]. to Malicious Code, https
+
+[31] Abandoned and Removed Plugin Alerts, https://www.wo
+rdfence.com/blog/2017/06/abandoned- removed- plugin-
+alerts/, [Accessed: 2020-10-12]. [32]
+
+SweetCAPTCHA Service Used to Distribute Adware, https:
+/ / blog . sucuri . net / 2015 / 06 / sweetcaptcha - service -
+used-to-distribute-adware.html, [Accessed: 2020-10-12]. [33] Y.

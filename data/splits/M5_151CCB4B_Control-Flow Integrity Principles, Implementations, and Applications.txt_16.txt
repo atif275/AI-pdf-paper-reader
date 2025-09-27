@@ -1,0 +1,22 @@
+These three assumptions are the following. UNQ. Unique IDs: After CFI instrumentation, the bit patterns chosen as
+IDs must not be present anywhere in the code memory except in IDs and ID-
+checks. This property is easily achieved by making the space of IDs large enough
+(say 32 bits, for software of reasonable size) and by choosing IDs so that they
+do not conﬂict with the opcode bytes in the rest of the software. NWC. Nonwritable Code: It must not be possible for the program to modify
+code memory at runtime. Otherwise, an attacker might be able to circumvent
+CFI, for example, by causing the overwriting of an ID-check. NWC is already
+true on most current systems, except during the loading of dynamic libraries
+and runtime code generation. NXD. Nonexecutable Data: It must not be possible for the program to exe-
+cute data as if it were code. Otherwise, an attacker could cause the execution
+of data that is labeled with the expected ID. NXD is supported in hardware
+on the latest x86 processors, and Windows XP SP2 uses this support to en-
+force the separation of code and data [Microsoft Corporation 2004]. NXD can
+also be implemented in software [PaX Project 2004]. By itself (without CFI),
+NXD thwarts some attacks, but not those that exploit pre-existing code, such
+as “jump-to-libc” attacks (see Section 4.3). Somewhat weaker assumptions may sometimes do. In particular, even with-
+out NXD, inlined CFI enforcement may be successful as long as the IDs are
+randomly chosen from a sufﬁciently large set; then, if attackers do not know
+the particular IDs chosen, ID-checks will probably fail whenever data execution
+is attempted. This “probabilistic” defense is similar to that provided by Stack-
+Guard and other mitigation mechanisms based on secrets [Cowan et al. 2003;
+Cowan et al.

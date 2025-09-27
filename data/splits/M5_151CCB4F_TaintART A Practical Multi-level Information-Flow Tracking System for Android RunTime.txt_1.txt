@@ -1,0 +1,59 @@
+TaintART: A Practical Multi-level Information-Flow Tracking
+System for Android RunTime
+
+Mingshen Sun
+The Chinese University of
+Hong Kong
+
+Tao Wei
+Baidu X-Lab
+
+John C.S. Lui
+The Chinese University of
+Hong Kong
+
+ABSTRACT
+Mobile operating systems like Android failed to provide suf-
+ﬁcient protection on personal data, and privacy leakage be-
+comes a major concern. To understand the security risks
+and privacy leakage, analysts have to carry out data-ﬂow
+analysis. In 2014, Android upgraded with a fundamentally
+new design known as Android RunTime (ART) environ-
+ment in Android 5.0. ART adopts ahead-of-time compi-
+lation strategy and replaces previous virtual-machine-based
+Dalvik. Unfortunately, many data-ﬂow analysis systems like
+TaintDroid [19] were designed for the legacy Dalvik environ-
+ment. This makes data-ﬂow analysis of new apps and mal-
+ware infeasible. We design a multi-level information-ﬂow
+tracking system for the new Android system called Taint-
+ART. TaintART employs a multi-level taint analysis tech-
+nique to minimize the taint tag storage. Therefore, taint
+tags can be stored in processor registers to provide eﬃcient
+taint propagation operations. We also customize the ART
+compiler to maximize performance gains of the ahead-of-
+time compilation optimizations. Based on the general de-
+sign of TaintART, we also implement a multi-level privacy
+enforcement to prevent sensitive data leakage. We demon-
+strate that TaintART only incurs less than 15 % overheads
+on a CPU-bound microbenchmark and negligible overhead
+on built-in or third-party applications. Compared to legacy
+Dalvik environment in Android 4.4, TaintART achieves
+about 99.7 % faster performance for Java runtime bench-
+mark. 1. INTRODUCTION
+
+Mobile devices such as smartphones, tablets and wearable
+devices are widely used for communication, photo taking,
+entertainment, and monitoring health status. Many appli-
+cations (apps for short) installed on the smartphones provide
+useful services, but they may also privately send sensitive in-
+formation to remote servers for various data analytics [12]. Worse yet, some of them can gain proﬁt from these personal
+data [38]. Furthermore, malware can secretly steal sensitive
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full citation
+on the ﬁrst page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org. CCS’16, October 24 - 28, 2016, Vienna, Austria
+c(cid:13) 2016 Copyright held by the owner/author(s). Publication rights licensed to ACM. ISBN 978-1-4503-4139-4/16/10. .

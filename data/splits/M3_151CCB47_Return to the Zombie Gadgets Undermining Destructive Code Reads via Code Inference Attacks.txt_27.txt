@@ -1,0 +1,8 @@
+[27] A. Jangda, M. Mishra, and B. De Sutter, “Adaptive just-
+in-time code diversiﬁcation,” in Proceedings of the Sec-
+
+[28] C. Kil, J. Jun, C. Bookholt, J. Xu, and P. Ning, “Address
+space layout permutation (ASLP): Towards ﬁne-grained
+randomization of commodity software,” in Annual Com-
+puter Security Applications Conference, 2006, pp. 339
+–348.

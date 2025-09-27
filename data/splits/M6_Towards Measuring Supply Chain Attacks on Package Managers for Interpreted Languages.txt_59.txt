@@ -1,0 +1,3 @@
+Duan, O. Alrawi, R. P. Kasturi, R. Elder, B. Saltaformaggio, and
+W. Lee, Measuring and preventing supply chain attacks on package
+managers, 2020. [Online].

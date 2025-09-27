@@ -1,0 +1,3 @@
+Backes and S. N¨urnberger, “Oxymoron: Making ﬁne-
+grained memory randomization practical by allowing
+code sharing,” in USENIX Security Symposium, 2014, pp. 433–447.

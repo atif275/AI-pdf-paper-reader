@@ -1,0 +1,146 @@
+can infer that a has type const char * from strlen’s
+type signature. If the program then executes a = b, we can
+infer b has the same type. Unfortunately, dynamic analysis systems such as RE-
+WARDS are fundamentally limited because they cannot
+handle control ﬂow. As a result, these approaches cannot
+be generalized to static analysis, e.g., as commonly encoun-
+tered in practice. Further, these approaches cannot be gener-
+alized over multiple dynamic runs since that would require
+control ﬂow analysis, which by deﬁnition is a static analy-
+sis. For example, Figure 1(c,d,e) shows the output of RE-
+WARDS on two inputs, which results in two different and
+incompatible sets of results which dynamic systems alone
+cannot resolve. In this paper, we propose a principled inference-based
+approach to data abstraction reverse engineering. The goal
+of our approach is to reverse engineering as much as we can
+infer from the binary code, but never more by simply guess-
+ing. Our techniques handle control ﬂow, thus can be applied
+in both static and dynamic analysis settings. We implement
+our techniques in a system called TIE (Type Inference on
+Executables). The core of TIE is a novel type reconstruction approach
+based upon binary code analysis for typing recovered vari-
+ables. At a high level, type reconstruction (sometimes
+called type inference) uses hints provided by how code is
+used to infer what type it must be. For example, if the
+signed ﬂag is checked after an arithmetic operation, we can
+infer both operands are signed integers. Type reconstruction
+builds a set of formulas based upon these hints. The formu-
+las are solved to infer a speciﬁc type for variables that is
+
+consistent with the way the code is actually used. Our im-
+plementation can perform both intra- and inter-procedural
+analysis. Figure 1 shows TIE’s approach correctly infering
+the types of the running example. We evaluate TIE against two state-of-the-art compet-
+ing approaches: the Hex-rays decompiler [2] and the RE-
+WARDS [12] system. We propose two metrics for reverse
+engineering algorithms: how conservative they are at giving
+a type the correct term, and how precise they are in that we
+want terms to be typed with as speciﬁc a type as possible. We show TIE is signiﬁcantly more conservative and precise
+than previous approaches on a test suite of 87 programs. Contributions. Speciﬁcally, our contributions are:
+
+• A novel type inference system for reverse engineering
+high-level types given only the low-level code. The
+process of type inference is well-deﬁned and rooted
+in type reconstruction theory. In addition, our type-
+inference approach is based upon how the binary code
+is actually used, which leads to a more conservative
+type (the inferred type is less often completely incor-
+rect) and more precise (the inferred type is speciﬁc to
+the original source code type). • An end-to-end system approach that takes in binary
+code and outputs C types. All our techniques handle
+control ﬂow, thus can be applied in both the static and
+dynamic setting unlike previously demonstrated work. • We evaluate our approach on 87 programs from
+coreutils. We evaluate our approach against RE-
+WARDS [12] and the Hex-rays decompiler. We show
+that TIE is more conservative and up to 45% more
+precise than existing approaches. We note that pre-
+
+2
+
+vious work has considered a type-inference approach
+impractical [12]; our results challenge that notion. 2 Background
+
+In this section we review background material in sub-
+typing, typing judgements, and lattice theory used by TIE. A more extensive explanation of subtyping can be found in
+programming language textbooks such as Pierce [17]. Inference Rules. We specify typing rules as inference rules
+of the form:
+
+P1 P2
+
+... Pn
+
+C
+The top of the inference rule bar is the premises P1, P2,
+etc. If all premises on top of the bar are satisﬁed, then we
+can conclude the statements below the bar C. If there are
+no premises, then the rule is axiomatic. Inference rules not
+only provide a formal compact notation for single-step in-
+ference, but also implicitly specify an inference algorithm
+by recursively applying rules on premises until an axiom is
+reached. Typing. Every term t, whether it be a variable, value, or ex-
+pression, has a type T . The types of terms are speciﬁed via
+inference rules, where the type of the term is the conclusion
+given that the sub-terms type as speciﬁed by the premise. In
+order to make sure variables are typed consistently, we also
+include a context that maps variables to their types in rules,
+denoted as Γ by tradition. The type of a term is denoted
+Γ (cid:96) t : T , which can be read as “t has type T under context
+Γ”. For example, when a variable x is declared as an int, Γ
+would be updated to include a new binding x : int. Later
+on if we want to ﬁnd the type of x, we simply need to look
+it up in Γ, denoted as:
+
+x : int ∈ Γ
+Γ (cid:96) x : int
+
+The typing of expressions is performed by recursively typ-
+ing each sub-expression. For example, the type of the ex-
+pression x+y would be inferred as int when x : int ∈ Γ
+and y : int ∈ Γ. In C, we would infer the same expression
+has type float when x, y : float ∈ Γ since the plus
+(“+”) function accepts both ﬂoats and ints as arguments. Subtyping. A type T1 is a subtype of T2, written as T1 <:
+T2, iff any term of type T1 can be safely used in a context
+where a term of type T2 is expected. The subtype relation
+is reﬂexive (any type is a subtype of itself) and transitive
+(if T1 <: T2 and T2 <: T3 then T1 <: T3). A subtype
+relation T1 <: T2 may also be written as T2 :> T1; the two
+representations are interchangeable. Subtyping and typing judgements are bridged by the sub-
+
+sumption rule:
+
+Γ (cid:96) t : S S <: T
+Γ (cid:96) t : T
+
+3
+
+This rule says that with the current typing of variables in Γ,
+term t has type T when i) we can infer that term t has type
+S, and ii) type S is a subtype of type T . Subtyping is extended to records, function arguments,
+and so on in the obvious way. For example, the rule for
+subtyping record ﬁelds (i.e., C structures) where each of the
+n ﬁelds is labeled li is:
+
+for each i Si <: Ti
+
+{li : Si∈1..n
+i
+
+} <: {li : T i∈1..n
+
+i
+
+}
+
+This rule says something very simple: if the record ﬁeld li
+has type Si, and Si <: Ti, then any time we want we can
+also conclude that li has type Ti. In addition, subtyping is
+applied to function types, T1 → T2, where T1 is the argu-
+ment type and T2 is the result type. The rule for subtyping
+function types is:
+
+T1 <: S1 S2 <: T2
+S1 → S2 <: T1 → T2
+
+When two function types are in a subtype relationship, the
+result type is covariant (i.e, S2 <: T2) while the argument
+type is contravariant (i.e, T1 <: S1). Lattices.

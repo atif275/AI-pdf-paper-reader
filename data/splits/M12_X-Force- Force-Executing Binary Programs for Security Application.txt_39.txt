@@ -1,0 +1,12 @@
+Beebee, Jr. Enhancing server
+availability and security through failure-oblivious
+In Proceedings of the 6th conference
+computing. on Symposium on Opearting Systems Design & Im-
+plementation (OSDI), 2004. [37] N. Riva and F. Falc´on. Dynamic binary instrumen-
+tation frameworks: I know you’re there spying on
+me. In RECON Conference, 2012. [38] K. Sen, D. Marinov, and G. Agha. Cute: A con-
+In Proceedings of
+colic unit testing engine for c. the 10th European Software Engineering Confer-
+ence held jointly with 13th ACM SIGSOFT Interna-
+tional Symposium on Foundations of Software En-
+gineering (ESEC/FSE-13), 2005. [39] A.

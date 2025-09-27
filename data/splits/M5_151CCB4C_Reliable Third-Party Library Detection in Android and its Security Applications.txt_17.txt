@@ -1,0 +1,4 @@
+ACM, 2012. [15] GuardSquare. Dexguard android obfuscator. https://www.guardsquare.com/dexguard. [16] GuardSquare. Proguard java obfuscator. http://proguard.sourceforge.net. [17] S. Hanna, L. Huang, E. Wu, S. Li, C. Chen, and
+
+D. Song. Juxtapp: A scalable system for detecting code
+reuse among android applications. In DIMVA’12.

@@ -1,0 +1,9 @@
+[Online]. Available: https : / / www . pentest . co
+m . tr / exploits / DEFCON - Webmin - 1920 - Unauthenticated - Remote -
+Command-Execution.html. [32] H. Garrood, Malicious code in the purescript npm installer, Jul. 2019. [Online]. Available: https://harry.garrood.me/blog/malicious-code-in-
+purescript-npm-installer/. [33] N. Inc., Security advisories for npm, Aug. 2019. [Online]. Available:
+
+[34]
+
+https://www.npmjs.com/advisories. S.-C. Advisory, Ten malicious libraries found on pypi - python package
+index, Sep. 2017.

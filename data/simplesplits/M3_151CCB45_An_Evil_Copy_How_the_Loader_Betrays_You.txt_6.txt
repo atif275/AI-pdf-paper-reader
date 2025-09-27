@@ -1,0 +1,271 @@
+The ﬁrst tool takes an executable as parameter and gen-
+erates a list of copy relocations that may alter the memory
+protection set on the imported library variables. It has two
+components. The ﬁrst part identiﬁes all exported, read-only
+variables in a given dynamic library. Speciﬁcally, for each
+exported library variable, we check whether it resides in a
+read-only data section (e.g., .rodata). One subtlety here
+is that some writable data sections (e.g., .data.rel.ro
+and GOT) can be reprotected as read-only at runtime through
+the RELRO program header [2]. The dynamic loader imple-
+ments functionality to handle relocations on read-only data
+by (1) grouping them into a dedicated section so that the
+other read-only data without relocations can still be shared
+among processes, and (2) resolving the relocations during
+startup and then remapping the writable section to read-only
+afterwards. We treat
+those sections as read-only (ignoring
+the small window for a TOCTTOU attack during startup).
+The second component enumerates all copy relocations in an
+executable. For each copy relocation, we iterate through each
+of the executable’s dependent libraries (i.e., extracted from
+the executable’s .dynamic section) and check whether the
+copied variable is present and read-only in the library. If so,
+we report this copy relocation as potentially unsafe.
+
+The second tool infers the data type for a given library
+variable. To enable our tool to analyze arbitrary libraries, we do
+not require source code or debug information. Instead, we infer
+data types using binary analysis. We classify the symbols into
+seven categories: (i) C++ vtables, (ii) function pointers, (iii)
+generic pointers, (iv) format strings, (v) ﬁle and path names,
+(vi) generic strings, and (vii) other variables.
+
+First, we broadly infer pointers and strings in the dynamic
+libraries. To discover pointer variables, we rely on relocation
+information in the library. Speciﬁcally, given a dynamic library
+can be loaded at an arbitrary address at runtime, a pointer in
+the data sections must be properly patched to run. That said,
+each pointer in the dynamic library will have a corresponding
+relocation entry. For example, an R_X86_64_RELATIVE
+entry instructs the loader to add the loading base address to
+a pointer variable so that it points to the correct location at
+runtime. Furthermore, for the discovered pointers, we check
+whether they point to code or data, and classify them into
+function pointers and data pointers accordingly (see below). A
+pointer can be part of a composite variable such as a structure
+or an array. For simplicity, we classify the entire variable into
+the pointer category as long as one of its ﬁelds is a pointer.
+
+To determine strings, we check whether the variable con-
+tains only ASCII characters and if it is NULL-terminated. We
+further identify format strings and ﬁle names from discovered
+string variables (see below). We highlight format strings and
+ﬁle names because memory corruption on them could lead to
+security breaches.
+
+Next, we discuss how we infer and classify the types of
+
+exported library variables in detail:
+
+Function pointers: if the variable is a pointer and the pointer
+
+references a code segment;
+
+Generic pointers: if the variable is a pointer into the current
+library or relocated to a different library and not a function
+pointer (i.e., references data);
+
+Format strings: if the variable is a string and contains at least
+
+one format speciﬁer (%);
+
+File names and paths: if the variable is a string and contains
+
+at least one path separator (/);
+
+Generic strings: if the variable is a string and is neither a
+
+format string nor a ﬁlename/path;
+
+Other variables: all other variables.
+
+While the current prototype uses simple heuristics, they
+work well in practice. We currently restrict automatic type
+discovery through heuristics and binary analysis as debug
+information is not always available. In future work we will
+evaluate further heuristics and approaches for identifying a
+broader set of data types, e.g., by using debug information
+(whenever available).
+
+VII. EVALUATION
+
+A. Attack Surface
+
+In this section, we study the distribution of read-only
+variables in dynamic libraries of a real Linux distribution.
+Speciﬁcally, we collect all packages available to Ubuntu 16.04
+LTS and identify the exported read-only variables for each
+dynamic library. In theory, all these variables can be relocated
+into writable data memory at runtime if they are referenced
+by an executable; however, in practice, not all of them may
+be accessed. First, not all read-only variables in dynamic
+libraries are equally likely to be referenced by executables.
+For example, if the constructor of a C++ class is implemented
+in the library (see Section IV-A), it is highly unlikely for the
+executable to directly reference the vtable of the particular
+class. Second,
+if a library is used by an executable that
+is compiled with -fPIC and hence does not have copy
+relocations, the read-only variables in the library will not be
+relocated at runtime. Thus, we treat the set of exported read-
+only variables as a theoretical upper bound of the attack surface
+for COREV attacks, and evaluate the actually relocated read-
+only variables in Section VII-B.
+
+We analyzed 58,862 libraries from 54,045 packages.
+Among them, 29,817 libraries export read-only variables. In
+total, we found 5,114,127 exported read-only variables across
+these libraries, making an average of 86.9 such variables
+per library (including those that do not export any read-only
+variable). We show the number of exported read-only variables
+in each dynamic library in Figure 7 (sorted from low to
+high). There are 55 libraries with over 10,000 exported read-
+only variables. For example, the main library (libxul.so)
+used by Firefox browser has over 40,461 exported read-only
+variables. Fortunately, the Firefox executable is compiled with
+-fPIC and has no copy relocations. However, a broad attack
+surface for potential COREV-based memory corruption attacks
+remains should another executable uses the same library but
+is not compiled as PIC.
+
+C++ vtables: if the variable contains a set of code pointers
+and is named through standard name mangling rules (e.g.,
+if the variable name starts with _ZTV);
+
+We further classify these read-only variables based on their
+inferred data types. In our analysis we distinguish between
+C++ vtables, function pointers, generic pointers, format strings,
+
+9
+
+Variable Type
+
+C++ vtables
+function pointers
+generic pointers
+format strings
+ﬁle names
+generic strings
+others
+
+# variables
+714,617
+115,071
+694,846
+874
+6,822
+654,429
+2,927,468
+
+Attack Surface
+# libraries
+14,563
+1,054
+12,118
+161
+454
+13,220
+19,437
+
+# packages
+3,692
+541
+3,830
+107
+252
+4,145
+5,185
+
+# variables
+28,497
+711
+33,057
+24
+44
+1,347
+5,418
+
+Vulnerable
+# executables
+4,291
+105
+4,910
+14
+20
+197
+1,890
+
+# packages
+1,609
+78
+2,082
+12
+10
+108
+671
+
+TABLE I: Potential attack surface and vulnerable subset of variables for all available Ubuntu 16.04 packages. Under the Attack
+Surface column, we list the number of exported read-only variables, involved libraries and packages. Similarly, under the
+Vulnerable column, we list the number of actually copied read-only variables, involved executables and packages.
+
+Fig. 7: Number of exported read-only variables in each dy-
+namic library from all Ubuntu 16.04 packages (sorted from
+low to high). X-axis denotes each individual library and Y-
+axis indicates the number of exported read-only variables.
+
+Fig. 8: Number of actually copied variables per executable that
+are vulnerable to COREV from all Ubuntu 16.04 packages
+(sorted from low to high). X-axis denotes individual executa-
+bles and Y-axis indicates the number of COREVs.
+
+ﬁle names, generic strings, and other variables. We single out
+vtables, function pointers, format strings, and ﬁle names due
+to the security implications if their permissions are changed
+through a copy relocation.
+
+We show the results in the “attack surface” column in
+Table I. For the exported read-only variables with inferred
+the
+types, C++ vtables are the majority – 32.68% of all
+variables with inferred types. Function pointers occupy another
+5.26%. These code pointers are often of interest to an adversary
+because corrupting code pointers may give her arbitrary control
+of the program execution [37], [38], [23], [18]. In the case of
+COREV, these attacks are possible despite strong defenses as
+we show in Section VII-D.
+
+Generic pointers have the second largest population
+(31.78%). Programs use generic pointers to access memory
+indirectly. Therefore, if a constant pointer becomes modiﬁable,
+an adversary could trick the program to access something
+vastly different that is under her control. The security impli-
+cation depends on what the constant pointer points to. For
+example, if the constant pointer points to a format string, an
+
+adversary can then corrupt the constant pointer to point to a
+malicious format string to trigger printf-oriented programming.
+As mentioned in Section VI, our current type inference does
+not follow generic pointers, and we leave a more proactive
+type discovery to future work.
+
+Format strings and ﬁle names are also exported by libraries,
+although many fewer are relocated in comparison to other
+types. Writable format strings allow an attacker to execute
+arbitrary computation and ﬁle names allow an attacker to
+possibly change the input and output of the program.
+
+B. Real-World Permission Violations
+
+In this section, we study the real-world programs that
+have unsafe copy relocations in Ubuntu 16.04 LTS. We have
+examined 34,291 executables across 54,045 packages. 6,339
+of these executables have 166,543 copy relocations in total,
+among which, 69,098 alter the memory protection. In Figure 8,
+we display the number of COREVs for each executable in all
+Ubuntu 16.04 packages. There are 54 executables that have
+more than 100 COREVs (with a maximum of 345 COREVs).
+
+10
+
+05000100001500020000250003000010010110210310410501000200030004000500060007000050100150200250300350Variable

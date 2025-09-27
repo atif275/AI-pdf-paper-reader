@@ -1,0 +1,11 @@
+Starov, J. Dahse, S. S. Ahmad, T. Holz, and
+N. Nikiforakis, “No honor among thieves: A large-scale
+analysis of malicious web shells,” in Proc. 25th WWW,
+2016. [35] O. Catakoglu, M. Balduzzi,
+
+and D. Balzarotti,
+“Automatic extraction of indicators of compromise for
+web applications,” in Proc. 25th WWW, 2016. [36] D. Canali, D. Balzarotti, and A. Francillon, “The role
+of web hosting providers in detecting compromised
+websites,” in Proc. 22nd WWW, Rio de Janeiro, Brazil,
+May 2013. [37] B. Stock, G. Pellegrino, C. Rossow, M.

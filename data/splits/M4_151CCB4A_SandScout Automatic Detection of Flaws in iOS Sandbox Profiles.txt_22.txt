@@ -1,0 +1,3 @@
+Vigna. Pios:
+Detecting privacy leaks in ios applications. In NDSS,
+2011.

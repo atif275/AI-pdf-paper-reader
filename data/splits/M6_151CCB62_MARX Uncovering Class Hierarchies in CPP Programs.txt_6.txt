@@ -1,0 +1,42 @@
+D. Multiple Inheritance
+
+In addition to single inheritance, C++ supports multiple
+inheritance. This allows a class to have multiple base classes
+from which it inherits functions and attributes. In the example
+given in Figure 1, class C uses multiple inheritance and derives
+from class A and B. Considering the way virtual calls are dispatched, it becomes
+apparent that vtables are inherited as well. Given that the
+
+3
+
+dispatching mechanism targets certain offsets in the vtable,
+the order of the functions must be preserved throughout the
+hierarchy. Conceptually, for multiple base classes, multiple
+vtables have to be inherited. In the given example, class C has a copy of the vtable of
+class A with a modiﬁed entry (pointer to function C::funcA2
+instead of A::funcA2) and appends pointers to its own
+implementations of virtual functions to it. Further, a modiﬁed
+copy of the vtable of class B is added as a sub-vtable
+of class C. In this sub-vtable, only the function entries of
+overridden virtual functions have changed. These entries have
+been replaced by a pointer to special functions called thunks. If a class derives from only one base class, both vtables can
+be merged without conﬂicts – the current class simply uses
+higher offsets when accessing its part of the vtable. In case
+of multiple inheritance, however, sub-vtables have to be used. When accessing an object of class C as an instance of class
+B, the thisptr has to be increased by 0x10. Hence, the layout
+matches the one expected by vcalls of class B. Thunks are
+used to call back into virtual functions belonging to class C. In the given example, funcB1 was overwritten by class
+C. At the position of the entry of funcB1 in the sub-vtable,
+the pointer to the thunk, thunk to C::funcB1, has been
+written. When executing this thunk, the thisptr is modiﬁed to
+point to the beginning of the object C and invokes funcB1 of
+class C. This ensures that the function uses the correct offsets
+into the object, i. e., the thisptr points to the start of object C. The Offset-to-Top ﬁeld of the sub-vtables holds the value
+that has to be added to the thisptr to reach the beginning
+of the object. In our example, the Offset-to-Top holds the
+value -0x10. When the sub-vtable of object C is used, the
+thisptr points to offset 0x10 of the object (the vtblptr of
+the sub-vtable). When adding the value of the Offset-to-Top
+ﬁeld, the thisptr points to the beginning of object C. More
+details on multiple inheritance can be found in the C++ ABI
+documentation [3].

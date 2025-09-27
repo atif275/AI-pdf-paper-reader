@@ -1,0 +1,4 @@
+Wang, P. Su, Q. Li, L. Ying, Y. Yang, and D. Feng, “Automatic
+Polymorphic Exploit Generation for Software Vulnerabilities,” in Pro-
+ceedings of the 9th International Conference on Security and Privacy
+in Communication Networks, 2013. [22] W.

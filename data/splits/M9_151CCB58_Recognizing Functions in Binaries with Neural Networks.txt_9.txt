@@ -1,0 +1,17 @@
+[2]. models separately for each dataset: one to ﬁnd function
+starts, and the other to ﬁnd function ends. We combine
+the predictions from each model using a simple heuristic:
+
+of the 1000-byte chunks, averaged them together, and ap-
+plied them to the current weights (per the description in
+Section 4.3). •
+
+•
+
+•
+
+If we predict multiple function ends in sequence af-
+ter a function start, ignore all but the last. If we predict multiple function starts in sequence
+before a function end, ignore all but the ﬁrst. Otherwise, pair adjacent function starts and ends
+into a function boundary. Except on the ELF x86-64 dataset, this allows us to ob-
+tain 97-98% in F1 score. In contrast, Bao et al.

@@ -1,0 +1,10 @@
+U. Hassan, S. Guo, D. Li, Z. Chen, K. Jee, Z. Li, and
+A. Bates, “Nodoze: Combatting threat alert fatigue with
+automated provenance triage,” in Proc. 2019 NDSS, San
+Diego, CA, Feb. 2018. [25] New Research from Advanced Threat Analytics, https://w
+ww.prnewswire.com/news-releases/new-research-from-
+advanced - threat - analytics - finds - mssp - incident - respo
+nders - overwhelmed - by - false - positive - security - alerts -
+300596828.html, [Accessed: 2019-01-20]. [26] D. Canali and D. Balzarotti, “Behind the scenes of
+online attacks: An analysis of exploitation behaviors on
+the web,” in Proc. 20th NDSS, San Diego, CA, Feb.

@@ -1,0 +1,50 @@
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:24)(cid:25)(cid:26)(cid:27)(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:5)(cid:14)(cid:15)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:3)(cid:28)(cid:9)(cid:24)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:5)(cid:2)(cid:1)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:4)(cid:1)(cid:1)(cid:1)(cid:2)(cid:6)(cid:2)(cid:1)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:13)(cid:14)(cid:15)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)
+(cid:1)(cid:2)(cid:3)(cid:2)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:19)(cid:20)(cid:4)(cid:1)(cid:12)(cid:13)(cid:14)
+(cid:1)(cid:30)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:2)(cid:5)(cid:2)(cid:1)(cid:1)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:5)(cid:14)(cid:15)(cid:1)(cid:16)(cid:5)(cid:13)(cid:4)(cid:3)(cid:17)(cid:1)(cid:1)(cid:1)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:24)(cid:10)(cid:24)(cid:1)(cid:12)(cid:13)(cid:14)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:28)(cid:9)(cid:24)(cid:1)(cid:16)(cid:12)(cid:13)(cid:14)(cid:17)(cid:1)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:6)(cid:2)(cid:1)
+
+(cid:1)
+(cid:1)(cid:11)(cid:3)(cid:4)(cid:2)(cid:5)(cid:6)(cid:12)(cid:21)(cid:17)(cid:22)(cid:4)(cid:10)(cid:13)(cid:14)(cid:15)(cid:16)(cid:17)(cid:4)(cid:6)(cid:7)(cid:8)(cid:9)(cid:10)(cid:11)(cid:2)(cid:12)(cid:13)(cid:6)(cid:5)
+
+(cid:1)
+
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:24)(cid:25)(cid:26)(cid:27)(cid:1)(cid:31)(cid:3)(cid:3)(cid:3)(cid:1)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:2)(cid:5)(cid:2)(cid:1)(cid:3)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:26)(cid:14)(cid:15)(cid:1)(cid:16)(cid:5)(cid:13)(cid:4)(cid:3)(cid:17)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:18)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:22)(cid:12)(cid:23)(cid:1)(cid:1)(cid:1)(cid:2)(cid:3)(cid:4)(cid:3)(cid:6)(cid:2)(cid:1)
+(cid:1)(cid:30)
+(cid:1)(cid:31)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:2)(cid:6)(cid:2)(cid:1)(cid:3)(cid:9)(cid:10)(cid:11)(cid:1)(cid:12)(cid:13)(cid:14)(cid:15)(cid:1)(cid:16)(cid:12)(cid:5)(cid:14)(cid:17)
+(cid:1)(cid:31)(cid:3)(cid:3)(cid:8)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:19)(cid:20)(cid:4)(cid:1)(cid:12)(cid:13)(cid:14)
+
+(cid:1)(cid:18)(cid:3)(cid:4)(cid:17)(cid:19)(cid:12)(cid:17)(cid:5)(cid:10)(cid:13)(cid:20)(cid:17)(cid:4)(cid:6)(cid:7)(cid:8)(cid:9)(cid:10)(cid:11)(cid:2)(cid:12)(cid:13)(cid:6)(cid:5)
+
+Figure 10: Examples of function call/return obfuscation
+
+Similarly, we can use other instructions to simulate the behavior
+of a function call and return. Figure 10(a) presents an unobfuscated
+function call/return pair, as might typically be seen in compiler
+generated code. During execution, the call instruction at address
+0x1000 pushes the address of the next instruction 0x1004 onto the
+runtime stack, then branches to the callee by copying the function
+address 0x5000 to the instruction pointer. The callee, when ﬁn-
+ished, pops the return address from the stack into the instruction
+pointer, resuming execution at the instruction immediately follow-
+ing the initial call. Figure 10(b) shows a semantically equivalent
+code snippet that uses simple obfuscation. The call instruction has
+been replaced by a push instruction that saves the return address to
+the stack, and a jmp instruction that copies the call target to the in-
+struction pointer. Figure 10(c) gives a slightly more obfuscated ver-
+sion of the same code. Here, the target of the call and the return are
+
+both saved to a register ﬁrst, then a jmp instruction moves the value
+in the machine register to the instruction pointer. These three ex-
+amples suggest a possible necessary condition for call statements –
+that is, that they push the address of the textually following instruc-
+tion onto the runtime stack, then copy the target of the call to the
+instruction pointer. Existing work [8] uses this assumption to iden-
+tify function boundaries, and is capable of detecting the call/return
+pairs in Figures 10(a) - (c).

@@ -1,0 +1,3 @@
+2002. Control ﬂow checking by software signatures. IEEE Trans. Reliab. 51, 2. PAX PROJECT. 2004. The PaX Project. http://pax.grsecurity.net/. PINCUS, J. AND BAKER, B. 2004. Beyond stack smashing: Recent advances in exploiting buffer
+
+overruns. IEEE Secur. Privacy 2, 4, 20–27. PRASAD, M. AND CHIUEH, T.

@@ -1,0 +1,22 @@
+P2. New signedness issues. When used in the context of
+memory operations, signedness issues may cause severe
+security ﬂaws. For this class, we focus on unexpected
+sign-extensions in combination with the memory copy
+operation memcpy as discussed in Section 3.1.2. We count
+all invocations of memcpy that use a signed variable of
+type int to specify the amount of data to copy and
+compare these to the overall number of calls to memcpy. P3. Dormant integer overﬂows. Integers may under or over-
+ﬂow in various situations. For this pattern we choose a
+rather strict scenario, in which a loop is iterating over
+code based on 64-bit related data. In particular, we
+count for loops that use a loop-variable of type size_t
+and relate these to the subset of loop that additionally
+increment or decrement a variable of type (unsigned)
+int in their loop body. P4. Dormant signedness issues. For this class, we take up
+the example of the incorrect usage of the strlen func-
+tion presented earlier. To this end, we count the calls
+to strlen that do not use a string literal as parameter
+and put these in relation to occurrences that assign the
+return value of strlen to (unsigned) int. Left values of
+other types are not considered as problematic in this
+example and count for the reference quantity.

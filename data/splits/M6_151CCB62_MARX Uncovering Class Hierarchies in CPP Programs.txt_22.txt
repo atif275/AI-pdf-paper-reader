@@ -1,0 +1,149 @@
+[21]. If our analysis
+cannot assign a reconstructed class hierarchy to a given vcall,
+the CFI implementation can allow all functions at the same
+offset in any known vtable. This way, the implementation
+would have two different protection granularities: For vcalls
+with an assigned class hierarchy, the set of allowed functions
+lies within the class hierarchy. For vcalls without an assigned
+class hierarchy, the set of allowed functions lies within the
+known vtables. Hence, the veriﬁcation at a vcall without an
+assigned class hierarchy can also be implemented using a
+simple label check. VIII. RELATED WORK
+
+We now review related work on the reconstruction of
+C++ class hierarchies and discuss how Marx advances the
+ﬁeld. Most similar to our static analysis approach is the
+work conducted by Jin et al. [17]. Their approach, called
+objdigger, uses symbolic execution and inter-procedural data
+ﬂow analysis to discover objects of classes, their attributes,
+and methods. However, their approach does not reconstruct the
+class hierarchy and only the ideas to recover it are described in
+the paper (which are similar to our vtblptr overwrite analysis). Furthermore, the evaluation is only done on small test cases
+with up to 10 classes instead of complex binaries. The approach presented by Fokin et al. [12] focuses on
+reconstructing the class hierarchies of C++ programs. Their
+approach recovers the vtables in memory and analyzes them
+and their corresponding constructors. However, they focus on
+analyzing the structure of the vtable size and the usage of pure
+virtual functions to recover the direction of the inheritance. The
+data-ﬂow through the program is not considered in their work,
+leading to a certain imprecision. Katz et al. [18] proposed an approach to support an analyst
+that reverse engineers C++ binaries based on machine learning. Their approach outputs a probability that indicates what class
+
+13
+
+is used at a given vcall. This is done by using sequences
+of instructions that can be assigned to a speciﬁc class as a
+training set. The trained model is then used to estimate other
+vcalls and the used class, with the goal of giving the analyst a
+hint where the control-ﬂow might go next. Unfortunately, their
+approach ignores polymorphism and is only able to provide
+one possible branch target. Additionally, their evaluation was
+done on small applications (largest one has a size of around
+1MB) on a machine with 64 CPUs that took several hours. Therefore, their approach is not able to support an analyst on
+reverse engineering real-world C++ applications. The binary analysis framework angr is presented by
+Shoshitaishvili et al. [24]. Their work focuses on re-
+implementing existing techniques for vulnerability identiﬁca-
+tion in order to compare them with each other. The introduced
+framework has a modular design and provides the possibility
+to be extended with new analysis techniques. The presented
+algorithms of our approach could also be implemented with
+angr instead of writing an own framework. However, angr
+is written in Python and due to its performance, it is likely
+not efﬁcient for large real-world binaries such as Node.js or
+MySQL Server. Prakash et al. [21] presented vfGuard, a binary-only in-
+direct call protection mechanism for C++ binaries. Their ap-
+proach tries to protect vcalls by creating a whitelist with valid
+calll targets. If the target address is not within the whitelist,
+an attack is assumed and the execution is terminated. The
+whitelist is determined by the offset into the vtable that is
+used by the vcall. However, they do not try to recover the class
+hierarchies because of its difﬁculty and just allow any vtable
+at a vcall (with some additional ﬁltering). T-VIP, proposed
+by Gawlik et al. [13],
+is also a binary-only approach to
+protect virtual callsites from vtable hijacking attacks. However,
+they do not recover C++ speciﬁc structures such as vtables,
+but reduce the virtual callsite characteristics to two heuristic
+policies. The ﬁrst policy restricts the vtblptr to point to read-
+only memory at a vcall. The second policy checks if a random
+function pointer in the vtable points to memory that is not
+writable. Both policies narrow down the ability of an attacker
+to inject a crafted vtable. However, more advanced code-reuse
+attacks such as proposed by Schuster et al. [23] are not affected
+by these policies. Gawlik et al. also proposed a third policy
+to check if the used vtable resides in an allowed set built
+with the help of the class hierarchy. However, they did not
+implement this idea because previous existing work did not
+show a practicable recovery of class hierarchies for real-world
+programs. Most similar to our presented application of a type-safe
+object reuse is Cling, a work presented by Akritidis [8]. Cling
+is a type-safe memory allocator used to mitigate use-after-free
+attacks. It modiﬁes the heap allocation process to provide types
+for each memory allocation that is made in the application. Cling uses the address of the allocation site and size as a type
+for its pools. Hence, a use-after-free bug only grants access
+to the remaining data of the same object type. In contrast,
+our presented application builds types on the base of the
+reconstructed class hierarchies. Since Cling is C++ agnostic
+in principle, the class hierarchy as reconstructed by Marx
+can signiﬁcantly improve it in handling C++ allocations. The
+beneﬁt is to reduce the number of typed pools (and memory
+
+usage) and also avoid expensive instrumentation for deriving
+the run-time type. In a similar fashion, VTPin [22], a vtable
+hijacking protection for binaries, which is currenlty class-
+agnostic, could potentially leverage the extracted hierarchies
+for increasing the accuracy in collecting pinned vtable pointers. IX. CONCLUSION
+
+In this paper, we presented a practical and efﬁcient ap-
+proach to reconstruct C++ class hierarchies from a given binary
+application. Our static analysis follows data ﬂow and tracks
+objects through multiple paths through the target binary whilst
+taking C++ characteristics into account. Hence, we recognize
+artifacts resulting from the way compilers implement high-
+level features such as polymorphism and use them to recover
+information about the relation of classes in the binary. We presented the design and implementation of a tool
+called Marx capable of performing the outlined approach
+and evaluated it on several
+large, real-world applications. The results are promising: On average, 84.6% of the class
+hierarchies of applications and 73.3% of the class hierarchies
+of shared libraries were precisely reconstructed. The informa-
+tion provided by our analysis can then be used to resolve
+the sets of potential target functions of virtual callsites and
+helps an analyst following control ﬂow even across previously
+unresolvable indirect calls. Furthermore, we present two applications built atop of
+the analysis results: an improved vtable protection mechanism
+for binary executables, verifying the integrity of control ﬂow,
+and type-safe object reuse, which enhances type-safe memory
+allocators. We demonstrate that, even in cases where the
+extracted class hierarchy is reconstructed imperfectly, practical
+defenses that improve security while maintaining a reasonable
+performance level can be developed based on our results. To
+compensate for the imprecision of the analysis, our vtable
+protection treats violations as anomalies and triggers more
+heavyweight checks on a slow path (trading off on perfor-
+mance). On the other hand, our type-safe object reuse solu-
+tion can gracefully tolerate type-to-pool mapping mismatches
+(trading off on security). In short, we show that it is possible
+to build fully conservative binary-level defense solutions on
+top of imprecise information, exposing new interesting and
+previously unexplored tradeoffs. Since we believe that our analysis framework Marx pro-
+vides promising results in the analysis of large, real-world
+applications and hence represents a building block for future
+research, we make it available for the research community. ACKNOWLEDGEMENTS
+
+We would like to thank the anonymous reviewers for
+their comments. This work was supported by the European
+Commission through project H2020 ICT-32-2014 (SHARCS)
+under Grant Agreement No. 644571, ERC Starting Grant No. 640110 (BASTION), and by the Netherlands Organization for
+Scientiﬁc Research through grants NWO 639.023.309 VICI
+(Dowsing) and NWO CSI-DHS 628.001.021. REFERENCES
+
+[1] Apache benchmark. http://httpd.apache.org/docs/2.0/programs/ab.html. 14
+
+[27] V. van der Veen, D. Andriesse, E. G¨oktas¸, B. Gras, L. Sambuc,
+A. Slowinska, H. Bos, and C. Giuffrida. Practical Context-Sensitive
+CFI. In ACM Conference on Computer and Communications Security
+(CCS), 2015. [28] V. van der Veen, E. G¨oktas, M. Contag, A. Pawlowski, X. Chen,
+S. Rawat, H. Bos, T. Holz, E. Athanasopoulos, and C. Giuffrida. A
+Tough call: Mitigating Advanced Code-Reuse Attacks At The Binary
+Level. In IEEE Symposium on Security and Privacy (S&P), 2016.

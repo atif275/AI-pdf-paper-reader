@@ -1,0 +1,10 @@
+8,
+pp. 5–17, 2017. [52] N. Singh, M. Dayal, R. Raw, and S. Kumar, “Sql
+injection: Types, methodology, attack queries and
+prevention,” in Proc. 3rdComputing for Sustainable
+Global Development (INDIACom), IEEE, New Delhi,
+India, Mar. 2016. [53] A. Pramod, A. Ghosh, A. Mohan, M. Shrivastava, and
+R. Shettar, “Sqli detection system for a safer web
+
+application,” in Proc. 2015IEEE International Advance
+Computing Conference, IEEE, Bangalore, India, Jun. 2015. [54] H. F.

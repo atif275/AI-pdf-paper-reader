@@ -1,0 +1,21 @@
+13, No. 1, Article 4, Pubication date: October 2009. 4:30
+
+•
+
+M. Abadi et al. Fig. 13. Normal steps. Fig. 14. Attacker steps. 6.2.3 A Semantics of Programs under Attack. In this section, we give a
+ﬁrst semantics for instructions. Figures 13 and 14 deﬁne two binary relations
+on states →n and →a. —The relation →n models normal small steps of execution, that is, those steps
+that may occur in the absence of an attacker. This relation is deliberately
+incomplete: Many states are “stuck,” including those where Dc (Mc(pc)) =
+illegal. —The relation →a models attack steps. In such a step, an attacker may uncon-
+ditionally and arbitrarily perturb data memory and nondistinguished regis-
+ters. For example, the attacker may modify a part of memory to contain a
+bit pattern that appears elsewhere in memory. Thus, intuitively, the attacker
+can read all of memory. An attack step is quite similar to the possible effect of a computation step in
+another execution thread (which our model does not represent). In particular,
+another thread can access all of memory and arbitrarily modify data memory. Moreover, registers are speciﬁc to a thread, and the values of the registers
+of one thread might be affected by another thread if those values are read
+from memory (possibly after being “spilled” into memory). An attack step,
+therefore, corresponds to a computation step in another thread if the values
+
+ACM Transactions on Information and System Security, Vol. 13, No.

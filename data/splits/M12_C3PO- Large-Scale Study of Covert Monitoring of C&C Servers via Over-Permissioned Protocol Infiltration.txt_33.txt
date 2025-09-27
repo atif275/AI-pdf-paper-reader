@@ -1,0 +1,46 @@
+J. Burstein, “Conducting Cybersecurity Research Legally and Ethically,” in
+Proceedings of the 1st USENIX Workshop on Large-Scale Exploits and Emergent
+Threats (LEET), vol. 8, San Francisco, CA, Apr. 2008, pp. 1–8. [55]
+
+[54]
+
+[57]
+
+[56]
+
+[51]
+
+[50]
+
+[52]
+
+[53]
+
+[58] Moulton vs. VC3], http://www.internetlibrary.com/pdf /Moulton- VC3.pdf/,
+
+[59]
+
+[Accessed: 2020-08-14]. Latest steam malware shows signs of rat activity, https://blog.malwarebytes. com/cybercrime/2016/03/latest-steam-malware-shows-sign-of-rat-activity/,
+[Accessed: 2020-08-20]. [60]
+
+[61]
+
+[62]
+
+[63]
+
+[64]
+
+[65]
+
+[66]
+
+[67]
+
+Virustotal, [Accessed: 2021-01-11]. [Online]. Available: https://www.virustotal. com/. L. Böck, E. Vasilomanolakis, M. Mühlhäuser, and S. Karuppayah, “Next Genera-
+tion P2P Botnets: Monitoring Under Adverse Conditions,” in Proceedings of the
+21th International Symposium on Research in Attacks, Intrusions and Defenses
+(RAID), Crete, Greece, Sep. 2018, pp. 511–531. S. Karuppayah, L. Böck, T. Grube, S. Manickam, M. Mühlhäuser, and M. Fischer,
+“Sensorbuster: On Identifying Sensor Nodes in P2P Botnets,” in Proceedings of
+the 12th International Conference on Availability, Reliability and Security (ARES),
+Reggio Calabria, Italy, Oct. 2017, pp.

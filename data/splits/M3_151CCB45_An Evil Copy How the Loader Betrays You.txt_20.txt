@@ -1,0 +1,5 @@
+[43] C. Zhang, S. A. Carr, T. Li, Y. Ding, C. Song, M. Payer, and D. Song,
+“VTrust: Regaining trust on virtual calls,” in Network and Distributed
+System Security Symposium (NDSS), 2016. [44] C. Zhang, C. Song, K. Z. Chen, Z. Chen, and D. Song, “VTint:
+Protecting virtual function tables’ integrity.” in Network and Distributed
+System Security Symposium (NDSS), 2015. [11] N.

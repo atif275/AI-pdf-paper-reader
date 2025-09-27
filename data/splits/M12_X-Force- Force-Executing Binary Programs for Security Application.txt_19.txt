@@ -1,0 +1,8 @@
+Reps. Analyzing mem-
+ory accesses in x86 executables. In Proceedings of
+Intenational Conference on Compiler Construction
+(CC), 2004. [4] D. Balzarotti, M. Cova, C. Karlberger, E. Kirda,
+C. Kruegel, and G. Vigna. Efﬁcient detection of
+In Proceedings of
+split personalities in malware. Network and Distributed System Security Sympo-
+sium (NDSS), 2010. [5] R.

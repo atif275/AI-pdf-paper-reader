@@ -1,0 +1,76 @@
+On the other hand, it has
+a number of virtues. First, it is clear and amenable to formal deﬁnition and
+analysis. It also allows for the real possibility that buffer overﬂows or other
+vulnerabilities (e.g., Govindavajhala and Appel [2003]) would lead to arbitrary
+changes in data memory, even before control ﬂow is subverted. Finally, it applies
+even when an attacker is in active control of a module or thread within the same
+address space as the program being protected. Whereas CFI enforcement can potentially be done in several ways, we rely
+on a combination of lightweight static veriﬁcation and machine-code rewriting
+that instruments software with runtime checks. The runtime checks dynami-
+cally ensure that control ﬂow remains within a given CFG. Previous work has
+relied on similar instrumentation for other security policies (e.g., Erlingsson
+and Schneider [1999], Evans and Twyman [1999], and Bauer et al. [2005]). As we demonstrate, machine-code rewriting results in a practical implemen-
+tation of CFI enforcement. This implementation applies to existing user-level
+programs on commodity systems, and yields efﬁcient code even on irregular ar-
+chitectures with variable-length instruction encodings. Furthermore, although
+machine-code rewriting can be rather elaborate, it is simple to verify the proper
+use of instrumentation in order to ensure inlined CFI enforcement. CFI enforcement is effective against a wide range of common attacks, since
+abnormal control-ﬂow modiﬁcation is an essential step in many exploits—
+independently of whether buffer overﬂows and other vulnerabilities are being
+exploited [Pincus and Baker 2004; Wilander and Kamkar 2003]. We have ex-
+amined many concrete attacks and found that CFI enforcement prevents most
+of them. These include both classic, stack-based buffer-overﬂow attacks and
+newer, heap-based “jump-to-libc” attacks. They also include recently described
+“pointer subterfuge” attacks, which foil many previous mitigation techniques. Of course, CFI enforcement is not a panacea: exploits within the bounds of the
+allowed CFG (e.g., Chen et al. [2005]) are not prevented. These include, for ex-
+ample, certain exploits that rely on incorrect argument-string parsing to cause
+the improper launch of a dangerous executable. No matter how the CFG is deﬁned or how permissive it is, CFI can be used
+as a foundation for the enforcement of more sophisticated security policies,
+including those that prevent higher-level attacks. For example, CFI can pre-
+vent the circumvention of two well-known enforcement mechanisms, Inlined
+Reference Monitors (IRMs) and Software Fault Isolation (SFI) [Erlingsson and
+Schneider 2000, 1999; Wahbe et al. 1993]. In particular, CFI can help protect
+security-relevant information such as a shadow call stack [Frantzen and Shuey
+2001; Nebenzahl and Wool 2004; Prasad and Chiueh 2003], which can be used
+for placing tighter restrictions on control ﬂow. Further, CFI can serve as the
+basis of a generalized, efﬁcient variant of SFI that we call Software Memory
+Access Control (SMAC), which is embodied in an inlined reference monitor for
+access to memory regions. SMAC, in turn, can serve for eliminating some CFI
+assumptions. Concretely, we develop fast, scalable implementations of CFI. We focus on one
+that provides strong guarantees and applies to existing x86 Windows binaries. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. 4:4
+
+•
+
+M. Abadi et al. Its performance on popular programs, including the SPEC benchmark suite,
+gives evidence of its efﬁciency. Building on CFI, we develop an implementation
+of a protected user-level shadow call stack. To the best of our knowledge, this
+implementation is an order-of-magnitude faster than previous software imple-
+mentations with the same level of protection. Since SFI for x86 has been rela-
+tively slow and complex, we also examine the overhead of a simple CFI-based
+method for enforcing the standard SFI policy on x86; again, our measurements
+indicate an order-of-magnitude overhead reduction. We prove the correctness of inlined CFI enforcement for an abstract machine
+with a simpliﬁed instruction set. This formal treatment of inlined CFI enforce-
+ment contributes to assurance and served as a guide in our design. We also
+analyze a combination of CFI and SMAC, similarly. The remainder of this article is organized as follows. Section 2 discusses
+related work. Section 3 informally explains CFI and its inlined enforcement. Section 4 describes our main CFI implementation and gives performance re-
+sults. It also reports on our security-related experiments. Section 5 shows how
+additional security enforcement can be built on CFI; it includes a discussion
+of IRMs and three important examples: faster SFI, SMAC, and a protected
+shadow call stack. Section 6 presents our formal work. (The Appendix avail-
+abe in the ACM Digital Library contains the corresponding proofs.) Finally,
+Section 7 concludes. 2. RELATED WORK
+
+Our work on CFI is related to many techniques that, either directly or indi-
+rectly, constrain control ﬂow. For the purposes of this section, we divide those
+techniques according to whether they aim to achieve security or fault-tolerance. 2.1 CFI and Security
+
+Constraining control ﬂow for security purposes is not new. For example, com-
+puter hardware has long been able to prevent execution of data memory, and
+the latest x86 processors support this feature. At the software level, several
+existing mitigation techniques constrain control ﬂow in some way, for exam-
+ple, by checking stack integrity and validating function returns [Cowan et al. 1998; Prasad and Chiueh 2003], by encrypting function pointers [Cowan et al. 2003; Xu et al. 2003], or even by interpreting software using the techniques of
+dynamic machine-code translation [Kiriansky et al. 2002]. Clearly, this a crowded, important research area (e.g., Avijit et al. [2004],
+Bhatkar et al. [2003], Brumley and Song [2004], Cowan et al. [2001], Crandall
+and Chong [2004], Frantzen and Shuey [2001], Kirovski and Drinic [2004],
+Larson and Austin [2003], Nebenzahl and Wool [2004], Necula et al. [2002],
+PaX Project [2004], Ruwase and Lam [2004], Suh et al. [2004], and Tuck et al. [2004]).

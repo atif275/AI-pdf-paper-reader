@@ -1,0 +1,7 @@
+[30] W. Enck, M. Ongtang, and P. McDaniel. Mitigating
+
+Android Software Misuse Before It Happens. Technical
+Report NAS-TR-0094-2008, Network and Security
+Research Center, Department of Computer Science
+and Engineering, Pennsylvania State University,
+University Park, PA, USA, Sep 2008. [31] S.

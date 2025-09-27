@@ -1,0 +1,82 @@
+We selected ours informed by some
+smaller-scale experiments and our intuition. 5.4 Computation time
+
+In many other applications, neural networks
+Training. have gained a reputation as requiring a lot of computa-
+tional power to train. Indeed, it has become standard
+to train large neural networks using GPUs (graphical
+processing units), which excel at the large number of
+linear algebra operations that training a neural network
+requires. However, the networks we use are relatively
+small, so training with the CPU seemed to work ﬁne. In addition, determining the precise number of itera-
+tions to train a neural network remains more of an art
+than a science. Due to noisy gradients in stochastic gra-
+dient descent, and the non-convex objective, the accuracy
+of the neural network does not improve monotonically or
+predictably as the number of iterations increases. In fact,
+training for too long can cause the parameters to overﬁt
+the training data, and worsen the performance on the test
+data. To avoid the issue, we trained our neural networks for
+the ﬁxed time of two hours each, and report the per-
+formance after that. We set the duration of training by
+
+USENIX Association  
+
+24th USENIX Security Symposium  621
+
+11
+
+ELF x86 ELF x86-64 PE x86 PE x86-64
+98.95%
+97.83%
+Boundary 95.89%
+
+98.02% 95.56% 98.37%
+95.51% 94.99% 98.06%
+92.67% 92.45% 95.91%
+
+Start
+End
+
+Table 7: Results with when trained on 10% of the data
+(F1 scores). (wall-clock) elapsed time rather than the number of it-
+erations or parameter updates, to avoid biasing in favor
+of more complicated but powerful architectures which
+might make more progress per iteration but also take
+longer to compute each one. ×
+
+Producing the results in Tables 2 and 3 requires train-
+ing 40 models, since there are 4 ISA/OS combinations
+and we used 10-fold cross-validation. Therefore, in to-
+tal, 80 compute-hours were required. In contrast, Bao et
+al. [2] report that ByteWeight took 586.44 compute hours
+to train, over 7
+
+longer. Furthermore, we needed to train 40 models only for
+the purposes of matching the 10-fold cross-validation
+protocol used by Bao et al. We really only need four
+models to achieve equivalent results, which would take
+just 8 hours to produce. While abandoning cross-
+validation for training ByteWeight would presumably
+also save a signiﬁcant amount of time, we can expect
+the factor to be less than 10 since much of the compu-
+tation (extracting counts of short instruction sequences)
+occurs before splitting data for cross-validation, further
+widening the gap between ByteWeight and our method. Testing. Table 4 summarizes the amount of time
+needed to run each method on the data set after training
+completes. Our method is hundreds of times faster than
+the equivalent complete version ByteWeight which com-
+putes function boundaries instead of just function ends. The disparity mainly arises as our method works
+without conventional program analysis techniques, such
+as the static control-ﬂow graph generation used by
+ByteWeight. We trained the neural network to directly
+identify both function start and ends, and combine them
+together using a simple algorithm to recover plausible
+function boundaries. In addition, the neural network op-
+erates directly on bytes rather than instructions, avoiding
+the need for a disassembly step. In contrast, ByteWeight
+computes a CFG starting from each identiﬁed function
+start both to identify more functions, and to compute the
+function boundary. These extra steps require a consider-
+able amount of computation time, and yet our approach
+gives better results without them.

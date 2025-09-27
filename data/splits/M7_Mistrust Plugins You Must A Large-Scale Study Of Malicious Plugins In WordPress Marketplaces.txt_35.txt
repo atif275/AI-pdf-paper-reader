@@ -1,0 +1,8 @@
+2016. [62] K. Thomas, E. Bursztein, C. Grier, G. Ho, N. Jagpal, A. Kapravelos, D. McCoy, A. Nappa, V. Paxson, P. Pearce, N. Provos, and M. Abu Rajab, “Ad injection at scale: Assessing
+deceptive advertisement modiﬁcations,” in Proc. 36th IEEE
+S&P, San Jose, CA, May 2015. [63] X. Xing, W. Meng, B. Lee, U. Weinsberg, A. Sheth, R. Perdisci, and W. Lee, “Understanding malvertising through
+ad-injecting browser extensions,” in Proc. 24th WWW, 2015. [64] A. Kharraz, W. Robertson, and E. Kirda, “Surveylance:
+Automatically detecting online survey scams,” in Proc. 39th
+IEEE S&P, San Francisco, CA, May 2018. [66] W. Melicher, A. Das, M. Sharif, L. Bauer, and L. Jia, “Riding
+out domsday: Toward detecting and preventing dom cross-
+site scripting,” in Proc. 2018 NDSS, San Diego, CA, Feb.

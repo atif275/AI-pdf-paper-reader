@@ -1,0 +1,8 @@
+```json
+{
+  "1. What problem is the paper focused on?": "The paper addresses the problem of destructive code reads, a defensive strategy that aims to prevent code reuse attacks by destroying code as it is read by an adversary. However, the paper identifies several unforeseen attack tactics that render this mitigation ineffective in practice.",
+  "2. What solutions/techniques are proposed?": "The paper introduces techniques such as leveraging constructive reloads and code association via implicit reads. Constructive reloads involve loading multiple copies of code to allow adversaries to disclose and destroy one copy while using another for their attack. Implicit reads enable adversaries to infer the layout of undisclosed code, thus bypassing the destructive read mitigation.",
+  "3. How did they evaluate their work?": "The effectiveness of the proposed techniques was demonstrated through concrete instantiations of attacks against popular applications. The paper evaluates how these techniques can undermine the security of defensive approaches that rely on preventing the undoing of in-place code randomization.",
+  "4. What future research opportunities can you think of?": "Future research could explore more robust binary-compatible code randomization techniques that can resist code inference attacks. Additionally, developing methods to prevent or mitigate the effects of constructive reloads and implicit reads could further enhance security against code reuse attacks."
+}
+```

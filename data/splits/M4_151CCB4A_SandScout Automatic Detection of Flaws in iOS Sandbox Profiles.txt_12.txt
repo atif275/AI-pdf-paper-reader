@@ -1,0 +1,6 @@
+Accessed: 2016-05-17. [15] Smart phones overtake client PCs in 2011. http://www.canalys.com/newsroom/smart-phones-
+overtake-client-pcs-2011. Accessed: 2016-05-18. [16] Smartphone OS Market Share, 2015 Q2. http://www. idc.com/prodserv/smartphone-os-market-share.jsp. Accessed: 2016-05-18. [17] SWI Prolog. http://www.swi-prolog.org/. Accessed:
+
+2016-05-19. [18] Trustedbsd mandatory access control (mac)
+
+framework. http://www.trustedbsd.org/mac.html. Accessed: 2015-11-06. [19] VFDecrypt. https://www.theiphonewiki.com/wiki/VFDecrypt. Accessed: 2016-05-19.

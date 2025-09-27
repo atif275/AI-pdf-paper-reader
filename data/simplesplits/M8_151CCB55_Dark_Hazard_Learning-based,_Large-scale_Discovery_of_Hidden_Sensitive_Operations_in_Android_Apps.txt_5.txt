@@ -1,0 +1,261 @@
+• DF and IR. Like other features, both DF and IR, which
+describe the explicit data-ﬂow and implicit relations between a
+branch condition and its path, are also extracted from a branch’s
+CPG. Speciﬁcally, DF measures how variables on paths are
+affected by the condition through data ﬂows. This feature is
+extracted from a branch through a deﬁne-use analysis: that is,
+whether any variable used on a path has actually been deﬁned
+at the condition. Here “deﬁne” means that the variable is the
+target of the operation performed by either a deﬁnition or an
+assignment statement (that is, where the variable gets a new
+value). Given a set of variables on a path, v1, · · · , vn, our
+approach simply inspects each variable on the CPG to ﬁnd out
+whether it has been deﬁned in the condition. DF is calculated
+as k
+n , with k being the number of those related to the condition.
+Also as mentioned in Section III-B, a branch condition
+through shared
+can be
+(e.g.,
+instances
+resources, particularly,
+java.net.Socket, whose isConnected() property is
+checked in the condition and getInputStream() method
+is used in the path), related APIs (e.g., <Environment
+getExternalStorageState()> and <OutputStream
+write(· · · )>),
+(e.g.
+“ACCESS_FINE_LOCATION” and <LocationManager
+requestLocationUpdates(· · · )>). In our research, we
+systematically collected a set of such related resources through
+inspecting 11,463 branches within 1500 popular legitimate
+
+linked to a path implicitly,
+common object
+
+system key-API
+
+related
+
+pairs
+
+apps and picked up top 50 pervasive API-API and key-API
+pairs from the branches (see Table II for the examples). During
+its operation, HSOMINER automatically inspect the CPG of
+a branch, looking for the variables associated with the same
+resource object and related APIs or key-API pairs between the
+condition and the paths. A path’s IR is then calculated as the
+number of its related APIs, variables and keys.
+
+It is important to note that all these features, SI, AD,
+DD, DF and IR, are identiﬁed through a localized analysis,
+which focuses on a branch’s CPG. In this way, we make feature
+extraction lightweight, which is critical for achieving scalability
+for an HSO analysis.
+
+Classiﬁcation. As illustrated in Table I, those lightweight
+features do contribute to the detection of HSO activities
+individually. However, such a contribution is limited, coming
+with signiﬁcant false positives and negatives: the precisions of
+these features range from 56.4% to 84.6% and their coverage
+from 51.4% to 84.3%. Clearly none of them is perfect and none
+of them can work alone. This is mainly caused by the generality
+preserved by these features, which is important for ﬁnding
+unknown HSO: for example, instead of precisely specifying
+how a trigger condition should look like (e.g., a time variable
+compared with a constant [34]), we only expect the condition
+to involve system inputs. The key idea of HSOMINER is to use
+these imperfect yet lightweight features collectively to enhance
+their effectiveness in ﬁnding hidden activities. For this purpose,
+we resort to machine learning techniques, using a classiﬁcation
+model to predict whether a branch is indeed an HSO. Our
+study shows that this approach signiﬁcantly elevates the quality
+of HSO detection, raising precision to 98% and coverage to
+94.4% (Section III-D).
+Speciﬁcally, we
+
+feature vector v =
+(SI, AD, DD, DFl, DFr, IRl, IRr), where l and r represent
+the left and right paths of a branch, respectively. For simplicity,
+the vector here only describes the branch with two paths. When
+it comes to those involving multiple paths, we can use AD
+and DD to represent the largest distance across all pairs of
+paths, and add DF and IR for each path to v. Table III shows
+a few examples of the feature vectors, including a time bomb
+that triggers hidden behaviors on a certain day (the trigger
+continuously checks the current date using a calendar), a benign
+instance that checks INTERNET permission before initiating
+network procedure, and two other instances (accessing MAC
+and checking account balance) described in Section III-B.
+
+construct
+
+a
+
+7
+
+TABLE II: Examples of APIs and key/API pairs used in IR
+
+Item in condition
+〈android.location.LocationManager: isProviderEnabled(· · · )〉
+〈android.webkit.WebViewClient: 〈init〉()〉
+〈android.net.NetworkInfo: getState()〉
+〈android.os.Environment: getExternalStorageState()〉
+‘location providers allowed’
+‘PACKAGE CHANGED’
+‘GET ACCOUNTS’
+
+Item in path
+〈android.location.LocationManager: requestLocationUpdates(· · · )〉
+〈android.webkit.WebView: loadUrl(· · · )〉
+〈android.net.ConnectivityManager: getNetworkInfo(· · · )〉
+〈java.io.File: mkdir()〉
+〈android.location.LocationManager: getLastKnownLocation(· · · )〉
+〈android.content.pm.PackageManager: java.util.List getInstalledPackages(· · · )〉
+〈android.accounts.AccountManager: getAccountsByType(· · · )〉
+
+Using the vector, a classiﬁcation model is then trained over
+a ground-truth dataset. The dataset in our research includes
+conﬁrmed HSO apps like Android.HeHe [5] and legitimate ones
+(Section III-D). The machine learning algorithm implemented
+in HSOMINER is support vector machine (SVM), which was
+chosen in our research due to its over-ﬁtting resistant feature.
+Like other learning-based approach, we trained and then
+evaluated the SVM model using cross-validation, before running
+it against 330K real-world apps. Section III-D provides the
+details of this study.
+
+TABLE III: Feature vector for HSOMINER
+
+time bomb (Calendar)
+permission check
+access MAC
+account balance
+
+SI
+True
+False
+True
+True
+
+AD DD DFl
+1.0
+1.0
+1.0
+1.0
+1.0
+0.0
+0.5
+1.0
+
+0.0
+0.31
+0.0
+0.0
+
+IRl DFr
+0
+2
+0
+1
+
+0.0
+0.0
+0.0
+0.0
+
+IRr
+0
+1
+0
+0
+
+D. Evaluation
+
+In this section, we report our evaluation of HSOMINER,
+in terms of its capability to identify HSO activities and its
+performance.
+
+Settings. Our implementation was evaluated over a labeled
+bad set, a labeled good set and an unknown set. To avoid
+overﬁtting caused by unbalanced data, we made the good set
+and bad set of same size. The bad set contains conﬁrmed 213
+PHAs, each with one HSO branch. The good set involves 213
+Google-Play apps that have never been ﬂagged by any Anti-
+Virus (AV) service hosted on VirusTotal [16]. To overcome the
+potential overﬁtting caused by small training set and make our
+classiﬁer more generic, we did two rounds of retraining by using
+manually conﬁrmed classiﬁed samples as training samples. The
+unknown set has 338,354 apps, with 124,207 of them collected
+from Google Play, and the rest 214,147 randomly downloaded
+from VirusTotal. The details of our data sources are described
+in Table IV. Note here that although a large number of apps
+were ﬂagged by at least one VirusTotal scanner, many of them
+can actually be innocent, due to the false positives introduced
+by these 57 scanners, which are particularly sensitive to the
+apps with rich functionalities such as collection of location
+information. Also many apps hosted by VirusTotal are also
+legitimate.
+
+TABLE IV: Details of the unknown set
+(with the number of the apps ﬂagged by
+at least one VirusTotal scanner)
+
+Google Play
+VirusTotal
+Total
+
+Not ﬂagged
+52,319
+47,937
+100,256
+
+ﬂagged
+71,888
+166,210
+238,098
+
+Total
+124,207
+214,147
+338,354
+
+8
+
+For the performance evaluation, we randomly selected 3000
+popular apps from Google Play, with their sizes ranging from
+36KB to 90MB. Further, 35 relatively small apps used by the
+prior research [34] were also tested, to give us some idea about
+how our system performs compared with the prior one. These
+experiments were conducted on a Dell desktop with 3.3GHz
+Intel Core i5 processor and 16GB RAM. The timeout of the
+analysis was set to 60 minutes, in line with the prior study [51].
+
+Effectiveness. To understand the effectiveness of HSOMINER,
+we ﬁrst trained the classiﬁer over the labeled sets, using a
+polynomial-kernel based SVM. Our 4-fold cross validation
+shows that HSOMINER achieved a precision of 98% for HSO
+detection and a recall of 94.4%. The detailed results are
+presented in Table V.
+
+TABLE V: Detailed accuracy of SVM
+classiﬁer
+
+HSO
+Non-HSO
+Weighted Avg.
+
+Precision
+0.98
+0.946
+0.963
+
+Recall
+0.944
+0.981
+0.962
+
+F-score
+0.962
+0.963
+0.962

@@ -1,0 +1,8 @@
+P. Semi-Invasive Attacks – A New Approach
+to Hardware Security Analysis. PhD thesis, University of Cam-
+bridge, 2005. [53] SMOTHERMAN, M. A Brief History of Microprogramming. http://ed-thelen.org/comp-hist/
+
+[Online]. Available:
+MicroprogrammingABriefHistoryOf.pdf, 2012. [54] STALLINGS, W. Computer Organization and Architecture: De-
+signing for Performance (7th Edition). Prentice-Hall, Inc., 2005. [55] SUN MICROSYSTEMS, INC. OpenSPARC Overview. [Online]. Available: http://www.oracle.com/technetwork/systems/
+opensparc/index.html. [56] T.

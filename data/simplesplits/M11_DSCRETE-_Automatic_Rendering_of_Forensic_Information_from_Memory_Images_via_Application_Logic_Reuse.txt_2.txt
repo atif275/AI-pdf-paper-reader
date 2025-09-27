@@ -1,0 +1,203 @@
+We have performed extensive experimentation with
+DSCRETE using a wide range of real-world commodity
+application binaries. Our results show that DSCRETE is
+able to recover a variety of application data — e.g., im-
+ages, ﬁgures, screenshots, user accounts, and formatted
+ﬁles and messages — with very high accuracy. The raw
+contents of such data would otherwise be unfathomable
+to human investigators.
+
+The remainder of this paper is organized as follows:
+Section 2 presents an overview of DSCRETE. Section 3
+details the design of DSCRETE. Section 4 presents our
+evaluation results. Section 5 discusses some observations
+from our evaluation, current limitations, and future direc-
+tions for this research. Section 6 discusses related works
+and Section 7 concludes the paper.
+
+2 System Overview
+
+2.1 Key Idea: Executable Code Reuse
+
+DSCRETE is based on reusing the existing data struc-
+ture interpretation and rendering logic in the original
+application binary. As a simple example, consider the
+Linux gnome-paint application. At the high-level,
+
+256  23rd USENIX Security Symposium 
+
+USENIX Association
+
+gnome-paint works as follows: An input image ﬁle
+is processed into various internal application data struc-
+tures. The user then performs edits to and saves the im-
+age. To save the image, gnome-paint will reconstruct
+a formatted image from its internal data structures and
+write this image to the output ﬁle.
+
+Later, if a forensic investigator wanted to recover the
+edited image left by gnome-paint in a memory snap-
+shot, DSCRETE would be used to identify and auto-
+matically reuse gnome-paint’s own data structure ren-
+dering logic. First, DSCRETE will identify and iso-
+late the corresponding data structure printing function-
+ality within the application binary. For brevity, let us re-
+fer to this printing/rendering component as the function
+P. P should take as input a data structure instance and
+produce the human readable application output which
+is expected for the given data structure. In the case of
+gnome-paint, this component is the file_save func-
+tion. It takes as input a GdkPixbuf structure and out-
+puts a formatted image to a ﬁle. Note that P may not
+be a function in the programming language sense, but
+instead a subsection of the application’s code responsi-
+ble for converting instances of a certain data structure
+into some human-understandable form (e.g., output to
+the screen, ﬁle, socket, etc.).
+
+Once P is identiﬁed, DSCRETE will reuse this func-
+tion to create a memory scanner+renderer (or “scanner”
+for short) to identify all instances of the subject data
+structure in a memory image. If P is well deﬁned for the
+input data structure, then one can expect P to behave er-
+roneously when given input which is not a valid instance
+of that data structure. Under this assumption, we can
+present each possible location in the memory image to
+P and see if P renders valid output for the data structure
+of interest. We note that should an investigator alterna-
+tively choose to use a signature-based memory scanner to
+locate data structure instances, the DSCRETE-generated
+scanner is still able to render any located instances.
+
+2.2 Overview of DSCRETE Workﬂow
+
+Figure 2 presents the key phases and operations of
+DSCRETE. The ﬁrst input is a binary application for
+which an investigator wishes to recover application data
+of interest from a memory image. To avoid compatibility
+issues (such as different data structure ﬁeld layouts), this
+binary should be the same as the one that has contributed
+to the memory image.
+
+The subject binary is then executed under instrumen-
+tation to identify the code region responsible for convert-
+ing a speciﬁc data structure into application output (the
+function P deﬁned earlier). We refer to this phase of
+DSCRETE as “tracing,” and the details of this step are
+presented in Section 3.1. In the next phase, “identiﬁca-
+
+tion” (Section 3.2), a graph closure algorithm is used to
+formulate a list of possible candidates for P. Each can-
+didate is tested, by the “tester” component (Section 3.3),
+with a ground truth data structure instance to determine
+if it can serve as a viable memory scanner.
+
+Once the speciﬁc application logic (P) is identiﬁed,
+DSCRETE packages this logic as a context-free memory
+scanner (Section 3.4), which will be presented to foren-
+sic investigators to scan and interpret memory images in
+this and future investigations involving the same appli-
+cation. We point out that the ﬁrst three phases (tracing,
+identiﬁcation, and tester) are a one-time procedure inter-
+nal to DSCRETE and do not involve ﬁeld investigators
+who will be using the DSCRETE scanners in their prac-
+tice.
+
+It is important to note that, unlike signature-based
+memory scanning techniques, we do not attempt to ﬁnd
+and return the raw contents (bytes) of identiﬁed data
+structure instances in a memory image. Instead, we aim
+to present the investigator a set of application-deﬁned
+outputs that would naturally be generated by the subject
+application, had it executed P with the data identiﬁed in
+the memory image. We emphasize that DSCRETE does
+not infer data structure deﬁnitions (unlike [17, 24]), nor
+does it derive data structure signatures (unlike [16]).
+
+2.3 Assumptions and Setup
+
+Firstly, we assume that when producing DSCRETE-
+based memory scanners (which is typically the task of
+a central lab of a law enforcement agency), the subject
+binary can be executed. This includes recreating any ex-
+ecution environment (i.e., operating system and applica-
+tion version, required libraries, directory conﬁgurations,
+etc.) which the application requires. We believe that this
+assumption is not overly difﬁcult to realize.
+In a real
+forensic investigation, such runtime conﬁguration infor-
+mation can be collected via preliminary examination of
+suspect or victim machines. Additionally, our dynamic
+instrumentation requires that address space layout ran-
+domization (ASLR) be turned off during the production
+of the DSCRETE memory scanners (i.e., only the inves-
+tigator’s personal workstation, not the suspect machine
+under study). The reason for this will become clear in
+Section 3.3.
+
+Secondly, we assume that the OS kernel’s paging data
+structures in the subject memory image are intact. This
+is a similar assumption made by many previous mem-
+ory forensics projects [16, 21, 26]. We require this be-
+cause DSCRETE takes as input only the subject appli-
+cation’s memory session from the suspect machine. For
+our evaluation, we extracted the memory pages directly
+from running applications — which is preferred when
+an investigator has physical access to a suspect’s ma-
+
+USENIX Association  
+
+23rd USENIX Security Symposium  257
+
+Figure 2: Overview of DSCRETE workﬂow.
+
+chine. However in many forensic investigations only
+the memory snapshot and hard disk image are available.
+In this case the Volatility [26] linux_proc_maps and
+linux_dump_map plug-ins (or memmap and memdump for
+Windows) can be used to identify and extract process
+pages and mapping information from a whole system
+memory image.
+
+3 System Design
+
+In this section, we explain each phase of DSCRETE.
+
+3.1 Dynamic Data Dependence Tracing
+
+The ﬁrst phase of DSCRETE, “tracing,” collects a dy-
+namic data dependence trace from the subject application
+binary. This trace must contain some portion of the fu-
+ture scanner’s code (i.e., the code responsible for render-
+ing a data structure of interest as human-understandable
+output). To collect this trace, we (as the central lab staff
+producing the scanners for ﬁeld investigators) interact
+with the application to perform the following actions:
+
+1) Create and populate an instance of the data struc-
+ture used to store the data of interest. However, we make
+no assumptions on the knowledge about this data struc-
+ture. We only assume that some data structure exists in
+the application which holds forensically interesting in-
+formation in its ﬁelds.
+
+2) The data structure of interest must be emitted as ob-
+servable outputs (e.g., to ﬁles, network packets, or dis-
+played on screen). This is to allow the scanner produc-
+tion staff to express their forensic interest by marking
+(part of) the output.
+
+Again let us use gnome-paint to illustrate this pro-
+cedure. To accomplish Step 1, we only need to execute
+gnome-paint with some input image. This will cause
+gnome-paint to create and populate numerous internal
+data structures to store the image’s content. To accom-
+plish Step 2, we only need to save the image to an output
+ﬁle. gnome-paint will process the image for output and
+call the GDK library’s gdk_pixbuf_save function with
+the image’s content as a parameter. While this may seem
+like a highly simpliﬁed example, the case studies in Sec-
+
+tion 4 show that in general we do not need to perform
+lengthy or in-depth interaction with an application to ac-
+complish these two requirements.

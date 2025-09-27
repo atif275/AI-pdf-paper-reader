@@ -1,0 +1,9 @@
+Xu. Automatic reverse engineering
+In Proceedings
+of data structures from binary execution. of the Network and Distributed System Security Symposium,
+2010. [13] C.-K. Luk, R. Cohn, R. Muth, H. Patil, A. Klauser,
+G. Lowney, S. Wallace, V. J. Reddi, and K. Hazelwood. Pin:
+Building customized program analysis tools with dynamic
+instrumentation. In Proceedings of the ACM Conference on
+Programming Language Design and Implementation, June
+2005. [14] G. Morrisett, K. Crary, N. Glew, and D.

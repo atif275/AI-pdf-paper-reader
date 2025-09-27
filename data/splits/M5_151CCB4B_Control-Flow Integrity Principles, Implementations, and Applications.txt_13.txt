@@ -1,0 +1,21 @@
+1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:11
+
+Fig. 2. Example CFI instrumentations of an x86 computed jump instruction. Fig. 3. Example CFI instrumentations of a valid destination for an x86 computed jump. (shown in Figure 3) may be a mov from the stack. Here, the destination is al-
+ready in ecx, so the ID-checks do not have to move it to a register—although,
+in general, ID-checks must do this in order to avoid a race condition (see Sec-
+tion 4.1). The code sequences for ID-checks overwrite the x86 processor ﬂags,
+and in (b), a register is assumed available for use; Section 4 explains why this
+behavior is reasonable. In alternative (a), the ID is inserted as data before the destination mov in-
+struction, and the ID-check modiﬁes the computed destination using a lea in-
+struction to skip over the four ID bytes. The ID-check directly compares the
+original destination with the ID value. Thus, the ID bit pattern is embedded
+within the ID-check cmp opcode bytes. As a result, in (a), an attacker that can
+somehow affect the value of the ecx register might be able to cause a jump to
+the jne instruction instead of the intended destination. Alternative (b) avoids the subtlety of (a) by using ID−1 as the constant in the
+ID-check and incrementing it to compute the ID at runtime. Also, alternative (b)
+
+ACM Transactions on Information and System Security, Vol. 13, No.

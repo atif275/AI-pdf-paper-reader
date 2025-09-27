@@ -1,0 +1,3 @@
+[24] J. D. Hiser, A. Nguyen-Tuong, M. Co, M. Hall, and
+J. W. Davidson, “ILR: Where’d my gadgets go?” in IEEE
+Symposium on Security and Privacy, 2012, pp. 571–585.

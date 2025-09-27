@@ -1,0 +1,4 @@
+[23] C. Giuffrida, A. Kuijsten, and A. S. Tanenbaum, “En-
+hanced operating system security through efﬁcient and
+ﬁne-grained address space randomization,” in USENIX
+Security Symposium, 2012, pp. 475–490.

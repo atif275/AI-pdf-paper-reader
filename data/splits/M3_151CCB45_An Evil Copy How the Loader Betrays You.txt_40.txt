@@ -1,0 +1,3 @@
+58. [31] B. Niu and G. Tan, “Per-input control-ﬂow integrity,” in Proceedings of
+the 22nd ACM SIGSAC Conference on Computer and Communications
+Security. ACM, 2015, pp.

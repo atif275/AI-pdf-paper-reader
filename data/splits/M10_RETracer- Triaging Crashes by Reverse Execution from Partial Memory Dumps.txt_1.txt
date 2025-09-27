@@ -1,0 +1,62 @@
+2016 IEEE/ACM 38th IEEE International Conference on Software Engineering
+
+RETracer: Triaging Crashes by Reverse Execution from
+Partial Memory Dumps
+
+Weidong Cui
+Microsoft Research
+wdcui@microsoft.com
+
+Marcus Peinado
+Microsoft Research
+marcuspe@microsoft.com
+
+Sang Kil Cha
+KAIST
+sangkilc@kaist.ac.kr
+
+Yanick Fratantonio
+UC Santa Barbara
+yanick@cs.ucsb.edu
+
+Vasileios P. Kemerlis
+Brown University
+vpk@cs.brown.edu
+
+ABSTRACT
+Many software providers operate crash reporting services to auto-
+matically collect crashes from millions of customers and ﬁle bug
+reports. Precisely triaging crashes is necessary and important for
+software providers because the millions of crashes that may be re-
+ported every day are critical in identifying high impact bugs. How-
+ever, the triaging accuracy of existing systems is limited, as they
+rely only on the syntactic information of the stack trace at the mo-
+ment of a crash without analyzing program semantics. In this paper, we present RETracer, the ﬁrst system to triage
+software crashes based on program semantics reconstructed from
+memory dumps. RETracer was designed to meet the requirements
+of large-scale crash reporting services. RETracer performs binary-
+level backward taint analysis without a recorded execution trace to
+understand how functions on the stack contribute to the crash. The
+main challenge is that the machine state at an earlier time cannot
+be recovered completely from a memory dump, since most instruc-
+tions are information destroying. We have implemented RETracer for x86 and x86-64 native code,
+and compared it with the existing crash triaging tool used by Mi-
+crosoft. We found that RETracer eliminates two thirds of triage
+errors based on a manual analysis of 140 bugs ﬁxed in Microsoft
+Windows and Ofﬁce. RETracer has been deployed as the main
+crash triaging system on Microsoft’s crash reporting service. CCS Concepts
+•Software and its engineering → Software testing and debug-
+ging;
+
+Keywords
+triaging; backward taint analysis; reverse execution
+
+1. INTRODUCTION
+
+Many software providers, including Adobe [2], Apple [6], Goo-
+gle [16], Microsoft [15], Mozilla [28] and Ubuntu [41], operate
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full cita-
+tion on the ﬁrst page.

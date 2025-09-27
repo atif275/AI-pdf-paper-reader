@@ -1,0 +1,16 @@
+2005]. M. Abadi and J. Ligatti participated in this work while at Microsoft Research, Silicon Valley. Authors’ addresses: M. Abadi, Computer Science Department, University of California, 1156 High
+Street, Santa Cruz, CA 95064, and Microsoft Corporation, 1065 La Avenida, Mountain View, CA
+94043; email: abadi@cs.ucsc.edu; M. Budiu and ´U. Erlingsson, Microsoft Corporation, 1065 La
+Avenida, Mountain View, CA 94043; email: {mbudiu,ulfar}@microsoft.com; J. Ligatti, Department
+of Computer Science and Engineering, University of South Florida, 4202 E Fowler Ave., ENB 118,
+Tampa, FL 33620; email: ligatti@cse.usf.edu. Permission to make digital or hard copies of part or all of this work for personal or classroom use
+is granted without fee provided that copies are not made or distributed for proﬁt or commercial
+advantage and that copies show this notice on the ﬁrst page or initial screen of a display along
+with the full citation. Copyrights for components of this work owned by others than ACM must be
+honored. Abstracting with credit is permitted. To copy otherwise, to republish, to post on servers,
+to redistribute to lists, or to use any component of this work in other works requires prior speciﬁc
+permission and/or a fee. Permissions may be requested from Publications Dept., ACM, Inc., 2 Penn
+Plaza, Suite 701, New York, NY 10121-0701 USA, fax +1 (212) 869-0481, or permissions@acm.org. C(cid:2) 2009 ACM 1094-9224/2009/10-ART4 $10.00
+DOI 10.1145/1609956.1609960 http://doi.acm.org/10.1145/1609956.1609960
+
+ACM Transactions on Information and System Security, Vol. 13, No.

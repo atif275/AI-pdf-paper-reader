@@ -1,0 +1,55 @@
+The Misuse of Android Unix Domain Sockets
+and Security Implications
+
+Yuru Shao†, Jason Ott∗, Yunhan Jack Jia†, Zhiyun Qian∗, Z. Morley Mao†
+†University of Michigan, ∗University of California, Riverside
+{yurushao, jackjia, zmao}@umich.edu, jott002@ucr.edu, zhiyunq@cs.ucr.edu
+
+ABSTRACT
+In this work, we conduct the ﬁrst systematic study in un-
+derstanding the security properties of the usage of Unix do-
+main sockets by both Android apps and system daemons
+as an IPC (Inter-process Communication) mechanism, espe-
+cially for cross-layer communications between the Java and
+native layers. We propose a tool called SInspector to ex-
+pose potential security vulnerabilities in using Unix domain
+sockets through the process of identifying socket addresses,
+detecting authentication checks, and performing data ﬂow
+analysis. Our in-depth analysis revealed some serious vul-
+nerabilities in popular apps and system daemons, such as
+root privilege escalation and arbitrary ﬁle access. Based
+on our ﬁndings, we propose countermeasures and improved
+practices for utilizing Unix domain sockets on Android. 1. INTRODUCTION
+
+Inter-process communication (IPC) is one of the most fun-
+damental features provided by modern operating systems. IPC makes it possible for diﬀerent processes to cooperate,
+enriching the functionalities an operating system can oﬀer to
+end users. In the context of Android, one of the most popu-
+lar mobile operating systems to date, to support communica-
+tions between diﬀerent apps and interactions between diﬀer-
+ent components of the same app, it provides a set of easy-to-
+use, Android-speciﬁc IPC mechanisms, primarily including
+Intents, Binder, and Messenger [4, 11]. However, Android
+IPCs are meanwhile signiﬁcant attack vectors that can be
+leveraged to carry out attacks such as confused deputy and
+man-in-the-middle [23, 15, 17, 19]. While Android relies upon a tailored Linux environment,
+it still inherits a subset of traditional/native Linux IPCs
+(which are distinct from Android IPCs), such as signals,
+Netlink sockets, and Unix domain sockets. In fact, they
+are heavily utilized by the native layer of the Android run-
+time. Exposed Linux IPC channels, if not properly pro-
+tected, could be abused by adversaries to exploit vulnerabil-
+ities within privileged system daemons and the kernel. Sev-
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full cita-
+tion on the ﬁrst page. Copyrights for components of this work owned by others than
+ACM must be honored. Abstracting with credit is permitted. To copy otherwise, or re-
+publish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org. CCS’16, October 24-28, 2016, Vienna, Austria
+c
+⃝
+DOI: http://dx.doi.org/10.1145/2976749.2978297
+
+2016 ACM. ISBN 978-1-4503-4139-4/16/10.

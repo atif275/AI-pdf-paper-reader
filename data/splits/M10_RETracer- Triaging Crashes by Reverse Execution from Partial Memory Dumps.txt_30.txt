@@ -1,0 +1,4 @@
+Reiss. Fault localization with nearest
+neighbor queries. In Proceedings of the 18th IEEE
+International Conference on Automated Software
+Engineering (ASE), pages 30–39, 2003. [32] T.

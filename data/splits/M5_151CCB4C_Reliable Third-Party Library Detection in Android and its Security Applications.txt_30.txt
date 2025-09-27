@@ -1,0 +1,7 @@
+[38] N. Viennot, E. Garcia, and J. Nieh. A measurement
+
+study of google play. In SIGMETRICS’14. ACM, 2014. [39] Vungle Support. Security vulnerability in android sdks
+
+prior to 3.3.0. https://support.vungle.com/hc/en-us/
+articles/205142650-Security-Vulnerability-in-Android-
+SDKs-prior-to-3-3-0. Last visited: 05/02/2016.

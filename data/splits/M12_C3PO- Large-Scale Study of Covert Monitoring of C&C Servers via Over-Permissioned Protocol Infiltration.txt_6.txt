@@ -1,0 +1,24 @@
+Le Pochat, S. Maroofi, T. Van Goethem, D. Preuveneers, A. Duda, W. Joosen, M. Korczyński, et al., “A Practical Approach for Taking Down Avalanche Botnets
+Under Real-World Constraints,” in Proceedings of the 2020 Annual Network and
+Distributed System Security Symposium (NDSS), San Diego, CA, Feb. 2020. Avast and French police take over malware botnet and disinfect 850,000 computers,
+https://www.zdnet.com/article/avast-and-french-police-take-over-malware-
+botnet-and-disinfect-850000-computers/, [Accessed: 2020-03-29]. [2]
+
+[3]
+
+[4]
+
+[5]
+
+[6]
+
+[7]
+
+[10]
+
+[9]
+
+[8] W. Sebastian and C. Rossow, “MALPITY: Automatic Identification and Exploita-
+tion of Tarpit Vulnerabilities in Malware,” in Proceedings of the 4th European
+Symposium on Security and Privacy (EuroS&P), Stockholm, Sweden, Jun. 2019,
+pp.

@@ -1,0 +1,9 @@
+2012. [3] N. Jagpal, E. Dingle, J.-P. Gravel, P. Mavrommatis,
+N. Provos, M. A. Rajab, and K. Thomas, “Trends and
+lessons from three years ﬁghting malicious extensions,” in
+Proc. 24th USENIX Sec., Washington, DC, Aug. 2015. [4] A. Kapravelos, C. Grier, N. Chachra, C. Kruegel, G. Vigna,
+and V. Paxson, “Hulk: Eliciting malicious behavior in
+browser extensions,” in Proc. 23rd USENIX Sec., San
+Diego, CA, Aug. 2014. [5] R. Duan, O. Alrawi, R. Pai Kasturi, R. Elder,
+B. Saltaformaggio, and W. Lee, “Towards Measuring
+Supply Chain Attacks on Package Managers,” in Proc. 2021 NDSS, San Diego, CA, Feb.

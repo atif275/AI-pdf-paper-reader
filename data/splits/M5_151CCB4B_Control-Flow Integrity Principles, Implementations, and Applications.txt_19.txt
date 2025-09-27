@@ -1,0 +1,22 @@
+[2003]). 3.4 On CFG Precision and Destination Equivalence
+
+Preferably, control-ﬂow enforcement should be as precise as possible. However,
+even the reliance of CFI on a ﬁnite CFG implies a lack of precision. In particular,
+a ﬁnite CFG does not capture the dynamic execution call stack; we address this
+limitation in Section 5.4. Furthermore, without some care, schemes based on
+IDs and ID-checks may be more permissive than necessary. Section 3.1 assumes that if the CFG contains edges to two destinations from
+a common source, then the destinations are equivalent. This assumption need
+not always hold. For instance, in a program compiled from a language with
+subtyping, one may have a type T and a supertype T (cid:3) that both implement a
+method toString; a toString invocation on T may have a single destination m,
+
+1Most software security enforcement mechanisms adopt restrictions of this sort even for single-
+threaded programs, since system calls that arbitrarily change system state invalidate many as-
+sumptions of those mechanisms, and can even turn off those mechanisms. Nevertheless, the re-
+strictions are usually left unstated because, in practice, they are difﬁcult to satisfy without support
+from the operating system. CFI makes it easier to enforce the restrictions by allowing system calls
+and their arguments to be constrained without any operating system modiﬁcation (see Section 5). ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. 4:14
+
+•
+
+M.

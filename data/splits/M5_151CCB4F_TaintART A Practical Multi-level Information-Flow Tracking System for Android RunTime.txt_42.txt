@@ -1,0 +1,4 @@
+Liu. From system
+
+services freezing to system server shutdown in android: All
+you need is a loop in an app. In CCS, 2015.

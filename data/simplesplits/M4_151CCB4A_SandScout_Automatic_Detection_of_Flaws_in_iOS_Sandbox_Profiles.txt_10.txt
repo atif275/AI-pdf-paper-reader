@@ -1,0 +1,97 @@
+P. McDaniel. A logical speciﬁcation and analysis for
+selinux mls policy. ACM Transactions on Information
+and System Security (TISSEC), 13(3):26, 2010.
+
+[38] V. Iozzo. A sandbox odyssey. https://prezi.com/
+lxljhvzem6js/a-sandbox-odyssey-inﬁltrate-2012/.
+Accessed: 2015-11-7.
+
+[39] T. Jaeger, R. Sailer, and X. Zhang. Analyzing
+
+integrity protection in the selinux example policy. In
+Proceedings of the 12th conference on USENIX
+Security Symposium-Volume 12, pages 5–5. USENIX
+Association, 2003.
+
+715[40] A. Kurtz, H. Gascon, T. Becker, K. Rieck, and
+F. Freiling. Fingerprinting mobile devices using
+personalized conﬁgurations. Proceedings on Privacy
+Enhancing Technologies, 2016(1):4–19, 2016.
+[41] M. Kydyraliev. Mining mach services within os x
+
+sandbox. http://2013.zeronights.org/includes/docs/
+Meder Kydyraliev - Mining Mach Services within
+OS X Sandbox.pdf. Accessed: 2015-11-6.
+
+[42] C. Miller, D. Blazakis, D. DaiZovi, S. Esser, V. Iozzo,
+
+and R.-P. Weinmann. iOS Hacker’s Handbook. John
+Wiley & Sons, 2012.
+
+[43] S. Rueda, D. H. King, and T. Jaeger. Verifying
+
+Compliance of Trusted Programs. In Proceedings of
+the USENIX Security Symposium, 2008.
+[44] A. Sasturkar, P. Yang, S. D. Stoller, and
+
+C. Ramakrishnan. Policy analysis for administrative
+role based access control. In Computer Security
+Foundations Workshop, 2006. 19th IEEE, pages
+13–pp. IEEE, 2006.
+
+[45] A. Voida, R. E. Grinter, N. Ducheneaut, W. K.
+
+Edwards, and M. W. Newman. Listening in: practices
+surrounding itunes music sharing. In Proceedings of
+the SIGCHI conference on Human factors in
+computing systems, pages 191–200. ACM, 2005.
+[46] R. Wang, W. Enck, D. Reeves, X. Zhang, P. Ning,
+
+D. Xu, W. Zhou, and A. M. Azab. Easeandroid:
+Automatic policy analysis and reﬁnement for security
+enhanced android via large-scale semi-supervised
+learning. In 24th USENIX Security Symposium
+(USENIX Security 15), pages 351–366, 2015.
+[47] T. Wang, Y. Jang, Y. Chen, S. Chung, B. Lau, and
+W. Lee. On the feasibility of large-scale infections of
+ios devices. In 23rd USENIX Security Symposium
+(USENIX Security 14), pages 79–93, 2014.
+
+[48] T. Wang, K. Lu, L. Lu, S. Chung, and W. Lee. Jekyll
+on ios: When benign apps become evil. In Usenix
+Security, volume 13, 2013.
+
+[49] R. N. M. Watson. TrustedBSD: Adding Trusted
+Operating System Features to FreeBSD. In
+Proceedings of the USENIX Annual Technical
+Conference, FREENIX Track, 2001.
+
+[50] T. Werthmann, R. Hund, L. Davi, A.-R. Sadeghi, and
+
+T. Holz. Psios: bring your own privacy & security to
+ios devices. In Proceedings of the 8th ACM SIGSAC
+symposium on Information, computer and
+communications security, pages 13–24. ACM, 2013.
+
+[51] C. Xiao. Yispecter.
+
+http://researchcenter.paloaltonetworks.com/2015/10/
+yispecter-ﬁrst-ios-malware-attacks-non-jailbroken-ios-
+devices-by-abusing-private-apis/. Accessed:
+2015-10-21.
+
+[52] L. Xing, X. Bai, T. Li, X. Wang, K. Chen, X. Liao,
+
+S.-M. Hu, and X. Han. Cracking app isolation on
+apple: Unauthorized cross-app resource access on mac
+os. In Proceedings of the 22nd ACM SIGSAC
+Conference on Computer and Communications
+Security, pages 31–43. ACM, 2015.
+
+[53] G. Zanin and L. V. Mancini. Towards a formal model
+for security policies speciﬁcation and validation in the
+selinux system. In Proceedings of the ninth ACM
+symposium on Access control models and technologies,
+pages 136–145. ACM, 2004.
+
+716

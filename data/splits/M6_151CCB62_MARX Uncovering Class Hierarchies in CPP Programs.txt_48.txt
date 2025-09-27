@@ -1,0 +1,9 @@
+Vigna. (State of) The Art of War: Offensive Techniques in Binary Analysis. In IEEE Symposium on Security and Privacy (S&P), 2016. C++ Applications. http://www.stroustrup.com/
+
+[25] B. Stroustrup. applications.html. [26] C. Tice, T. Roeder, P. Collingbourne, S. Checkoway,
+
+´U. Erlingsson,
+L. Lozano, and G. Pike. Enforcing Forward-Edge Control-Flow In-
+tegrity in GCC & LLVM. In USENIX Security Symposium, 2014. 15
+
+

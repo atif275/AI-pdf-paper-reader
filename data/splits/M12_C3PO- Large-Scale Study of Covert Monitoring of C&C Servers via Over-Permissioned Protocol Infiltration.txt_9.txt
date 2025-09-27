@@ -1,0 +1,41 @@
+129–140. [11]
+
+[12]
+
+[13]
+
+[14]
+
+[15]
+
+[16]
+
+[17]
+
+[18]
+
+[19]
+
+[20]
+
+[21]
+
+[22]
+
+[23]
+
+[24]
+
+[25]
+
+[26]
+
+[27]
+
+[28]
+
+[29]
+
+G. Gu, V. Yegneswaran, P. Porras, J. Stoll, and W. Lee, “Active Botnet Probing
+to Identify Obscure Command and Control Channels,” in Proceedings of the
+Annual Computer Security Applications Conference (ACSAC), 2009, pp. 241–253.

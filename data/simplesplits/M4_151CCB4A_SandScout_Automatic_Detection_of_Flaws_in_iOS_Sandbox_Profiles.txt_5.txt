@@ -1,0 +1,245 @@
+We attempt to preserve as much similarity as possible
+when converting SBPL to Prolog, but some characters could
+not be preserved. For example, the file-write* operation
+must be converted to file-writeSTAR in Prolog because Pro-
+log does not recognize ‘*’ as part of a functor name.
+
+4.3 Policy Analysis
+
+SandScout analyzes sandbox proﬁles using Prolog queries.
+In this subsection, we describe how to construct useful
+queries. Doing so also requires deﬁning a collection of Pro-
+log rules that model SBPL semantics (e.g., file-readSTAR is
+one of the read operations). Finally, we describe the three
+queries used for our vulnerability evaluation in Section 5.
+
+Note that our current queries are limited to ﬁle access
+operations on the container sandbox proﬁle. The complete
+information for ﬁle access control policy is available within
+the policy itself. Other policies (e.g., those that protect
+inter-process services and driver services) require a deeper
+understanding of the semantic operations within system pro-
+cesses. We plan to build automated program analysis tools
+to consider these semantics in future work. Furthermore,
+since we found the ﬁle access control operations to contain
+a signiﬁcant number of vulnerabilities, we limit this paper
+to those operations. Finally, while SandScout can process
+other sandbox proﬁles, we chose to focus on the container
+proﬁle because it is shared by all third-party applications
+and hence provides the greatest attack surface.
+
+4.3.1 Modeling SBPL and iOS Semantics
+
+To eﬀectively query the Prolog version of a sandbox pro-
+ﬁle, we must ﬁrst encode additional semantics of SBPL and
+iOS. We accomplish this using additional Prolog rules.
+
+The ﬁrst type of Prolog rules we deﬁne address ar-
+eas where ﬁle access ﬁlters overlap. For example, sub-
+path("/var") and literal("/var/myFile") will both match
+/var/myFile. We use this technique to limit one of our
+queries to those ﬁles in /private/var/mobile/ which are more
+likely to contain user data than other system ﬁles. Our abil-
+ity to detect overlaps for regular expressions is limited. We
+use the regex [12] library package for SWI-Prolog [17] to de-
+termine if a literal ﬁle path satisﬁes a regular expression.
+However determining if two regular expressions or a regular
+expression and a subpath overlap is more complex. If Pro-
+log is provided with a ﬁnite set of literal ﬁle paths to test,
+this can be accomplished, but it is not part of our current
+implementation.
+
+The container sandbox proﬁle is used to conﬁne a variety
+of applications that may be assigned diﬀerent capabilities.
+Therefore, it is desirable to ask queries from diﬀerent envi-
+ronment settings. For example, we can deﬁne Prolog rules
+for describing the set of all capabilities, system capabilities,
+or capabilities of third party applications. Note that entitle-
+ments and extensions are capabilities a process may possess,
+but some capabilities are only available to system applica-
+tions.
+
+We found that all sandbox rules providing access to third
+
+709party directories required the sandbox.container extension.
+Note that all third party applications have dedicated direc-
+tories where they may read and write private ﬁles. We con-
+sider ﬁles outside of these dedicated third party directories
+to be system ﬁles.
+
+Finally, we encountered a special ﬁlter called vnode-type.
+This ﬁlter matches any ﬁle that has the type speciﬁed by
+the vnode-type’s ﬁlter value (e.g., vnode-type(directory)).
+Therefore, this ﬁlter has the potential to match ﬁles regard-
+less of their ﬁle path, and it should be considered when mak-
+ing queries.
+
+To encode the semantics of the iOS environment, we pro-
+vide several predeﬁned lists. Note that the ‘ ’ character in
+prolog will match any value. Caps is the list of all capabilities
+(i.e., [extension(_), entitlement(_)]). SysCaps is the list of
+all capabilities reserved for system applications. Files is
+the list of all ﬁlters that match ﬁle paths (i.e., [literal(_),
+subpath(_), regex(_)]). SysPaths is the list of all ﬁlters that
+match ﬁle paths to system ﬁles. Note that we consider any
+ﬁle not inside a directory dedicated to a third party applica-
+tion to be a system ﬁle (e.g., the Address Book or Preference
+ﬁles). Reads is the list of all read operations. Writes is the
+list of all write operations.
+
+4.3.2 Example Policy Queries
+
+We now describe the three policy queries that we use to
+analyze the container sandbox proﬁle in Section 5. These
+queries are stated as invariants that must hold over the pol-
+icy. Any Prolog facts that match these queries are potential
+violations. Note that the queries listed below are simpliﬁed
+for readability.
+
+1. To prevent damage to the system, full write access
+to system ﬁle paths, is reserved for apps with system
+capabilities.
+
+? - allow ( file - writeSTAR , Filters ) ,
+
+member (X , Filters ) , member (X , SysPaths ) ,
+intersection ( Filters , SysCaps ,[]).
+
+2. To preserve user privacy, read access of any kind to
+system ﬁle paths in /private/var/mobile/ must require
+capabilities.
+
+? - allow ( Operation , Filters ) ,
+member ( Operation , Reads ) ,
+(( member (X , Filters ) , member (X , SysPaths ) ,
+overlapPaths (X ,
+
+subpath ("/ private / var / mobile /")));
+
+( intersection ( Filters , Files ,[]) ,
+member ( vnode - type ( _ ) , Filters ))) ,
+intersection ( Filters , Caps ,[]).
+
+3. To prevent unauthorized collusion among third-party
+applications, rules providing any combination of write
+and read access to system ﬁles must require capabili-
+ties.
+
+? - allow ( Operation1 , Filters1 ) ,
+allow ( Operation2 , Filters2 ) ,
+member ( Operation1 , Reads ) ,
+member ( Operation2 , Writes ) ,
+member (X , Filters1 ) , member (X , SysPaths ) ,
+member (Y , Filters2 ) , member (Y , SysPaths ) ,
+overlapPaths (X , Y ) ,
+intersection ( Filters1 , Caps ,[]).
+intersection ( Filters2 , Caps ,[]).
+
+Table 2: Attack Veriﬁcation Functions
+
+Parameters
+
+Test
+requestAddressBook
+ﬁleExists
+readFileMetaData
+readFileContent
+createDirectory
+deleteAndHold
+createFileWithContent
+appendFileWithContent
+deleteFile
+lsDirectory
+consumeStorage
+queryDatabase
+createSymLink
+createHardLink
+moveFile
+setPermissions
+
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+ﬁlePath
+directory
+directory, numFiles
+ﬁlePath, query
+source, destination
+source, destination
+source, destination
+ﬁlePath, permissions
+
+4.4 Attack Testing Application
+
+The example queries in Section 4.3.2 may direct us to ﬁle
+paths that are not interesting or exploitable (e.g., a readable
+system ﬁle that does not contain sensitive information). To
+assist in validating the analysis results and detecting sig-
+niﬁcant attacks, we created an application to test several
+types of ﬁle system attacks against iOS. The attack testing
+application also made it easier to create proof of concept
+attacks when reporting our ﬁndings to Apple. If a test fails
+because access is denied or the ﬁle path provided is invalid,
+an appropriate error message is provided.
+
+Note that it is important that the attacks are tested on an
+iOS device, as the Xcode iOS simulator fails to validate at-
+tacks conﬁrmed on real devices. We speculate that the iOS
+simulator has a simpliﬁed ﬁle system in which the ﬁles we
+attacked did not exist or were not accessible. The iOS de-
+vice running the attack application does not need to be jail-
+broken. However, jailbroken devices can provide additional
+feedback and insight for creating and evaluating attacks.
+
+Table 2 lists the functions provided by our application.
+The setPermissions function changes the Unix permissions
+(i.e., read, write, or execute) for a ﬁle or directory. The
+deleteAndHold function deletes a ﬁle and replaces that ﬁle
+with a directory of the same name. We use this attack to
+prevent iOS from using the aﬀected ﬁle path. The con-
+sumeStorage function copies a given number of 10 megabyte
+ﬁles to a speciﬁed directory. The requestAddressBook func-
+tion requests access to the AddressBook from the user. If
+the user grants access, the application gains the AddressBook
+sandbox extension.
+
+5. RESULTS
+
+In this section we quantify and categorize the sandbox
+misconﬁgurations detected by our Prolog queries. We also
+present seven classes of attacks that abuse the sandbox mis-
+conﬁgurations detected by SandScout.
+
+5.1 Prolog Query Results
+
+We ran each of the Prolog Queries mentioned in Sec-
+tion 4.3.2 on a collection of Prolog facts representing the
+container proﬁle for iOS 9.0.2. The results of these queries
+
+710Table 3: Query Results for iOS 9.0.2
+
+Metrics
+Matched Facts
+False Negatives
+Exploitable Facts
+Exploitable Paths
+
+Query 1 Query 2 Query 3
+10
+0
+10
+9
+
+20
+1
+8
+4
+
+39
+1
+3
+2

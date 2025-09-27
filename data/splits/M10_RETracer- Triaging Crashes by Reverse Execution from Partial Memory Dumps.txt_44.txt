@@ -1,0 +1,3 @@
+Candea. Automated debugging for arbitrarily long executions. In
+Proceedings of the 14th USENIX Conference on Hot Topics
+in Operating Systems (HotOS), pages 20–20, 2013. [52] A.

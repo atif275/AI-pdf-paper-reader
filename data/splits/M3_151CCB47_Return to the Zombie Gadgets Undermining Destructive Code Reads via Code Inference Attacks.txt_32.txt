@@ -1,0 +1,4 @@
+[35] V. Pappas, M. Polychronakis, and A. D. Keromytis,
+“Smashing the gadgets: Hindering return-oriented pro-
+gramming using in-place code randomization,” in IEEE
+Symposium on Security and Privacy, 2012, pp. 601–615.

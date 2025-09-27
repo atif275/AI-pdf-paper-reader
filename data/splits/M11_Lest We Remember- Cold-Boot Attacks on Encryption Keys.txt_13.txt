@@ -1,0 +1,52 @@
+5  |   communications of the  acm     97
+
+ 
+research highlights 
+
+provide key material to access the volume). MacIver appar-
+ently has not published on this subject. Researchers have known since the 1970s that DRAM cell 
+contents  survive  to  some  extent  even  at  room  temperature 
+and  that  retention  times  can  be  increased  by  cooling.13  In 
+2002, Skorobogatov17 found significant retention times with 
+static  RAMs  at  room  temperature. Our  results  for  DRAMs 
+show even longer retention in some cases. Some  past  work  focuses  on  “burn-in”  effects  that 
+occur when data is stored in RAM for an extended period. Gutmann9, 10 attributes burn-in to physical changes in mem-
+ory cells, and he suggests that keys be relocated periodically 
+as a defense. Our findings concern a different phenomenon. The remanence effects we studied occur even when data is 
+stored only momentarily, and they result not from physical 
+changes but from the electrical capacitance of DRAM cells. A  number  of  methods  exist  for  obtaining  memory 
+images from live systems. Unlike existing techniques, our 
+attacks do not require access to specialized hardware or a 
+privileged account on the target system, and they are resis-
+tant to operating system countermeasures. 9. concLusion
+Contrary  to  common  belief,  DRAMs  hold  their  values  for 
+surprisingly  long  intervals  without  power  or  refresh. We 
+show that this fact enables attackers to extract cryptographic 
+keys and other sensitive information from memory despite 
+the  operating  system’s  efforts  to  secure  memory  contents. The attacks we describe are practical—for example, we have 
+used  them  to  defeat  several  popular  disk  encryption  sys-
+tems. These  results  imply  that  disk  encryption  on  laptops, 
+while beneficial, does not guarantee protection. In recent work Chan et al.4 demonstrate a dangerous exten-
+sion to our attacks. They show how to cold-reboot a running 
+computer,  surgically  alter  its  memory,  and  then  restore  the 
+machine to its previous running state. This allows the attacker 
+to  defeat  a  wide  variety  of  security  mechanisms—including 
+disk encryption, screen locks, and antivirus software—by tam-
+pering with data in memory before reanimating the machine. This attack can potentially compromise data beyond the local 
+disk; for example, it can be executed quickly enough to bypass 
+a locked screen before any active VPN connections time out. Though it appears that this attack would be technically chal-
+lenging  to  execute,  it  illustrates  that  memory’s  vulnerabil-
+ity  to  physical  attacks  presents  serious  threats  that  security 
+researchers are only beginning to understand. There  seems  to  be  no  easy  remedy  for  memory  rema-
+nence attacks. Ultimately, it might become necessary to treat 
+DRAM as untrusted and to avoid storing sensitive data there, 
+but this will not be feasible until architectures are changed 
+to give running software a safe place to keep secrets. acknowledgments
+We  thank  Andrew  Appel,  Jesse  Burns,  Grey  David,  Laura 
+Felten,  Christian  Fromme,  Dan  Good,  Peter  Gutmann, 
+Benjamin Mako Hill, David Hulton, Brie Ilenda, Scott Karlin, 
+David Molnar, Tim Newsham, Chris Palmer, Audrey Penven, 
+David  Robinson,  Kragen  Sitaker,  N.J.A. Sloane,  Gregory 
+Sutter, Sam Taylor, Ralf-Philipp Weinmann, and Bill Zeller 
+
+98    co m municat ions  o f  t he acm   |   May 2009  |   V ol. 52  |   no.

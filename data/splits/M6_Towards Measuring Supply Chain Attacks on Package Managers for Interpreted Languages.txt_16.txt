@@ -1,0 +1,3 @@
+W. Durbin, Use two-factor auth to improve your pypi account’s
+security, May 2019. [Online]. Available: https://blog.python.org/2019/
+05/use-two-factor-auth-to-improve-your.html. S.

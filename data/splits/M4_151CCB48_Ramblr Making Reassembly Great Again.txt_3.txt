@@ -1,0 +1,80 @@
+Consider the code snippet shown in Listing 3. Suppose
+the compiled binary has a .text section ranging from
+0x8000000 to 0x8050000, a ﬂoating point variable a has an
+initial value of 4e−34. Its binary representation, as shown
+in the listing, happens to be 3d ec 04 08, which is
+0x804ec3d on little-endian machines. Uroboros mistreats the
+initial value as a symbolizable integer and symbolizes it. This is incorrect, and the binary is consequently broken after
+reassembling. The root cause is that Uroboros does not know
+the real type of any piece of data in the binary: all of its
+assumptions depend on the low odds of misidentiﬁcation of a
+normal piece of data as a pointer. static float a = 4e-34;
+
+8060080
+
+3d ec 04 08
+
+(a) Deﬁnition of a ﬂoat variable
+a. (b) Binary representation of ﬂoat
+a. Listing 3: An example of a pointer value collision occurring
+in a ﬂoat. .text section begins at 0x8000000 with size
+0x50000. As we discuss in this paper, Ramblr takes a different
+route of performing data identiﬁcation and type recognition on
+the target binary to support the symbolization step. The more
+non-symbolizable data we identify, the less symbolization false
+positives there will be. By utilizing data identiﬁcation and type
+recognition, our solution is able to identify the consecutive 4
+bytes located at 0x8060080 as a ﬂoating point constant, and
+avoids symbolizing it. In the following, we will detail the different challenges that
+Uroboros is unable to overcome, and that Ramblr addresses
+with advanced static analysis. C. Unsurmounted Challenges
+
+Many challenges arise when applying current reassembly
+approaches on a large set of real-world binaries. Like the
+motivating failure case in Section III-B,
+these challenges
+stem from corner cases that cause incorrect symbolization
+classiﬁcations. These classiﬁcations fall into two categories:
+
+Symbolization false negatives. A symbolization false negative
+occurs when an immediate value (which is deemed as a
+non-symbolizable immediate initially) does not fall into
+any known memory region, but is used as part of a pointer
+in the binary. Symbolization false positives. An immediate value, initially
+deemed as a symbolizable immediate, is sometimes sim-
+ply a normal piece of data, causing a symbolization false
+positive, as shown above in our motivating failure case. There are several categories of situations that cause sym-
+bolization mis-classiﬁcations. Here, we enumerate these cate-
+gories with concrete examples. Compiler optimizations. Due to compiler optimization
+techniques (namely, constant propagation and constant fold-
+ing), a constant may be added to or subtracted from a pointer,
+creating a pointer to a different value. The target of this new
+pointer might appear to point outside of any memory region
+(causing a symbolization false negative) or to another memory
+region altogether (causing an incorrect symbolization). Listing 4 is a xorshift pseudo-random number generator
+(PRNG) adapted from CGC binary CROMU_00042. We as-
+the state array is stored at 0x80609e8. Ac-
+sume that
+cording to the source code, variable i, which is the index
+counter of the loop, should range from 0 to 16, and memory
+addresses of the array assignment should be ranging from
+0x80609e8 to 0x80609e8 + 16 × 8. However, in the assembly
+compiled using Clang under optimization level O1, due to
+compiler optimization, the index variable i takes an initial
+value of −0x80 (which is −16 × 8), and the base pointer
+at instruction 0x804a33d is 0x8060a68, which is essentially
+0x80609e8 − 0x80. Uroboros cannot detect this occurrence. Ramblr, instead, addresses it by using base pointer reattri-
+bution, described in Section VII-A. Abnormal binary behavior. In this case, the binary ex-
+hibits abnormal behavior (for instance, pointer encryption and
+decryption). If pointers are stored in a binary in a modiﬁed
+form, they might cause symbolization false negatives. Adapted from CGC binary KPRCA_00044, Listing 5
+shows an example of decryption of a jump target stored
+in ecx before using it as the target
+for call. The tar-
+get function being called might be offsetted after reassem-
+bling, but since Uroboros cannot determine that the variable
+encrypted_func_ptr is the encrypted pointer of the
+target function, the pointer will not be symbolized, which
+results in a broken binary. Since such binaries are rare in practice, and there is no
+generic way to handle those cases, we deem those binaries as
+unsafe for reassembling, and refrain from reassembling them.

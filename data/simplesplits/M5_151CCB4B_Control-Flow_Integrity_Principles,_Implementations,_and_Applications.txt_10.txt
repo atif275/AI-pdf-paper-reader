@@ -1,0 +1,201 @@
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:31
+
+of general registers may be read from memory, but those of distinguished
+registers are not. On the other hand, for simplicity, an attack step need not
+be restricted to computable functions.
+
+The relation →, deﬁned in the following text, is the union of →n and →a. Thus,
+this relation represents a computation step in general, either a normal state
+transition or one caused by an attacker.
+
+(cid:3)
+
+S →n S
+(cid:3)
+S → S
+
+(cid:3)
+
+S →a S
+(cid:3)
+S → S
+
+In security, it is important to identify and to support assumptions, as men-
+tioned in Section 3.3. Our deﬁnitions embody several assumptions, which we
+discuss next.
+
+(1) The deﬁnition of →n implies NXD (i.e., that data cannot be executed as
+code). Similarly, the deﬁnitions of →n and →a imply NWC (i.e., that code
+memory cannot be modiﬁed at runtime). As indicated in Section 3.3, NXD
+and NWC are often reasonable assumptions.
+
+(2) The deﬁnition of →a allows for the possibility that the attacker is in control
+of data memory. As indicated in the introduction, this aspect of the model
+of the attacker is conservative but unfortunately close to reality.
+
+(3) The deﬁnition of →a implies that the attacker cannot modify the distin-
+guished registers r0, r1, and r2. Our proofs require only a weaker assump-
+tion, namely that the attacker cannot modify r0, r1, and r2 during the exe-
+cution of CFI enforcement code. Section 3.3 argues the practicality of such
+assumptions on registers.
+
+(4) The machine model and the deﬁnition of →n exclude the possibility that a
+jump would land in the middle of an instruction. In practice, many archi-
+tectures (RISC architectures, in particular) exclude this possibility, and our
+x86 CFI implementation prevents it. For simplicity, we do not address this
+feature in the formal analysis.
+
+6.2.4 A More Permissive Semantics of Programs under Attack. Assump-
+tions NXD and NWC do not hold in some settings, for example, on architectures
+without memory-protection facilities. We should, therefore, consider an alter-
+native to the program semantics of Section 6.2.3. For brevity, and since there
+is no risk of ambiguity, we reuse the symbols →n, →a, and →.
+
+The resulting relaxed deﬁnition of normal execution steps is shown in
+Figure 15. These normal steps can arbitrarily violate NXD and NWC, possi-
+bly under the indirect inﬂuence of an attacker. On the other hand, the rules
+for attack steps and general steps remain those of Section 6.2.3. In particu-
+lar, we still require that an attack step cannot directly alter code memory, the
+distinguished registers, or the program counter. We believe that these restric-
+tions often hold in practice. Moreover, they are necessary: Without them, an
+attacker could trivially create new code (outside the original CFG) and trigger
+its execution.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:32
+
+•
+
+M. Abadi et al.
+
+Fig. 15. Normal steps (assuming less memory protection).
+
+6.3 The CFG
+
+Our instrumentation of a program relies on a CFG for the program, as speciﬁ-
+cation of a CFI policy. Next, we discuss this CFG.
+
+The nodes of the CFG are words that represent program addresses. Given
+a graph G for Mc and w ∈ dom(Mc), we let succ(w) be the set of words w(cid:3) ∈
+dom(Mc), such that G has an edge from w to w(cid:3). We say that w(cid:3) is a destination
+if there exists w, such that Dc (Mc(w)) is a computed jump instruction (jmp rs)
+and w(cid:3) ∈ succ(w).
+
+We need not constrain how the CFG is obtained or how it matches the exe-
+
+cutions of the program before instrumentation. We do require:
+
+(1) if Dc (Mc(w0)) = label w, or add rd , rs, rt, or addi rd , rs, w, or movi rd , w, or
+
+ld rd , rs(w), or st rd (w), rs, then succ(w0) = {w0 + 1} ∩ dom(Mc);
+(2) if Dc (Mc(w0)) = bgt rs, rt, w, then succ(w0) = {w0 + 1, w} ∩ dom(Mc);
+(3) if Dc (Mc(w0)) = jd w, then succ(w0) = {w} ∩ dom(Mc);
+(4) if Dc (Mc(w0)) = jmp rs, then succ(w0) (cid:8)= ∅;
+(5) Dc (Mc(w0)) = illegal, then succ(w0) = ∅;
+(6) if w0, w1 ∈ dom(Mc), then succ(w0) ∩ succ(w1) = ∅ or succ(w0) = succ(w1).
+
+When these properties hold, we say that the graph in question is a CFG for Mc.
+These properties hold by deﬁnition for many graphs that arise from code analy-
+sis. Only the last one (6) is nontrivial; its signiﬁcance is discussed in Section 3.4.
+Because of Property 6, we can put destinations into equivalence classes. We
+give each equivalence class an identiﬁer, called an ID. We represent these IDs
+by words. For a jmp instruction at address w in Mc, we let dst(w) be the ID of
+all successors of w. Thus, dst(w) is the ID of any element of succ(w).
+
+We write succ(Mc, G, w) and dst(Mc, G, w), instead of succ(w) and dst(w),
+
+respectively, when we wish to be explicit on Mc and G.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:33
+
+6.4 CFI Enforcement (without SMAC)
+
+In this section, we present and analyze a basic technique for CFI enforcement
+(without SMAC), using the semantics of Section 6.2.3.
+
+6.4.1 CFI Enforcement by Instrumentation. For the sake of trustworthi-
+ness, as suggested in Section 3.5, CFI enforcement should preferably depend
+only on simple, ﬁnal, static veriﬁcation steps that check that instrumenta-
+tion has produced an acceptable result. These steps, but not the machine-code
+rewriting, will be part of the “trusted computing base.”
+
+For the present purposes, the veriﬁcation steps consist in ensuring that a
+
+code memory Mc and a CFG G for Mc satisfy the following conditions.
+
+(1) If n is the length of dom(Mc), then the instruction at n − 1 is illegal. (In
+
+other words, the ﬁnal instruction is illegal.)
+
+(2) If w0 ∈ dom(Mc) is a destination, then the instruction at w0 is label w,
+where w is w0’s ID. Conversely, if w0 ∈ dom(Mc) holds a label instruction,
+then w0 is a destination. (In other words, label instructions can be used only
+for inline tagging with IDs. This requirement applies to code memory, but
+not to data memory. In fact, the attacker may, at any time, write label w
+into any location in data memory.)
+
+(3) If w0 ∈ dom(Mc) holds a jmp instruction, then this instruction is jmp r0 and
+
+it is preceded by a speciﬁc sequence of instructions, as follows:
+
+addi r0, rs, 0
+ld r1, r0(0)
+movi r2, IMM
+bgt r1, r2, HALT
+bgt r2, r1, HALT
+jmp r0,
+
+where rs is some register, HALT is the address of the illegal instruction
+speciﬁed in Condition (1), and IMM is the word w, such that Dc (w) =
+label dst(w0). This code compares the dynamic target of a jump, which is
+initially in register rs, to the label instruction that is expected to be the
+target statically. When the comparison succeeds, the jump proceeds. When
+it fails, the program halts.
+
+(4) If bgt rs, rt, w or jd w appear anywhere in Mc, then the target address w
+does not hold a jmp instruction or the occurrences of the instructions
+
+ld r1, r0(0)
+movi r2, IMM
+bgt r1, r2, HALT
+bgt r2, r1, HALT,
+
+that precede a jmp instruction according to Condition (3). The target ad-
+dress may hold addi r0, rs, 0. (Note that (2) removes the possibility that a
+jmp instruction can jump to another jmp instruction or to any of the pre-
+ceding instructions considered here.)
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:34
+
+•
+
+M. Abadi et al.
+
+We let the predicate I (Mc, G) mean that Mc and its CFG G satisfy the conjunc-
+tion of the conditions described earlier.
+
+6.4.2 A Theorem about CFI. With these deﬁnitions, and under the seman-
+tics of Section 6.2.3, we can obtain formal results about our instrumentation
+method.
+
+Here, we give a simple but fundamental result that expresses integrity of
+control ﬂow. The following theorem states that every execution step of an in-
+strumented program is either an attack step in which the program counter
+does not change or a normal step to a state with a valid successor program
+counter. Thus, despite attack steps, the program counter always follows the
+CFG.

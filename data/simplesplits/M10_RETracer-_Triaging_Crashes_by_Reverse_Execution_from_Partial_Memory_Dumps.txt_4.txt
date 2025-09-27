@@ -1,0 +1,185 @@
+3.1.6
+
+Inter-Procedural Analysis
+
+We have just described how we perform backward taint analysis
+and static forward analysis within a function. Next we present the
+details on how we handle function calls in these two analyses.
+
+Our static forward analysis is an intra-procedural analysis. We
+do not analyze callee functions in this analysis. Instead, given a call
+instruction, we invalidate value relations for volatile registers which
+can be modiﬁed by the callee based on the calling convention [44]
+as well as memory locations. We also update the stack pointer if the
+callee is responsible for cleaning up the stack under the function’s
+calling convention.
+
+Our backward taint analysis is inter-procedural. In addition to
+analyzing the functions along the stack, as described previously,
+we apply backward taint analysis to functions called by them. Our
+inter-procedural analysis is, by necessity, incomplete because we
+may not be able to ﬁnd the target functions for all indirect calls
+during reverse execution. Furthermore, the key difference between
+functions on the crash stack and those that are not is that the stacks
+of the latter functions are unavailable since they were already popped.
+Without the stack, it is difﬁcult to recover lost register values when
+they are “popped” off the stack at the end of typical functions. This
+means that we have limited ability to track memory taint in func-
+tions that are not on the crash stack.
+
+For these two reasons, we perform the backward taint analysis
+only for callee functions that either have a tainted return value or
+change the stack pointer (e.g., exception handling code). Before
+performing the backward taint analysis on a callee function, we run
+our static forward analysis on it. We begin the analysis of callee
+functions at their return instruction(s).
+
+For call instructions whose targets we do not analyze (because
+we could not ﬁnd the target or because the target does not meet our
+conditions), we check if its return value and parameters are tainted
+based on the function’s deﬁnition. Since, in general, we have no
+speciﬁcation for how a function may change its parameters, our
+parameter check is only an approximation. Speciﬁcally, we assume
+a callee function may modify the target data structure pointed to by
+a parameter and check if any memory covered by the data structure
+is tainted. If the return value or a parameter is tainted, we untaint it
+and mark that its value was set by the callee function.
+
+3.2 Blamed Function Identiﬁcation
+
+In this section, we describe how we construct a backward data
+ﬂow graph based on our backward taint analysis and how we iden-
+tify a blamed function based on this graph.
+
+Figure 1: A sample backward data ﬂow graph. Each node is a three
+tuple consisting of the frame level, the instruction’s address, and
+the tainted operand. Assignment edges are solid and dereference
+edges are dotted. The graph is simpliﬁed to improve readability.
+
+3.2.1 Backward Data Flow Graph
+
+A node in our backward data ﬂow graph is created when a reg-
+ister or memory location is tainted. A node is also created when
+the taint is stopped at a constant or a call to a callee function. To
+differentiate instances of the same registers and memory locations
+at different instructions or at different invocations of the same in-
+struction, we deﬁne a node to be a three tuple consisting of the
+frame level of the function on the stack, the instruction’s address,
+and either a register or memory location or constant or a symbol
+representing a call to a callee function. The crash function has the
+frame level of zero because it is at the top of the stack. When going
+down the stack, the frame level increases by one when moving by
+one frame. For a callee function that is not on the stack, we use the
+frame level of its caller function on the stack. A sample backward
+data ﬂow graph is shown in Figure 1.
+
+Our backward data ﬂow graph has two kinds of edges: assign-
+
+824
+
+ment and dereference. An assignment edge is added when we prop-
+agate taint from a destination operand to a source operand. A deref-
+erence edge is added when we propagate taint from a memory lo-
+cation to its base and index registers (i.e., the base memory address
+and the array index). Both assignment and dereference edges are
+directed. For assignment edges, the direction is from the destina-
+tion operand to the source operand. For dereference edges, the di-
+rection is from the memory location to the base and index registers.
+We add a special node (called the crash node) to the graph. We
+also add dereference edges from the crash node to the base and/or
+index registers which received the initial taint. We deﬁne the deref-
+erence level of a node to be the minimum number of dereference
+edges on any path from the crash node to this node. The crash
+node’s dereference level is 0.
+
+caller function reveals more information than the callee function.
+A developer can leverage the richer information to decide where
+the actual ﬁx should be.
+
+By default, we use the name of the blamed function and its mod-
+ule name for triaging. There is an exception. If our analysis stops
+at a stack frame for which we do not have symbol information, we
+do not have a function name. In this case, we only use the module
+name. This allows RETracer to correctly blame third-party mod-
+ules (that passed a wrong parameter) instead of correct ﬁrst-party
+code.
+
+In the example shown in Figure 1, RETracer correctly blames a
+function in the module mshtml.dll while the crash is in a function in
+another module (gdi32.dll) three frames above on the stack. The bad
+value was ﬁrst obtained from [3,mshtml.dll+6a7879,{MEM:(RSI+10)}].
+
+3.2.2 Blamed Function Identiﬁcation
+
+4.
+
+IMPLEMENTATION
+
+Our identiﬁcation algorithm works in two steps. The ﬁrst step is
+to identify nodes that have bad values. The second step is to ﬁnd a
+blamed function that is the source of these bad values.
+
+For the ﬁrst step, we pick the nodes of the base and index regis-
+ters at the crash site to be the nodes of bad values by default. These
+are the nodes that are connected by dereference edges to the crash
+node. There is a single bad-value node [0,gdi32+f78d,{REG:RCX}] in
+Figure 1. We make two exceptions to this rule. One is related to
+array operations. The other is related to whitelisted modules.
+
+An array operation is usually realized by a compiler as [Rb +
+c · Ri + d], and we look for operands of this type. If the crash
+instruction does not have an index register and its base register (i.e.,
+the corrupted pointer) was derived from an array operation, we pick
+the nodes of the base and index registers of the array operation to
+be the nodes of bad values. The intuition behind this exception is
+that, if a corrupted pointer was obtained from an array access, a
+problem in the array access (due to a bad array base or a bad array
+index) is more likely than the array containing incorrect values.
+
+We conditionally whitelist library modules such as ntdll.dll. On
+one hand, a crash in such a module is usually caused by a bug in its
+caller outside the module. On the other hand, simply ignoring func-
+tions from a whitelisted module is problematic because it prevents
+developers from detecting bugs in library modules. Such bugs often
+have high impact due to the wide use of library modules. Missing
+them may result in a large number of unresolved crashes.
+
+We solve this dilemma with the help of the backward data ﬂow
+graph. If all the nodes in the graph are from functions of whitelisted
+modules, the crash is likely due to a bug in a whitelisted module be-
+cause the caller outside the whitelisted modules did not pass a pa-
+rameter that is directly related to the crash. In this case, we handle
+the whitelisted modules as regular modules. Otherwise, we pick the
+nodes that are outside whitelisted modules and have the minimum
+dereference level to be the nodes of bad values. They essentially
+represent the tainted parameters passed to a whitelisted module.
+
+In the second step of our algorithm, we identify a blamed func-
+tion as follows. We ﬁrst identify nodes that are reachable from
+nodes of bad values by following only assignment edges. All these
+nodes are at the same dereference level. Then we pick the func-
+tion that contains such nodes and has the maximum frame level as
+the blamed function. The intuition behind this algorithm is that the
+function that was the ﬁrst one to obtain a bad value should be the
+one to ensure the value’s correctness.
+
+A bug ﬁx of a bad parameter in a call can either be done in the
+caller before passing it or in the callee before using it. For this
+type of bugs, our algorithm always blames the caller. We made this
+choice for two reasons. First, the majority of bug ﬁxes we have
+observed in practice are in the caller. Second, the call site in the
+
+We have implemented RETracer for crashes of native x86 and
+x86-64 Windows binaries. RETracer consumes Windows crash
+dump (.dmp) ﬁles and is implemented as a WinDbg [24] exten-
+sion [33]. The prototype consists of roughly 66,000 lines of C and
+C++ code.
+
+RETracer does not support crashes caused by unhandled excep-
+tions and access violations caused by stack overﬂows, unloaded
+modules and bit ﬂips. It identiﬁes unhandled exceptions by simply
+checking the exception code. It identiﬁes stack overﬂows by check-
+ing if the stack pointer passes the stack limit. RETracer identiﬁes
+unloaded modules by checking if a stack frame is from an unloaded
+module. It relies on an existing implementation of [29] to detect bit
+ﬂips.

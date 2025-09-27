@@ -1,0 +1,4 @@
+N¨urnberger, and J. Pewny,
+“You can run but you can’t read: Preventing disclosure exploits in
+executable code,” in Proceedings of the 2014 ACM SIGSAC Conference
+on Computer and Communications Security. ACM, 2014, pp.

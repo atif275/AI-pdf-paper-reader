@@ -1,0 +1,5 @@
+Wallach. Longitudinal
+analysis of android ad library permissions. In MoST’13. IEEE, 2013. [5] K. Chen, P. Liu, and Y. Zhang. Achieving accuracy
+
+and scalability simultaneously in detecting application
+clones on android markets. In ICSE’14.

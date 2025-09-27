@@ -1,0 +1,156 @@
+Note commas separate operators. have shown that even obfuscated programs can accurately
+be disassembled [11]. BAP raises the stream of instructions
+up to its intermediate language, called BIL. All subsequent
+analysis is performed on BIL. In the dynamic analysis scenario, a user ﬁrst executes
+the program within an emulation framework to produce an
+instruction trace. Within BAP there are currently two op-
+tions. First, we provide a PIN-based implementation that
+works on user-land programs. Second, BAP interfaces with
+TEMU [3], a whole-system emulator which can produce an
+instruction stream for the entire OS and application stack. In either case the stream of executed instructions are trans-
+lated into BIL, on which all subsequent analysis is per-
+formed. 4.2 Binary Intermediate Language (BIL)
+
+BIL serves as the ﬁrst step to reverse engineering by as-
+signing all variables a low-level type. In addition, by rais-
+ing to BIL we can focus subsequent analysis on a small,
+well-speciﬁed language instead of dealing with the hun-
+dreds of assembly instructions that often have intricate and
+non-intuitive semantics. Lifting allows us to focus getting
+the semantics right at only one point instead of throughout
+all analysis. The BIL language is shown in Figure 4. Each term in
+a BIL statement has an initial low-level type for which we
+use as a basis for high-level type reconstruction. Here we
+provide an overview; the formal semantics are given else-
+where [1]. The base types τreg in BIL IL are regi t where
+i ∈ {1, 8, 16, 32, 64} for i-bit registers (i.e., n-bit vectors). Memories are given type mem t(τreg), where τreg determines
+the type for memory addresses, e.g., τreg32 t has 32-bit mem-
+
+ory addresses. Memory is modeled as an array: you give
+BIL an unsigned integer, it returns a value. Our type inference engine infers most constraints by an-
+alyzing how variables are used in expressions, e.g., the
+signed division “a/Sb” allows us to conclude both a and
+b are signed numbers. Expressions in BIL are similar to
+those found in most languages. BIL has binary operations
+♦b (note “&” and “|” are bit-wise), unary operations ♦u,
+constants, and casting. Casting is used when indexing reg-
+isters under different addressing modes. For example, the
+lower 8 bits of eax in x86 are known as al. When lifting
+x86 instructions, we use casting to project out the lower-bits
+of the corresponding eax register variable to an al register
+variable when al is accessed. Thus, BIL makes explicit the
+relationship between register addressing modes, e.g., al is
+the lower 8 bits of eax. Memory operations are representative as either load
+and store operations in BIL. While the syntax may seem
+complicated, the notation simply conveys what, where, and
+how many bytes we are storing or loading. The semantics
+of load(e1, e2, e3, τreg) is to load from the memory spec-
+iﬁed by e1 at address e2. In C, this would loosely be writ-
+ten e1[e2] (which as we will see helps us infer that e2 is a
+pointer).1 Finally, τreg tells us how many bytes to load. In
+C, if e1 is of type τ , then e1[e2] loads sizeof(τ ) bytes. τreg similarly tells us how many bytes to load from mem-
+ory. The semantics of store(e1, e2, e3, e4, τreg) are simi-
+lar where e1 is the memory, the dereferenced address is e2,
+
+1The parameter e3 tells us the endianness to use when loading bytes
+from memory. In BIL, we use 0 for little endian and 1 for big endian
+(since 0 is “smaller” than 1). We include the endianess so that BAP can be
+retargetted to different endian architectures, e.g., ARM memory operations
+can specify the endianness as a parameter. 6
+
+and the value written in e3. store syntactically returns a
+new memory name indicating that an update has happened,
+which is used extensively when we translate BIL to single
+static assignment (SSA) form (§5.1). Statements and Programs. A program in BIL is a label
+followed by a sequence of statements. For example, in the
+static case the label is the beginning of the function and
+the statements are the lifted assembly. Every function im-
+plicitly takes as arguments the current set of registers and
+the current state of memory, each of which may be typed. BIL statements are straight-forward:
+there are statements
+for assignments, jumps, conditional jumps, and labels. In
+addition, we include special statements to identify in-
+vocation points for externally deﬁned procedures and func-
+tions, e.g., int 0x80 is translated to special. The id of
+a special indexes the kind of special, e.g., what system
+call, which is used in subsequent analysis. As we will see,
+if we know the types of a system call, we can use that infor-
+mation to infer high-level types. 5 Variable Recovery
+
+5.1 Static Single Assignment (SSA)
+
+High-level languages typically allow an arbitrary num-
+ber of variables, each of which must be assigned to a ﬁxed
+number of registers (e.g., the 6 general purpose registers
+on x86). Further, stack slots may be reused for different
+variables of different types, thus we may need to deconﬂict
+when multiple variables are given to a single stack slot. 2
+
+TIE’s ﬁrst step in variable recovery is to deconﬂict dif-
+ferent uses of the same register and memory cells by trans-
+forming the BIL program into single static assignment form
+(SSA). SSA on registers is performed by giving each new
+register assignment a unique name. For example, each time
+eax is assigned a value we will invent a new instance name
+eax1, eax2, etc. Note SSA deconﬂicts multiple writes to
+the same register; it does not recover the original variable
+names as that information is lost during compilation. While SSA on scalar
+
+registers is quite common,
+we also put memory into SSA, e.g.,
+the x86 in-
+struction mov [eax], 0xaabbccdd is written as
+mem1 = store(mem0, eax, 0xaabbccdd, 0,
+reg32 t). During type reconstruction, having different
+names allows us to type a stack slot in mem0 different
+than mem1. This feature improves our accuracy since a
+single stack slot may be used for many different variable
+instances, e.g., when designated as a generic register spill
+during the register allocation compilation phase [4]. If a variable v is updated in two different branches, the
+variable has a different instance v1 and v2 for each branch. 2An example of when a single stack slot is used for different variables
+
+is when the variables have disjoint live ranges. 7
+
+When the branches meet, we need to give a unique name to
+subsequent references regardless of which branch was exe-
+cuted. This is denoted by introducing a φ function at each
+branch conﬂuence point, e.g., v3 = Φ(v1, v2). 5.2 DVSA Algorithm
+
+The variable recovery algorithm DVSA takes in the pro-
+gram in SSA form, and outputs variable locations in mem-
+ory along with alias information. The candidate variables
+are later typed, and the alias information is used to deter-
+mine when a single memory slot is used for two different
+types. A variable is represented as a symbolic memory load or
+store. We determine the variables by building up a conser-
+vative estimate of the memory conﬁguration by analyzing
+SSA memory operations. For example, the BIL statements
+shown in Figure 3(a) show the SSA form of our running
+example. We generate a map that shows mem0 has mem-
+ory conﬁguration {t1 → ebp0}, mem1 has conﬁguration
+{t2 → 0} ∪ mem0, etc. For straight-line code, each new
+memory state will be derived from exactly one previous
+memory state. However, with control ﬂow we must con-
+sider memory at merge points, e.g., the memory state after
+an if-then-else is the conﬂuence of all paths. For control
+ﬂow we consider all the conﬂuence of all possible memo-
+ries, e.g., if there is an update to t1 with value v1 along path
+1 and an update along path 2 with value v2, we say that
+t1 → {v1, v2}. We use a variant of Value Set Analysis (VSA) [5] to
+determine possible alias relationships in subsequent steps. VSA is an assembly code abstraction interpretation analysis
+that approximates the range of values a variable may take on
+as a strided interval (SI). SI has a form of s[lb, ub], where
+s is a stride and [lb, ub] is the interval, the lower and upper
+bound of the value. For example, the SI 2[0, 10] represents
+the set {0,2,4,6,8,10}. Strided intervals are more speciﬁc
+than simple ranges. However, they over-approximate the
+set of possible values, e.g., the SI for set {1,2,4} is 1[1, 4],
+which is an over-approximation since this SI represents the
+set {1,2,3,4}. The main difference between our variant and
+the original VSA [5] is we generalize VSA to create an
+SI based upon linear combinations of scalars. The origi-
+nal VSA would implicitly deﬁne the SI as being with re-
+spect to a single reference register, e.g., ebp. We allow for
+VSA to include any combination of scalar variables in our
+SSA form. This leads to more accurate results in our exper-
+iments.

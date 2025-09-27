@@ -1,0 +1,3 @@
+387–401. [9] M. Bishop and M. Digler, “Checking for race conditions in ﬁle
+
+accesses,” Computer Systems, vol. 9, no.

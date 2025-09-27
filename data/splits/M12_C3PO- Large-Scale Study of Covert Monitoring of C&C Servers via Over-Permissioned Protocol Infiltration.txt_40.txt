@@ -1,0 +1,3 @@
+C. Cadar and D. Engler, “Execution Generated Test Cases: How to Make Systems
+Code Crash Itself,” in Proceedings of the International SPIN Workshop on Model
+Checking of Software, Springer, San Francisco, CA, USA, Aug. 2005, pp.

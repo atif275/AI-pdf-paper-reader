@@ -1,0 +1,6 @@
+[17] S. J. Crane, S. Volckaert, F. Schuster, C. Liebchen,
+P. Larsen, L. Davi, A.-R. Sadeghi, T. Holz, B. De Sut-
+ter, and M. Franz, “It’s a trap: Table randomization
+and protection against function-reuse attacks,” in ACM
+Conference on Computer and Communications Security,
+2015, pp. 243–255.

@@ -1,0 +1,617 @@
+Over-Permissioned
+Protocol
+
+#Used
+
+#Protocol ID Identifiers/Protocol
+
+𝐻𝐿
+
+𝐿𝐿 Min Avg Max
+
+Temporal Changes
+2006 - 2020
+
+#Families
+
+First
+Seen
+
+Last
+Seen
+
+FTP/TFTP
+BitTorrent/𝜇TP
+
+55,494 32,531 22,963
+
+953
+
+892
+
+61
+
+WebDAV
+MongoDB
+ODBC
+MySQL
+PostgreSQL
+MQTT
+IRC
+
+2,963
+1
+670
+262
+117
+24
+10,458
+
+2846
+117
+0
+5
+670
+0
+262
+53
+117
+25
+18
+23
+0 10,458
+
+2
+
+1
+
+8
+5
+1
+1
+2
+1
+1
+
+4
+
+7
+
+16
+5
+3
+5
+4
+2
+3
+
+9
+
+21
+
+21
+5
+12
+11
+7
+3
+6
+
+2007-07 2020-06
+
+2011-04 2020-06
+
+2012-07 2020-06
+2019-11 2019-11
+2010-08 2020-05
+2008-12 2020-05
+2009-06 2019-10
+2014-04 2015-12
+2006-10 2020-06
+
+8,163
+56
+
+135
+1
+126
+53
+25
+1
+400
+8,512
+
+Total
+1: This is not the sum of this column, but the total number of protocols uses or malware families (see column 9) detected.
+
+2
+
+7
+
+3
+
+65,7391 34,495 33,607
+
+1 2006-10 2020-06
+
+known FTP insecurities. Thus, bot orchestrators are unknowingly
+leaving the front door wide open, a trend our study sheds light on.
+From Table 6, Column 8 illustrates the number of protocol iden-
+tifiers used in malware since 2006. The number of identifiers per
+sample has generally fluctuated, except for the MQTT and IRC
+protocols. Similar to the findings in section 4, IRC implementations
+generally use 3 tokens to communicate with the C&C server as
+illustrated in the average identifiers per use (Column 6). The total
+distribution of protocol identifiers found (min=2, avg=3, max=7)
+indicates that many protocols use multiple APIs or tokens giv-
+ing authorities multiple monitoring vantage points. Notably, the
+MongoDB protocol was used in the Cstealer malware then sponta-
+neously disappeared from use resulting in a single spike in Column
+8. This is likely due to its rapid discovery and public reporting [52],
+which immediately revealed a weakness resulting from the use of
+the over-permissioned MongoDB protocol. We expect to see a resur-
+gence of the MongoDB protocol as some malware authors continue
+to prefer efficiency and ease of use over security. Furthermore, the
+temporal changes in levels of protocol implementations (i.e., identi-
+fiers used) gives us insights into the type of protocol capabilities
+enabled; e.g., if C3PO identifies FTPGetFile or FTPPutFile in the
+malware, the C&C supports at least FTP read/write. However, as
+our study shows, it is safe to assume full protocol implementation
+since malware operators adopt over-permissioned protocols for
+ease of use and scalability.
+
+Table 6, Row 8 (MQTT ) shows a similar trend as the MongoDB
+protocol. However, the use of the MQTT protocol is observed over
+a longer period. The Expiro malware is the only malware family
+detected using the MQTT protocol and disappeared from detection
+in 2015. Interestingly, industry experts observed and reported on a
+resurgence of Expiro in 2017 [53] adding clarity to our observation,
+given that we did not detect it between 2015 and 2020. Industry
+experts also reported improvements in Expiro, which we believe
+correlates with its lack of presence in recent years, likely stemming
+from its exclusion of the MQTT protocol.
+
+From Table 6, we also observe that 𝐿𝐿 identifiers are the majority
+with 33,636 detected versus 33,486 𝐻𝐿 identifiers, although, only
+by a slight margin. However, the majority of 𝐿𝐿 implementations
+resulted from FTP and IRC protocols. As discussed, the IRC protocol
+has no 𝐻𝐿 implementation. Although many IRC bots are no longer
+active because of the centralized architecture, which has proven
+limitations, new IRC malware have been detected in 2020. We now
+
+turn our attention to the 8,512 malware families identified. This
+is important as it illustrates the wide-scale applicability of C3PO
+across multiple malware families and variants.
+
+5.3 C&C Monitoring Capabilities at Scale
+C&C monitoring capabilities guide covert monitoring after C&C
+server infiltration. As shown in Table 7, C3PO identified 443,905
+C&C monitoring capabilities in 62,202 over-permissioned bots re-
+vealing an average of 7 capabilities per bot. Notably, Victim Profiling
+
+Table 7: C3PO Identification of C&C Monitoring Capabilities Mapped to
+Over-Permissioned Protocols.
+
+C&C Monitoring
+Capabilities
+
+Service Password Stealing
+WiFi Stealer
+Kerberos Stealer
+Windows Sys. Stealer
+Subtotal
+
+Code Reflection
+Code Reflection
+Subtotal
+
+P
+T
+F
+T
+/
+P
+T
+F
+
+1
+3
+7
+11
+
+202
+202
+
+Browser Password Stealing
+Internet Exp. Stealer
+Chrome Stealer
+Mozilla Stealer
+Subtotal
+
+1,611
+812
+2,103
+4,526
+
+P
+T
+𝜇
+/
+t
+n
+e
+r
+r
+o
+T
+t
+i
+B
+
+0
+0
+0
+0
+
+0
+0
+
+0
+0
+0
+0
+
+V
+A
+D
+b
+e
+W
+
+0
+0
+0
+0
+
+140
+140
+
+6
+0
+496
+502
+
+B
+D
+o
+g
+n
+o
+M
+
+L
+Q
+S
+y
+M
+
+C
+B
+D
+O
+
+L
+Q
+S
+e
+r
+g
+t
+s
+o
+P
+
+0
+0
+0
+0
+
+1
+1
+
+0
+1
+3
+4
+
+0
+0
+0
+0
+
+0
+0
+
+0
+1
+0
+1
+
+0
+0
+1
+1
+
+6
+6
+
+1
+5
+2
+8
+
+0
+0
+0
+0
+
+2
+2
+
+0
+0
+0
+0
+
+T
+T
+Q
+M
+
+Total
+
+0
+0
+0
+0
+
+0
+0
+
+0
+0
+0
+0
+
+1
+4
+9
+14
+
+428
+428
+
+1,629
+824
+2,628
+5,081
+
+C
+R
+I
+
+0
+1
+1
+2
+
+77
+77
+
+11
+5
+24
+40
+
+File Exfiltration
+High-level Protocols
+Raw Socket Transfer
+Subtotal
+
+Spying/Live Monitoring
+Audio Capture
+Keylogger
+Screen Capture
+Subtotal
+
+Victim Profiling
+Victim Locale Info.
+System OS Details
+Registry-stored Info.
+Live OS State
+Subtotal
+
+0
+8,212
+6,891
+1188
+6
+52,223 110 1168
+210 0 510 110 6,374 24 60,729
+59,214 116 2,356 210 0 575 112 6,434 24 69,041
+
+65
+
+60
+
+2
+
+0
+
+0
+
+1
+
+0
+
+62
+
+30
+
+10,788
+10,982
+39,551 84 2,296 185 0 348 113 4,256 24 46,857
+52,458 109 2,524 220 0 537 110 6,469 24 62,451
+102,797 194 4,882 435 0 900 223 10,811 48 120,290
+
+15
+
+86
+
+0
+
+0
+
+51,924 99 2,462 217 0 512 98 6,441 24 61,777
+52,354 110 2,518 222 1 530 110 6,469 24 62,338
+52,354 110 2,512 225 1 528 98 6,471 24 62,323
+52,564 110 2,510 226 1 534 117 6,477 24 62,563
+209,196 420 10,002 890 3 2,104 423 25,858 92 249,051
+
+Total
+
+375,946 730 17,882 1,540 4 3594 760 43,222 164 443,905
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3359Table 8: Evolution of the Top 10 Families of Over-Permissioned Bots Detected in our Dataset.
+
+Malware
+Family
+
+#Over-Permissioned
+Bots
+
+Over-Permissioned
+Protocols
+
+Protocol Use
+
+Min Avg Max
+
+Evolution of
+Protocol Use
+2006 - 2020
+
+C&C Monitoring
+Capabilities1
+
+# C&C Monitoring
+Capabilities
+
+Min Avg Max
+
+Evolution of C&C
+Monitoring Capabilities
+2006 - 2020
+
+Dinwod
+Autoit
+Softcnapp
+Delf
+Wabot
+Fareit
+Sivis
+Lamer
+Virut
+Snojan
+
+9,713
+5,763
+4,382
+4,331
+2,388
+1,479
+1,167
+1,019
+998
+897
+
+FTP
+FTP, IRC
+FTP, IRC, ODBC
+FTP, IRC, MySQL, TFTP, ODBC
+IRC
+FTP, IRC, ODBC
+FTP, IRC, ODBC, MySQL, Bittorrent
+FTP, IRC, ODBC
+FTP, IRC, ODBC, MySQL
+FTP, IRC
+
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+
+1
+2
+2
+3
+1
+2
+3
+2
+3
+2
+
+VP, FE, LM
+
+BPS, VP, FE, LM 3
+BPS, VP, FE, LM 3
+BPS, VP, FE, LM 3
+BPS, VP, FE, LM, CE 3
+3
+BPS, VP, FE, LM 2
+BPS, VP, FE, LM, CE 3
+BPS, VP, FE, LM 3
+BPS, VP, FE, LM 3
+BPS, VP, FE, LM 3
+
+3
+3
+3
+3
+3
+3
+3
+3
+3
+3
+
+4
+4
+4
+5
+3
+4
+5
+4
+4
+4
+
+1: BPS = Broswer Pwd Stealing, VP = Victim ID, FE = File Exfiltration, LM = Live Monitoring, CE = Code Execution (see Table 7)

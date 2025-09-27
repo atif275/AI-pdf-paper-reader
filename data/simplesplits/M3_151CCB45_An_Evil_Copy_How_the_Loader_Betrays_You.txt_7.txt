@@ -1,0 +1,237 @@
+10
+
+05000100001500020000250003000010010110210310410501000200030004000500060007000050100150200250300350Variable
+
+cxxabiv1::
+cxxabiv1::
+
+si class type info
+class type info
+
+(V)
+(V)
+(V) std::basic ios(cid:104)char, std::char traits(cid:104)char(cid:105)(cid:105)
+(V) std::basic streambuf(cid:104)char, std::char traits(cid:104)char(cid:105)(cid:105)
+(V)
+(V) std::
+
+cxxabiv1:: vmi class type info
+cxx11::basic stringbuf(cid:104)char,
+
+std::char traits(cid:104)char(cid:105), std::allocator(cid:104)char(cid:105)(cid:105)
+
+(T) std::exception
+(T) std::runtime error
+(V) std::basic ﬁlebuf(cid:104)char, std::char traits(cid:104)char(cid:105)(cid:105)
+(V) std::
+
+cxx11::basic ostringstream(cid:104)char,
+
+std::char traits(cid:104)char(cid:105), std::allocator(cid:104)char(cid:105)(cid:105)
+
+# Copies
+3,676
+2,988
+1,842
+1,819
+1,641
+1,319
+
+1,169
+1,020
+953
+894
+
+TABLE II: The ten most commonly copied read-only variables
+in Ubuntu 16.04. They are all from the libstdc++ library.
+(V) denotes vtable and (T) denotes typeinfo. The “copies”
+column list the number of executables that actually copy the
+corresponding variable.
+
+Fig. 9: An example of C++ vtable that is copied to mysql-
+workbench executable.
+
+This experiment shows that COREVs do commonly exist in
+real-world programs and present a real threat to the ELF-
+based dynamic linking procedure. However, an unsafe copy
+relocation is not exploitable by itself. Instead, it provides an
+adversary with more potential corruption targets to launch
+attacks and/or bypass existing defenses.
+
+We list the types of these unsafe copy relocations in Ta-
+ble I in the “vulnerable” column. In particular, 44.75% of
+all relocated read-only variables with discovered types are
+C++ vtables. This is proportional to the exported C++ vtables
+listed in the attack surface, and makes COREV an unignorable
+problem because it enables attacks that can potentially evade
+current defenses as shown in Section VII-D.
+
+Finally, we study the common COREVs in these exe-
+cutables. Surprisingly,
+the top 10 most commonly copied
+variables are all from libstdc++. We list them in Table II.
+Among the 10 COREVs, 8 of them are actually vtables
+the vtable of class
+of widely used classes. For example,
+__cxxabiv1::__si_class_type_info are copied by
+3,676 executables in Ubuntu 16.04. Given the prevalent use of
+libstdc++, it is likely that future C++ programs can also be
+susceptible to COREV-based attacks.
+
+C. Case Study
+
+In this section, we study how COREVs occur in real-world
+
+programs.
+
+11
+
+Fig. 10: A system library with read-only function pointers that
+are relocated to various executables.
+
+1) C++ Vtable
+
+(mysql-workbench): We use mysql-
+workbench, a complex, GUI-based, network-facing C++ appli-
+cation, as an example of of C++ vtable relocations. Note that
+we have found many other C++ applications with such unsafe
+relocations that are not listed here. The mysql-workbench is
+a uniﬁed visual tool for database management that divides its
+functionality into multiple dynamic libraries. As a result, it
+relocates 19 vtables from 5 different libraries in total. We show
+one of them in Figure 9.
+
+Container is a class implemented in the libmform library
+and serves as a base class for graphic components such as
+MySQL table. It deﬁnes two additional virtual functions, thus
+the Container class has a corresponding vtable for dispatching
+virtual method calls. In addition, given that the Container class
+does not have an explicit constructor, the mysql-workbench
+executable will deﬁne a default one. The default construc-
+tor will need to reference Container’s vtable for initializing
+object memory. Consequently, the vtable is relocated to the
+executable’s .bss section and becomes writable, potentially
+mitigating vtable-based defenses.
+
+2) C++ Vtable (apt-get): We found that apt-get also con-
+tains a set of ﬁve vtables that are copy relocated from libstdc++
+and libapt-pkg.so.5.0. Four of them overlap with the already
+mentioned vtables in Table II, the last one is the vtable of
+class OpTextProgress in libapt-pkg. Assuming that apt-get is
+compiled with an upcoming control-ﬂow hijacking defense like
+VTV [41] and that a memory corruption vulnerability exists,
+the adversary may use COREV to bypass such defenses.
+
+3) Function Pointer (gettext): We use the gettext library to
+show how constant function pointers are copied in a typical
+program. The gettext library is in the gettext-base package
+which is installed on every Ubuntu 16.04 machine. It exports 6
+read-only function pointers and affects 15 built-in executables.
+We show one of its exported function pointers in Figure 10.
+The exported function pointer is actually a ﬁeld of a structure.
+Each structure corresponds to an input stream format and the
+function pointer points to an internal library function that
+parses the format. Thus, a program can leverage it to process
+the input stream based on its own needs. Similarly, these
+constant data structures deﬁned in gettext become modiﬁable
+due to copy relocation and hence susceptible to memory
+corruption attacks.
+
+class	Container	:	public	View	{public:				Container()	{}				virtual	void	set_padding(...);				virtual	void	set_back_image(...);};mysql-workbench: library/forms/mforms/container.hstruct	catalog_input_format	{				void	(*parse)(…);				bool	produces_utf8;};const	struct	catalog_input_formatinput_format_properties	=	{				properties_parse,				true};gettext-0.19.7check vtable CoReV?
+
+Defenses
+VTrust [43]
+VTV [41]
+vfGuard [36]
+Interleaving [10]
+SafeDispatch [26]
+SafeDispatch (2)
+RockJIT [30]
+
+check fptr
+(cid:88)
+×
+(cid:88)
+×
+(cid:88)
+×
+(cid:88)
+
+(cid:88)
+(cid:88)
+×
+(cid:88)
+×
+(cid:88)
+×
+
+×
+(cid:88)
+×
+(cid:88)
+×
+(cid:88)
+×
+
+TABLE III: Evaluation of vtable defenses, whether they check
+function pointers, vtables, or both. Three defenses [41], [10],
+[26] assume vtables are write-protected and only check the
+vtable pointer, thus are affected by CoReV and may allow
+vtable corruption attacks.
+
+Recent research proposals on control-ﬂow integrity (CFI)
+focus on protecting forward edges
+indirect call-
+s/jumps) [41], [43], [44], [10]. In particular, given the preva-
+lence of virtual method calls in C++ programs (see Sec-
+tion IV-A), researchers have proposed many defenses to protect
+these dynamic calls. To evaluate how they are affected by
+unsafe copy relocations, we come up with a simple exploitation
+test as shown in Figure 12.
+
+(i.e.,
+
+The test program has two parts. The ﬁrst part is a library
+which deﬁnes a class A with a virtual method (A.hpp and
+A.cpp). The second part is an executable which allocates
+an instance obj of the class and invokes the virtual method
+(main.cpp). In the executable, we hard-code the symbol
+name used for A’s vtable (_ZTV1A) and perform an emulated
+memory corruption on the function pointer of the virtual
+method A::a1 in A’s vtable and see if it is accepted by the
+evaluated defense deployed on this program.
+
+We evaluate a set of six CFI defenses and show the results
+in Table III. We choose these defenses because they apply to
+C++ programs on Linux. An effective defense must check the
+pointer to the vtable to defend against COOP attacks [38] but
+must also check the actual value of the function pointer in the
+vtable to defend against COREV. Only defenses that check
+both targets protect against COREV and COOP.
+
+Among the defenses, three are vulnerable to unintended
+copy relocations because they assume read-only protection for
+vtables and only check if the vtable pointer points to a valid
+vtable (see Section IV-A). Interleaving [10] does not currently
+support dynamic linking so we evaluate its vulnerability based
+on their proposed instrumentation. SafeDispatch [26] proposes
+two different instrumentations where the ﬁrst checks the virtual
+method target and the other checks the vtable pointer. It
+claims the latter provides better security regarding COOP-style
+attacks [38]. However, the latter is vulnerable to COREV-based
+vtable corruption attacks.
+
+E. Other Platforms
+
+Dynamic linking is enabled by default on major operating
+systems such as Windows and macOS. We evaluate COREV
+implications on the dynamic linking implementations on both
+Windows and macOS.
+
+Recall that the cause of copy relocations is due to the
+ambiguity in declaring external variables at source level (see
+
+Fig. 11: An example of format string that is susceptible to
+COREV in libow-3.1.
+
+Fig. 12: A test program for vtable defenses.

@@ -1,0 +1,53 @@
+Abadi et al. We let the predicate Is(Mc, G) mean that Mc and its CFG G satisfy the con-
+junction of the conditions described earlier. 6.5.2 A Theorem about CFI with SMAC. With the relaxed semantics of Sec-
+tion 6.2.4 and the instrumentation of Section 6.5, we obtain a direct analogue
+to Theorem 1. THEOREM 2. Let S0 be a state (Mc|Md , R, pc), such that pc = 0 and
+Is(Mc, G), where G is a CFG for Mc, and let S1, . . . , Sn be states, such that
+S0 → S1 → · · · → Sn. Then, for all i ∈ 0..(n − 1), either Si →a Si+1 and
+Si+1.pc = Si.pc, or Si+1.pc ∈ succ(S0.Mc, G, Si.pc). The proof of this theorem, which we present in Appendix A.2 available in the
+ACM Digital Library, is analogous to that of Theorem 1. Because SMAC is implemented by inline checks, it could be circumvented by
+computed control-ﬂow transfers into or around the code sequences that perform
+the checks. Therefore, SMAC is intimately tied to CFI, which prevents such
+subversive ﬂows of control. Accordingly, our theorem is not about SMAC in
+isolation, but rather it is about the combination of SMAC and CFI. 7. CONCLUSION
+
+The use of high-level programming languages has, for a long time, implied that
+only certain control ﬂow should be expected during software execution. Even so,
+at the machine-code level, relatively little effort has been spent on guaranteeing
+that control actually ﬂows as expected. The absence of runtime control-ﬂow
+guarantees has a pervasive impact on all software analysis, processing, and
+optimization—and it enables many of today’s exploits. CFI instrumentation aims to change this situation by embedding within
+software executables both a control-ﬂow policy to be enforced at runtime and
+the mechanism for that enforcement. Indeed, CFI can align low-level behavior
+with high-level intent, as speciﬁed in a CFG. In this respect, CFI is reminiscent
+of the use of typed low-level languages, such as TAL [Morrisett et al. 1999], and
+of efforts to bridge the gaps between high-level languages and actual behavior
+(e.g., Abadi [1998] and Kennedy [2005]). CFI is simple, veriﬁable, and amenable to formal analysis, yielding strong
+guarantees even in the presence of a powerful adversary. Moreover, inlined CFI
+enforcement is practical on modern processors, is compatible with most existing
+software, and has little performance overhead. Finally, CFI provides a useful
+foundation for the efﬁcient enforcement of security policies. ACKNOWLEDGMENTS
+
+Discussions with Greg Morrisett and Ilya Mironov were helpful to this article’s
+development and improved its exposition. John Wilander kindly provided us
+with source code that was a basis for some of our security experiments. Milenko
+Drini´c and Andrew Edwards of the Vulcan team assisted our implementation
+efforts. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. REFERENCES
+
+Control-Flow Integrity
+
+•
+
+4:37
+
+ABADI, M. 1998. Protection in programming language translations. In Proceedings of the 25th
+International Colloquium on Automata, Languages and Programming. Springer-Verlag, Berlin,
+868–883. ABADI, M., BUDIU, M., ERLINGSSON, ´U., AND LIGATTI, J. 2005. A theory of secure control ﬂow. In
+Proceedings of the 7th International Conference on Formal Engineering Methods. Springer-Verlag,
+Berlin, 111–124. ABADI, M., BUDIU, M., ERLINGSSON,
+
+´U., AND LIGATTI, J. 2005. Control-ﬂow integrity: Principles,
+implementations, and applications. In Proceedings of the ACM Conference on Computer and
+Communications Security. ACM, New York, 340–353. AHO, A. V., SETHI, R., AND ULLMAN, J. D. 1985. Compilers: Principles, Techniques, Tools. Addison-
+
+Wesley, Reading, MA. APPLE COMPUTER. 2003. Prebinding Notes. http://developer.apple.com/releasenotes/DeveloperTools/Prebinding.html. ATKINSON, D. C.

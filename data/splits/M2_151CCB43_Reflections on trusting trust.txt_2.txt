@@ -1,0 +1,53 @@
+The  discovery of how  to do  it is  a  revelation that  far 
+surpasses  any  benefit  obtained  by  being  told  how  to  do 
+it. The  part  about  "shortest"  was  just  an  incentive  to 
+demonstrate  skill and  determine  a  winner. Figure  1  shows  a  self-reproducing program  in  the  C a 
+
+programming  language. (The  purist  will  note  that  the 
+program  is  not precisely a  self-reproducing program, 
+but  will produce  a  self-reproducing program.)  This  en- 
+try  is much  too  large  to win  a  prize,  but  it demonstrates 
+the  technique  and  has  two  important  properties  that  I 
+need  to  complete  m y   story:  1) This  program  can  be 
+easily written  by another  program. 2) This  program  can 
+contain  an  arbitrary amount  of excess baggage  that  will 
+be  reproduced  along  with  the m a i n   algorithm. In  the 
+example,  even  the  c o m m e n t   is reproduced. August 1984  Volume 27  Number 8 
+
+Communications of the ACM 
+
+761 
+
+c h a r s [ ]   =  { 
+' \ t ' ,  
+
+*\j3l  ' 
+
+y ; l  
+
+' 
+
+r i m '  
+/ ~ q l  
+
+t / t ,  
+
+*'VT*  ' 
+(213  lines  deleted) 
+0 
+
+I; 
+
+•  The  string  s  is  a 
+
+representati,on  of  the  body 
+
+,  of  this  program  from  '0' 
+
+to  the  end. m a i n ( )  
+I 
+
+int i; 
+
+then  allows  it  to  recompile  itself,  thus  perpetuatii~g  { }~tz, 
+knowledge.

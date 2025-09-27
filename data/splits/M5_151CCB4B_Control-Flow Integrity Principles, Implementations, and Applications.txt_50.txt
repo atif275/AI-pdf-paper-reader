@@ -1,0 +1,7 @@
+2004. Minos: Control data attack prevention orthogonal to
+memory model. In Proceedings of the International Symposium on Microarchitecture. ACM, New
+York. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. 4:38
+
+•
+
+M. Abadi et al. ERLINGSSON, ´U., ABADI, M., VRABLE, M., BUDIU, M., AND NECULA, G. C.

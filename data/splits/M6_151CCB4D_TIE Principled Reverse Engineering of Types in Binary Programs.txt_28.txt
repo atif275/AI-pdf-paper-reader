@@ -1,0 +1,5 @@
+[17] B. C. Pierce. Types and Programming Languages. The MIT
+
+Press, 2002. [18] B. C. Pierce, editor. Advanced Topics in Types and Program-
+
+ming Languages. The MIT Press, 2005. [19] G. Ramalingam, J. Field, and F.

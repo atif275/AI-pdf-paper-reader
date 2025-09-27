@@ -1,0 +1,4 @@
+D. Kim, B. J. Kwon, K. Kozák, C. Gates, and T. Dumitras, , “The Broken Shield:
+Measuring Revocation Effectiveness in the Windows Code-Signing PKI,” in
+Proceedings of the 27th USENIX Security Symposium (Security), Baltimore, MD,
+Aug. 2018, pp.

@@ -1,0 +1,111 @@
+2003; Forrest et al. 1996; Gifﬁn et al. 2004;
+Gopalakrishna et al. 2005; Lam and Chiueh 2004; Sekar et al. 2001; Wagner
+and Dean 2001; Wagner and Soto 2002]. This security policy may be enforced
+at runtime using an isolated operating system mechanism, which cannot be
+circumvented or subverted, and which disallows invalid behaviors. Unlike in
+our work, the behaviors in question are often limited to sequences of system
+calls or library calls. This limitation has been regarded as a troublesome issue
+(e.g., in Gopalakrishna et al. [2005]). In particular, Wagner and Dean [2001] describe an intrusion-detection tech-
+nique that relies on a program’s static CFG to achieve “a high degree of automa-
+tion, protection against a broad class of attacks based on corrupted code, and
+the elimination of false alarms” at the system-call level. Most recent work in
+this area aims to make the security policy more precise, reducing the number
+of false negatives, both by making use of runtime information about function
+calls and returns and also by operating at the level of library functions as well
+as that of system calls. The desired precision poses efﬁciency and security challenges. For instance,
+at the time of a system call, the information contained in the user-level call
+stack can enable context-sensitive policies and, therefore, can enhance preci-
+sion, but it is unreliable (as it is under program control), and maintaining a
+protected representation of the stack in the kernel is expensive. In this and
+other examples, there is a tension between efﬁciency and security. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:7
+
+CFI enforcement can be regarded as a ﬁne-grained intrusion-detection mech-
+anism based on a nondeterministic ﬁnite automaton. When CFI is coupled with
+a protected shadow call stack, the level of precision increases [Feng et al. 2004;
+Gifﬁn et al. 2004]. Like previous work, CFI enforcement has difﬁculty with
+data-driven impossible paths and mimicry attacks [Wagner and Soto 2002]. CFI precision is also affected by the degree of fan-in/fan-out at choice points. (The literature contains several measurements of fan-in/fan-out in program
+code, which we do not repeat in this article.) However, these difﬁculties are re-
+duced because CFI restricts the behavior of every machine-code instruction in
+subject programs. For instance, CFI ensures that, in the context of an applica-
+tion or library function, a system call can happen only after proper argument
+validation, thus eliminating mimicry attacks that provide malicious arguments
+to the system call (see Gopalakrishna et al. [2005]). At the same time, CFI enforcement can be regarded as a basis for other
+intrusion-detection machinery. By using CFI and SMAC, one may be able
+to avoid modiﬁcations to the underlying operating system and the cost of
+operating-system interactions, while basically providing the same level of pro-
+tection to the intrusion-detection machinery. Language-Based Security. Virtually all high-level languages have execu-
+tion models that imply some properties about the expected control ﬂows. Even
+unsafe high-level languages are not meant to permit jumps into the mid-
+dle of a machine-code instruction. Safer high-level languages, such as Java
+and C#, provide stronger guarantees. Their type systems, which aim to en-
+sure memory safety, also constrain what call sequences are possible. Unfor-
+tunately, such guarantees hold only at the source level. Language implemen-
+tations may not enforce them, and native method implementations may not
+respect them. Furthermore, it is questionable whether every piece of soft-
+ware will be written or rewritten in these languages. For instance, media
+codecs, automatic memory management, and operating-system interrupt dis-
+patching typically rely on handwritten, optimized machine code; it seems un-
+likely that they will enjoy the full beneﬁts of high-level languages, even in new
+systems. Similar guarantees can be obtained at the assembly and binary levels
+through the use of proof-carrying code (PCC) [Necula 1997] or typed assembly
+language (TAL) [Morrisett et al. 1999]. Again, while PCC and TAL primarily
+aim to provide memory safety, they also impose static restrictions on control
+ﬂow. Their properties have often been analyzed formally. The analyses focus on
+a model in which data memory may be modiﬁed by the subject program, but
+they typically do not give guarantees if another entity or a ﬂaw may corrupt
+data memory (e.g., Govindavajhala and Appel [2003]). In the long term, CFI enforcement may have a narrower set of possible ben-
+eﬁts than the use of PCC and TAL. On the other hand, in many circumstances,
+CFI enforcement may be easier to adopt. CFI enforcement also addresses the
+need for mitigations to vulnerabilities in existing code. Finally, CFI enforce-
+ment is signiﬁcantly simpler (and, therefore, potentially more trustworthy)
+than many alternative, language-based techniques, such as TAL typechecking. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. 4:8
+
+•
+
+M. Abadi et al. 2.2 CFI and Fault Tolerance
+
+Our work is also related to research on fault tolerance of computer systems
+against soft faults (single-event upsets). Most relevant are methods that at-
+tempt to discern program execution deviation from a prescribed static CFG
+solely through software-based methods (e.g., Oh et al. [2002], Reis et al. [2005],
+and Venkatasubramanian et al. [2003]). Those methods exhibit many similar-
+ities with CFI enforcement, but also signiﬁcant differences. The main differences stem from differences in attack and failure models. The
+fault-tolerance work is focused on one-time random bit ﬂipping in program state
+and, in particular, on such bit ﬂipping in registers; other memory is assumed to
+use error-correcting codes. CFI, on the other hand, is concerned with a persis-
+tent, adversarial attacker that can arbitrarily change data memory (in partic-
+ular, by exploiting program vulnerabilities), but makes certain assumptions on
+register contents. Most fault-tolerance work provides probabilistic guarantees,
+whereas CFI entails that even a motivated, powerful adversary can never exe-
+cute even one instruction outside the legal CFG. On the other hand, CFI does
+not aim to provide fault tolerance. The method of Oh et al. [2002] is most similar to our CFI instrumentation
+in how it restricts control ﬂow through inlined labels and checks. That method,
+like ours, encodes the CFG (or an approximation) by embedding a set of static,
+immediate bit patterns in the program code. However, in that method, the
+runtime checks are evaluated at the destinations of all branches and jumps,
+not at their sources. These checks are, therefore, ill suited for our purposes. For
+instance, they fail to prevent jumps into the middle of functions, in particular,
+jumps that may bypass security checks (such as access control checks). These
+details are consistent with the probabilistic failure model, but they would be
+unsatisfactory for security. 3. INLINED CFI ENFORCEMENT
+
+As noted in the introduction, we rely on dynamic checks for enforcing CFI,
+and implement the checks by machine-code rewriting. We also rely on simple
+static inspection for verifying the correctness of this rewriting, as well for es-
+tablishing other CFI properties. This section describes the basics of inlined CFI
+enforcement and some of its details. Depending on the context, such as the operating system and software envi-
+ronment, some security enforcement mechanisms that look attractive may, in
+practice, be either difﬁcult to adopt or easy to circumvent. We, therefore, con-
+sider not only the principles, but also practical aspects of CFI enforcement, in
+this section and the rest of the article. 3.1 Enforcing CFI by Instrumentation
+
+CFI requires that, during program execution, whenever a machine-code instruc-
+tion transfers control, it targets a valid destination, as determined by a CFG
+created ahead of time. Since most instructions target a constant destination,
+this requirement can usually be discharged statically. However, for computed
+
+ACM Transactions on Information and System Security, Vol. 13, No.

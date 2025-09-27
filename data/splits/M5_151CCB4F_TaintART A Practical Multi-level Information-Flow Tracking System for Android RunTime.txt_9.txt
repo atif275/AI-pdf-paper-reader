@@ -1,0 +1,5 @@
+[4] M. Backes, S. Bugiel, E. Derr, P. McDaniel, D. Octeau, and
+S. Weisgerber. On demystifying the android application
+framework: Re-visiting android permission speciﬁcation
+analysis. In USENIX Security, 2016. [5] R. Balebako, J. Jung, W. Lu, L. F. Cranor, and C. Nguyen. Little brothers watching you: Raising awareness of data
+leaks on smartphones. In SOUPS, 2013.

@@ -1,0 +1,209 @@
+Version inference. Our study also shows that the behaviors
+under cover could be subtler than they appear to be. As a promi-
+nent example, we discovered an app that once its hidden path is
+triggered, invokes setMobileDataEnabled, compares the
+mobile state (acquired using getMobileDataEnabled) be-
+fore and after the invocation, and sends the comparison result to
+its server. A close look at the app’s code reveals that this unusual
+operation actually serves the purpose of inferring the version
+of the current OS: the API setMobileDataEnabled is
+available before Android L but no longer supported afterwards;
+this can be revealed from whether the attempt to call that API
+can go through. Indeed, we found that the app puts the inferred
+version ID in the message it sends out. Apparently, it does
+not want to directly call Build.Version to get the version
+number and instead uses the inference to hide its intention.
+
+V. RELATED WORK
+Trigger conditions. Hiding sensitive behaviors with various
+trigger conditions has been studied for a decade, starting
+from binary executables [29], [27], [40], [39], [28] and more
+recently moving onto Android apps. Most prior work is on
+detecting virtual machines (or the emulator for Android)
+and evading dynamic analysis. As a prominent example,
+RCSAndroid [20], a monitoring suite of HackingTeam, detects
+emulator by static properties like ‘ro.kernel.qumu’. In
+another example [45], the presence of sensors (based upon
+the features such as usage of virtual program counter and
+cache) are identiﬁed to differentiate a real mobile device
+from an emulator. Also leveraged as a trigger condition is the
+performance difference between platforms [48]. Such heuristics
+could even be discovered automatically, as demonstrated by
+prior work [35].
+
+In addition to VM or emulator detection, other trigger
+conditions leverage time, location and SMS to identify the right
+situation on a mobile device for running sensitive code [3], [34].
+A more recent study [31] expands the scope of HSO triggers
+by proposing to distinguish a human user from an automated
+UI exploration tool, so that security-sensitive operations only
+happen in the presence of humans.
+
+A problem for these prior studies is that they work on a
+relatively small set of apps, a few thousand typically. As a
+result, little is known about what are happening in the wild. In
+our research, we performed a measurement study over more
+than 330K real-world apps and discovered a large number of
+HSO instances, including those never reported before, widening
+the eyes for the research on the subject. As an example, the UI-
+based approach, as proposed recently [31], turns out to already
+be in the wild, together with other complicated, surprising
+tricks (Section IV) like utilizing the status of video playing.
+
+Detection. Also many new techniques have been proposed to
+automatically detect HSO activities, in binary executables or
+mobile code [29], [27], [40], [39], [38], [28], [34], [9], [53].
+Several studies propose to capture the behavior deviation
+from the potentially harmful apps in different environments [29],
+[27], [40], [39], [38]. The idea is based upon the observation
+that anti-emulator HSOs are very likely to act differently when
+running in an analysis environment and when operating on
+uninstrumented devices. Since such a behavior comparison
+needs to be done using the same execution trace,
+these
+approaches usually record an app’s interactions with the system
+in one environment and replay them to the same app in
+another. As we can see here, these approaches target on anti-
+emulator, while HSOMINER is designed for a more general
+purpose, aiming at different kinds of HSO activities. Also these
+dynamic analysis based techniques tend to be heavyweight and
+less comprehensive. By comparison, our approach uses static
+analysis and can therefore be scaled to the level of hundreds
+of thousands of apps.
+
+Another line of research focuses on trigger analysis [28],
+[34], based on the observation that trigger conditions usually
+rely on some unique inputs of interest to the adversary (e.g.,
+time, network), and sensitive operations are triggered only
+when a narrow requirement is met (e.g., current date equals a
+predeﬁned trigger date; mobile device is located in a certain
+area). To automatically identify such trigger-based behaviors,
+these approaches often leverage techniques like symbolic
+execution, dynamic instrumentation and formal veriﬁcation.
+Among them, most relevant to our work is TriggerScope [34],
+which aims to detect some types of logic bombs (time-, location-
+and SMS-triggered HSOs). Compared to HSOMINER, one
+main difference is that TriggerScope is designed to capture
+known HSO cases and its expected trigger conditions are
+very speciﬁc. In contrast, HSOMINER only assumes that a
+trigger condition is supposed to receive certain system inputs,
+which makes it possible to identify unknown HSO. Another
+important difference is that TriggerScope is built on heavy-
+weight techniques like symbolic execution, while HSOMINER
+utilizes efﬁcient feature extraction, which makes it more suitable
+for a large scale analysis.
+
+Also related to our research is AppContext [51], a PHA
+detection system based on supervised machine learning. It
+leverages the observation that benign and malicious behaviors
+
+13
+
+could be differentiated from their context, e.g., UI events,
+system events and environment property methods. Although
+similar to HSOMINER in terms of using learning techniques,
+AppContext focuses more on PHA detection than on HSO
+behavior discovery.
+
+Defense. In addition to the attempts to detect HSO, effort has
+been made to make an HSO technique less effective. As an
+example, Ether [32] leverages hardware virtualization exten-
+sions to stay transparent to malware. Another technique [36]
+dynamically modiﬁes the execution of a whole-system emulator
+to mimic a real device in the face of anti-emulation malware.
+Similarly in Android, implementations have been proposed
+to make emulator transparent through runtime hooking and
+Android source modiﬁcation [21], [24].
+
+VI. DISCUSSION
+
+With its signiﬁcant step towards understanding and ulti-
+mately defeating hidden sensitive operations, the current design
+and implementation of HSOMINER are still preliminary, leaving
+more to be desired. Here we discuss a few limitations of our
+approach and potential future directions.
+
+that
+
+Accuracy and completeness. HSOMINER is built on top of
+existing static analysis techniques, which are known to be less
+accurate, particularly when it comes to handling the Android’s
+Inter-Component Communications (ICC). It is possible, for
+example,
+the deﬁne-use analysis we employed gives
+inaccurate results. Also more likely, some apps are simply too
+complicated to be analyzed, as observed in our study. Although
+improving the precision and completeness of the underlying
+static analysis techniques are out of the scope of this study, it
+is important to point out that HSOMINER is designed to be
+less dependent on accuracy of individual features. Instead, we
+attempt to leverage a collection of attributes extracted from a
+program to identify HSO behaviors, even when the individual
+attributes are contaminated with a certain level of noise. We
+strongly believe that leveraging the collective power of less
+accurate yet differentiating program features opens a promising
+new direction for a more cost-effective security analysis.
+
+Also, even though the design of HSOMINER is more generic
+than existing approaches, which enables it to catch new HSO
+instances, it is still based on a set of assumptions that fail to
+cover some HSO cases. For example, theoretically, a trigger
+condition does not need to involve any system inputs: hidden
+behaviors could be activated once an activity has been visited
+for a certain number of times. In practice, however, the trick
+of this type has never been observed before. Most importantly,
+HSOMINER classiﬁes a branch structure based upon a set of
+features, which limits the impact of a single feature, and could
+still capture the case mentioned above. This needs to be further
+investigated in the future research.
+
+Just
+
+[51],
+
+like all existing approaches
+
+Evasion.
+[34],
+HSOMINER could be evaded by carefully designed HSO
+techniques. An HSO branch can always be built in a way that
+mimics legitimate branches to make our technique less effective.
+On the other hand, we argue that the design philosophy of
+HSOMINER will make such attacks more difﬁcult to succeed:
+the adversary may not be able to bypass our defense by
+simply avoiding one or two features; she needs to consider the
+identiﬁcation power from the combination of multiple features
+
+to carefully come up with a strategy to cheat our classiﬁer. Even
+when the features selected for our implementation become less
+differentiating in the presence of a new attack, the framework
+of HSOMINER can easily accommodate other features, further
+raising the bar to the evasion attempts. Therefore, we have
+reason to believe that techniques like HSOMINER can be more
+robust than the approach based upon a single feature, like
+TriggerScope [34]. In the meantime, future research is certainly
+needed to better understand the cost of evasion under our
+approach and ﬁnd new ways to enhance our technique against
+such a threat.
+
+Also our current implementation cannot handle the HSO
+embedded in the native code. However, our design could be
+extended to help identify the hidden behaviors there. Further,
+HSO triggers can be deployed on the server side, which cannot
+be directly observed by our static analyzer. On the other
+hand, such a technique requires the server to send commands
+to the app, which will also need to be checked within the
+app. This just provides an opportunity for identifying hidden
+operations using our technique. Further, the adversary could
+obfuscate the code using reﬂection and other techniques to
+undermine the effectiveness of HSOMINER. Such attempts,
+however, could be detected by existing techniques [50], [47],
+making a PHA less stealthy. UI based HSO activities can also
+be hard to capture, due to the challenge in differentiating them
+from legitimate UI related operations. The problem could be
+addressed through leveraging the semantic relations between UI
+text and app behaviors, using AutoCog [46] and existing Natural
+Language Processing tools to extract this feature. However, for
+the UI related behaviors solely based on callbacks rather than
+the traditional branch structure, new techniques need to be
+developed to detect them.

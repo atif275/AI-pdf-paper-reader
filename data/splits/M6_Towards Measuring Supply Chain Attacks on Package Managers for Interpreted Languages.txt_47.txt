@@ -1,0 +1,5 @@
+H. Hartman, “A look in the
+mirror: Attacks on package managers,” in Proc. 15th ACM CCS,
+Alexandria, VA, Oct. 2008. T. K. Kuppusamy, S. Torres-Arias, V. Diaz, and J. Cappos, “Diplomat:
+Using delegations to protect community repositories,” in Proc. 13th
+USENIX NSDI, Santa Clara, CA, Mar. 2016.

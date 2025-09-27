@@ -1,0 +1,10 @@
+Lui. Droideagle: Seamless
+
+detection of visually similar android apps. In WiSec, 2015. developers.blogspot.hk/2010/05/dalvik-jit.html. [49] M. Sun, J. C. S. Lui, and Y. Zhou. Blender:
+
+Self-randomizing address space layout for android apps. In
+RAID, 2016. [50] M. Sun, M. Zheng, J. C. S. Lui, and X. Jiang. Design and
+
+implementation of an android host-based intrusion
+prevention system. In ACSAC, 2014. [51] K. Tam, S. J. Khan, A. Fattori, and L. Cavallaro. Copperdroid: Automatic reconstruction of android malware
+behaviors. In NDSS, 2015.

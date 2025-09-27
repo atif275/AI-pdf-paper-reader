@@ -1,0 +1,15 @@
+Fresi Roglia, and D. Bruschi, “N-
+version Disassembly: Differential Testing of x86 Disassemblers,” in
+Proceedings of the 19th International Symposium on Software Testing
+and Analysis (ISSTA ’10), 2010, p. 265. pancake, “radare,” http://www.radare.org/r/. [16]
+[17] N. A. Quynh. (2016) The Ultimate Disassembly Framework Capstone. [Online]. Available: http://capstone-engine.org
+
+[18] T. Reps and G. Balakrishnan, “Improved Memory-Access Analysis for
+x86 Executables,” International Conference on Compiler Construction,
+vol. 4959 LNCS, no. i, pp. 16–35, 2008. s3team. (2015) s3team/uroboros: Infrastructure for Reassembleable
+Disassembling and Transformation (v 0.1). [Online]. Available:
+https://github.com/s3team/uroboros
+
+[19]
+
+[20] Shellphish, “DARPA CGC,” http://shellphish.net/cgc/. [21] Y.

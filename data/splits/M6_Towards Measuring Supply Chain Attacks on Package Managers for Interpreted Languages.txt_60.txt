@@ -1,0 +1,130 @@
+Available: https://github.com/osssanitizer/
+maloss/tree/master/malware. 16
+
+TABLE V: Examples and statistics of manually labeled APIs. The full list of labeled APIs is available in our project source
+code repository [98]. APPENDIX
+
+Runtime
+
+Type
+
+Network
+
+Python
+
+Filesystem
+
+Process
+Code Generation
+
+Network
+
+Node.js
+
+Filesystem
+
+Process
+Code Generation
+
+Network
+
+Ruby
+
+Filesystem
+
+Process
+Code Generation
+
+Source
+Sink
+Source
+Sink
+Sink
+Sink
+Source
+Sink
+Source
+Sink
+Sink
+Sink
+Source
+Sink
+Source
+Sink
+Sink
+Sink
+
+Example
+socket.recv, urllib.urlretrieve, ssl.SSLSocket.read, http.client.HTTPSConnection.request
+socket.send, ssl.SSLSocket.send, smtplib.SMTP_SSL.sendmail, http.server.HTTPServer
+os.read, fileinput.input, tarfile.open, http.cookiejar.FileCookieJar.load
+os.write, shutil.rmtree, tempfile.NamedTemporaryFile.write, pathlib.Path.rmdir
+os.popen, subprocess.Popen, multiprocessing.Process, concurrent.futures.Executor
+eval, ctypes.CDLL, code.InteractiveInterpreter.runsource, compileall.compile_file
+https.get, socket.connect, dgram.createSocket, net.createConnection
+socket.send, session.post, request.write, http2stream.respond
+fs.readFile, fs.readFileSync, fsPromises.readFile, fsPromises.readdir
+fs.writeFile, fs.rmdir, filehandle.appendFile, fsPromises.writeFile
+child_process.exec, child_process.spawnSync, subprocess.send, cluster.Worker.send
+eval, script.runInNewContext, vm.runInContext, WebAssembly.compile
+Socket.recvfrom, UDPSocket.recvfrom_nonblock, Net::HTTP.get, Net::FTP.get
+Socket.send, UDPSocket.send, Net::HTTP.post, Net::SMTP.sendmail
+IO.read, IO.readlines, Readline.readline, File.open
+IO.write, IO.pwrite, FileUtils.rmdir, FileUtils.copy
+spawn, system, Process.new, Process.fork,
+eval, load, Binding.eval, RubyVM::InstructionSequence.eval
+
+Count
+58
+46
+64
+34
+72
+45
+24
+34
+16
+34
+23
+15
+61
+52
+35
+44
+19
+12
+
+TABLE VI: The listed packages are the ones that are reported by the authors but not removed by registry maintainers. The full
+list of packages reported by the authors and the community is available in our project source code repository [99]. Package Names
+
+ikst, mktmpio, npm_scripts_test_metrics,
+botbait, npmtracker, p4d-rpi-tools,
+install-stats, scrimba,
+rsa-csr, ecdsa-csr, greenlock-ssh-
+fingerprint, jwk-to-ssh, rsa-compat, ssh-to-jwk, tysapi, zenapi, majuro, yummy-
+bolts, ping-me-maybe, avo
+
+igniteui-cli, uasn1,
+
+gemsploit
+restclient, multijson, awesomeprint, coffeescript, netssh, awssdk, concurren-
+truby, miniportile, awssdkcore, mimetypes, netscp, threadsafe, awssdkresources,
+rbinotify, rubygemsupdate,
+jqueryrails, sassrails, coffeescriptsource, racktest,
+rubygemsbundler, coffeerails, httpcookie, multixml, rspecexpectations, method-
+source, multipartpost, unfext, domainname, rspeccore, rbfsevent, rspecsupport,
+railsdeprecatedsanitizer, rspecmocks, rackprotection, railshtmlsanitizer, mime-
+typesdata, railsdomtesting, sprocketsrails,
+
+Reason
+The Npm maintainers stated that they currently don’t have a policy
+to define user tracking versus information stealing and therefore
+they didn’t remove these packages. In fact, one of the reported
+packages, botbait, is developed by the Npm team and used for
+bot tracking. Removed by the RubyGems maintainers on May 15, 2020. These gems are proof-of-concept packages from third-party that
+claim to be typo-guards without proof of their own innocence. The RubyGems maintainers didn’t remove them because they
+these packages don’t have explicit malicious
+mentioned that
+behaviors. 17
+
+

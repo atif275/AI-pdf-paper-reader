@@ -1,0 +1,2 @@
+Crary. Toward a foundational typed assembly language. In Symposium on Principles of Programming Languages,
+2003. [10] E. Dolgova and A.

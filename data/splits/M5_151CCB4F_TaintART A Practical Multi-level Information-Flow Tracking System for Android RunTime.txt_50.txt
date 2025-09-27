@@ -1,0 +1,7 @@
+Enck. Appsplayground:
+
+automatic security analysis of smartphone applications. In
+CODASPY, 2013. [44] C. Ren, Y. Zhang, H. Xue, T. Wei, and P. Liu. Towards
+
+discovering and understanding task hijacking in android. In
+USENIX Security, 2015. [45] G. Sarwar, O. Mehani, R. Boreli, and M. A.

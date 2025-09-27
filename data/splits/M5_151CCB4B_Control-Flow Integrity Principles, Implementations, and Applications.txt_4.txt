@@ -1,0 +1,8 @@
+1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:3
+
+have full control over the entire data memory of the executing program. This
+model of adversaries may seem rather pessimistic.

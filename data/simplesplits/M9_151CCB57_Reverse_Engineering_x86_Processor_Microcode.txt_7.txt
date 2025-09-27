@@ -1,0 +1,249 @@
+For a detailed RTL implementation of the bug attack,
+we refer the interested reader to Listing 8 in Appendix A.3.
+We emphasize that the necessary primitives for bug at-
+tacks and timing side channel attacks can be created via
+microcode Trojans. This way, even state-of-the-art cryp-
+tographic implementations can be undermined.
+
+8 Discussion
+
+8.1 Security Implications
+
+We demonstrated that malware can be implemented in
+microcode. Furthermore, malicious microcode updates
+can be applied to unmodiﬁed K8 and K10-based AMD
+CPUs. This poses a certain security risk. However, in a re-
+alistic attack scenario, an adversary must overcome other
+security measures. A remote attacker has to bypass ap-
+plication and operating system isolation in order to apply
+a microcode update. An attacker with system privileges
+might as well leverage less complex mechanisms with
+better persistence and stealth properties than microcode
+malware. An attacker with physical access may be able
+to embed a malicious microcode update into the BIOS
+or UEFI, i.e., in an evil maid scenario [44]. However,
+she has to overcome potential security measures such as
+TPM or signing of the UEFI ﬁrmware. Physical access
+also enables alternative attack vectors such as cloning
+the entire disk, or in case of full disk encryption, tamper
+with the MBR or bootloader. Other adversary models
+to provide malicious microcode (either through updates
+or directly in microcode ROM) become more realistic,
+i.e., intelligence agencies or untrusted foundries. From
+a hardware Trojan’s perspective [58], microcode Trojans
+provide post-manufacturing versatility, which is indis-
+pensable for the heterogeneity in operating systems and
+applications running on general-purpose CPUs.
+
+Even though AMD emphasizes that their chips are
+secure [25], the microcode update scheme of K8 and K10
+shows once more that security by obscurity is not reliable
+
+and proper encryption, authentication, and integrity have
+to deployed.
+It should be noted that attacks leveraging microcode will
+be highly hardware-speciﬁc. Current AMD processors
+employ strong cryptographic algorithms to protect the
+microcode update mechanism [15]. Microcode and its
+effects on system security for current CPUs are unknown
+with no veriﬁable trust anchor. Both experts and users are
+unable to examine microcode updates for (un)intentional
+bugs.
+
+8.2 Constructive Microcode Applications
+
+We see great potential for constructive applications of
+microcode in COTS CPUs. We already discussed that
+microcode combines many advantages for binary instru-
+mentation, see Section 7.1. This could aid program trac-
+ing, bug ﬁnding, tainting, and other applications of dy-
+namic program analysis. Furthermore, microcode could
+boost the performance of existing system defenses. Mi-
+crocode updates could also enable domain-speciﬁc in-
+struction sets, e.g., special instructions that boost program
+performance or trustworthy security measures (similar to
+Intel SGX [17]).
+
+Hence, the view on microcode and its detailed embed-
+ding in the overall CPU architecture are a relevant topic
+for future research.
+
+8.3 Generality
+
+In addition to x86 CISC CPUs from Intel, AMD, and
+VIA, microcode is also used in CPUs based on RISC
+methodologies. For example, reverse engineering of an
+ARM1 processor [33] disclosed the presence of a decode
+Programmable Logic Array (PLA) storing microinstruc-
+tions. The Intel i960 used microcode to implement several
+instructions [28]. Another noteworthy CPU is the EAL
+7 certiﬁed AAMP7G by Rockwell Collins [19]. Its sepa-
+ration kernel microcode to realize Multiple Independent
+Levels of Security (MILS) is accompanied with a formal
+proof.
+
+8.4 Future Work
+
+In future work we aim to further explore the microarchi-
+tecture and its security implications on system security.
+We want to highlight microcode capabilities and foster
+the security and computer architecture communities to
+incorporate this topic into their future research. We re-
+quire further knowledge of implemented microarchitec-
+tures and update mechanisms to address both attack- and
+defense-driven research. For example, an open-source
+CPU variant for the security community can lead to in-
+
+strumentation frameworks and system defenses based on
+performant microprograms.
+
+9 Conclusion
+
+In this paper we successfully changed the behavior of
+common, general-purpose CPUs by modiﬁcation of the
+microcode. We provided an in-depth analysis of mi-
+crocode and its update mechanism for AMD K8 and K10
+architectures. In addition, we presented what can be ac-
+complished with this technology: First, we showed that
+augmenting existing instructions allows us to implement
+CPU-assisted instrumentation, which can enable high-
+performance defensive solutions in the future. Second,
+we demonstrated that malicious microcode updates can
+have security implications for software systems running
+on the hardware.
+
+Acknowledgement
+
+We thank the reviewers for their valuable feedback. Part
+of this work was supported by the European Research
+Council (ERC) under the European Unions Horizon 2020
+research and innovation programme (ERC Starting Grant
+No. 640110 (BASTION) and ERC Advanced Grant No.
+695022 (EPoCH)). In addition, this work was partly sup-
+ported by the German Federal Ministry of Education and
+Research (BMBF Grant 16KIS0592K HWSec).
+
+Responsible Disclosure
+
+We contacted AMD in a responsible disclosure process
+more than 90 days prior to publication and provided de-
+tailed information about our ﬁndings.
+
+References
+
+[1] A. LANGLEY et al.. Elliptic Curves for Security. RFC 7748, RFC
+
+Editor, January 2016.
+
+[2] ADVANCED MICRO DEVICES, INC. AMD Athlon® Processor
+
+Model 10 Revision Guide, 2003.
+
+[3] ADVANCED MICRO DEVICES, INC. AMD64 Virtualization Code-
+named Paciﬁca Technology - Secure Virtual Machine Architecture
+Reference Manual, 2005.
+
+[4] ADVANCED MICRO DEVICES, INC. Revision Guide for AMD
+
+Family 16h Models 00h-0Fh Processors, 2013.
+
+[5] AGRAWALA, A. K., AND RAUSCHER, T. G. Foundations of
+Microprogramming : Architecture, Software, and Applications.
+Academic Press, 1976.
+
+[6] ANONYMOUS. Opteron Exposed: Reverse Engineering AMD
+[Online]. Available: http://www.
+
+K8 Microcode Updates.
+securiteam.com/securityreviews/5FP0M1PDFO.html, 2004.
+
+[7] APERTURELABSLTD. Semi-automatic extraction of data from
+microscopic images of Masked ROM. https://github.com/
+ApertureLabsLtd/rompar.
+
+[8] AUSTIN, T. M. DIVA: A Reliable Substrate for Deep Submicron
+Microarchitecture Design. In Proceedings of IEEE/ACM Inter-
+national Symposium on Microarchitecture, MICRO 32 (1999),
+pp. 196–207.
+
+[9] B. B. BRUMLEY et al.. Practical Realisation and Elimination
+In CT-RSA (2012),
+
+of an ECC-Related Software Bug Attack.
+pp. 171–186.
+
+[10] BERNSTEIN, D. J. Curve25519: New Difﬁe-Hellman Speed
+
+Records. In PKC (2006), pp. 207–228.
+
+[11] BIHAM, E., CARMELI, Y., AND SHAMIR, A. Bug Attacks. In
+
+CRYPTO (2008), pp. 221–240.
+
+[12] BLAZAKIS, D. Interpreter exploitation. In USENIX Workshop on
+
+Offensive Technologies (WOOT) (2010).
+
+[13] BONEH, D., DEMILLO, R. A., AND LIPTON, R. J. On the Impor-
+tance of Checking Cryptographic Protocols for Faults (Extended
+Abstract). In EUROCRYPT (1997), pp. 37–51.
+
+[14] BRUMLEY, D., AND BONEH, D. Remote timing attacks are
+
+practical. In USENIX Security Symposium (2003).
+
+[15] CHEN, D. D., AND AHN, G.-J. Security Analysis of x86 Proces-
+sor Microcode. [Online]. Available: https://www.dcddcc.com/
+docs/2014 paper microcode.pdf, 2014.
+
+[16] CORLISS, M. L., LEWIS, E. C., AND ROTH, A. DISE: A Pro-
+grammable Macro Engine for Customizing Applications. In Inter-
+national Symposium on Computer Architecture (2003), pp. 362–
+373.
+
+[17] COSTAN, V., AND DEVADAS, S. Intel SGX Explained. Cryptol-
+ogy ePrint Archive, Report 2016/086, 2016. [Online]. Available:
+http://eprint.iacr.org/2016/086.
+
+[18] COSTAN, V., LEBEDEV, I., AND DEVADAS, S. Sanctum: Min-
+imal Hardware Extensions for Strong Software Isolation.
+In
+USENIX Security Symposium (2016), pp. 857–874.
+
+[19] D. S. HARDIN. Design and Veriﬁcation of Microprocessor Sys-
+
+tems for High-Assurance Applications. Springer, 2010.
+
+[20] DE RAADT, T.
+
+openbsd-misc mailing list.
+[Online]. Available: http://marc.info/?l-openbsd-isc&m=
+118296441702631, 2007.
+
+Intel Core 2.
+
+[21] DE VRIES. Understanding the detailed Architecture of AMD’s
+64 bit Core. http://www.chip-architect.com/news/2003
+09 21 Detailed Architecture of AMDs 64bit Core.html.
+
+[22] DUFLOT, L. CPU Bugs, CPU Backdoors and Consequences on
+
+Security. In ESORICS (2008), pp. 580–599.
+
+[23] E. G. SUH et al.. AEGIS: Architecture for Tamper-Eevident and
+In International Conference on
+
+Tamper-Resistant Processing.
+Supercomputing (2003), pp. 160–171.
+
+[24] FAVOR, J. G. Risc86 instruction set, Jan. 1 2002. US Patent
+
+6,336,178.
+
+[25] FUDZILLA STAFF. AMD denies existence of NSA back-
+http://www.fudzilla.com/
+
+door .
+32120-amd-denies-existence-of-nsa-backdoor.
+
+[Online]. Available:

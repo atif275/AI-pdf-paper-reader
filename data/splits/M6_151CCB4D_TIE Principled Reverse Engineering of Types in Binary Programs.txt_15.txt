@@ -1,0 +1,24 @@
+Recall we model memory
+as an array of elements indexed by an address. We denote
+by [i] the DVSA value of i. The typing rules for load
+and store should propagate types so that if we store a
+value of type α at address [i1], and then subsequently load
+a value from [i2], then the resulting type is α when [i1] =
+[i2]. We ﬁrst describe how the typing rules express this idea,
+and then discuss how equality between symbolic values is
+calculated. The load rule states that when we are given an index
+i into memory m, then i) we can treat the type of i like a
+pointer to the type of values at m.[i], and ii) the returned
+type τ is the same as the type of values stored at m.[i], and
+iii) since the load was t bytes, the resulting type must be a
+subtype of t (i.e., τ <: reg32 t for a 32-bit load). The
+store operation is symmetric: if we are storing a value v of
+type τv at [i], then the memory cell at [i] has type τv. We introduce equality constraints between memory
+dereferences when the DVSA SI’s overlap. For example,
+if we store to address j and load from address i, and the
+DVSA SI’s say that j and i are the same address range, we
+add a type constraint between the referenced memory cells. This is imprecise and possibly un-conservative, e.g., if j’s
+address range is from [0, 100] and i’s address range is [2, 4],
+then the load from i may completely, partially or not at all
+overlap. As we show in our evaluation our conservativeness
+in practice is typically above 90% even with such issues.

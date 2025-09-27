@@ -1,0 +1,4 @@
+Teit-
+elbaum. Codesurfer/x86–a platform for analyzing
+In Proceedings of International
+x86 executables. Conference on Compiler Construction (CC), 2005. [3] G. Balakrishnan and T.

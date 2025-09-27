@@ -1,0 +1,4 @@
+Jiang. Divilar:
+
+Diversifying intermediate language for anti-repackaging
+on android platform. In CODASPY’14.

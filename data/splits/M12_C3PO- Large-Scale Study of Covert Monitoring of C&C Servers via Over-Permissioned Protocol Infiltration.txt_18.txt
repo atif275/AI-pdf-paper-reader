@@ -1,0 +1,5 @@
+[30] O. Alrawi, M. Ike, M. Pruett, R. P. Kasturi, S. Barua, T. Hirani, B. Hill, and B. Saltaformaggio, “Forecasting Malware Capabilities From Cyber Attack Mem-
+ory Images,” in Proceedings of the 30th USENIX Security Symposium (Security),
+Virtual Conference, Aug. 2021. [31] Mandiant, APT1: Exposing One of China’s Cyber Espionage Units, https://www. fireeye . com / content / dam / fireeye - www / services / pdfs / mandiant - apt1 -
+report.pdf, [Accessed: 2020-05-23]. [32]
+Attack matrix for enterprise, https://attack.mitre.org/, [Accessed: 2020-06-09]. [33] M. D.

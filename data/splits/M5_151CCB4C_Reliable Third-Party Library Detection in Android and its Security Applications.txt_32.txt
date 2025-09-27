@@ -1,0 +1,3 @@
+Chen. Wukong: A
+scalable and accurate two-phase approach to android
+app clone detection. In ISSTA’15.

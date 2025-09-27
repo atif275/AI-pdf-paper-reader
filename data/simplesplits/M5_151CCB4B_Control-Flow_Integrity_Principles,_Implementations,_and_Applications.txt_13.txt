@@ -1,0 +1,147 @@
+tecture. Tech. rep. MIT-LCS-TR-988, MIT Laboratory for Computer Science.
+http://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-988.pdf.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:39
+
+MICROSOFT CORPORATION. 2004. Changes to Functionality in Microsoft Windows XP SP2: Memory
+
+Protection Technologies.
+http://www.microsoft.com/technet/prodtechnol/winxppro/maintain/sp2mempr.mspx.
+
+MORRISETT, G., WALKER, D., CRARY, K., AND GLEW, N. 1999. From System F to typed assembly
+
+language. ACM Trans. Program. Lang. Syst. 21, 3, 527–568.
+
+NEBENZAHL, D. AND WOOL, A. 2004.
+
+Install-time vaccination of Windows executables to defend
+against stack smashing attacks. In Proceedings of the IFIP International Information Security
+Conference. Springer, Berlin.
+
+NECULA, G. 1997. Proof-carrying code. In Proceedings of the 24th ACM Symposium on Principles
+
+of Programming Languages. ACM, New York, 106–119.
+
+NECULA, G. C., MCPEAK, S., AND WEIMER, W. 2002. Cured: Type-safe retroﬁtting of legacy code. In
+Proceedings of the 29th ACM Symposium on Principles of Programming Languages. ACM, New
+York, 128–139.
+
+OH, N., SHIRVANI, P. P., AND MCCLUSKEY, E. J. 2002. Control ﬂow checking by software signatures.
+
+IEEE Trans. Reliab. 51, 2.
+
+PAX PROJECT. 2004. The PaX Project. http://pax.grsecurity.net/.
+PINCUS, J. AND BAKER, B. 2004. Beyond stack smashing: Recent advances in exploiting buffer
+
+overruns. IEEE Secur. Privacy 2, 4, 20–27.
+
+PRASAD, M. AND CHIUEH, T. 2003. A binary rewriting defense against stack-based buffer over-
+ﬂow attacks. In Proceedings of the USENIX Technical Conference. USENIX, Berkeley, CA,
+211–224.
+
+PROVOS, N. 2003.
+
+Improving host security with system call policies. In Proceedings of the USENIX
+
+Security Symposium. USENIX, Berkeley, CA, 257–272.
+
+REIS, G. A., CHANG, J., VACHHARAJANI, N., RANGAN, R., AND AUGUST, D. I. 2005. SWIFT: Software
+implemented fault tolerance. In Proceedings of the International Symposium on Code Generation
+and Optimization. IEEE, Los Alamitos, CA.
+
+RUWASE, O. AND LAM, M. S. 2004. A practical dynamic buffer overﬂow detector. In Proceedings of
+
+the Network and Distributed System Security Symposium. ISOC, Reston, VA.
+
+SCHNEIDER, F. B. 2000. Enforceable security policies. ACM Trans. Inf. Syst. Secur. 3, 1, 30–50.
+SCOTT, K. AND DAVIDSON, J. 2002. Safe virtual execution using software dynamic translation. In
+Proceedings of the 18th Annual Computer Security Applications Conference (ACSAC’02). IEEE,
+Los Alamitos, CA, 209.
+
+SEKAR, R., BENDRE, M., DHURJATI, D., AND BOLLINENI, P. 2001. A fast automaton-based method for
+detecting anomalous program behaviors. In Proceedings of the IEEE Symposium on Security and
+Privacy. IEEE, Los Alamitos, CA, 144–155.
+
+SHACHAM, H., PAGE, M., PFAFF, B., GOH, E.-J., MODADUGU, N., AND BONEH, D. 2004. On the effective-
+ness of address-space randomization. In Proceedings of the ACM Conference on Computer and
+Communications Security. ACM, New York.
+
+SMALL, C. 1997. A tool for constructing safe extensible C++ systems. In Proceedings of the 3rd
+
+Conference on Object-Oriented Technologies and Systems. USENIX, Berkeley, CA.
+
+SOVAREL, A. N., EVANS, D., AND PAUL, N. 2005. Where’s the FEEB?: The effectiveness of instruction
+set randomization. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA,
+145–160.
+
+SRIVASTAVA, A., EDWARDS, A., AND VO, H. 2001. Vulcan: Binary transformation in a distributed
+
+environment. Tech. rep. MSR-TR-2001-50, Microsoft Research.
+
+SRIVASTAVA, A. AND EUSTACE, A. 1994. ATOM: A system for building customized program analysis
+
+tools. Tech. rep. WRL Research Report 94/2, Digital Equipment Corporation.
+
+STANDARD PERFORMANCE EVALUATION CORPORATION. 2000.
+
+SPEC CPU2000 Benchmark Suite.
+
+http://www.spec.org/osg/cpu2000/.
+
+SUH, G. E., LEE, J. W., ZHANG, D., AND DEVADAS, S. 2004. Secure program execution via dynamic in-
+formation ﬂow tracking. In Proceedings of the International Conference on Architectural Support
+for Programming Languages and Operating Systems. ACM, New York, 85–96.
+
+TUCK, N., CALDER, B., AND VARGHESE, G. 2004. Hardware and binary modiﬁcation support for
+code pointer protection from buffer overﬂow. In Proceedings of the International Symposium on
+Microarchitecture. ACM, New York.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:40
+
+•
+
+M. Abadi et al.
+
+VENKATASUBRAMANIAN, R., HAYES, J. P., AND MURRAY, B. T. 2003. Low-cost on-line fault detection
+using control ﬂow assertions. In Proceedings of 9th IEEE International On-Line Testing Sympo-
+sium. IEEE, Los Alamitos, CA.
+
+WAGNER, D. AND DEAN, D. 2001.
+
+Intrusion detection via static analysis. In Proceedings of the IEEE
+
+Symposium on Security and Privacy. IEEE, Los Alamitos, CA, 156–169.
+
+WAGNER, D. AND SOTO, P. 2002. Mimicry attacks on host based intrusion detection systems. In
+Proceedings of the ACM Conference on Computer and Communications Security. ACM, New York,
+255–264.
+
+WAHBE, R., LUCCO, S., ANDERSON, T. E., AND GRAHAM, S. L. 1993. Efﬁcient software-based fault
+
+isolation. ACM SIGOPS Oper. Syst. Rev. 27, 5, 203–216.
+
+WILANDER, J. AND KAMKAR, M. 2003. A comparison of publicly available tools for dynamic buffer
+overﬂow prevention. In Proceedings of the Network and Distributed System Security Symposium.
+ISOC, Reston, VA.
+
+WINWOOD, S. AND CHAKRAVARTY, M. M. T. 2005. Secure untrusted binaries—provably! Tech. rep.
+UNSWCSE-TR-0511, School of Computer Science and Engineering, University of New South
+Wales, Australia.
+
+XU, J., KALBARCZYK, Z., AND IYER, R. K. 2003. Transparent runtime randomization for security. In
+Proceedings of the Symposium on Reliable and Distributed Systems. IEEE, Los Alamitos, CA.
+XU, J., KALBARCZYK, Z., PATEL, S., AND IYER, R. 2002. Architecture support for defending against
+buffer overﬂow attacks. In Proceedings of the 2002 Workshop on Evaluating and Architecting
+System Dependability (EASY’02). ACM, New York.
+
+Received January 2006; revised February 2007; accepted June 2007
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.

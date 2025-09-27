@@ -1,0 +1,20 @@
+2019. [Online]. Available: https://github.com/whitequark/
+parser. [45] N. Popov, A php parser written in php, Jul. 2019. [Online]. Available:
+
+[46]
+
+https://github.com/nikic/PHP-Parser. python-security, A static analysis tool for detecting security vulner-
+abilities in python web applications, Jul. 2018. [Online]. Available:
+https://github.com/python-security/pyt. [47] N. Patnaik and S. Sahoo, “Javascript static security analysis made easy
+
+[48]
+
+with jsprime,” Blackhat USA, 2013. S. Inc., A static analysis security vulnerability scanner for ruby on
+rails applications, May 2019. [Online]. Available: https://github.com/
+presidentbeef/brakeman. [49] D. Inc., Modernize your applications, accelerate innovation securely
+build, share and run modern applications anywhere, Aug. 2019. [Online]. Available: https://www.docker.com. [50] G. Borello, “System and application monitoring and troubleshooting
+
+with sysdig,” 2015. [51] R. McGrath and W. Akkerman, Source forge strace project, 2004. [52]
+
+J. Mauro, DTrace: Dynamic Tracing in Oracle® Solaris, Mac OS X,
+and FreeBSD. Prentice Hall, 2011.

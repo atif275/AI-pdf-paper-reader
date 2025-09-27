@@ -1,0 +1,44 @@
+3. Order of vtblptr overwrites during the creation of an object of class C. The control ﬂow of the execution of Constructor C is depicted as dotted
+lines. 3) Inter-Procedural Data Flow: We perform our analysis
+on paths through multiple functions. Even if analysis within a
+function is well deﬁned, special attention has to be paid to the
+point where function boundaries are traversed. a) Forward Edge: Virtual functions are usually only
+called via an indirect call instruction. As these are dispatched
+dynamically based on a concrete object, the list of potential
+call targets is not easily retrieved statically. As the overwrite
+analysis analyzes paths through multiple functions, indirect
+callsites pose a roadblock and may prevent the analysis from
+following the call target. Consequently, vtable relations that are
+established beyond this point will be missed by the analysis. We say it lacks context, as no potential object at the callsite
+is known with which the callsite could be resolved. In order to tackle this problem, the static analysis tries to
+resolve the indirect call instruction with the help of the context
+(essential a memory state) it built up on the current path. If
+the argument of an indirect call instruction is known, i. e., it
+dereferences a known vtblptr, we resolve the target function
+and continue the analysis in the newly discovered function on
+the path while keeping the current context. As an additional side effect of resolving the branch targets
+at a vcall in the current analysis run, we know which vtable is
+used for it. Since in polymorphic constructs only classes within
+the same hierarchy are allowed, a vcall can only be used by
+objects of dependent classes. Hence, if during the analysis the
+same vcall is used by objects containing different vtables, these
+vtables are related (i. e., the objects are from the same class
+hierarchy). However, no information about the direction of the
+inheritance of the classes is obtained. b) Backward Edge: In addition to passing known con-
+text on to the beginning of a more deeply nested function, the
+analysis also has to take return values of a callee back to its
+caller into account. Since different paths through the callee can
+result in multiple different return values, we generalize them
+into a set of return values, which is effectively the union of
+the individual return values on each path. Then, if the return
+value is used in a point where more context is required, such
+as a vcall, the information provided all possible return values
+can be used to, e. g., resolve an indirect callsite. Consider the example given in Figure 4, which was en-
+countered in the FileZilla FTP client. This function returns a
+different object depending on the given argument. The classes
+that are used to create the object (namely, X, Y, and Z) are
+part of the same hierarchy. Without
+tracking the possible
+return values of this function into a vcall of the caller, it is
+
+Fig.

@@ -1,0 +1,26 @@
+Instructions. Regnum = {0, 1, . . . , 31}
+
+Regﬁle = Regnum → Word
+
+State = Mem × Regﬁle × Word. We often adopt the notations w and pc for elements of Word, and M , R, and
+S for elements of Mem, Regﬁle, and State, respectively. When S is a state, we
+may write S.M , S.R, and S.pc for the Mem component, the Regﬁle component,
+and the pc in S, respectively. We further distinguish between code memory (Mc) and data memory (Md ),
+so we split memories into two functions with disjoint domains, each of them con-
+tiguous. We assume that a statically deﬁned program that comprises n > 0 in-
+structions always occupies memory locations 0 to n−1, with the ﬁrst instruction
+of the program located at address 0. When we split a memory M into Mc and Md ,
+we write M = Mc|Md , provided Mc contains n > 0 instructions and the follow-
+ing constraints hold: dom(Mc) = {0..(n−1)} and dom(Md ) = dom(M )−dom(Mc)
+and Mc(a) = M (a) for all a ∈ dom(Mc) and Md (a) = M (a) for all a ∈
+dom(Md ). We consider only states whose memory is partitioned in this way. We write S.Mc to indicate the code memory of state S and S.Md for the data
+memory. Similarly, we split register ﬁles into distinguished and general registers. When we split R into R0−2 and R3−31, we write R = R0−2|R3−31, provided the
+following constraints hold: dom(R0−2) = {r0, r1, r2} and dom(R3−31) = {r3..r31},
+and R0−2(r) = R(r) for all r ∈ dom(R0−2) and R3−31(r) = R(r) for all r ∈
+dom(R3−31). We distinguish the registers r0, r1, and r2 because we assume that
+they are used only in CFI enforcement code. 6.2.2 Instructions. Our language is that of Hamid et al. [2002] plus a label
+instruction in which an immediate value can be embedded and which behaves
+like a no-op. The set of instructions is given in Figure 12. In the ﬁgure, w is
+a word and rs, rt, and rd are registers. Thus, instructions may contain words. Like Hamid et al. [2002], we omit the routine details of instruction storage and
+decoding. We assume a function Dc : Word → Instr that decodes words into
+instructions. ACM Transactions on Information and System Security, Vol.

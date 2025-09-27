@@ -1,0 +1,4 @@
+Nethercote and J. Seward, “Valgrind: A Framework for Heavyweight
+Dynamic Binary Instrumentation,” in Proceedings of the 2007 ACM
+SIGPLAN Conference on Programming Language Design and Imple-
+mentation (PLDI ’07), 2007, p. 89.

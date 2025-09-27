@@ -1,0 +1,373 @@
+3.6 Long Short-Term Memory and Gated
+
+Recurrent Units
+
+To avoid the exploding and vanishing gradient problems
+with recurrent neural networks, previous work has pro-
+posed RNN architectures carefully designed to remove
+the long-range multiplicative characteristics of RNNs
+which lead to these problems.
+
+Long Short-Term Memory (LSTM), one of these ar-
+chitectures, have enabled impressive empirical results in
+areas such as speech recognition, machine translation,
+and image captioning. Within this model, the state which
+propagates through time has no multiplicative updates at
+each step; instead, it is stored in a memory cell ct which
+receives additive updates, combined with a mechanism
+for erasing irrelevant information from the previous time
+step. The “input modulation gate” (g) and the “forget
+gate” ( f ), respectively, control whether the memory cell
+receives the additive update or discards (some part of the)
+previous memory cell contents.
+
+Following the notation in Zaremba et al. [23], we can
+
+formally deﬁne the LSTM:
+
+xt , ht
+
+1, ct
+
+−
+
+−
+
+ht , ct
+
+1 →
+1)
+i = σ (Wxixt +Whiht
+−
+f = σ (Wx f xt +Wh f ht
+1)
+−
+o = σ (Wxoxt +Whoht
+1)
+−
+g = tanh(Wxgxt +Whght
+ct = f
+ht = o
+
+1 + i
+ct
+tanh(ct )
+
+(cid:27)
+
+(cid:27)
+
+g
+
+−
+
+−
+
+(cid:27)
+
+1)
+
+616  24th USENIX Security Symposium 
+
+USENIX Association
+
+6
+
+(cid:31)
+
+Here,
+
+represents element-wise multiplication.
+
+In principle, these gates enable the gradient to propa-
+gate across long time scales, since the LSTM can ignore
+irrelevant inputs through the input modulation gate, re-
+member information only until necessary using the for-
+get gate, and output only relevant information using the
+output gate. When the forget gate is “open”, i.e. close
+to 1, then the gradient will propagate mostly unchanged.
+The input and output at each time step only inﬂuences
+the gradient when the corresponding gates are open.
+
+Gated Recurrent Units (GRU) have been proposed
+more recently as a simpler alternative to LSTMs, while
+sharing the same goals of avoiding the long-range depen-
+dency problems that have plagued RNNs. The main dif-
+ferences lie in that there exists no separate memory state
+ct from the hidden state ht , and the network exposes the
+entire hidden state at each time step. The forget gate in-
+terpolates between the previous hidden state and the new
+input i, with no separate input modulation gate. Instead,
+g modulates the amount of inﬂuence the previous hidden
+state has on i.
+
+We deﬁne the GRU formally:
+
+xt , ht
+
+ht
+
+1 →
+−
+g = tanh(Wxgxt +Whght
+i = tanh(Wxixt +Whi(g
+f = σ (Wx f xt +Wh f ht
+ht = f
+ht
+
+1 + (1
+
+−
+f )
+
+(cid:31)
+
+−
+
+−
+
+1)
+ht
+
+−
+
+(cid:31)
+1)
+
+i
+
+(cid:31)
+
+1))
+
+−
+
+While the GRU theoretically lacks some of the ﬂexi-
+bility provided by the LSTM, it is both simpler to imple-
+ment and easier to compute, requiring about half as many
+calculations in each time step compared to the LSTM.
+
+4 Methods
+
+In this section, we describe how we built upon the back-
+ground in Section 3 to perform the task of function iden-
+tiﬁcation.
+
+4.1 Basic architecture
+
+Our simplest architecture uses a recurrent neural net-
+work, described in Section 3.4, to process each byte and
+and output a decision for that byte as to whether it begins
+a function or not.
+
+Recall that neural networks, as we have deﬁned them,
+take real-valued vectors Rm as input, containing m real
+values. In contrast, a byte is a single 8-bit integer, which
+can have one of 256 (= 28) possible values. We cannot
+input a byte into the neural network directly and need to
+convert them into a real-valued vector.
+
+a reasonable solution; however, neural networks process
+their inputs by multiplying them with the weight param-
+eters, which only makes sense when the input values rep-
+resent intensities (like brightness or loudness).
+
+Instead, we use “one-hot encoding”, which converts a
+byte into a R256 vector (since a byte can have 256 distinct
+values) where exactly one of the values is 1 and all others
+are 0. The byte’s identity determines the location of the
+1 within the vector. For example, a NUL byte (0) would
+be represented as
+
+[1 0
+
+0
+
+].
+
+· · ·
+255 elements
+
+and a nop in x86 (0x90, or 144) would be
+
+(cid:31) (cid:30)(cid:29) (cid:28)
+
+0
+
+[ 0
+· · ·
+144 elements
+
+1 0
+
+0
+
+].
+
+· · ·
+111 elements
+
+(cid:31) (cid:30)(cid:29) (cid:28)
+
+(cid:31) (cid:30)(cid:29) (cid:28)
+
+×
+
+Rm
+
+Multiplying a matrix A with a one-hot vector x is
+equivalent to extracting a column from A. In our case,
+256
+the RNN multiplies a parameter matrix Whx ∈
+with the one-hot input x, which is equivalent to select-
+ing a column from Whx. Effectively, each byte of input is
+represented with a h-dimensional vector during computa-
+tion of the RNN, with the precise representation learned
+during training of the neural network. Such a mapping
+is often referred to as an embedding. Such embeddings
+have proved useful in other ﬁelds such as natural lan-
+guage processing, with embeddings of words into high-
+dimensional spaces showing interesting properties.
+
+We could have instead considered encoding the byte
+as a R8 vector, with the elements corresponding to the
+eight bits and having values of 0 or 1. However, this rep-
+resentation imposes the constraint that the embedding of
+a particular byte is the sum of the embeddings of its con-
+stituent bits, even though the bits do not have composi-
+tional meaning in typical binary code. We do not further
+discuss this approach in the paper.
+
+We want our output to serve as a binary classiﬁer at
+each byte position. We use the softmax function to pro-
+duce a probability distribution over whether the byte be-
+gins (or ends) a function or not. During training, the loss
+function sums over the error at each position within the
+sequence. The error at each position is the negative log
+of the probability that the neural network assigned to the
+correct answer. We penalize each false positive and false
+negative equally, without a weighting to discourage one
+at the expense of the other.
+
+4.2 Optimization with stochastic gradient
+
+descent and rmsprop
+
+Converting the 8-bit integer into a single ﬂoating-point
+number to input into the neural network might seem like
+
+In the beginning, we initialize the weights of the neural
+network randomly, uniformly drawn from a small range
+
+USENIX Association  
+
+24th USENIX Security Symposium  617
+
+7
+
+f. start
+at 0?
+
+f. start
+at 1?
+
+f. start
+at 2?
+
+f. start
+at 3?
+
+f. start
+at 4?
+
+f. start
+at 5?
+
+f. start
+at 6?
+
+f. start
+at 7?
+
+byte 0
+
+byte 1
+
+byte 2
+
+byte 3
+
+byte 4
+
+byte 5
+
+byte 6
+
+byte 7
+
+Figure 2: A depiction of the basic architecture of our
+approach.
+
+near 0. A normal distribution with small variance and
+mean 0 also sees much use for this purpose. Having the
+proper initialization can prove crucial to whether we can
+successfully learn useful parameters for the neural net-
+work. We do not initialize the weights to 0, as this leaves
+the loss function on a saddle point and prevents optimiza-
+tion.
+
+Recall the form of the loss function from Section 3. If
+we have N different items in the training data, then the
+loss function for the network requires evaluating the net-
+work over all training examples, since it takes the form
+
+1
+N
+
+N
+∑
+i=1
+
+d(yi, ˆyi).
+
+Due to how backpropagation works, computing the gra-
+dient also requires evaluating the network on all training
+data. Since we need to compute the gradient a very large
+number of times during optimization, we would like to
+avoid performing such an expensive step as a part of it.
+
+Instead of computing the loss over all N items, we
+can instead compute it over a randomly-selected one at
+a time. The expectation of the gradient computed in this
+way equals the gradient averaged over all N examples.
+Optimization using these gradients is called stochastic
+gradient descent.
+It is possible to show that given a
+well-behaved convex function, stochastic gradient de-
+scent will ﬁnd the minimum value. Even in the case of
+neural networks, where we lack such theoretical guaran-
+tees, experience shows that stochastic gradient descent
+can work quite well; in fact, since computing each gra-
+dient takes much less time, results show that stochastic
+gradient descent allows for much faster convergence in
+practice.
+
+The most elementary gradient descent methods pre-
+scribe changing the parameters in the direction of the
+gradient each iteration, but optimization of some kinds of
+functions can beneﬁt from moving in a slightly different
+direction. Consider a two-dimensional function, which
+when graphed looks like an elliptical bowl. Then along
+the axis in which we are closest to the minimum point,
+the gradient will have the largest magnitude, as the sur-
+face of the bowl is steeper in that direction, even though
+we should move further in the other axis and only a little
+bit in this one.
+
+In this work, we use a method called rmsprop [19]; it
+involves keeping a running average of the magnitude of
+each dimension in the gradients seen so far. It then scales
+each dimension in the gradient, enlarging the dimensions
+which have a small average and shrinking those which
+have a large one. This follows the intuition given in the
+previous paragraph about the elliptical bowl.

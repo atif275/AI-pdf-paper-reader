@@ -1,0 +1,9 @@
+REFERENCES
+[1] V. Afonso, A. Bianchi, Y. Fratantonio, A. Doup´e,
+
+M. Polino, P. de Geus, C. Kruegel, and G. Vigna. Going
+native: Using a large-scale analysis of android apps to
+create a practical native-code sandboxing policy. In NDSS,
+2016. [2] S. Arzt, S. Rasthofer, C. Fritz, E. Bodden, A. Bartel,
+
+J. Klein, Y. Le Traon, D. Octeau, and P.

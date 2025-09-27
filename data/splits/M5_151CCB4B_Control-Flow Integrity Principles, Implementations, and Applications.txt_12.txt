@@ -1,0 +1,30 @@
+1. Example program fragment and an outline of its CFG and CFI instrumentation. blocks for these four functions and all CFG edges between them. In the ﬁgure,
+edges for direct calls are drawn as light, dotted arrows; edges from source in-
+structions are drawn as solid arrows, and return edges as dashed arrows. In
+this example, sort can return to two different places in sort2. Therefore, the
+CFI instrumentation includes two IDs in the body of sort2, and an ID-check
+when returning from sort, arbitrarily using 55 as the ID bit pattern. (Here, we
+do not specify to which of the two callsites sort must return; Section 5 shows
+how to guarantee that each return goes to the most recent callsite, by using a
+protected shadow call stack.) Similarly, because sort can call either lt or gt,
+both comparison functions start with the ID 17; and the call instruction, which
+uses a function pointer in register R, performs an ID-check for 17. Finally, the
+ID 23 identiﬁes the block that follows the comparison callsite in sort, so both
+comparison functions return with an ID-check for 23. This example exposes patterns that are typical when CFI instrumentation
+is applied to software compiled from higher-level programming languages. CFI
+instrumentation does not affect direct function calls: only indirect calls require
+an ID-check, and only functions called indirectly (such as virtual methods)
+require the addition of an ID. Function returns account for many ID-checks,
+and an ID must be inserted after each function callsite, whether that function
+is called indirectly or not. The remaining computed control ﬂow is typically a
+result of switch statements and exceptions, and in both cases an ID is needed
+at each possible destination and an ID-check at the point of dispatch. 3.2 CFI Instrumentation Code
+
+Reﬁning the basic scheme for CFI instrumentation, we should choose speciﬁc
+machine-code sequences for ID-checks and IDs. The choice is far from trivial. Those code sequences should use instructions of the architecture of interest,
+and ideally they should be both correct and efﬁcient. Figures 2 and 3 show example x86 CFI instrumentation of ID-checks and
+IDs, respectively. The ﬁgures give two alternative forms of ID-checks and IDs,
+showing both their actual x86 opcode bytes and x86 assembly code equivalents. The ﬁgures use the 32-bit hexadecimal value 12345678 as the ID. The source
+(shown in Figure 2) is a computed jump instruction jmp ecx, whose destination
+
+ACM Transactions on Information and System Security, Vol. 13, No.

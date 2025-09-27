@@ -1,0 +1,3 @@
+A. Fatkit: A framework for the extraction and analy-
+sis of digital forensic data from volatile system memory. Digital
+Investigation 3 (2006), 197–210.

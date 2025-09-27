@@ -1,0 +1,3 @@
+Vigna. Revolver: An automated approach to the detection of evasive web-based
+malware. In Presented as part of the 22nd USENIX Security Symposium
+(USENIX Security 13), pages 637–652, 2013.

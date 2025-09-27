@@ -1,0 +1,10 @@
+Moser, C. Kruegel, and E. Kirda. Exploring mul-
+tiple execution paths for malware analysis. In Pro-
+ceedings of the 2007 IEEE Symposium on Security
+and Privacy (SP), pages 231–245, 2007. [34] F. Qin, J. Tucek, Y. Zhou, and J. Sundaresan. Rx:
+Treating bugs as allergies a safe method to survive
+software failures. ACM Transactions on Computer
+Systems, 25(3), 2007. [35] T. Raffetseder, C. Kr¨ugel, and E. Kirda. Detecting
+system emulators. In Proceedings of the 10th inter-
+national conference on Information Security (ISC). 2007. [36] M. Rinard, C. Cadar, D. Dumitran, D. M. Roy,
+T. Leu, and W. S.

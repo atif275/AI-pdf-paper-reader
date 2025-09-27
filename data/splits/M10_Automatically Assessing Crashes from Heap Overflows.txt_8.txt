@@ -1,0 +1,3 @@
+Chow, B. Pfaff, T. Garﬁnkel, K. Christopher, and M. Rosenblum,
+“Understanding Data Lifetime via Whole System Simulation,” in Pro-
+ceedings of the 13th Conference on USENIX Security Symposium, 2004. [13] E.

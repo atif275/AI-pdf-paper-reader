@@ -1,0 +1,91 @@
+[37] Software Engineering Institute, CERT Division. Con-
+to pointer.
+
+verting a pointer
+https://www.securecoding.cert.org/conﬂuence/display/
+c/INT36-C.+Converting+a+pointer+to+integer+or+
+integer+to+pointer, 2016.
+
+to integer or
+
+integer
+
+[38] H. Sun, X. Zhang, C. Su, and Q. Zeng. Eﬃcient dynamic
+tracking technique for detecting integer-overﬂow-to-buﬀer-
+overﬂow vulnerability. In Proc. of ACM Symposium on In-
+formation, Computer and Communications Security (ASI-
+ACCS), pages 483–494, 2015.
+
+[22] D. LeBlanc. Safeint. https://safeint.codeplex.com, visited
+
+August 2016.
+
+[39] The MITRE Corporation. CVE-2013-0211. http://cve.mitre.
+org/cgi-bin/cvename.cgi?name=CVE-2013-0211, 2013.
+
+[23] Linux Programmer’s Manual. ulimit - get and set user lim-
+its. http://man7.org/linux/man-pages/man3/ulimit.3.html,
+visited August 2016.
+
+[24] F. Long, S. Sidiroglou-Douskos, D. Kim, and M. Rinhard.
+Sound input ﬁlter generation for integer overﬂow errors. In
+Proc. of ACM SIGPLAN-SIGACT Symposium on Principles
+of Programming Languages (POPL), pages 439–452, 2014.
+
+[25] M. L´opez-Ib´a˜nez and I. L. Taylor. The new Wconversion
+option. https://gcc.gnu.org/wiki/NewWconversion, visited
+August 2016.
+
+[26] Mac Developer Library.
+
+Making code 64-bit clean.
+https://developer.apple.com/library/mac/documentation/
+Darwin/Conceptual/64bitPorting/MakingCode64-
+BitClean/MakingCode64-BitClean.html, 2012.
+
+[27] J. R. Mashey. The long road to 64 bits. ACM Queue Maga-
+
+zine, 4(8):24–35, 1996.
+
+[28] I. Medeiros and M. Correia. Finding vulnerabilities in software
+ported from 32 to 64-bit CPUs.
+In Proc. of Conference
+on Dependable Systems and Networks (DSN), 2009. (fast
+abstract).
+
+[29] Microsoft Security Research and Defense Blog. Software
+defense: mitigating common exploitation techniques. http:
+//blogs.technet.com/b/srd/archive/2013/12/11/software-
+defense-mitigating-common-exploitation-techniques.aspx,
+2013.
+
+[40] The Open Group. 64-bit and data size neutrality. http:
+//www.unix.org/version2/whatsnew/lp64 wp.html, 2000.
+
+[41] Viva64. Detect 64-bit portability issues. http://www.viva64.
+
+com/en/viva64-tool/, visitied February 2016.
+
+[42] T. Wang, T. Wei, Z. Lin, and W. Zou. IntScope: Automati-
+cally detecting integer overﬂow vulnerability in x86 binary
+using symbolic execution. In Proc. of Network and Distributed
+System Security Symposium (NDSS), 2009.
+
+[43] X. Wang, H. Chen, Z. Jia, N. Zeldovich, and M. F. Kaashoek.
+Improving integer security for systems with KINT. In Proc.
+of USENIX Symposium on Operating Systems Design and
+Implementation (OSDI), pages 163–177, 2012.
+
+[44] C. Zhang, T. Wang, T. Wei, Y. Chen, and W. Zou. IntPatch:
+Automatically ﬁx integer-overﬂow-to-buﬀer-overﬂow vulner-
+ability at compile-time. In Proc. of European Symposium
+on Research in Computer Security (ESORICS), pages 71–86,
+2010.
+
+[45] Y. Zhang, X. Sun, Y. Deng, L. Cheng, S. Zeng, Y. Fu, and
+D. Feng. Improving accuracy of static integer overﬂow de-
+tection in binary. In Proc. of International Symposium on
+Research in Attacks, Intrusions and Defenses (RAID), pages
+247–269, 2015.
+
+552

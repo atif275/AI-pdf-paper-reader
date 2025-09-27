@@ -1,0 +1,3 @@
+1996. A sense of self for Unix
+processes. In Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los Alamitos,
+CA, 120–128. FRANTZEN, M. AND SHUEY, M.

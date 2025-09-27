@@ -1,0 +1,4 @@
+18th Annual Network and Distributed System Security Sympo-
+sium (2011). [15] LIN, Z., RHEE, J., WU, C., ZHANG, X., AND XU, D. Dimsum:
+Discovering semantic data of interest from un-mappable memory
+with conﬁdence. In Proc.

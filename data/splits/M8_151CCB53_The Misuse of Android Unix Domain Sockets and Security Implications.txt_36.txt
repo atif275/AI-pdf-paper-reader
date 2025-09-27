@@ -1,0 +1,8 @@
+of ACM CCS, 2014. [32] L. Wu, M. Grace, Y. Zhou, C. Wu, and X. Jiang. The
+
+impact of vendor customizations on android security. In Proc. of ACM CCS, 2013. [15] S. Bugiel, L. Davi, A. Dmitrienko, T. Fischer, A.-R. [33] H. Zhang, D. She, and Z. Qian. Android root and its
+
+Sadeghi, and B. Shastry. Towards taming
+privilege-escalation attacks on android. In Proc. of
+ISOC NDSS, 2012. providers: A double-edged sword. In Proc. of ACM
+CCS, 2015. [34] X. Zhou, Y. Lee, N. Zhang, M. Naveed, and X. Wang. [16] J. Caballero, H. Yin, Z. Liang, and D.

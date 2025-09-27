@@ -1,0 +1,3 @@
+2008, pp. 1–15. P. M. Comparetti, G. Wondracek, C. Kruegel, and E. Kirda, “Prospex: Protocol
+Specification Extraction,” in Proceedings of the 30th IEEE Symposium on Security
+and Privacy (S&P), Oakland, CA, May 2009, pp. 110–125.

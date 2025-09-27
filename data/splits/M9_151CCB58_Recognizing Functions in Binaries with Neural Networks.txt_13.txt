@@ -1,0 +1,1 @@
+All models (including the bidirectional RNN) had one layer and 8 hidden units.

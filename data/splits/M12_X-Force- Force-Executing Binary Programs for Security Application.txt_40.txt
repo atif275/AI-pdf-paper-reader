@@ -1,0 +1,10 @@
+Slowinska, T. Stancescu, and H. Bos. Howard:
+A dynamic excavator for reverse engineering data
+structures. In Proceedings of the 17th Annual Net-
+work and Distributed System Security Symposium
+(NDSS), 2011. [40] D. Song, D. Brumley, H. Yin, J. Caballero, I. Jager,
+M. G. Kang, Z. Liang, J. Newsome, P. Poosankam,
+and P. Saxena. Bitblaze: A new approach to com-
+puter security via binary analysis. In Proceedings
+of the 4th International Conference on Information
+Systems Security (ICISS), 2008. [41] B.

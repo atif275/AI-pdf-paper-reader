@@ -1,0 +1,5 @@
+8. Graph showing how each invocation of concolic execution lead
+to more basic block transitions found. Only shown for binaries in which
+symbolic execution identiﬁed additional inputs. G. Case Study
+
+Fig.

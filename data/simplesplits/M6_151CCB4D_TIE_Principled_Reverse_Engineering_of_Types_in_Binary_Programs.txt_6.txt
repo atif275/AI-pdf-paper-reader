@@ -1,0 +1,258 @@
+Table 1. Mapping between the C types the
+types in our type system.
+
+ferent typed variables. The only reason we know the type
+of the variable at any point in time is due to a user annota-
+tion, which is completely lost during compilation. Our type
+system allows us to express such uncertainty by expressing
+one bound as a type conﬂict(⊥) and one as a C union (∪).
+
+Correspondence to C Types. TIE’s type system contains
+features of modern programming languages which are then
+translated in a post-processing step to types in a speciﬁc
+language. Currently TIE is targeted to output C types by
+translating internally-inferred TIE types into C types using
+the translation shown in Table 1. Structure types in C cor-
+respond to record types in our language, as expected. The
+void and void * rules may seem strange for those unfamiliar
+with typing systems. It may seem that void * is a pointer to
+void, however this is an unfortunate naming problem in C.
+void corresponds to no type which is why we equate it with
+⊥ in our system. 3 void * can point to anything at all, which
+is why we equate it to ptr((cid:62)).
+
+Evaluation Metrics. Our goal is to infer conservative yet
+accurate types. Conservativeness means we want to infer no
+more than the binary code tells us, e.g., never guess a type.
+In addition, we want to be precise by inferring as much as
+possible from the code.
+
+More formally, let τt be a type variable for a term t.
+We allow a typing algorithm to output both a lower bound
+B↓(τt) and an upper bound B↑(τt) for a variable.
+If the
+typing algorithm wants to indicate a speciﬁc type it outputs
+τ = B↓(τt) = B↑(τt).
+
+An algorithm is conservative if the real type τ for a pro-
+gram is between the upper and lower bound. More formally:
+
+3Another option would be to introduce the unit type. We did not see
+
+any advantage in doing so.
+
+9
+
+Deﬁnition 6.1. [CONSERVATIVENESS] For a term t, let τsrc
+be the type of t in the source code. Given a well-typed
+source code program, we say a typing algorithm for t is
+conservative with respect to the real type of t (τsrc) if
+
+B↓(τt) <: τsrc <: B↑(τt).
+
+Being conservative is desirable, but not sufﬁcient. For
+example, an algorithm could output (cid:62) for the upper bound
+and ⊥ as a lower bound and always be conservative. There-
+fore, we also deﬁne the notion of how precise the inferred
+type is by measuring the distance between the upper and
+lower bound. For example, if an algorithm outputs the same
+upper and lower bound, and the output type is the same as
+the source code type, the distance is 0 and the algorithm is
+completely precise.
+
+The distance is measured with respect to our type lattice.
+If two types can form a type interval, i.e., one is a subtype
+of the other, their distance is the number of edges separating
+them on the lattice. If the two types are incompatible, their
+distance is set to the maximum value. More formally, the
+distance between types is deﬁned as:
+
+Deﬁnition 6.2. [DISTANCE] For two types, τ1 and τ2, the
+distance between them, denoted by ||τ1 − τ2||, is the differ-
+ence between the level of each in the type lattice if τ1 <: τ2
+or τ2 <: τ1. Otherwise, it is the maximum distance, which
+is ||(cid:62) − ⊥||.
+
+In our type system shown in Figure 6, the maximum
+
+value of ||(cid:62) − ⊥|| is 4.
+
+Structural types. Our accuracy metric handles structures
+as two dimensions in terms of distance: how many ﬁelds
+were inferred vs. the real number of ﬁelds, and the distance
+between the real type for a ﬁeld and its inferred type.
+
+We formalize the distance between two structure types
+A = {li : Si∈1..nA
+} and B = {li : T i∈1..nB
+} as ||A − B||
+by measuring the difference between the number of ﬁelds
+and type for each ﬁeld:
+
+i
+
+i
+
+||A−B|| =
+
+(cid:12)
+(cid:12)
+(cid:12)
+(cid:12)
+
+(1 −
+
+1
+nA
+
+) − (1 −
+
+1
+nB
+
+(cid:12)
+(cid:12)
+(cid:12)
+(cid:12)
+
+)
+
++
+
+avg||Si − T i∈1.. max(nA,nB )
+||⊥ − (cid:62)||
+
+i
+
+||
+
+,
+
+(1)
+where nA and nB denote the number of ﬁelds for A and B,
+respectively. The ﬁrst term shows the difference in the num-
+ber of ﬁelds and the second term measures the distance of
+each ﬁeld element using the subtype relation. Note that, to
+be compatible with the levels in the type lattice the distances
+are normalized over the total lattice height.
+
+For example, suppose two record types U = {0 :
+int32 t} and V = {0 : int32 t, 4 : uint32 t}. The
+number of ﬁelds nU and nV are 1 and 2, respectively. Thus,
+||U − V || = |(1 − 1
+= 1. In addition,
+||reg32 t − V || is computed as the difference of the levels
+of reg32 t and V , which is ||reg32 t − {0 : (cid:62)}|| + ||{0 :
+(cid:62)} − V || = 1 + 1.5 = 2.5.
+
+2 )| + (0+4)/2
+
+1 ) − (1 − 1
+
+4
+
+Statement
+
+x := e
+
+goto e
+
+Generated constrains
+
+τx = τe
+
+τe = ptr(code t)
+
+if e then goto et else goto ef
+call f with m v∗ ret r
+
+τe = reg1 t ∧ τt = ptr(code t) ∧ τf = ptr(code t)
+m = τmf ∧ (cid:86)
+τ (cid:48)
+(where F (cid:96) f : τmf → τv f → τr f , τ (cid:48)
+
+v(τv = τv f .[v]) ∧ τr = τr f
+
+m = #update(τm))
+
+Expression
+
+x (variable)
+
+v (integer)
+
+Generated constraint for term with type variable τ
+
+τx
+
+τv
+
+−ne (unary neg)
+
+τe <: intn t ∧ τ :> intn t
+
+e1 +32 e2
+
+e1 +n(cid:54)=32 e2
+
+∼n e
+
+(τe1 <: Tγ ∧ τe2 <: Tγ ∧ τ :> Tγ ∧ Tγ <: num32 t)
+∨(τe1 <: ptr(Tα) ∧ τe2 <: num32 t ∧ τ :> ptr(Tβ))
+∨(τe1 <: num32 t ∧ τe2 <: ptr(Tα) ∧ τ :> ptr(Tβ))
+τe1 <: Tγ ∧ τe2 <: Tγ ∧ τ :> Tγ ∧ Tγ <: numn t
+τe <: uintn t ∧ τ :> uintn t
+
+e1 <Sn e2
+load(m, i, d, regn t)
+
+τe1 <: intn t ∧ τe2 <: intn t ∧ τ :> reg1 t
+τi = ptr(τm.[i]) ∧ τ = τm.[i] ∧ τ <: regn t
+
+store(m, i, v, d, regn t)
+
+Φ(e1, · · · , en)
+
+τi = ptr(τv) ∧ τ = τm{i : τv} ∧ t.[i] <: regn t
+τ (cid:48) <: τe1 ∩ · · · ∩ τen
+
+Figure 7. Example rules for type constraint generation
+
+6.2 Generating Type Constraints
+
+The constraint generation step takes as input a BIL pro-
+gram, and outputs a system of type constraints over BIL
+terms (i.e., variable, expression, or value).
+In constraint
+generation each term is initially given a unique type vari-
+able. The constraints represent what we can infer about the
+terms based upon the operations performed. We generate
+constraints by syntactically inspecting each term. A sum-
+mary of representative constraint generation rules is shown
+in Figure 7.
+
+The constraints are expressed in terms of subtyping the-
+ory, which has the effect of bounding the type of each
+variable. For example, if we generate the constraints that
+int32 t <: τx and τx <: num32 t, we know that type τx
+is either num32 t or int32 t.
+
+The typing constraints for assignment statements assert
+that the type of the assigned variable must be the same as the
+computed expression. The constraint for goto says that the
+type of the computed address must be code. The constraint
+for if-then-else states that the condition must evaluate
+to a Boolean, and that both true and false jump targets must
+be code. We discuss call and inter-procedural analysis in
+inter-procedural constraint generation.
+
+When typing statements, we recursively descend into
+
+any sub-expressions being computed and add the appropri-
+ate type constraints, as shown by the rules for expressions
+in Figure 7. For variables x, we simply return the type vari-
+able τx. For a single integer v, we simply return that v’s
+type variable. When v is used in an operation additional
+constraints will be added, e.g., if v is used as a constant for
+signed comparison with a 32-bit number we add the con-
+straint that v must also be a signed 32-bit number.

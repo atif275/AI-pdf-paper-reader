@@ -1,0 +1,373 @@
+3.2.3 Unexpected Behavior of Library Functions
+
+Several standard C library functions have been originally
+designed with 32-bit data models in mind and thus become
+vulnerable to truncations, overﬂows or signedness issues.
+Although some of these functions have been adapted to
+64-bit data models, developers are often not aware of the
+changed functionality.
+
+String formatting. Functions for printing strings, such as
+fprintf, snprintf and vsnprintf have been designed with
+the assumption that strings cannot be longer than INT_MAX.
+While this assumption is reasonable on 32-bit platforms,
+it does not hold true for 64-bit data models. Let us, as
+an example, consider snprintf, which writes a string to a
+buﬀer s according to a format string fmt.
+
+int snprintf(char *s,
+
+size_t n, const char *fmt, ...)
+
+The function copies at most n bytes and returns the number
+of bytes that would have been written. On 64-bit platforms
+the expanded format string, however, may be larger than
+INT_MAX, making it impossible to return its size as an int. In
+this case the C99 standard demands that snprintf returns a
+ﬁxed value of −1 [18, Sec. 7.19.6]. In practice, this can result
+in vulnerabilities when programmers directly make use of the
+return value to shift pointers. Figure 9 exemplarily shows
+a vulnerable implementation of a log function that writes
+messages to a global buﬀer of BUF_LEN + 1 bytes in size.
+
+546Debian stable
+
+Average per package
+
+Category # packages -Wconversion -Wsign-conversion -Wsign-compare -Wfloat-conversion
+
+Required
+Important
+Standard
+
+*
+
+53
+56
+89
+
+198
+
+576 (334)
+738 (437)
+913 (510)
+
+773 (442)
+
+1009 (216)
+976 (269)
+993 (279)
+
+993 (259)
+
+18 (2)
+33 (1)
+28 (1)
+
+27 (1)
+
+5 (1)
+10 (0)
+3 (1)
+
+5 (1)
+
+Table 4: Number of implicit type conversions per package on 64 bit. The ﬁrst value denotes all warnings
+raised, the value in brackets the amount that is exclusive to 64 bit and that does not occur on 32-bit systems.
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+9
+
+10
+
+11
+
+12
+
+int pos = 0;
+char buf[BUF_LEN +1];
+
+int log(char *str) {
+
+int n = snprintf(buf +pos, BUF_LEN -pos, "%s", str);
+
+if(n > BUF_LEN -pos) {
+
+pos = BUF_LEN;
+return -1;
+
+}
+return (pos += n);
+
+}
+
+Figure 9: Stack-corruption vulnerability on 64-bit
+systems due to unexpected behavior of snprintf.
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+9
+
+10
+
+11
+
+12
+
+int i;
+char *buf;
+
+FILE* const f = fopen(filename, "r");
+fseek(f, 0, SEEK_END);
+const long size = ftell(f);
+
+buf = malloc(size / 2 + 1);
+
+fseek(f, 0, SEEK_SET);
+for (; fscanf(f, "%02x", &i) != EOF; buf++)
+
+*buf = i;
+
+Figure 10: Buﬀer overﬂow for ﬁles larger than
+UINT_MAX caused by unexpected return value of ftell.
+
+The log function returns −1 once the return value of
+snprintf has exceeded the overall size of the buﬀer (line 7–9).
+Specifying an input string longer than INT_MAX, which is easily
+possible on 64-bit platforms, results in snprintf returning
+−1 on line 5—irrespective of the maximal number of bytes
+allowed to write. This bypasses the check on line 7 and
+subtracts from the index variable pos, causing it to underﬂow.
+A subsequent call to log then corrupts the stack memory.
+
+File processing. Similar to the printf family of functions, the
+standard C library functions for processing ﬁles, such as ftell,
+fseek and fgetpos, are not designed to deal with the eﬀects
+of 64-bit integer numbers, in this case, ﬁles larger than 4
+Gigabyte. This problem is well known and is addressed by the
+introduction of 64-bit aware counterparts, ftello, ftello64
+or __ftelli64. However, our empirical study shows that
+ftell still is widely used instead of the better alternatives
+(Section 4). Furthermore, the function ftell exhibits an
+undocumented behavior when confronted with large ﬁles. It
+is speciﬁed to return the current position of a ﬁle pointer as
+value of type long, which is 32 bit wide on platforms using
+the LLP64 data model. While the C99 standard speciﬁes a
+return value of −1 for failures [18, Sec. 7.19.3], the Microsoft
+Visual C++ Runtime Library’s implementation returns 0 if
+the current position exceeds LONG_MAX (0xffffffff), which
+gives rise to security problems.
+
+Figure 10 shows an exemplary vulnerability in a piece
+of code that reads a ﬁle of hexadecimal values encoded in
+textual form (e.g., 30 31 32 ...) and stores it as decoded bytes
+in a buﬀer buf. To this end, the code ﬁrst determines the
+ﬁle’s size by seeking to its end and obtaining the ﬁle position
+using ftell (line 4–6). Finally, the byte values are written
+to the buﬀer by iteratively calling fscanf until EOF is reached
+(lines 10–12). On Microsoft Windows 64-bit a vulnerability
+can be triggered using ﬁles larger than 4 Gigabytes, as the
+call to ftell returns zero and only one byte is allocated for
+the buﬀer (line 8). In eﬀect, the copy loop corrupts the heap
+by writing the complete ﬁle to memory not allocated by the
+process.
+
+4. EMPIRICAL STUDY
+
+We proceed to analyze how wide-spread 64-bit migration
+issues are in today’s software. To this end, we conduct two
+empirical experiments. First, we assess the prevalence of
+problematic type conversions in general, considering all im-
+plicit conversions that may alter a value during assignments
+or in expressions (Section 4.1). Second, based on the obser-
+vations made in the previous section we reﬁne our search
+and automatically look for programming patterns that are
+characteristic for 64-bit migration ﬂaws (Section 4.2).
+
+4.1 Implicit Type Conversions
+
+In this experiment we study how often type conversions
+potentially go wrong. To this end, we inspect all 198 source
+packages from Debian stable (“Jessie”, release 8.2) tagged
+as either Required, Important or Standard and are written
+in the C/C++ programming languages. We compile each
+package on Debian 32-bit and Debian 64-bit and inspect all
+warnings raised.
+
+On request, GCC, LLVM’s clang, and other compilers
+emit warnings when an assignment, arithmetic operation or
+a comparison is applied to operands of incompatible integer
+types and an implicit conversion is required. Frequently,
+these compiler ﬂags are however not used due to the sheer
+amount of warnings potentially raised in practice [25]. As a
+matter of fact, we ﬁnd that none of the 198 Debian packages
+uses one of these ﬂags. For our study we hence explicitly
+add: -Wconversion for width conversion, -Wsign-conversion
+for changes in signedness, -Wsign-compare for comparisons
+of signed and unsigned types and -Wfloat-conversion for
+conversion that involve a loss in ﬂoating point precision [11].
+Table 4 summarizes the results. We list the total count
+of warnings of each conversion type raised by the compiler
+on the 64-bit system per package and especially highlight
+warnings that have emerged from the migration process. We
+ﬁnd that the vast majority of warnings are width and sign
+conversions with 442 and 259 warnings per package, respec-
+
+547source type
+
+destination type
+
+size_t
+
+unsigned
+unsigned long
+
+int
+unsigned int
+int32_t
+uint32_t
+Total
+
+10,181
+10,989
+55
+302
+21,527
+
+4,188
+2,857
+42
+231
+7,318
+
+uintptr_t
+
+ssize_t
+
+long
+
+intptr_t
+
+ptrdiff_t
+
+signed
+
+0
+0
+0
+0
+0
+
+3,294
+91
+0
+0
+3,385
+
+12,114
+1,339
+32
+120
+13,605
+
+24
+0
+0
+0
+24
+
+6
+0
+0
+0
+6
+
+Total
+*
+
+29,807
+15,276
+129
+653
+45,865
+
+Table 5: Number of width conversions in Debian stable, critical to the migration of code from ILP32 to LP64.
+
+Code-base
+
+P1: atol
+
+P2: memcpy
+
+P3: loops
+
+P4: strlen
+
+P5a: snprintf P5b: ftell
+
+Debian Jessie
+GitHub
+
+21.49% (133)
+18.66% (25)
+
+7.76% (2,536)
+15.19% (2,918)
+
+8.47% (1,264)
+12.56% (658)
+
+13.85% (7,595)
+22.54% (3,572)
+
+27.55% (762)
+34.79% (502)
+
+64.74% (628)
+85.05% (182)
+
+Average
+
+20.98% (158)
+
+10.51% (5,454)
+
+9.53% (1,922)
+
+15.80% (11,167)
+
+30.03% (1,264)
+
+68.41% (810)
+
+Table 6: Number of speciﬁc patterns for 64-bit migration issues in source packages of Debian stable
+(“Jessie”, release 8.2) and 200 popular C/C++ projects hosted on GitHub, relative to their absolute usage.

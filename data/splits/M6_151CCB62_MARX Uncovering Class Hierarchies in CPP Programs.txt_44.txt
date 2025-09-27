@@ -1,0 +1,2 @@
+Athanasopoulos. VTPin: Practical VTable Hijacking Protection for Binaries. In Annual
+Computer Security Applications Conference (ACSAC), 2016. [23] F.

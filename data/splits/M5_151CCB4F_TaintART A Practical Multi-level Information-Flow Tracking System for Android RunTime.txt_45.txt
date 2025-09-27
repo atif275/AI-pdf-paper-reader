@@ -1,0 +1,6 @@
+McDaniel. Iccta: Detecting inter-component privacy
+leaks in android apps. In ICSE, 2015. [36] K. Lu, Z. Li, V. P. Kemerlis, Z. Wu, L. Lu, C. Zheng,
+
+Z. Qian, W. Lee, and G. Jiang. Checking more and alerting
+less: Detecting privacy leakages via enhanced data-ﬂow
+analysis and peer voting. In NDSS, 2015. [37] L. Lu, Z. Li, Z. Wu, W. Lee, and G.

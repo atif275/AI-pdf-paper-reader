@@ -1,0 +1,5 @@
+Kreibich, and V. Paxson,
+“Measuring pay-per-install: The
+commoditization of
+malware distribution.,” in Proc. 20th USENIX Sec., San
+Francisco, CA, Aug.

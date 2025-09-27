@@ -1,0 +1,5 @@
+HICKS et al.. SPECS: A Lightweight Runtime Mechanism
+for Protecting Software from Security-Critical Processor Bugs. In
+ASPLOS (2015), pp. 517–529. [37] M. MAAS et al.. PHANTOM: practical oblivious computation in
+
+a secure processor. In CCS (2013), pp.

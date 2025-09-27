@@ -1,0 +1,3 @@
+2003. Using memory errors to attack a virtual machine. In
+Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los Alamitos, CA, 154–165. HAMID, N., SHAO, Z., TRIFONOV, V., MONNIER, S., AND NI, Z. 2002. A Syntactic Approach to Founda-
+tional Proof-Carrying Code. Tech.

@@ -1,0 +1,3 @@
+Lie. Pscout: analyzing
+the android permission speciﬁcation. In Proceedings of the 2012 ACM
+conference on Computer and communications security, pages 217–228.

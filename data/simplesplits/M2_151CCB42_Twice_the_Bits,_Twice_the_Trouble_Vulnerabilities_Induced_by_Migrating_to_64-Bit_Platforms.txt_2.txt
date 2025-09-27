@@ -1,0 +1,273 @@
+• Signedness. We denote the signedness of an integer
+type T by S(T ) ∈ {0, 1}, where S(T ) = 0 corresponds
+to unsigned and S(T ) = 1 to signed types.
+
+• Conversion rank. We denote the rank of an integer
+type T by R(T ) ∈ N, where R(char) < R(short) <
+R(int) < R(long) < R(long long).
+
+The conversion rank orders integers by size, but does not
+specify the exact number of bits occupied by the diﬀerent
+types. This gap is ﬁlled by the platform-dependent data
+model, which associates each type T with a concrete width
+W (T ) ∈ {1, 2, 4, 8}. Just like the rank, the width of the
+signed and unsigned versions of a basic data type are required
+to be equal. In combination with the integer’s signedness,
+the width of an integer speciﬁes the range I of numbers that
+it can represent:
+
+(cid:40)
+
+I(T ) =
+
+[0, 28·W (T ) − 1]
+[−28·W (T )−1, 28·W (T )−1 − 1] otherwise
+
+if S(T ) = 0
+
+Identifying sources of vulnerabilities as code is ported to
+a 64-bit data model ultimately requires the integer width
+to be taken into account. However, it should be noted that
+the width of a data type with lower rank must always be
+lower or equal to that of types with higher rank. That
+is, for any two types T1 and T2 with R(T1) < R(T1) holds
+W (T1) ≤ W (T2). This observation is of great value for
+systematically identifying problems when code is ported to
+64-bit platforms (Section 3).
+
+2.2 Data Models
+
+A data model deﬁnes the width of integer types for a
+speciﬁc platform. Table 1 provides an overview of common
+data models used in the present and past [40], exemplary
+operating systems using them, as well as the number of bytes
+assigned to each type. For all models, the width of pointers
+and the size_t type correspond to the architectures’ register
+size, e.g., IP16 and LLP64 specify the size of pointers as
+2 byte and 8 byte, respectively.
+
+The motivation behind the diﬀerent deﬁnitions of basic
+integer types lies in preserving their relations as good as
+possible when migrating code between data models. Due
+to our focus on the transition from 32 bit to 64-bit, ILP32
+serves as a reference point in this paper, as it is used on
+most 32-bit architectures. That is, we assume that a given
+program works as intended for ILP32 and focus on diﬀerences
+when compiling the same program using a 64-bit data model.
+If we compare ILP32 to LLP64 and LP64, as used by
+64-bit Windows and most 64-bit Unix systems, respectively,
+we see that the type int is 32-bit wide for all three data
+models. While for ILP32 this means that int and pointers
+have the same width, on the 64-bit data models int is only
+half as wide as the pointer type. The same holds true for
+the type long on LLP64. As a consequence, on both 64-bit
+data models an int variable can no longer be used to address
+the full range of memory. While there also exist other 64-bit
+data models, such as ILP64 and SILP64, these are only used
+on few platforms and, moreover, use the same width for
+int, long and pointers, which renders migrating code less
+problematic.
+
+542data model
+
+IP16
+
+IP16L32
+
+data type
+
+(PDP-11 Unix)
+
+LP32
+(Win16)
+
+ILP32
+(Win32, Linux)
+
+LLP64
+(Win64)
+
+LP64
+(Linux)
+
+ILP64
+(HAL)
+
+SILP64
+(UNICOS)
+
+pointer/size_t
+short
+int
+long
+long long
+
+2
+-
+2
+-
+-
+
+2
+2
+2
+4
+-
+
+4
+2
+2
+4
+8
+
+4
+2
+4
+4
+8
+
+8
+2
+4
+4
+8
+
+8
+2
+4
+8
+8
+
+8
+2
+8
+8
+8
+
+8
+8
+8
+8
+8
+
+Table 1: Widths of basic integer types in bytes for diﬀerent data models and operating systems [21, 27].
+
+2.3 Integer-Related Vulnerabilities
+
+Several vulnerabilities are rooted in subtle ﬂaws as inte-
+gers are processed to calculate the size of buﬀers, oﬀsets
+in memory, or amounts of memory to copy from one lo-
+cation to another [see 9, 20]. Three common sources for
+these integer-related vulnerabilities exist: truncations, under-
+ﬂows/overﬂows, and signedness issues [6]. In the following,
+we illustrate each of these ﬂaws by example where we assume
+an ILP32, LP64, or LLP64 data model. Moreover, we provide
+working deﬁnitions for each type of ﬂaw, which we make use
+of in the rest of the paper.
+
+2.3.1 Integer Truncations
+
+For an arbitrary assignment x = e, where x is a variable
+of type (cid:104)x(cid:105), and e is an expression of type (cid:104)e(cid:105), a truncation
+occurs when W ((cid:104)x(cid:105)) < W ((cid:104)e(cid:105)), that is, the width of the
+target variable x is smaller than that of the expression e it
+is asked to store. Neither rank nor signedness of the integers
+tell us whether a truncation occurs. Instead, the existence
+of truncations is entirely dependent on the width of integers,
+and therefore, on the data model. However, we know that the
+width of (cid:104)x(cid:105) can only be smaller than that of (cid:104)e(cid:105), if the rank
+R((cid:104)x(cid:105)) is smaller than the rank R((cid:104)e(cid:105)) and therefore, we can
+focus on these cases when examining possible truncations. It
+is important to note that x may be an implicit variable not
+directly visible in the code, for instance, when e is directly
+assigned to a function parameter or used in a condition.
+
+1
+
+2
+
+3
+
+4
+
+unsigned int x = attacker_controlled();
+unsigned short y = x;
+char *buffer = malloc(y);
+memcpy(buffer, src, x);
+
+Figure 1: Integer truncation → buﬀer overﬂow.
+
+Figure 1 shows an example of an integer truncation that
+leads to a buﬀer overﬂow. An attacker-controlled value
+is read and stored in the integer x of type unsigned int
+(line 1). Subsequently, x is assigned to the variable y of type
+unsigned short (line 2). Finally, a buﬀer of size y is allocated
+(line 3), and x bytes are copied into this buﬀer (line 4). The
+problem with this code is that for all three data models,
+integers of type int are wider than integers of type short,
+and therefore, the value of x is truncated before it is assigned
+to y by discarding leading bits until the width of y is met. In
+eﬀect, if the attacker chooses a suﬃciently large integer, e.g.,
+x = 0xffffffff, the amount of data copied into the buﬀer is
+larger than its allocated size 0x0000ffff.
+
+2.3.2 Integer Overﬂows
+
+For an arbitrary expression e1 ◦ e2, an integer overﬂow
+or underﬂow occurs if the result obtained by evaluating the
+
+expression e1 ◦e2 does not fall into the range I((cid:104)e1 ◦ e2(cid:105)). The
+existence of overﬂows therefore depends on the arithmetic
+operation ◦ as well as all the results obtained by evaluating
+the sub-expressions e1 and e2.
+
+1
+
+2
+
+3
+
+unsigned int x = attacker_controlled();
+char *buffer = malloc(x + CONST);
+memcpy(buffer, src, x);
+
+Figure 2: Integer overﬂow → buﬀer overﬂow.
+
+Figure 2 illustrates a buﬀer overﬂow that is triggered by
+an integer overﬂow. Similar to the previous example, the
+attacker controls a variable named x, which is of type un-
+signed int. A buﬀer of size x plus a constant is subsequently
+allocated, and x bytes are copied into the buﬀer. Unfortu-
+nately, the value obtained by adding a constant to x may
+be outside the range of the type unsigned int, for instance,
+0xffffffff + 0x100. In eﬀect, the addition wraps around,
+resulting in a buﬀer size smaller than x, 0x000000ff. A sub-
+sequent copy operation then writes 0xffffffff bytes into the
+too small buﬀer.
+
+2.3.3
+
+Integer Signedness Issues
+
+Finally, for an arbitrary assignment x = e, a change in
+signedness only occurs when S((cid:104)x(cid:105)) (cid:54)= S((cid:104)e(cid:105)), that is, the
+signedness of the variable x and the expression e are diﬀerent
+and W ((cid:104)x(cid:105)) ≥ W ((cid:104)e(cid:105)). A change in signedness primarily
+depends on the signedness of the variables in e, but also on
+whether or not a signed target variable x is able to store all
+possible values of the unsigned version of the expression e.
+If the target type is narrower than that of the expression,
+we are dealing with a truncation. In case S((cid:104)e(cid:105)) = 1 and
+W ((cid:104)x(cid:105)) > W ((cid:104)e(cid:105)) additionally a sign-extension occurs, that
+is, the most signiﬁcant bit of the narrower type is propagated
+to ﬁll the larger width of the target variable.
+
+1
+
+2
+
+3
+
+short x = attacker_controlled();
+char *buffer = malloc((unsigned short) x);
+memcpy(buffer, src, x);

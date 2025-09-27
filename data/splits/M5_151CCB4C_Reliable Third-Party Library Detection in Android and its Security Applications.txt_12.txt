@@ -1,0 +1,5 @@
+Springer, 2013. [8] Dropbox Blog. Security bug resolved in the dropbox
+
+sdks for android. https://blogs.dropbox.com/
+developers/2015/03/security-bug-resolved-in-the-
+dropbox-sdks-for-android. Last visited: 04/27/16.

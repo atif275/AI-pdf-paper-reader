@@ -1,0 +1,37 @@
+C. Improving Shared Library Results
+
+As shown in Section VI-A, the class hierarchy reconstruc-
+tion of shared libraries is not as precise as for applications. This is due to the fact that shared libraries are written to be
+used from other applications or shared libraries. Hence, most
+functions in a shared library are not called from within the
+very same module. As a result, Marx has to analyze these
+functions without any context given by the caller (e. g., a vcall
+is using an object that is provided by the caller). This missing
+information leads to a lower precision in reconstructing the
+class hierarchy and fewer vcalls are found. One way to tackle
+this problem is to analyze the shared library in combination
+with an application that is using it. Once a function inside
+a shared library is called from the application, the analysis
+framework has a context that might help improving the results. However, this does not necessarily cover all exported functions
+of the shared library. Also, an analyst might not always have
+an application at hand that is using the shared library that he
+has to analyze. D. Reconstructing RTTI
+
+An interesting application of the class hierarchy reconstruc-
+tion results is the subsequent reconstruction of RTTI associated
+with vtables. This information can, in turn, be leveraged by
+other applications, such as analysis programs or protection
+
+mechanisms which are able to perform better when provided
+with RTTI. Notably, this would be an easy way to incorporate
+our results in potentially closed-source applications which
+would not require modiﬁcations to the programs themselves. However, since Marx is not able to recover the class hierarchies
+with full precision in the general case, the applications have
+to be able to cope with a certain amount of imprecision. Furthermore, RTTI holds information about the inheritance
+direction. More speciﬁcally, it only contains a pointer to the
+RTTI of parent classes. Currently, our analysis approach is
+not able to extract the direction of the inheritance. Therefore,
+the recovered RTTI would contain all classes that are in the
+same hierarchy and therefore overestimate it. Still, we note
+that extraction of the inheritance direction can be added in the
+future.

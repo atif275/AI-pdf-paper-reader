@@ -1,0 +1,202 @@
+[20] P. Godefroid, N. Klarlund, and K. Sen. Dart: Di-
+In Proceedings
+rected automated random testing.
+of the ACM SIGPLAN 1991 Conference on Pro-
+gramming Language Design and Implementation
+(PLDI), 2005.
+
+[21] Hex-Rays.
+
+Ida pro disassembler. http://www.
+
+hex-rays.com/products/ida/index.shtml.
+
+[22] R. Johnson and A. Stavrou. Forced-path execution
+for android applications on x86 platforms. Tech-
+nical report, Technical Report, Computer Science
+Department, George Mason University, 2013.
+
+[23] C. Kolbitsch, P. M. Comparetti, C. Kruegel,
+E. Kirda, X. Zhou, and X. Wang. Effective and
+efﬁcient malware detection at the end host. In Pro-
+ceedings of the 18th USENIX Security Symposium
+(Security), 2009.
+
+[24] C. Kolbitsch, T. Holz, C. Kruegel, and E. Kirda.
+Inspector gadget: Automated extraction of propri-
+etary gadgets from malware binaries. In 2010 IEEE
+Symposium on Security and Privacy (SP), pages
+29–44, 2010.
+
+[25] J. Lee, T. Avgerinos, and D. Brumley. Tie: Prin-
+cipled reverse engineering of types in binary pro-
+grams. In Proceedings of the Annual Network and
+Distributed System Security Symposium (NDSS),
+2011.
+
+[26] F. Li. A detailed analysis of an advanced persistent
+
+threat malware. SANS Institute, 2011.
+
+[27] J. Lim, T. Reps, and B. Liblit. Extracting ﬁle
+In Proceedings of the
+formats from executables.
+13th Working Conference on Reverse Engineering
+(WCRE), 2006.
+
+[28] Z. Lin, X. Jiang, D. Xu, and X. Zhang. Auto-
+matic protocol format reverse engineering through
+In Proceed-
+context-aware monitored execution.
+ings of the 15th Annual Network and Distributed
+System Security Symposium (NDSS), 2008.
+
+[29] Z. Lin and X. Zhang. Deriving input syntactic
+In Proceedings of the
+structure from execution.
+16th ACM SIGSOFT International Symposium on
+Foundations of Software Engineering (FSE), 2008.
+
+[30] Z. Lin, X. Zhang, and D. Xu. Automatic reverse en-
+gineering of data structures from binary execution.
+In Proceedings of the 17th Annual Network and
+Distributed System Security Symposium (NDSS),
+2010.
+
+[31] S. Lu, P. Zhou, W. Liu, Y. Zhou, and J. Torrellas.
+Pathexpander: Architectural support for increasing
+the path coverage of dynamic bug detection. In Pro-
+ceedings of the 39th Annual IEEE/ACM Interna-
+tional Symposium on Micro-architecture (MICRO),
+2006.
+
+[32] J. Ma, K. Levchenko, C. Kreibich, S. Savage, and
+G. M. Voelker. Unexpected means of protocol in-
+ference. In Proceedings of the 6th ACM SIGCOMM
+
+USENIX Association  
+
+23rd USENIX Security Symposium  843
+
+on Internet measurement (IMC), pages 313–326,
+2006.
+
+[33] A. Moser, C. Kruegel, and E. Kirda. Exploring mul-
+tiple execution paths for malware analysis. In Pro-
+ceedings of the 2007 IEEE Symposium on Security
+and Privacy (SP), pages 231–245, 2007.
+
+[34] F. Qin, J. Tucek, Y. Zhou, and J. Sundaresan. Rx:
+Treating bugs as allergies a safe method to survive
+software failures. ACM Transactions on Computer
+Systems, 25(3), 2007.
+
+[35] T. Raffetseder, C. Kr¨ugel, and E. Kirda. Detecting
+system emulators. In Proceedings of the 10th inter-
+national conference on Information Security (ISC).
+2007.
+
+[36] M. Rinard, C. Cadar, D. Dumitran, D. M. Roy,
+T. Leu, and W. S. Beebee, Jr. Enhancing server
+availability and security through failure-oblivious
+In Proceedings of the 6th conference
+computing.
+on Symposium on Opearting Systems Design & Im-
+plementation (OSDI), 2004.
+
+[37] N. Riva and F. Falc´on. Dynamic binary instrumen-
+tation frameworks: I know you’re there spying on
+me. In RECON Conference, 2012.
+
+[38] K. Sen, D. Marinov, and G. Agha. Cute: A con-
+In Proceedings of
+colic unit testing engine for c.
+the 10th European Software Engineering Confer-
+ence held jointly with 13th ACM SIGSOFT Interna-
+tional Symposium on Foundations of Software En-
+gineering (ESEC/FSE-13), 2005.
+
+[39] A. Slowinska, T. Stancescu, and H. Bos. Howard:
+A dynamic excavator for reverse engineering data
+structures. In Proceedings of the 17th Annual Net-
+work and Distributed System Security Symposium
+(NDSS), 2011.
+
+[40] D. Song, D. Brumley, H. Yin, J. Caballero, I. Jager,
+M. G. Kang, Z. Liang, J. Newsome, P. Poosankam,
+and P. Saxena. Bitblaze: A new approach to com-
+puter security via binary analysis. In Proceedings
+of the 4th International Conference on Information
+Systems Security (ICISS), 2008.
+
+[41] B. D. Sutter, B. D. Bus, K. D. Bosschere, P. Keyng-
+naert, and B. Demoen. On the static analysis of in-
+direct control transfers in binaries. In Proceedings
+of Parallel and Distributed Processing Techniques
+and Applications (PDPTA), 2000.
+
+[42] H. Theiling. Extracting safe and precise control
+In Proceedings of the Sev-
+ﬂow from binaries.
+enth International Conference on Real-Time Sys-
+tems and Applications (RTCSA), 2000.
+
+[43] A. Vasudevan and R. Yerraballi. Cobra: Fine-
+grained malware analysis using stealth localized-
+executions. In 2006 IEEE Symposium on Security
+and Privacy (SP), 2006.
+
+[44] Z. Wang, X. Jiang, W. Cui, X. Wang, and M. Grace.
+Reformat: Automatic reverse engineering of en-
+In Proceedings of 14th Euro-
+crypted messages.
+pean Symposium on Research in Computer Security
+(ESORICS), 2009.
+
+[45] Z. Wang, R. Johnson, R. Murmuria, and A. Stavrou.
+Exposing security risks for commercial mobile de-
+vices. In Proceedings of the 6th international con-
+ference on Mathematical Methods, Models and Ar-
+chitectures for Computer Network Security: com-
+puter network security (MMM-ACNS), pages 3–21,
+2012.
+
+[46] J. Wilhelm and T.-c. Chiueh. A forced sampled
+execution approach to kernel rootkit identiﬁcation.
+In Proceedings of the 10th international conference
+on Recent advances in intrusion detection (RAID),
+pages 219–235, 2007.
+
+[47] G. Wondracek, P. Milani, C. Kruegel, and E. Kirda.
+Automatic network protocol analysis. In Proceed-
+ings of the 15th Annual Network and Distributed
+System Security Symposium (NDSS), 2008.
+
+[48] L. Xu, F. Sun, and Z. Su. Constructing precise
+control ﬂow graphs from binaries. Technical re-
+port, Technical Report CSE-2009-27, Department
+of Computer Science, UC Davis, 2009.
+
+[49] L.-K. Yan, M. Jayachandra, M. Zhang, and H. Yin.
+V2e: Combing hardware virtualization and soft-
+ware emulation for transparent and extensible mal-
+In 8th Annual International Con-
+ware analysis.
+ference on Virtual Execution Environments (VEE),
+2012.
+
+[50] H. Yin, D. Song, M. Egele, C. Kruegel, and
+E. Kirda. Panorama: capturing system-wide infor-
+mation ﬂow for malware detection and analysis. In
+Proceedings of the 14th ACM conference on Com-
+puter and communications security (CCS), 2007.
+
+[51] X. Zhang, N. Gupta, and R. Gupta. Locating faults
+In Pro-
+through automated predicate switching.
+ceedings of ACM/IEEE International Conference
+on Software Engineering (ICSE), 2006.
+
+844  23rd USENIX Security Symposium 
+
+USENIX Association

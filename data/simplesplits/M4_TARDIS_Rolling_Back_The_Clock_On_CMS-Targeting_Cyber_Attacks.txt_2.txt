@@ -1,0 +1,367 @@
+(cid:6)
+
+(cid:6)
+(cid:4)
+
+(cid:2)
+(cid:2)(cid:13)(cid:4)(cid:5)(cid:17)(cid:15)(cid:13)(cid:7)(cid:8)(cid:9)(cid:10)
+
+Fig. 1: Three models of temporal infection evolution.
+
+Unfortunately, this led to the discovery that the industry
+standard of “backup and restore” is entirely insuﬃcient.
+We found that an alarming 80% of these websites were in
+fact still
+infected — many website owners had rolled
+back to a snapshot and patched the vulnerability, but
+given their lack of forensic expertise, they were unable to
+identify
+initial
+backdoors in place and allowing the attack to recur).
+
+pre-infection
+
+snapshot
+
+(leaving
+
+a
+
+In order to quickly rollback to a clean snapshot,
+investigators must recover the compromise window, or
+the period of time during which the snapshots should not
+be trusted. This is further complicated by the fact that
+each snapshot contains tens of thousands of ﬁles (11,292
+on average), making this investigation a search for
+needles in a haystack. Not discouraged, we drilled down
+into the individual snapshots from a single Drupal
+website, W6828862, which will serve as a running example
+throughout this paper.
+Single Snapshot Metrics. When looking into the
+individual snapshots from W682886, we made our second
+key observation: The complexity of each snapshot can be
+reduced to a set of measurements, called spatial metrics,
+that highlight the existence of cyber attack evidence. In
+addition to the state of each ﬁle in the snapshot from
+before (our ﬁrst spatial metric), we designed another
+spatial metric which measures extension mismatches
+among the ﬁles, i.e. if a ﬁle’s internal format matches the
+ﬁlename’s extension. Similarly, we implemented another
+spatial metric to identify UTF-8 based code obfuscation
+patterns in server-side script ﬁles. For example, in the
+case of W682886, we found 3 PHP ﬁles with obfuscated
+payloads disguised as icon ﬁles in the 5 June 2018
+snapshot which initiated the attack. In the end, we
+settled on the 9 spatial metrics detailed in §III. These
+spatial metrics were eﬀective at highlighting the presence
+of cyber attack artifacts within a single snapshot.
+However, while this was a good ﬁrst step, it was neither
+suﬃcient to explain the evolution of the attack nor to
+understand the length of compromise.
+Temporal Evolution Of Attack Phases. We
+collected spatial metrics to represent each snapshot of
+W682886, paying speciﬁc attention to sudden changes
+between pairs of consecutive snapshots. This revealed our
+third key observation: Modelling the implicit events
+which trigger these sudden changes can expose the attack
+
+2Website domain is omitted pending responsible disclosure.
+
+TABLE I: Temporal File Diﬀerential Analysis.
+
+Date
+
+Outlier
+
+PHP
+
+HTML
+
+ASCII
+
+XML
+
+PNG
+
+ZIP
+
+20 Apr
+21 Apr
+22 Apr
+23 Apr
+24 Apr
+25 Apr
+05 Jun
+07 Jun
+08 Jun
+09 Jun
+10 Jun
+11 Jun
+12 Jun
+13 Jun
+14 Jun
+15 Jun
+16 Jun
+
+-
+!
+-
+-
+-
+-
+!
+!
+!
+-
+-
+-
+-
+!
+!
+-
+-
+
+0
++7
+-2
+0
+0
++3
+-13
+-31
+-18
++5
+0
++5
++3
++9
+-13
+0
+0
+
+0
++1
+0
++2
+0
+-1
++5
+0
+-6
+0
+0
+0
+-7
++13
+-13
+0
+0
+
++1
++3
++1
++2
++1
++6
++50
++1
+-22
+0
++3
++1
+-4
++28
+-26
++1
++1
+
+0
++21
+0
+0
+0
+0
+0
+0
+-20
+0
+0
+0
+0
++20
+-20
+0
+0
+
+0
+0
+0
+0
+0
+0
++9
+0
+-9
+0
+0
+0
+0
+0
+0
+0
+0
+
+0
+0
+0
+0
+0
+0
++1
+0
+-1
+0
+0
+0
+0
++1
+-1
+0
+0
+
+phases. This led us to plot the temporal progression of
+the spatial metrics across all of W682886’s snapshots.
+
+the
+
+attack’s
+
+Table I shows one such progression considering only a
+single spatial metric, i.e. the ﬁle format numbers. The
+temporal evolution of this metric exposed the ﬁrst attack
+signs. As seen in Table I, sudden changes in the ﬁle
+format metric stand out on 21 April, 5-8 June, and 13-14
+June. We found identical spatial metric outliers in 3
+other Drupal websites from 14 April to 21 May 2018,
+suggesting
+lateral movement. Canali
+et.al.
+[26] also found that web attacks dropped large
+volumes of ﬁles on the web server, which explains the
+sudden changes we observed in the ﬁle format metrics.
+We also observed that these patterns evolved similarly
+over time — adding more functionality to the existing
+malicious code (e.g.
+started with only ﬁle read
+capabilities, and after 8 days evolved to modify ﬁles and
+communicate over an SSL gateway). Eventually, we saw
+that these attacks tried to clean up their footprints by
+deleting most of the attack ﬁles.
+Attack Model. These patterns formed the basis of the
+multi-stage attack model presented in this paper. Our
+study found that these attacks consisted of slow and
+steady attack patterns starting with establishing an
+injection, maintaining
+initial
+persistence,
+lateral movement, and eventually cleaning
+up any traces of malicious activity. This was conﬁrmed
+by our case studies (§VI), which provide an intriguing
+view of this widespread attack evolution.
+
+foothold, malware
+
+it
+
+that
+
+Taken together, the above key observations drove our
+design of TARDIS. Modeling the temporal evolution of
+spatial metrics allows TARDIS to infer
+the
+the
+identifying
+provenance of attack evidence. Further,
+the
+both
+reveals
+outliers within
+compromise window (starting Apr 21 for W682886) and
+the progression of the attack phases. Using TARDIS,
+forensic investigators know where to focus their eﬀorts
+and website owners can quickly revert the website to a
+clean snapshot. In §IV, we will revisit these original 70
+websites as manually-investigated ground truth to
+evaluate the eﬀectiveness of the TARDIS framework.
+
+evolution
+
+III. Design
+TARDIS overcomes the challenges described in §II via
+a novel provenance inference technique, using only the
+nightly backups of the CMS deployment. Figure 2 shows
+the phases of TARDIS’s operation: First, TARDIS
+constructs a temporally ordered set of spatial elements
+from each snapshot (§III-A). It then computes spatial
+metrics for each individual snapshot’s elements (§III-B).
+This is followed by temporally correlating the collected
+spatial metrics and querying them against attack models
+to recover the timeline and label attack events (§III-C).
+Finally, it veriﬁes the sequence of assigned attack labels
+and extracts the compromise window (§III-D).
+
+A. Spatial Element Sequencing
+
+TARDIS extracts the ﬁles associated with each night’s
+snapshot and maps them as spatial elements (elj (ψi) ∈
+Vi) for each snapshot ψi ∈ Ψ. Here, Ψ is the set of all
+ψi, the label i denotes the index of the temporal snapshot
+under analysis, and j denotes the index of a spatial element
+in Vi. Basically, ψi is a point in time when the ith snapshot
+was taken. Vi is the set of spatial elements (elj) collected
+at time ψi. For example, the initial snapshot is collected
+at ψ0, the next snapshot at ψ1 and so on. At snapshot ψ0,
+the set of elements are represented as V0 = [el0, el1, ...].
+These elements (elj (ψi)) ∈ Vi reside in the space Θ that
+denotes the monitoring space of all spatial elements (i.e.,
+all versions of all ﬁles hosted on the web server).
+
+While processing each temporal snapshot ψi, a set of
+initial spatial metrics (mk (ψi) ∈ Mi) are recorded in the
+set Mi. Here, the label k denotes the index of the spatial
+metrics collected at temporal snapshot ψi. These initial
+spatial metrics consists of the ﬁle type counts, and the
+state of each spatial element in terms of added, modiﬁed,
+or deleted. Mi
+further populated with carefully
+as discussed in §III-B. A
+selected measurements
+comprehensive deﬁnition of
+the terminology used is
+presented in Table II.
+
+is
+
+For example, the website W682886’s initial snapshot
+(ψ0) contains 11, 327 ﬁles. All of these ﬁles are mapped
+as a sequence of spatial elements in V0. As an example of
+a single spatial metric, this snapshot also contains 23
+diﬀerent ﬁle types (e.g. PHP, HTML, JS, CSS, etc.).
+This information is recorded within the spatial metric set
+M0. If the backups are collected on a nightly basis for 3
+months (e.g., 91 backups), then:
+V = [V0, V1, ..., V90]
+M = [M0, M1, ..., M90]
+V0 = [el0, el1, ..., el11326]
+M0 = [num (P HP ) = 727, num (CSS) = 829, ...]
+
+B. Spatial Analysis
+
+The set of spatial elements comprise of various ﬁle types
+(such as PHP, HTML, JS, CSS, images, plaintext, etc.),
+each of which requires disparate investigation techniques
+to identify attack attributes. To address this challenge, we
+
+Fig. 2: TARDIS Overview. Phase 1 constructs spatial element sets from the website backup. Phase 2 computes the
+structural and code metrics for each individual snapshot. Phase 3 temporally correlates the collected metrics and labels
+attack events. Phase 4 veriﬁes the assigned attack labels and extracts the compromise window.

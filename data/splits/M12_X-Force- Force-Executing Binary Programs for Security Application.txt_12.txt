@@ -1,0 +1,71 @@
+Our early discussion on
+memory safety focused on protecting heap memory. However, it is equally important to protect stack memory. Particularly, the return address of a function invocation
+and the stack frame base address of the caller are stored
+on stack upon the invocation. They are restored when the
+callee returns. Since X-Force may corrupt variable val-
+ues that affect stack accesses, such critical data could be
+
+undesirably over-written. We hence need to protect stack
+memory as well. However, we cannot simply prevent
+any stack write beyond the current frame. The strategy
+of X-Force is to prevent any stack writes that originate in
+the current stack-frame to go beyond the current frame. Speciﬁcally, when a stack write attempts to over-write
+the return address, the write is skipped. Furthermore,
+the instruction is ﬂagged. Any later instances of the in-
+struction that access a stack address beyond the current
+stack-frame are also skipped. The ﬂags are cleared when
+the callee returns. Handling Library Function Calls. The default strategy
+of X-Force is to avoid switching predicates inside library
+calls as our interest falls in user code. X-Force handles
+the following library functions in some special ways. •
+
+•
+
+I/O functions. X-Force skips all output calls and
+most input calls except ﬁle inputs. X-Force provides
+wrappers for ﬁle opens and ﬁle reads. If the ﬁle to
+open does not exist, X-Force skips calling the real
+ﬁle open and returns a special ﬁle handler. Upon
+ﬁle reads, if the ﬁle handler has the special value,
+it returns without reading the ﬁle such that the in-
+put buffer contains random values. Supporting ﬁle
+reads allows X-Force to avoid unnecessary failure
+recovery and path exploration if the demanded ﬁles
+are available. Memory manipulation functions. To support mem-
+ory safety, X-Force wraps memory allocation and
+de-allocation. For memory copy functions such as
+memcpy() and strcpy(), the X-Force wrappers
+ﬁrst determine the validity of the copy operation,
+e.g., the source and target address ranges must have
+been allocated, must not overlap with any critical
+If necessary, on-demand alloca-
+stack addresses. tion is performed before calling the real function. This eliminates the need of memory safety monitor-
+ing, linear set tracing, and memory error recovery
+inside these functions, which could be quite heavy-
+weight due to the special structure of these func-
+tions. For example, memcpy() copies individual ad-
+dresses one by one and these addresses are linearly
+correlated as they are computed through pointer ma-
+nipulation, leading to very large linear sets. For statically linked executables, X-Force relies on IDA-
+Pro to recognize library functions in a pre-processing
+step. IDA leverages a large signature dictionary to rec-
+ognize library functions with very good accuracy. For
+functions that are not recognized by IDA, X-Force exe-
+cutes them as user code. Handling Threads. Some programs spawn additional
+threads during their execution. It is difﬁcult for X-Force
+to model multiple threads into a single execution since
+If we
+the order of their execution is nondeterministic. USENIX Association  
+
+23rd USENIX Security Symposium  835
+
+simply skip the thread creation library functions such as
+CreateThread() and beginthread(), the functions in the
+thread could not be covered. To solve this problem, we
+adopt a simple yet effective approach of serializing the
+execution of threads. The calls to thread creation library
+functions are replaced with direct function calls to the
+starting functions of threads, which avoid creating mul-
+tiple threads and guarantees code coverage at the same
+time. Note that as a result, X-Force is incapable of an-
+alyzing behavior that is sensitive to schedules.

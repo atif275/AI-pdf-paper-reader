@@ -1,0 +1,6 @@
+of International Conference on
+Availability, Reliability and Security, pages 208–215, 2009. [8] R. Chinchani, A. Iyer, B. Jayaraman, and S. Upadhyaya. ARCHERR: Runtime environment driven program safety. In Proc. of European Symposium on Research in Computer
+Security (ESORICS), pages 385–406, 2004. 551[9] W. Dietz, P. Li, J. Regehr, and V. Adve. Understanding inte-
+ger overﬂow in C/C++. In Proc. of International Conference
+on Software Engineering(ICSE), pages 760–770, 2012. [30] D. Molnar, X. C. Li, and D. Wagner. Dynamic test generation
+to ﬁnd integer bugs in x86 binary linux programs. In Proc.

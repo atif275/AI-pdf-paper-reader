@@ -1,0 +1,3 @@
+78–97. E. Kirda, C. Kruegel, G. Banks, G. Vigna, and R. Kemmerer, “Behavior-based
+Spyware Detection,” in Proceedings of the 15th USENIX Security Symposium
+(Security), Vancouver, Canada, Jul. 2006, p.

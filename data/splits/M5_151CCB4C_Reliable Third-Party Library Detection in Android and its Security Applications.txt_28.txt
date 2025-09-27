@@ -1,0 +1,3 @@
+Wallach. Adsplit:
+
+Separating smartphone advertising from applications. In USENIX Security’12. USENIX, 2012. [32] Smardec Inc. Allatori java obfuscator. http://www.allatori.com. [33] S. Son, G. Daehyeok, K. Kaist, and V.

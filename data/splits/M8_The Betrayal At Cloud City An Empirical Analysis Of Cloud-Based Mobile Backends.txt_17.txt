@@ -1,0 +1,6 @@
+Zhang, and V. Ganesh, “Z3-str: A z3-based
+string solver for web application analysis,” in Proceed-
+ings of the 18th European Software Engineering Conference
+(ESEC) / 21st ACM SIGSOFT Symposium on the Founda-
+tions of Software Engineering (FSE), Saint Petersburg, Rus-
+sia, Aug. 2013.

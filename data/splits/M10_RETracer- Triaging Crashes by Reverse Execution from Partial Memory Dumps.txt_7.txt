@@ -1,0 +1,388 @@
+One is related to
+array operations. The other is related to whitelisted modules. An array operation is usually realized by a compiler as [Rb +
+c · Ri + d], and we look for operands of this type. If the crash
+instruction does not have an index register and its base register (i.e.,
+the corrupted pointer) was derived from an array operation, we pick
+the nodes of the base and index registers of the array operation to
+be the nodes of bad values. The intuition behind this exception is
+that, if a corrupted pointer was obtained from an array access, a
+problem in the array access (due to a bad array base or a bad array
+index) is more likely than the array containing incorrect values. We conditionally whitelist library modules such as ntdll.dll. On
+one hand, a crash in such a module is usually caused by a bug in its
+caller outside the module. On the other hand, simply ignoring func-
+tions from a whitelisted module is problematic because it prevents
+developers from detecting bugs in library modules. Such bugs often
+have high impact due to the wide use of library modules. Missing
+them may result in a large number of unresolved crashes. We solve this dilemma with the help of the backward data ﬂow
+graph. If all the nodes in the graph are from functions of whitelisted
+modules, the crash is likely due to a bug in a whitelisted module be-
+cause the caller outside the whitelisted modules did not pass a pa-
+rameter that is directly related to the crash. In this case, we handle
+the whitelisted modules as regular modules. Otherwise, we pick the
+nodes that are outside whitelisted modules and have the minimum
+dereference level to be the nodes of bad values. They essentially
+represent the tainted parameters passed to a whitelisted module. In the second step of our algorithm, we identify a blamed func-
+tion as follows. We ﬁrst identify nodes that are reachable from
+nodes of bad values by following only assignment edges. All these
+nodes are at the same dereference level. Then we pick the func-
+tion that contains such nodes and has the maximum frame level as
+the blamed function. The intuition behind this algorithm is that the
+function that was the ﬁrst one to obtain a bad value should be the
+one to ensure the value’s correctness. A bug ﬁx of a bad parameter in a call can either be done in the
+caller before passing it or in the callee before using it. For this
+type of bugs, our algorithm always blames the caller. We made this
+choice for two reasons. First, the majority of bug ﬁxes we have
+observed in practice are in the caller. Second, the call site in the
+
+We have implemented RETracer for crashes of native x86 and
+x86-64 Windows binaries. RETracer consumes Windows crash
+dump (.dmp) ﬁles and is implemented as a WinDbg [24] exten-
+sion [33]. The prototype consists of roughly 66,000 lines of C and
+C++ code. RETracer does not support crashes caused by unhandled excep-
+tions and access violations caused by stack overﬂows, unloaded
+modules and bit ﬂips. It identiﬁes unhandled exceptions by simply
+checking the exception code. It identiﬁes stack overﬂows by check-
+ing if the stack pointer passes the stack limit. RETracer identiﬁes
+unloaded modules by checking if a stack frame is from an unloaded
+module. It relies on an existing implementation of [29] to detect bit
+ﬂips. RETracer uses Windows libraries (MSDIA and MSDIS) for ex-
+tracting debug information from Windows symbol (.pdb) ﬁles and
+for disassembling machine instructions in Windows portable exe-
+cutable (PE) ﬁles. MSDIA and MSDIS are released in Microsoft
+Visual Studio [25]. Given an offset in a PE ﬁle, RETracer imple-
+ments its own logic based on MSDIA and MSDIS to identify the
+function containing that offset, ﬁnd the code ranges of the func-
+tion, disassemble them into instructions, and construct a control
+ﬂow graph of basic blocks. RETracer currently relies on the debug information stored in
+PDB ﬁles to reliably disassemble binaries. There exist good dis-
+assemblers such as IDA [18] that can disassemble a binary with-
+out the debug information based on heuristics. Although perfect
+disassemly may not be achievable without the debug information,
+RETracer can potentially work well with such disassemblers if they
+can correctly disassemble most binaries. Such integration is for a
+future exploration. For each instruction, RETracer parses it into an intermediate rep-
+resentation that speciﬁes the opcode and the source and destination
+operands. RETracer can parse all x86/x86-64 instructions. This
+allows RETracer to apply its default operations in its analysis to all
+instructions. The default operation for the backward taint analysis
+is to clear the taint of the destination operand and propagate it to the
+source operand. The default operation for the concrete reverse exe-
+cution is to set the value of the destination operand to be unknown. The default operation in the forward static analysis is to invalidate
+all the value relations based on the destination operand. In Figure 2, we show the x86/x86-64 instructions that individu-
+ally handled by RETracer based on their special semantics. Recall
+that the main goal of RETracer is to recover how a corrupted pointer
+or array index was derived. This is why RETracer only applies the
+default operations to bit and ﬂoating-point instructions (e.g., SAL
+and FLD). Some instructions like CMOV are conditional. We handle such
+
+825
+
+Category
+Copy
+Arithmetic
+Logic
+Stack
+Exchange
+Control
+Misc
+
+Instructions
+MOV, LEA, MOVSX, MOVZX, CMOV, MOVS
+ADD, SUB, MUL, DIV, INC, DEC, SBB
+AND, OR, XOR, NEG
+PUSH, POP, PUSHA, POPA, PUSHF, POPF
+XCHG, CMPXCHG
+CALL, RET
+CLD, STD, SETcc
+
+Figure 2: Instructions individually handled by RETracer based on
+their special semantics. instructions in a way similar to branches. We assume both con-
+ditions are possible, analyze the instruction under each condition,
+and merge their results. In the case of CMOV, we take the following
+actions. For the backward taint analysis, we keep the taint of the
+destination operand and propagate the taint to the source operand
+if the destination operand is tainted. For the concrete reverse ex-
+ecution, we set the destination operand to be unknown and do not
+update the source operand. For the static forward analysis, we mark
+the destination operand’s value to be invalid. For function calls that follow the stdcall calling convention [44],
+we need to unwind the stack on behalf of the callee if we do not
+analyze it. This is critical for correctly keeping track of the stack. To unwind the stack, we need the call site information to know if we
+need to unwind the stack and, if so, how much we should adjust the
+stack pointer. However, PDB ﬁles do not contain this information
+for all indirect calls. To mitigate this problem, we developed the
+following heuristics to infer the stack size to unwind. First, for an
+indirect call to a function in a different module, we identify the
+module that implements the function and use that module’s PDB
+ﬁle to retrieve the function information. Second, for an indirect call
+to a virtual function, we construct the virtual function table based
+on the debug information in the PDB ﬁle, and use binary analysis
+to infer which function in the virtual function table is being called. Third, if both approaches fail, we analyze the PUSH instructions
+right before the indirect call to infer the stack size to unwind. Tail call [46] is a common compiler optimization to avoid adding
+a new stack frame to the call stack. The simple stack walk based
+on the frame pointers cannot recognize tail calls correctly. If tail
+calls are not recognized, RETracer’s backward analysis will miss
+the important data ﬂow of parameter passing before the jump to the
+called subroutine. In RETracer, we detect tail calls by checking
+if the callee function based on the call instruction in the caller is
+matched with the callee function on the stack. If not, we further
+check if the ﬁrst callee function has a JMP instruction at the end of
+the function or the ﬁrst and second callee functions are contiguous
+(even the JMP instruction is saved in this case). If so, we recognize
+it as a tail call and analyze the two callee functions together. In RETracer, we currently whitelist eleven Windows modules
+and all the functions in the namespace std since they are stati-
+cally linked into each module. This is far less than the hundreds
+of whitelisted modules and functions used by !analyze. More im-
+portantly, RETracer handles whitelists conditionally as described in
+Section 3.2.2, which allows us to catch rare bugs in the whitelisted
+modules. 5. EVALUATION
+
+In this section, we evaluate RETracer. We ﬁrst present the results
+on its accuracy. After presenting the results on its performance, we
+report results from its deployment on Windows Error Reporting
+(WER) [15] as well as two case studies. 5.1 Accuracy
+
+5.1.1
+
+Identiﬁed Blamed Functions
+
+To evaluate RETracer’s accuracy in identifying blamed functions,
+we searched for ﬁxed bugs to use the bug ﬁx as a ground truth. We exhaustively searched the bug databases of Windows 8, Win-
+dows 8.1, and Ofﬁce 2013 and the database of WER to identify
+all ﬁxed bugs with associated crash reports that meet the following
+conditions: (1) The crash was an access violation in native x86 or
+x86-64 code. (2) The crash was not caused by a stack overﬂow, an
+unloaded module or a bit ﬂip [29]. (3) The crash report as well as
+the PE and PDB ﬁles for the module in which the crash occurred are
+available. Conditions (1) and (2) restrict the search to the domain
+that our prototype is designed to handle. Condition (3) accounts for
+the fact that RETracer needs the crash report as well as the PE and
+PDB ﬁles to operate. Our search identiﬁed 140 bugs. This is only a small fraction of
+the total number of bugs in the databses we searched because our
+search only includes bugs that were ﬁled due to crash reports and
+that were ﬁxed. More importantly, WER retains crash reports only
+for a short period of time. PE and PDB ﬁles will also be missing
+if the crash occurred in a third-party module. Thus, condition (3)
+eliminates a very large fraction of the eligible bugs. Figure 3 shows the evaluation results for the 140 bugs. The ﬁgure
+also lists the number of different modules in which these bugs were
+ﬁxed. The large module count shows that these bugs cover a broad
+set of code bases. The total module count in Figure 3 is less than
+the sum of the line items due to overlap. We manually evaluated the correctness of the blamed functions
+identiﬁed by RETracer and !analyze for each of the 140 bugs using
+the following criterion. An identiﬁed blamed function is correct if
+the bug ﬁx modiﬁed the function or another member function of
+its class or its callee function. We take into account member func-
+tions in the same class because they are usually owned by the same
+developer. A bug ﬁled on the identiﬁed blamed function would
+have been sent to the same developer who made the bug ﬁx. We
+consider callee functions because caller functions reveal more in-
+formation from which a developer can decide to ﬁx the bug in the
+caller or callee. It is worth noting that !analyze handles a wider range of software
+failures than RETracer. For instance, !analyze analyzes program
+hangs. Our comparison between RETracer and !analyze is focused
+on the kind of crashes supported by RETracer. We list the number of bugs for which the identiﬁed blamed func-
+tions are either correct (by function or class or callee) or wrong in
+Figure 3. RETracer is signiﬁcantly more accurate than !analyze. It
+reduces the number of triage errors by two thirds. We also evalu-
+ated the impact of our static forward analysis by running RETracer
+without it. This conﬁguration made 36 triage errors, 9 (or 33%)
+more than full RETracer. We examined the 22 bugs for which RETracer failed to identify
+a correct function. For 11 of them, the bug ﬁxes are in functions
+that are not on the crash stack. Most of these 11 bug ﬁxes corrected
+errors in the global program logic. For 9 of the bugs, the ﬁxes are
+in functions below the identiﬁed function on the stack (i.e., higher
+frame levels). Higher dereference levels and loss of taint were the
+main reasons for RETracer’s failure in these cases. For the remain-
+ing two bugs, the ﬁxes are in functions above the function blamed
+by RETracer. In both cases, a pointer check was added right before
+the bad pointer dereference. In Figure 4, we show the histogram of the frame levels of func-
+tions blamed by !analyze and RETracer. The function at the top of
+a stack has frame level 0. We can see that !analyze blames the crash
+
+826
+
+Software
+
+#Bugs
+
+#Modules
+
+Windows 8 (user mode)
+Windows 8.1 (user mode)
+Ofﬁce 2013
+Windows 8 (kernel mode)
+Windows 8.1 (kernel mode)
+Total
+
+52
+47
+21
+10
+10
+140
+
+33
+33
+10
+9
+9
+83
+
+#Bugs (!analyze)
+
+#Bugs (RETracer)
+
+Function
+19
+19
+8
+4
+5
+55
+
+Class
+8
+1
+2
+0
+1
+12
+
+Callee Wrong
+25
+27
+11
+6
+4
+73
+
+0
+0
+0
+0
+0
+0
+
+Function
+30
+33
+13
+7
+6
+89
+
+Class
+14
+5
+3
+0
+2
+24
+
+Callee Wrong
+7
+6
+4
+3
+2
+22
+
+1
+3
+1
+0
+0
+5
+
+Figure 3: Accuracy based on ﬁxed bugs in different code bases. The counts under Class do not include bugs that are counted under Function
+or Callee. Figure 4: Histogram of the frame levels of blamed functions. Figure 5: Histogram of the shortest distance from the crash node to
+the blamed function in the backward data ﬂow graph. function (which is at the top of the stack) for 100 out of the 140 bugs
+we studied. On the other hand, RETracer blames a function that is
+down the stack for 88 bugs. For one bug, !analyze blames the 11th
+function (with frame level 10) on the stack because it whitelists
+ntdll.dll. This function is wrong. In contrast, RETracer correctly
+identiﬁes the 8th function on the stack. For three bugs, RETracer blames the 7th function on the stack. It is correct in all three cases. RETracer blames the 16th function
+on the stack for one bug. While this is correct in the sense that the
+corrupted pointer was returned from a call in the 16th function, it
+is not correct by our criterion as the developer chose to add a check
+right before dereferencing the potentially corrupted value. 5.1.2 Backward Taint Analysis
+
+Next we evaluate how well RETracer can recover concrete mem-
+
+ory addresses in its backward taint analysis. Figure 6: Histogram of the number of memory operands in the
+shortest path from the crash node to the blamed function in the
+backward data ﬂow graph. operand type
+constant
+global variable
+dynamic memory location
+call site
+
+count
+7
+16
+78
+39
+
+Figure 7: Operand types of the ﬁnal nodes of 140 taint paths. We can see that, for the majority of the 140 bugs, RETracer needs
+to track the taint in less than 11 edges. We checked the two bugs
+for which RETracer tracks the taint in 20 and 36 edges. !analyze
+blames the wrong function for the ﬁrst bug and the correct func-
+tion for the second bug after ignoring four functions based on its
+whitelist. For both bugs, RETracer blames the correct function. Interestingly, for the second bug, RETracer reversely traverses 34
+of the 36 edges in whitelisted modules to ﬁnd that the corrupted
+pointer was passed from a module not in the whitelist. In Figure 6, we show the histogram of the number of memory
+operands in the shortest path from the crash node to the blamed
+function in the backward data ﬂow graph. Since the crash node
+itself is a memory operand, the number of memory operands is at
+least one. For the majority of the 140 bugs, RETracer needs to
+propagate taint over at most four memory operands. We checked
+the two bugs for which RETracer propagates taint over eight mem-
+ory operands. For both of them, !analyze is wrong and RETracer is
+correct. Next, we examine the taint paths from crash nodes to blamed
+functions and attempt to analyze why RETracer did not extend the
+paths beyond the blamed functions. The taint propagation paths
+may end at a constant, a global variable, a dynamic memory loca-
+tion, or a call site. The last one means that the tainted value was
+returned from a callee function that RETracer did not analyze. In Figure 5, we show a histogram of the shortest distance from
+the crash node to the blamed function in the backward data ﬂow
+graph. The shortest distance is measured by the minimum number
+of edges from the crash node to any node in the blamed function. Figure 7 displays counts for the operand types of the ﬁnal nodes
+for the 140 bugs. For the seven bugs with constant operands, RETracer
+has found the actual end of the path. RETracer found the concrete
+memory address for 68 of the 78 bugs associated with dynamic
+
+827
+
+0204060801001200123456789101112131415Number of BugsFrame Level!analyzeRETracer0102030405016111621263136Number of BugsNumber of Edges010203040506070809012345678Number of BugsNumber of Tainted Memory Operandsmodules on the crash stack were blamed for the crashes. Though
+ntdll.dll is in RETracer’s whitelist, RETracer still blames it because
+the nodes in the backward data ﬂow graph were all from ntdll.dll. After some investigation, we found that the root cause of the
+crashes was due to a wide-spread malware [1] not the code of SR-
+WLock [47]. When the malware tries to unload itself, it modiﬁes
+the return address on the stack to avoid the return to itself after its
+module win64cert.dll is unloaded. When manipulating the stack, the
+malware misaligns the stack by mistake. This causes the data struc-
+ture allocated on the stack by SRWLock to not be aligned at the
+16-byte boundary. This may lead to a crash non-deterministically
+because SRWLock requires the data structure to be 16-byte aligned. The crash may happen on any thread that was using SRWLock
+when the malware was trying to unload itself because SRWLock
+uses a linked list to connect its data structures allocated on stacks. Therefore, before RETracer, millions of crashes caused by this mal-
+ware were wrongly scattered into a large number of groups and
+were treated as unsolvable. With RETracer, we were able to put
+all the crashes into one group correctly and revealed it as a top bug
+in x86-64 Internet Explorer. More importantly, the focus on SR-
+WLock led us to check stack alignment of all threads in the crash
+process and discover the root cause. 5.3.2 NTFS
+
+With RETracer, we found a high impact bug in ntfs.sys in Win-
+dows 10 Preview. The root cause of the bug is that a pointer ﬁeld
+used in the crash function may be null and should be checked before
+being used for dereference. The driver ntfs.sys is the key ﬁle system
+driver in Windows. This bug affected a large number of Windows
+10’s beta users. The bug was previously ignored by !analyze be-
+cause the NTFS driver is in its whitelist. Instead, !analyze scattered
+the crashes into multiple groups by blaming the third-party drivers
+that called the NTFS driver. The NTFS driver is also in RETracer’s whitelist, but RETracer
+treated it as a regular module in this case because the backward data
+ﬂow was contained in the NTFS driver. This allowed RETracer to
+correctly put all the crashes into a single group under the crash
+function in NTFS. This raised the priority of the bug and led to the
+proper ﬁx.

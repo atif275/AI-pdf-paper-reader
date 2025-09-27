@@ -1,0 +1,4 @@
+[18] L. Davi, C. Liebchen, A.-R. Sadeghi, K. Z. Snow, and
+F. Monrose, “Isomeron: Code randomization resilient to
+(just-in-time) return-oriented programming,” in Sympo-
+sium on Network and Distributed System Security, 2015. [19] L.

@@ -1,0 +1,138 @@
+[58] R. Xu, H. Sa¨ıdi, and R. Anderson. Aurasium: Practical
+policy enforcement for android applications. In USENIX
+Security, 2012.
+
+[59] L. K. Yan and H. Yin. Droidscope: seamlessly
+
+reconstructing the os and dalvik semantic views for
+dynamic android malware analysis. In USENIX Security,
+2012.
+
+[60] X. Zhang, K. Ying, Y. Aafer, Z. Qiu, and W. Du. Life after
+app uninstallation: Are the data still alive? data residue
+attacks on android. In NDSS, 2016.
+
+[61] Y. Zhang, M. Yang, B. Xu, Z. Yang, G. Gu, P. Ning, X. S.
+Wang, and B. Zang. Vetting undesirable behaviors in
+android apps with permission use analysis. In CCS, 2013.
+
+[62] Y. Zhang, M. Yang, B. Zhou, Z. Yang, W. Zhang, and
+
+B. Zang. Swift: A register-based jit compiler for embedded
+jvms. In VEE, 2012.
+
+[63] C. Zheng, S. Zhu, S. Dai, G. Gu, X. Gong, X. Han, and
+W. Zou. Smartdroid: an automatic system for revealing
+ui-based trigger conditions in android applications. In
+SPSM, 2012.
+
+[64] M. Zheng, M. Sun, and J. C. S. Lui. Droidanalytics: a
+
+signature based analytic system to collect, extract, analyze
+and associate android malware. In TrustCom, 2013.
+[65] M. Zheng, M. Sun, and J. C. S. Lui. Droidray: a security
+
+evaluation system for customized android ﬁrmwares. In
+ASIACCS, 2014.
+
+[66] Y. Zhou and X. Jiang. Dissecting android malware:
+Characterization and evolution. In S&P, 2012.
+
+[26] Google. Ui/application exerciser monkey.
+
+https://developer.android.com/studio/test/monkey.html.
+
+[27] M. I. Gordon, D. Kim, J. H. Perkins, L. Gilham,
+
+N. Nguyen, and M. C. Rinard. Information ﬂow analysis of
+android applications in droidsafe. In NDSS, 2015.
+
+[28] M. C. Grace, Y. Zhou, Z. Wang, and X. Jiang. Systematic
+detection of capability leaks in stock android smartphones.
+In NDSS, 2012.
+
+[29] gsbabil. Antitaintdroid.
+[30] H. Hao, V. Singh, and W. Du. On the eﬀectiveness of
+
+api-level access control using bytecode rewriting in android.
+In ASIACCS, 2013.
+
+[31] S. Heuser, A. Nadkarni, W. Enck, and A.-R. Sadeghi. Asm:
+
+A programmable interface for extending android security.
+In USENIX Security, 2014.
+
+[32] H. Huang, S. Zhu, K. Chen, and P. Liu. From system
+
+services freezing to system server shutdown in android: All
+you need is a loop in an app. In CCS, 2015.
+[33] Y. Jing, G.-J. Ahn, Z. Zhao, and H. Hu. Towards
+
+automated risk assessment and mitigation of mobile
+applications. TDSC, 2015.
+
+[34] D. Kirat, G. Vigna, and C. Kruegel. Barecloud: bare-metal
+analysis-based evasive malware detection. In USENIX
+Security, 2014.
+
+[35] L. Li, A. Bartel, T. F. Bissyand´e, J. Klein, Y. Le Traon,
+S. Arzt, S. Rasthofer, E. Bodden, D. Octeau, and
+P. McDaniel. Iccta: Detecting inter-component privacy
+leaks in android apps. In ICSE, 2015.
+
+[36] K. Lu, Z. Li, V. P. Kemerlis, Z. Wu, L. Lu, C. Zheng,
+
+Z. Qian, W. Lee, and G. Jiang. Checking more and alerting
+less: Detecting privacy leakages via enhanced data-ﬂow
+analysis and peer voting. In NDSS, 2015.
+
+[37] L. Lu, Z. Li, Z. Wu, W. Lee, and G. Jiang. Chex: statically
+
+vetting android apps for component hijacking
+vulnerabilities. In CCS, 2012.
+
+[38] W. Meng, R. Ding, S. P. Chung, S. Han, and W. Lee. The
+price of free: Privacy leakage in personalized mobile in-app
+ads. In NDSS, 2016.
+
+[39] Pendragon Software Corporation. CaﬀeineMark 3.0.
+
+http://www.benchmarkhq.ru/cm30/.
+[40] T. Petsas, G. Voyatzis, E. Athanasopoulos,
+
+M. Polychronakis, and S. Ioannidis. Rage against the
+virtual machine: hindering dynamic analysis of android
+malware. In EuroSec, 2014.
+
+[41] S. Poeplau, Y. Fratantonio, A. Bianchi, C. Kruegel, and
+G. Vigna. Execute this! analyzing unsafe and malicious
+dynamic code loading in android applications. In NDSS,
+2014.
+
+[42] C. Qian, X. Luo, Y. Shao, and A. T. Chan. On tracking
+information ﬂows through jni in android applications. In
+DSN, 2014.
+
+[43] V. Rastogi, Y. Chen, and W. Enck. Appsplayground:
+
+automatic security analysis of smartphone applications. In
+CODASPY, 2013.
+
+[44] C. Ren, Y. Zhang, H. Xue, T. Wei, and P. Liu. Towards
+
+discovering and understanding task hijacking in android. In
+USENIX Security, 2015.
+
+[45] G. Sarwar, O. Mehani, R. Boreli, and M. A. Kaafar. On the
+
+eﬀectiveness of dynamic taint analysis for protecting
+against private information leaks on android-based devices.
+In SECRYPT, 2013.
+
+[46] E. J. Schwartz, T. Avgerinos, and D. Brumley. All you ever
+
+wanted to know about dynamic taint analysis and forward
+symbolic execution (but might have been afraid to ask). In
+S&P, 2010.
+
+342

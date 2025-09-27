@@ -1,0 +1,7 @@
+2004. Install-time vaccination of Windows executables to defend
+against stack smashing attacks. In Proceedings of the IFIP International Information Security
+Conference. Springer, Berlin. NECULA, G. 1997. Proof-carrying code. In Proceedings of the 24th ACM Symposium on Principles
+
+of Programming Languages. ACM, New York, 106–119. NECULA, G. C., MCPEAK, S., AND WEIMER, W. 2002. Cured: Type-safe retroﬁtting of legacy code. In
+Proceedings of the 29th ACM Symposium on Principles of Programming Languages. ACM, New
+York, 128–139. OH, N., SHIRVANI, P. P., AND MCCLUSKEY, E. J.

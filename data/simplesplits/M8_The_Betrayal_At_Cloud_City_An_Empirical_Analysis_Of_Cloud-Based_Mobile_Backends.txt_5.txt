@@ -1,0 +1,399 @@
+Tools and Data Sets.
+For the binary analysis tool im-
+plementation, we relied on Soot [25], FlowDroid [26],
+Z3-str [27], and Xposed [28] with custom code written in
+Java (7, 000 lines of code) and Python (900 lines of code).
+For our backend labeling implementation, we relied on Team
+Cymru IP-to-ASN [29], MaxMind Geolocation [23], Alexa
+ranking [30], ipcat list [20], and Domaintools WHOIS [31]
+with custom code written in Python (480 lines of code).
+For ﬁngerprinting, we relied on the Nessus scanner and
+commercial plugins [32], sqlmap [33], and Acunetix [34].
+We used Nessus plugins and custom Python code (1010 lines
+of code) to perform the vulnerability analysis. For internet
+measurements, we utilized honeypot scanning activity from
+Greynoise [35].
+
+5.2 Software Vulnerability Details
+
+Table 4 shows the distribution of 0-day and N-day instances
+across the software layers. We categorize the apps using the
+Google Play store groups and present the number of vulnera-
+bilities and backend labels. Overall, we analyzed 4, 980 apps
+with cloud-based backends and successfully extracted back-
+ends for 4, 740 mobile apps. The remaining 240 mobile apps
+crashed and did not complete the full binary analysis.
+
+Interestingly, the OS component reports the least vulner-
+abilities, while the AS component reports the most vulnera-
+bilities, across all mobile app categories. Recall from Sec-
+tion 3.2, vulnerabilities affecting AS components are all con-
+sidered 0-day. The OS, SS, and SC components account for
+N-day vulnerabilities. Although the number of apps is not
+uniform across the categories, we use the raw vulnerability
+count for ranking. For 0-day vulnerabilities, the top three
+mobile app categories are tools, entertainment, and games.
+For N-day vulnerabilities, the top three mobile app categories
+are entertainment, tools, and games.
+
+Ownership. Table 4 presents the labels for the backends
+used by mobile apps. The most common label is hybrid,
+where 3,336 backends use hybrid infrastructure. The second
+
+USENIX Association
+
+28th USENIX Security Symposium    557
+
+Category
+
+# Mob. Apps
+
+Books & Reference
+Business
+Entertainment
+Games
+Lifestyle
+Misc
+Tools
+Video & Audio
+
+Total
+
+332
+145
+1,177
+1,283
+363
+199
+792
+689
+
+4,980
+
+# OS
+
+15
+5
+36
+34
+20
+6
+19
+24
+
+121
+
+Vulnerabilties
+# AS
+
+# CS
+
+# SS
+
+49
+22
+108
+81
+50
+21
+84
+46
+
+356
+
+55
+10
+158
+147
+79
+45
+184
+89
+
+655
+
+71
+37
+170
+106
+72
+46
+115
+98
+
+506
+
+Total
+
+190
+74
+472
+368
+221
+118
+402
+257
+
+# B1st
+365
+93
+746
+290
+262
+76
+729
+267
+
+1,638
+
+2,492
+
+# B3rd
+653
+258
+913
+804
+665
+422
+796
+648
+
+1,089
+
+Labels
+# Bhyb
+501
+150
+942
+651
+311
+163
+812
+434
+
+3,336
+
+# Bukn
+354
+113
+783
+444
+237
+105
+464
+357
+
+2,506
+
+Total
+
+1,873
+614
+3,384
+2,189
+1,475
+766
+2,801
+1,706
+
+9,423
+
+Table 4: An overview of the vulnerable mobile apps per genre along with the raw counts of vulnerabilities and labels.
+
+Party
+
+B1st
+B3rd
+Bhyb
+Bukn
+
+Vulnerable Component
+CS
+OS
+
+AS
+
+SS
+
+37
+6
+47
+55
+
+87
+21
+150
+135
+
+155
+200
+154
+146
+
+211
+42
+184
+173
+
+Total
+
+490
+269
+535
+509
+
+Table 5: Count of apps affected by vulnerabilities per cloud
+layer and their corresponding labels.
+
+Comp.
+
+Vulnerability (Top 3)
+
+#Apps
+
+OS
+
+SS
+
+AS
+
+CS
+
+Expired Lifecycle for Linux OS (various)
+Windows Server RCE (MS15-034)
+Expired Lifecycle for Windows Server
+Vulnerable PHP Version
+Expired Lifecycle for Web Server (various)
+Vulnerable Apache Version
+XSS (various)
+SQLi (various)
+XXE (various)
+Support for Vulnerable SSL Version 2 and 3
+OpenSSH Bypass (CVE-2015-5600)
+Vulnerable OpenSSL (various)
+
+124
+64
+9
+357
+181
+76
+262
+160
+86
+997
+16
+15
+
+Table 6: The top three vulnerabilities found per cloud layer
+along with the number of affected mobile apps.
+
+largest is ﬁrst-party with 2,492 backends followed by third-
+party with 1,089 backends. There are 2,506 backends that
+we were not able to label due to ambiguities, but we labeled
+approximately 73% of all backends we encountered.
+
+More important is providing remediation guidance to the
+responsible party. Table 5 shows the mapping between the
+backend labels and the vulnerable apps. We cannot say much
+about the Unknown category since the vulnerabilities may
+belong to either ﬁrst-party or hybrid categories. We observe
+that for ﬁrst-party backends, the highest number of vulnera-
+ble apps are found in AS and CS components with 155 and
+211 instances, respectively. Similarly, the hybrid backends
+have 154 0-day vulnerability instances and 184 N-day in-
+stances. In general, we observe that the components that app
+developers are responsible for (AS and CS in the B1st and
+Bhyb) have more vulnerabilities.
+
+The OS component issues can
+Operating System (OS).
+be summarized into two categories: legacy unsupported OS
+or unpatched OS. The difference is that the legacy OS are
+no longer supported by the vendor, hence vulnerabilities will
+not be addressed. We see from Table 6 that both Linux (vari-
+ous ﬂavors) and Windows backends use expired lifecycle ver-
+sions and 133 apps use these backends. The second most
+common issue is the Windows Server vulnerability MS15-
+034 affecting 64 apps, which have patches by the vendor.
+Overall, the top three OS vulnerabilities listed in Table 6 af-
+fect 197 mobile apps.
+
+We found the MS15-034 vulnerability affecting hybrid
+backends (Bhyb) that run on Amazon AWS, Akamai, OVH, Go
+Daddy, Digital Ocean, and other smaller hosting providers.
+Further, some of the backends appear on CDN networks, like
+Akamai, Fastly, and CloudFlare, that offer “EdgeComput-
+ing” services [36] which provide web app accelerator ser-
+vices. This insight shows that some developers who deploy
+vanilla versions of Windows Server OS are not maintaining
+them. In Table 5 the ﬁrst-party OS component has 37 vulner-
+able backends, which is much higher than third-party back-
+ends (6). App developers who run and maintain their own
+backends (B1st ) have to be mindful of these bugs, which in
+some cases require provisioning new backends with newer
+OSes causing incompatibilities with existing services (SS)
+and applications (AS). SkyWalker can inform the developer
+of these issues and report mitigation strategies.
+
+Software Services (SS). SkyWalker identiﬁed multiple vul-
+nerabilities affecting a range of PHP versions, which can be
+used to cause denial of service (CVE-2017-6004), disclose
+memory content (CVE-2017-7890), disclose sensitive infor-
+mation (CVE-2016-1903), and execute arbitrary code (CVE-
+2017-11145). Backends of 357 mobile apps affected by PHP
+vulnerabilities, signiﬁcantly higher than the other two vul-
+nerabilities. Further, even though some mobile app back-
+ends had no 0-day vulnerabilities, an attacker can still craft
+special requests to trigger deep bugs within the interpreter to
+compromise the backend. Although this might be a difﬁcult
+task, recent advancement in vulnerability fuzzing [37] can
+uncover these deep bugs.
+
+558    28th USENIX Security Symposium
+
+USENIX Association
+
+The second most common SS vulnerability was unsup-
+ported versions of Apache web server (1.3.x and 2.0.x),
+Tomcat server (8.0.x), and Microsoft IIS web server (5.0).
+Similar to unsupported OS, web server vendors will not is-
+sue security patches for unsupported software, which affects
+backends of 181 mobile apps. For Apache web server ver-
+sions less than 2.2.15, they are affected by several denial of
+service bugs (CVE-2010-0408, CVE-2010-0434) and TLS
+injection bug (CVE-2009-3555) affecting 76 mobile apps.
+Additionally, Apache servers that use Apache Struts ver-
+sions 2.3.5 - 2.3.31 or 2.5.10.1 and lower are vulnerable
+to CVE-2017-5638, which allows remote code execution.
+The same Apache Struts vulnerability was reportedly used
+against Equifax’s hack [38]. In total, the top three SS vulner-
+abilities affect 614 mobile apps.
+
+Applications (AS). Table 7 has a breakdown of the number
+of mobile apps, their number of install categories, and the
+instances of 0-day bugs affecting them. Although XSS is the
+largest category with 503 instances followed by SQLi (215)
+and XXE (46), we note that not all of the bugs have the same
+impact and some affect the same backend. For instance, an
+SQLi can be limited to an isolated instance of the app (e.g.,
+a container), which would limit the attack to disclosing in-
+formation from the application database or modifying preex-
+isting records. Moreover, XSS vulnerabilities often have less
+impact than SQLi and XXE.
+
+XXE vulnerabilities affect web apps that use XML for
+their API communication. The fundamental ﬂaw that en-
+ables XXE vulnerabilities to exist is a faulty implementation
+of the XML parser. Based on our measurement, we found
+1 XXE instance in the top 100M, 5 in the top 50M, 15 in
+the top 10M, 9 in the top 5M, and 17 in the top 1M. Table 7
+shows the concentration of vulnerabilities found in lower
+ranking apps. For example: 1 XXE and 3 XSS vulnerabil-
+ities in the top 132 mobile apps; 4 SQLi, 10 XSS, and 5
+XXE vulnerabilities in the next 131 mobile apps (though
+still representing over 50M+ installs each). However, AS
+vulnerabilities are not conﬁned to lower ranking apps but do
+affect higher ranking apps.
+
+# Installs

@@ -1,0 +1,11 @@
+Kim, and W. Lee, “Identify-
+ing open-source license violation and 1-day security risk at
+large scale,” in Proceedings of the 24th ACM Conference on
+Computer and Communications Security (CCS), Dallas, TX,
+Oct. 2017. [23] MaxMind, About MaxMind, https://www.maxmind.com/
+
+en/company, 2018. [24] R. Beverly, “A robust classiﬁer for passive TCP/IP ﬁnger-
+printing,” in Workshop on Passive and Active Network Mea-
+surement, Springer, 2004. [25] E. Bodden, A framework for analyzing and transforming
+java and an- droid apps, https://sable.github.io/
+soot/, 2018. [26] S.

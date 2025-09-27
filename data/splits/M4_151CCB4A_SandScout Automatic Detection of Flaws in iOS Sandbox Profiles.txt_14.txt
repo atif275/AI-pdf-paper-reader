@@ -1,0 +1,9 @@
+Zhang. Usage
+control platformization via trustworthy selinux. In
+Proceedings of the 2008 ACM symposium on
+Information, computer and communications security,
+pages 245–248. ACM, 2008. [21] D. Blazakis. The apple sandbox. Arlington, VA,
+
+January, 2011. [22] M. Bucicoiu, L. Davi, R. Deaconescu, and A.-R. Sadeghi. Xios: Extended application sandboxing on
+ios. In ACM Symposium on Information, Computer
+and Communications Security, ASIACCS ’15, 2015. [23] S.

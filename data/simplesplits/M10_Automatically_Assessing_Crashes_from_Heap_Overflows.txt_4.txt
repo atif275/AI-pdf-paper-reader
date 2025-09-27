@@ -1,0 +1,170 @@
+4) Assessment Performance: Our performance evaluation
+shows that HCSIFTER can ﬁnish one assessment efﬁciently,
+with less than 2 minutes on average and at most 5 minutes. For
+the memory overhead, HCSIFTER uses 52 MB more memory
+on average than the original QEMU execution. Such a memory
+consumption is acceptable on modern systems.
+
+VI. RELATED WORK
+
+There are two main aspects related to our work in this paper.
+The ﬁrst one is the automatic exploitation generation. The
+
+278second is the detection of software overﬂows, especially the
+heap overﬂow as focused in this paper.
+Automatic Exploitation Generation. Brumley et al. [20] pro-
+posed the ﬁrst patch-based automated exploitation of software
+vulnerabilities. Later, by integrating preconditioned symbolic
+execution and dynamic instruction instrumentation, Avgerinos
+et al. [1] implemented the ﬁrst end-to-end system for fully
+automatic exploit generation. In practice, it is common that
+program source code is unavailable. Therefore, binary code
+based exploit generation is required. Mayhem [2] is the ﬁrst
+one practically targeting on binary programs to automatically
+generate exploitation. PolyAEG [21] further targets to generate
+multiple exploits for a given vulnerable program based on
+control ﬂow hijacking and redirection. FlowStitch [4] targets
+to automatically generate data-oriented exploits by searching
+ways to join program data ﬂows.
+Detection of Heap Overﬂows. Robertson et al. proposed to
+append additional protection data at the head or the tail of a
+heap to detect buffer overﬂows [22]. During a buffer overﬂow,
+the protection data is broken and can then be detected. Besides
+the protect data, inaccessible memory pages could also be
+allocated to detect buffer overﬂows [23]. Low-fat pointer [24]
+takes a method to detect heap overﬂow at run-time. It encodes
+the heap object information in addresses, to propagate the
+information, and to detect the buffer overﬂow.
+
+The most related work to our approach is proposed by
+Slowinska et al. [25], which is based on binary data structure
+reversal. The approach assigns different colors to different
+heaps and monitors each heap access. However, this approach
+heavily relies on binary data reversal, which will result in
+imprecision (i.e., false negatives).
+
+VII. CONCLUSION
+
+Heap overﬂow is a severe threat to computer programs.
+However, it is a tedious work to determine whether a heap
+overﬂow is exploitable or not. In this paper, we propose
+HCSIFTER, a platform that automatically evaluates the ex-
+ploitability of given heap overﬂows. HCSIFTER incorporates
+two kinds of metrics proposed in this paper to assess a heap
+overﬂow crash. We implement HCSIFTER as a prototype and
+evaluate it with nine real-world vulnerable programs. The
+experimental results show that HCSIFTER is effective and
+efﬁcient on evaluating heap overﬂows.
+
+ACKNOWLEDGMENT
+
+This work was supported by the National Natural Science
+Foundation of China (No. 61602457, 61572483, 61502469,
+61502465), National 973 Program of China (2014CB340702)
+and the Youth Innovation Promotion Association of the Chi-
+nese Academy of Sciences (YICAS) (2017151).
+
+REFERENCES
+
+[2] S. K. Cha, T. Avgerinos, A. Rebert, and D. Brumley, “Unleashing
+Mayhem on Binary Code,” in Proceedings of the 33rd IEEE Symposium
+on Security and Privacy, 2012.
+
+[3] S. K. Huang, M. H. Huang, P. Y. Huang, and C. W. Lai, “CRAX:
+Software Crash Analysis for Automatic Exploit Generation by Mod-
+eling Attacks as Symbolic Continuations,” in Proceedings of the 6th
+International Conference on Software Security and Reliability, 2012.
+[4] H. Hu, Z. L. Chua, S. Adrian, P. Saxena, and Z. Liang, “Automatic
+the 24th
+
+Generation of Data-Oriented Exploits,” in Proceedings of
+USENIX Security Symposium, 2015.
+
+[5] “!exploitable Crash Analyzer,” http://msecdbg.codeplex.com/.
+[6] M. Zalewski, “American Fuzzy Lop,” http://lcamtuf.coredump.cx/aﬂ/.
+[7] P. Godefroid, M. Y. Levin, and D. Molnar, “SAGE: Whitebox Fuzzing
+
+for Security Testing,” Queue, vol. 10, no. 1, January 2012.
+
+[8] C. Cadar, D. Dunbar, and D. Engler, “KLEE: Unassisted and Automatic
+Generation of High-coverage Tests for Complex Systems Programs,”
+in Proceedings of the 8th USENIX Conference on Operating Systems
+Design and Implementation, 2008.
+
+[9] V. Chipounov, V. Kuznetsov, and G. Candea, “S2E: A Platform for In-
+vivo Multi-path Analysis of Software Systems,” in Proceedings of the
+16th International Conference on Architectural Support for Program-
+ming Languages and Operating Systems, 2011.
+
+[10] PaX Team, “PaX Address Space Layout Randomization (ASLR),” http:
+
+//pax.grsecurity.net/docs/aslr.txt, 2003.
+
+[11] A. Anisimov, “Defeating Microsoft Windows XP SP2 Heap Protec-
+tion and DEP bypass,” https://www.ptsecurity.com/download/defeating-
+xpsp2-heap-protection.pdf, 2005.
+
+[12] J. Chow, B. Pfaff, T. Garﬁnkel, K. Christopher, and M. Rosenblum,
+“Understanding Data Lifetime via Whole System Simulation,” in Pro-
+ceedings of the 13th Conference on USENIX Security Symposium, 2004.
+[13] E. Andrey, K. Sachin, S. Shenker, L. Fowler, and M. McCauley,
+“Towards Practical Taint Tracking,” in Technical Report No. UCB/EECS-
+2010-92, 2010.
+
+[14] E. J. Schwartz, T. Avgerinos, and D. Brumley, “All You Ever Wanted to
+Know About Dynamic Taint Analysis and Forward Symbolic Execution
+(but Might Have Been Afraid to Ask),” in Proceedings of the 31st IEEE
+Symposium on Security and Privacy, 2010.
+
+[15] X. Jia, C. Zhang, P. Su, Y. Yang, H. Huang, and D. Feng, “Towards
+efﬁcient heap overﬂow discovery,” in 26th USENIX Security Symposium,
+2017.
+
+[16] F. Bellard, “QEMU, a Fast and Portable Dynamic Translator,” in
+Proceedings of the USENIX Annual Technical Conference, 2005.
+[17] D. Song, D. Brumley, H. Yin, J. Caballero, I. Jager, M. G. Kang,
+Z. Liang, J. Newsome, P. Poosankam, and P. Saxena, “BitBlaze: A New
+Approach to Computer Security via Binary Analysis,” in Proceedings
+of the 4th International Conference on Information Systems Security,
+2008.
+
+[18] “Udis86 Disassembler Library for x86 and x86-64,” https://github.com/
+
+vmt/udis86.
+
+[19] “Offensive Security Exploit Database Archive ,” https://www.exploit-
+
+db.com/.
+
+[20] D. Brumley, P. Poosankam, D. Song, and J. Zheng, “Automatic Patch-
+Based Exploit Generation is Possible: Techniques and Implications,” in
+Proceedings of the 29st IEEE Symposium on Security and Privacy, 2008.
+[21] M. Wang, P. Su, Q. Li, L. Ying, Y. Yang, and D. Feng, “Automatic
+Polymorphic Exploit Generation for Software Vulnerabilities,” in Pro-
+ceedings of the 9th International Conference on Security and Privacy
+in Communication Networks, 2013.
+
+[22] W. Robertson, C. Kruegel, D. Mutz, and F. Valeur, “Run-time Detection
+of Heap-based Overﬂows,” in Proceedings of the 17th USENIX Confer-
+ence on System Administration, 2003.
+
+[23] S. Sidiroglou, G. Giovanidis, and A. D. Keromytis, “A Dynamic Mech-
+anism for Recovering from Buffer Overﬂow Attacks,” in Proceedings of
+the 8th International Conference on Information Security, 2005.
+[24] G. J. Duck and R. H. C. Yap, “Heap Bounds Protection with Low
+Fat Pointers,” in Proceedings of the 25th International Conference on
+Compiler Construction, 2016.
+
+[1] T. Avgerinos, S. K. Cha, B. L. T. Hao, and D. Brumley, “AEG:
+the 18th Annual
+
+Automatic Exploit Generation,” in Proceedings of
+Network and Distributed System Security Symposium, 2011.
+
+[25] A. Slowinska, T. Stancescu, and H. Bos, “Body Armor for Binaries:
+preventing buffer overﬂows without recompilation,” in Proceedings of
+the Usenix Technical Conference, 2012.
+
+View publication stats
+
+279

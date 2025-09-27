@@ -1,0 +1,5 @@
+Springer, 2012. [13] M. I. Gordon, D. Kim, J. Perkins, L. Gilham,
+
+N. Nguyen, and M. Rinard. Information-ﬂow analysis of
+Android applications in DroidSafe. In NDSS’15, 2015. [14] M. Grace, W. Zhou, X. Jiang, and A.-R. Sadeghi. Unsafe exposure analysis of mobile in-app
+advertisements. In WISEC’12.

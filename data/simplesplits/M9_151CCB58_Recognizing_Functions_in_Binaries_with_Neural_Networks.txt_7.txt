@@ -1,0 +1,351 @@
+In Section 4.4, we speculated that on unidirectional
+RNNs, reversing the order of the input might provide
+better results if the bytes which come after, instead of be-
+fore, a certain location in the binary provide more infor-
+mation about whether that location is the start or end of a
+function. We found that reversed inputs help with iden-
+tifying ends of functions, and ordinary inputs with iden-
+tifying starts. One reason for this may be that with op-
+timization turned on, the compiler will insert no-ops be-
+tween functions so that function starts occur at an aligned
+offset; the model can identify these to help ﬁnd the start
+or the end.
+
+Variations in model architecture. Table 5 also com-
+pares how Gated Recurrent Unit (GRU) and Long Short-
+term Memory (LSTM) fare against conventional RNNs.
+As we might expect, GRU and LSTM perform better than
+RNN in most of the benchmarks. The comparison be-
+tween GRU and LSTM is more mixed. Since LSTMs
+take more time to run each iteration, and we trained for
+a ﬁxed amount of computation time, they may not have
+converged as much to optimal parameters. Also, while
+GRU and LSTM are more powerful models than conven-
+tional RNNs, this was not enough to beat the bidirec-
+tional RNN.
+
+We can also examine what happens when we vary the
+number of hidden layers or the dimensionality of the hid-
+den layer. Table 6 shows the different results obtained
+using one hidden layer of size 8, two hidden layers of
+size 8, or one hidden layer of size 16. The larger models
+
+622  24th USENIX Security Symposium 
+
+USENIX Association
+
+12
+
+Function start identiﬁcation
+
+Function end identiﬁcation
+
+RNN
+GRU
+LSTM
+RNN (rev.)
+GRU (rev.)
+LSTM (rev.)
+Bidir. RNN
+
+ELF x86 ELF x86-64
+92.36%
+95.09%
+94.32%
+94.74%
+95.92%
+94.18%
+98.88%
+
+86.51%
+92.64%
+89.89%
+76.05%
+84.93%
+94.18%
+96.06%
+
+PE x86
+94.48%
+96.46%
+95.72%
+66.02%
+78.97%
+72.48%
+98.04%
+
+PE x86-64 ELF x86 ELF x86-64
+54.52%
+70.55%
+70.69%
+91.12%
+95.33%
+94.84%
+95.93%
+
+61.20%
+72.21%
+68.21%
+84.91%
+89.44%
+87.78%
+92.94%
+
+97.07%
+98.26%
+97.58%
+83.47%
+87.52%
+83.43%
+99.42%
+
+PE x86
+72.32%
+83.78%
+79.58%
+95.52%
+96.77%
+97.09%
+97.98%
+
+PE x86-64
+77.34%
+85.95%
+82.46%
+95.68%
+95.86%
+95.42%
+99.25%
+
+Table 5: Comparison of unidirectional RNNs with different hidden unit types and input directionality, on the function
+start and end identiﬁcation problems. “(rev.)” indicates that we trained and tested the model with bytes in the binary
+reversed. All models (including the bidirectional RNN) had one layer and 8 hidden units. All percentages are F1
+scores.
+
+Function start identiﬁcation
+
+Function end identiﬁcation
+
+ELF x86 ELF x86-64
+
+PE x86
+
+PE x86-64 ELF x86 ELF x86-64
+
+PE x86
+
+PE x86-64
+
+Separate
+h = 8, l = 1
+h = 8, l = 2
+h = 16, l = 1
+Shared
+h = 8, l = 1
+h = 8, l = 2
+h = 16, l = 1
+
+98.88%
+99.03%
+99.24%
+
+97.79%
+98.60%
+98.29%
+
+96.07%
+97.69%
+98.13%
+
+95.28%
+96.67%
+97.41%
+
+98.04%
+98.00%
+98.33%
+
+97.30%
+97.96%
+98.42%
+
+99.42%
+99.43%
+99.50%
+
+99.23%
+99.45%
+99.47%
+
+95.93%
+97.71%
+98.09%
+
+95.86%
+97.41%
+97.20%
+
+92.94%
+94.49%
+95.74%
+
+91.94%
+94.92%
+95.51%
+
+97.98%
+98.30%
+98.56%
+
+97.08%
+97.58%
+98.32%
+
+99.25%
+99.19%
+99.24%
+
+98.90%
+99.12%
+99.38%
+
+Table 6: Comparison of bidirectional RNNs on the function start and end identiﬁcation problems. Separate means two
+models were trained separately for predicting starts and ends; shared means one model does both. h is the size of the
+hidden layer and l is the number of layers. All percentages are F1 scores.
+
+perform better, but it turns out that increasing the hid-
+den layer size rather than the number of layers provides
+a slightly greater beneﬁt.
+
+In our prior experiments, we trained two
+Task sharing.
+separate neural networks for performing function start
+and end identiﬁcation. However, we could instead train
+one model to recognize both; at each byte, the model
+would decide among four possibilities instead of two.
+This could halve the amount of training time required.
+Also, what the network needs to learn in order to rec-
+ognize function starts probably overlaps considerably
+with learning to recognizing function ends, so a network
+which simultaneously performs both tasks may also learn
+faster and produce more accurate results.
+
+Table 6 summarizes our experimental results for test-
+ing this hypothesis. Overall, the single model which per-
+forms both tasks seems to do slightly worse than having
+separate neural networks for each task. Perhaps the dis-
+advantage incurred from needing to keep track of more
+information exceeds the advantages mentioned in the
+previous paragraph.
+
+6 Discussion
+
+Limitations. As with most other machine learning ap-
+proaches, ours assumes that the same underlying genera-
+tive process has created both the training set and the test
+set. If similar patterns from the training data do not ex-
+hibit themselves in the test data, our approach will fail to
+correctly identify the functions.
+
+As a pathological case, consider what would happen if
+long sequences of instructions which have no effect were
+inserted at arbitrary locations in the binary, including in
+the middle of function prologues. Such insertions would
+cause the internal structure of the binary to differ from
+what the model saw in the training data, even though
+it has no affect on the functionality. We might easily
+remove these instruction sequences if they were simply
+NOPs (0x90 in x86), but we can imagine the ability to
+create arbitrarily complicated ones especially if they are
+allowed to be long. Results from computability theory,
+such as Rice’s theorem, suggest that it could be very dif-
+ﬁcult (if not impossible) to ﬁlter out such sequences from
+the binary through static analysis.
+
+USENIX Association  
+
+24th USENIX Security Symposium  623
+
+13
+
+gcc
+R
+
+P
+
+ELF x86
+
+F1
+
+P
+
+icc
+R
+
+F1
+
+P
+
+gcc
+R
+
+ELF x86-64
+
+F1
+
+P
+
+icc
+R
+
+F1
+
+O0 99.89% 99.95% 99.92% 99.85% 99.94% 99.90% 99.72% 99.56% 99.64% 99.77% 99.51% 99.64%
+O1 99.37% 98.29% 98.82% 99.62% 98.22% 98.91% 98.87% 96.80% 97.83% 99.35% 96.97% 98.15%
+O2 99.20% 98.45% 98.82% 99.57% 99.28% 99.43% 97.18% 96.58% 96.88% 98.93% 97.76% 98.34%
+O3 99.28% 98.77% 99.02% 99.50% 99.31% 99.40% 96.83% 96.69% 96.76% 98.99% 97.66% 98.33%
+
+PE x86
+R
+
+P
+
+F1
+
+P
+
+PE x86-64
+R
+
+F1
+
+Od 98.96% 99.43% 99.19% 99.52% 99.39% 99.45%
+O1 98.89% 97.21% 98.04% 99.48% 98.68% 99.08%
+O2 99.05% 98.60% 98.82% 99.50% 99.14% 99.32%
+Ox 99.16% 98.63% 98.90% 99.61% 99.14% 99.37%
+
+Table 8: Performance of our function start identiﬁcation model on different subsets of the dataset. Each percentage
+value represents the precision, recall, or F1 score on the binaries of a particular architecture, compiler, and optimization
+level combination.
+
+As for RNNs, since they accumulate and transfer in-
+formation in a sequential manner, the input from these
+irrelevant instructions could easily overwrite the parts of
+the hidden state necessary for making correct predictions
+about the locations of the function boundaries.
+
+In some cases, we can foresee that our approach will
+require preprocessing of the data in order to obtain good
+results. For example, binaries which decompress or de-
+crypt themselves at runtime would not contain recogniz-
+able code within the binary stored on disk. Given that
+such obfuscations affect all static binary analysis tech-
+niques, previous works have addressed the problem of
+detecting and reversing such transformations [10, 21].
+
+In Table 8, we delineate how the
+Segmented results.
+accuracy results for function start identiﬁcation with our
+model (as described in Section 5.3) differed among dif-
+ferent subsets of the binaries as further segmented by
+compiler and optimization level.

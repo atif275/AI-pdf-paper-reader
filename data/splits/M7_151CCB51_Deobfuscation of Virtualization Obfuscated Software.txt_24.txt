@@ -1,0 +1,3 @@
+Venable. A method for
+detecting obfuscated calls in malicious binaries. IEEE
+Transactions on Software Engineering, 31(11):955–968, 2005.

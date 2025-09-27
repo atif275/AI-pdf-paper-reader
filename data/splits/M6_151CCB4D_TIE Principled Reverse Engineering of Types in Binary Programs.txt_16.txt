@@ -1,0 +1,383 @@
+Inter-procedural constraint generation. As a pre-
+processing step, we create a context F of type signatures
+for known functions such as those in libc. When a call to a
+function f is issued, we ﬁrst search the function description
+for the function f in F . If we ﬁnd a function description
+(τmf → τv f → τr f ) for the function from F , we match it
+caller’s type variables for arguments and return value. The
+function #update(τ mem) uses information about calling
+conventions to match up offsets correctly. For example, in
+the standard call of 32-bit x86 architecture, #update up-
+dates {li (cid:55)→ Ti} to {li + esp − ebp + 4 (cid:55)→ Ti}. struct bar {
+
+char *name;
+int size;
+
+};
+struct bar m;
+struct bar *p = &m;
+p->size = 10;
+
+Figure 8. Access to structural data (source
+code and stack)
+
+TIE also handles calls to functions without known pa-
+rameter types, e.g., when one local procedure calls another
+local procedure. During pre-processing TIE adds all func-
+tion names to F . When a call is made to a function, TIE
+matches up the callers arguments with the number of pa-
+rameters inferred for the callee during DVSA. TIE then adds
+the appropriate equality constraints, e.g., the type of the ﬁrst
+passed argument must be the same as the ﬁrst parameter. This process is dependent on calling conventions and plat-
+form. For example, in the standard call of 32-bit x86 ar-
+chitecture, we follow the memory access with the address
+above ebp, such as ebp + 4 or ebp + 8, to ﬁnd the num-
+ber and variables for the arguments, and the last value of
+eax will be the return value. Supporting additional calling
+conventions is straight-forward, e.g., adding fastcall would
+entail adding constraints that the ﬁrst two arguments are
+passed in ecx and edx. Constraints for structural data. To infer the type of
+structural data, we restate the rules in Figure 7. Binary
+programs access the structural data in two ways: 1) access
+via pointers, where binary programs calculate the address
+of ﬁelds by arithmetic operations on the base pointer, and
+2) direct access, where the structural data reside in the stack
+as multiple variables, and the ﬁelds are accessed directly. Unfortunately, directly accessing structure ﬁelds is indis-
+tinguishable from accessing local variables on the stack. Therefore, we use the access via pointers as a hint that re-
+veals the presence of structural data. Figure 8 gives the intuition of constraint generation for
+structural data. A variable m of a two-ﬁeld structure bar
+is located on the stack and a pointer p points to m. When
+the second ﬁeld size is accessed through p, its address
+is calculated by applying an add operation with pointer p. Thus, we can tell that p points to structural data, which has
+at least one ﬁeld at offset 4. To handle constraints for such hints, we redeﬁne the rules
+for e1 +32 e2. If a pointer is used in addition with a constant
+value, we infer it as a pointer to structural data as follows. (τe1 <: Tγ ∧ τe2 <: Tγ ∧ τ :> Tγ ∧ Tγ <: num32 t)
+∨(τe1 <: ptr({0 : Tα, [e2] : Tβ}) ∧ τe2 <: num32 t ∧ τ :> ptr(Tβ))
+∨(τe1 <: num32 t ∧ τe2 <: ptr({0 : Tα, [e1] : Tβ}) ∧ τ :> ptr(Tβ)),
+
+11
+
+pname : Tαsize : Tβpoints+4{0 : Tα, 4 : Tβ} Ptr {0 : Tα, 4 : Tβ} mwhere [e1] and [e2] are the value of e1 and e2, respectively. For example, the constraint generated for p is (we show the
+2nd disjunctive constraint) · · · ∨ (τp <: ptr({0 : Tα, 4 :
+Tβ}) ∧ τ4 <: num32 t ∧ τ :> ptr(Tβ)) ∨ · · · . 6.3 Constraint Solving
+
+The ﬁnal step in TIE is solving the generated type con-
+straints. In this section we present our constraint solving al-
+gorithm, that takes in a list of type constraints C and returns
+a map from type variables to the inferred type interval. We
+use a uniﬁcation algorithm extended to support subtypes. During the constraint solving process, we keep a working
+set that contains the current state of our algorithm. The
+working set consists of the following:
+
+• C: the list of type constraints that remain to be pro-
+
+cessed by our algorithm. • S<:: a set containing all the inferred subtype relations. • S=: a map from bound type variables to types. • B↑: a map from type variables to the upper bound of
+
+the inferred type. • B↓: a map from type variables to the lower bound of
+
+the inferred type. The ﬁnal solution returns the pair (cid:104)B↑, B↓(cid:105). During each
+step of constraint solving, we remove and process a single
+element from the constraint worklist C. Our algorithm ter-
+minates when the constraint list is empty (C = ∅). The
+initial constraint list contains the constraints from the con-
+straint generation process (described in § 6.2) while all other
+contexts (S<:, S=, B↑, B↓) are initialized to empty (∅). In sections § 6.3.3-§ 6.3.4 we describe how we solve each
+constraint type shown in Figure 5. We solve each constraint
+in the following order: equality, subtype relation, conjunc-
+tive and disjunctive constraints. 6.3.1 Equality constraints (Tα = Tβ)
+
+Equality constraints are solved through uniﬁcation. Uniﬁca-
+tion is essentially a substitution process, where given S = T
+we replace all occurrences of S with T in our worklist C. Algorithm 1 shows how the working set is updated for every
+equality constraint. Note that before performing substitution, we perform the
+occurs check [17], in which we check whether a type vari-
+able occurs in both hands of an equality, e.g., α = ptr(α). Since we do not support recursive types, we raise type er-
+ror and drop the current working set whenever we have an
+occurs check violation. Also note that the last option in our
+algorithm is to drop the constraint. We do this to continue
+typing the remaining variables, instead of failing and return-
+ing the type ⊥ for all variables. 6.3.2 Subtype relation constraints (Tα <: Tβ)
+
+To solve subtype relation constraints, we use a type closure
+algorithm. Subtype relation constraints describe type in-
+
+12
+
+Algorithm 1: Solving a single equality constraint from
+the constraint list C. SolveEquality (S = T , C)
+
+if IsFreeVariable(S) then
+
+C = C[S\T ] ;
+
+S= = S={S (cid:55)→ T } ;
+
+else if IsFreeVariable (T ) then
+
+C = C[T \S] ;
+
+S= = S={T (cid:55)→ S} ;
+
+else if S = ptr(S1) and T = ptr(T1) then
+
+C = C ∪ {S1 = T1} ;
+
+else if S = {li : Si} and T = {li : Ti} then
+i{Si = Ti} ;
+
+C = C ∪ (cid:83)
+
+else
+
+end
+
+Drop Constraint
+
+equality relations, thus the solution provided by the closure
+algorithm maps each type variable to an interval. For each
+type variable α, we keep track of its upper bound B↑(α)
+and lower bound B↓(α), which are initialized as (cid:62) and ⊥,
+respectively. Every time we process a subtype relation con-
+straint that involves a type α, the closure algorithm uses
+the constraint to reﬁne the type interval of α. For exam-
+ple, the constraint α <: ptr(int32 t) makes the closure
+algorithm update the upper bound of α to ptr(int32 t)
+(B↑(α) ← ptr(int32 t)). The core idea behind the closure algorithm is the prop-
+agation of type information via transitive subtype relations. We use S<:, to keep track of the transitive subtype rela-
+tion. S<: is always closed under the subtype relation for a
+given set of subtype relation constraints. For example, if
+S<: = {α <: β} and we append the constraint β <: γ,
+the new S<: will become {α <: β, β <: γ, α <: γ}. If another constraint int32 t <: α is given, the lower
+bound of α, β, γ will be updated to int32 t. Note that for
+constraints on constructed types, e.g., ptr(α) <: ptr(β)
+we recurse into the ptr() and infer the implicit constraints
+α <: β. Meet and Join. We populate B↑ and B↓ during the sub-
+type resolution process. We deﬁne rules for (cid:117) and (cid:116) op-
+erations in Figure 9 to compute the upper bound B↑ and
+lower bound B↓ respectively. M-SUBTYPE and M-NOREL
+show the basic behavior of the (cid:117) operation. As shown in
+M-TYPEVAR, if (cid:117) is applied with a type variable α, it pro-
+duces the intersection type with α. In M-PTR, we apply
+(cid:117) on the parameters of pointers, recursively. For the en-
+tries that have no matched label in both record types, we
+add them to the result of (cid:117). As shown in M-RECBASE, if a
+record type meets a base type τ , then the base type is con-
+verted to an equivalent record type {0 : τ }, and (cid:117) is applied
+to them again. The rules for (cid:116) work in a similar manner. S <: T
+
+S ∈ τ base
+S (cid:117) T (cid:96) S
+
+T ∈ τ base
+
+M-SUBTYPE
+
+S (cid:54)<: T
+
+T (cid:54)<: S
+
+S (cid:117) T (cid:96) ⊥
+
+M-NOREL
+
+α (cid:117) T (cid:96) α ∩ T
+
+M-TYPEVAR
+
+T1 : ptr(P1) T2 : ptr(P2) ptr(P1 (cid:117) P2) (cid:96) T3
+T1 (cid:117) T2 (cid:96) T3
+
+M-PTR
+
+U : {li : Si} V ∈ τ base U (cid:117) {0 : V } (cid:96) T
+U (cid:117) V (cid:96) T
+
+M-RECBASE
+
+S <: T
+
+S ∈ τ base
+S (cid:116) T (cid:96) T
+
+T ∈ τ base
+
+J-SUBTYPE
+
+S (cid:54)<: T
+
+T (cid:54)<: S
+
+S (cid:116) T (cid:96) (cid:62)
+
+J-NOREL
+
+α (cid:116) T (cid:96) α ∪ T
+
+J-TYPEVAR
+
+T1 : ptr(P1) T2 : ptr(P2) ptr(P1 (cid:117) P2) (cid:96) T3
+T1 (cid:116) T2 (cid:96) T3
+
+J-PTR
+
+U : {li : Si} V ∈ τ base U (cid:116) {0 : V } (cid:96) T
+U (cid:116) V (cid:96) T
+
+J-RECBASE
+
+Figure 9. Rules for (cid:117) and (cid:116) operations
+
+Decomposition Rules. Before solving a subtype relation
+constraint, we try to simplify it by applying decomposition
+rules. For instance, if a type is a subtype of an intersection
+type, S <: T ∩ U , we divide it into two constraints, S <: T
+and S <: U . Likewise, if a type is a supertype of a union
+type, S ∪ T <: U , it is decomposed into S <: U and T <:
+U . For extended types, the decomposition rules are applied
+recursively, i.e., ptr(S) <: ptr(T ) is changed to S <: T . We denote the application of decomposition rules with Υ()
+and a subtype constraint c is decomposed into c(cid:48) as Υ(c) (cid:32)
+c(cid:48). For constraints on basic type variables, where further
+decomposition is not possible, the decomposition operator
+returns an empty set (∅). The overall closure algorithm for each subtype relation
+
+constraint S <: T is:
+
+1. Remove S <: T from C and update C with Υ(S <:
+
+T ). 2. ∀(α <: S) in S<:, add α <: T to S<: and update
+B↑(α) ← B↑(α) (cid:117) B↑(T ) and C with Υ(α <: S)
+3. ∀(T <: β) in S<:, add S <: β to S<: and update
+B↓(β) ← B↓(β) (cid:116) B↓(S) and C with Υ(T <: β)
+
+For a given constraint S <: T , we search S<: and ﬁnd
+all type variables that are subtypes of S and supertypes of
+T . We then update the upper bound of all subtype variables
+of S with the upper bound of T and the lower bound of
+all supertype variable of T with the lower bound of S. For
+updating the lower bound and the upper bound, we use the
+(cid:116) and (cid:117) operations we deﬁned above. Similarly to the occurs check, we perform a cycle check
+in S<:. While computing the closure of S<: for a newly
+added subtype relation, if the same type variable occurs in
+both hands of an inequality, it means a cycle exists in S<:. In this case, we drop the constraint that makes the cycle and
+remove it from C. 6.3.3 Conjunctive constraints (C1 ∧ C2)
+
+To solve a conjunction of type constraints, we decompose
+the conjunction to a list and append the constraints to our
+worklist C. 6.3.4 Disjunctive constraints (C1 ∨ C2)
+
+Whenever we need to solve a disjunction of type con-
+straints, TIE tries to ﬁnd a solution for each type constraint
+separately. Type constraints that force type variables to go
+to ⊥ (due to incompatible constraints) are rejected. The
+remaining solutions are merged using composition rules. When none of the type constraints in the disjunction are
+satisﬁable, TIE raises a type error. If more than one con-
+straints are satisﬁable, we either (1) keep the constraints
+from all satisﬁable constraints, or (2) produce a different
+solution for each satisﬁable constraint. In the ﬁrst case, we
+have a single general conservative solution that satisﬁes all
+compatible constraints, while in the latter, we can have an
+exponential number of more speciﬁc solutions in the num-
+ber of disjunctions. TIE always applies the former, since our
+goal is to always infer types conservatively. The composi-
+tion rules described below, show how to merge satisﬁable
+disjunctive constraints. Composition Rules. Our composition rules take advan-
+tage of the intersection and union types to merge multiple
+subtype relation constraints (regarding a certain type vari-
+able) into a single constraint. These rules are applied for
+different type variables that refer to the same memory loca-
+tion according to DVSA. Suppose, we have two constraints α <: Q ∧ β :> T and
+α <: U ∧ β :> V , both satisﬁable with the current working
+set. The disjunctive constraints are
+
+(α <: Q ∧ β :> T ) ∨ (α <: U ∧ β :> V ) =
+
+(α <: Q ∨ α <: U ) ∧ (β :> T ∧ β :> V )
+
+(2)
+
+If Eq.2 holds for α and β , the more conservative condition
+α <: Q ∪ U and β :> T ∩ V also holds. Thus, the above
+disjunctive constraints can be conservatively merged into
+conjunctive constraints: (α <: Q ∪ U ) ∧ (β :> T ∩ V ). 6.3.5 Collection and interpretation of results
+After solving all the constraints (C = ∅), each working set
+is a solution. Since our type system has richer types than C,
+we generalize the solution. 13
+
+(a) Precision
+
+(b) Conservativeness rate
+Figure 10. Summary of precision (left) and conservativeness (right)
+
+Type interval. In the working set, the upper bound and
+lower bound provide the range of the inferred type for the
+variable. We call the interval from the lower bound to the
+upper bound of a variable α as a “type interval,” denoted by
+[B↓(α), B↑(α)]. Structural equality in results. The real types in C source
+codes has struct and arrays for structural types. However,
+pointers are also used interchangeably with them. Thus, the
+three types are not distinguishable because their behavior is
+the same in binary programs. In our type system, we assume
+they are in structural equivalence as follows:
+
+ptr(α) ≡ {0 (cid:55)→ α} ≡ α[](array)
+
+When we compare two structural equivalent types. We con-
+vert the type into a record type {0 (cid:55)→ α}, which is the most
+general form. Collection and generalization. We convert each work-
+ing set into a ﬁnal solution. First, if a type variable, Tα,
+is remained in B↑ and B↓, we replace it as B↑(Tα) in B↑
+and B↓(Tα) in B↓, respectively. We also generalize record
+types. If B↑ of record types has ﬁelds of (cid:62), we remove the
+ﬁelds. If all the ﬁelds in B↑ are of the same type, {li : T ∀i},
+we convert it to more general structure form, {0 : T }, ac-
+cording to the structural equivalence. Second, for each term
+t, we ﬁnd a matching type variable Tt and a type interval
+If S= has a mapping for Tt, we use
+of [B↓(α), B↓(α)]. the equivalent type variable of Tt in S= instead of Tt. At
+last, we collect the result for memory and group them by
+its address. Since we are based on the SSA form, we may
+have more than one variable for each memory address and
+it means the memory location is reused by various data of
+different type. Thus, we combine members for the same
+address as a union type of them. Through this collection
+process, each variable has a ﬁnal type interval. 7
+
+Implementation
+
+TIE is primarily implemented in 29k of OCaml code,
+most of which is generic binary analysis code such as a
+data-ﬂow framework, building CFG’s, etc. Our static anal-
+ysis component uses a linear sweep disassembler written
+in C build on top of libopcodes (more advanced disas-
+sembly such as dealing with obfuscated code is left outside
+the scope of this paper, but such routines can be plugged
+into our infrastructure). We base our dynamic analysis on
+PIN [13], and currently there are about 1.4k lines of C++
+code to create the instruction trace. The variable recovery
+and type inference are approximately 3.6 and 2.1K lines of
+OCaml, respectively. 8 Evaluation
+
+8.1 Evaluation Setup
+
+We have
+
+evaluated TIE on 87 programs
+
+from
+coreutils (v8.4). We compiled the programs with de-
+bug support but only use the information for measuring type
+inference accuracy. The type information was extracted us-
+ing libdwarf. TIE’s inter-procedural analysis used func-
+tion prototypes for libc, as extracted from the appropriate
+header ﬁles. All experiments are performed on 32-bit x86
+binaries in Linux. We measure the accuracy of TIE against
+
+the RE-
+WARDS [12] code given to use by the authors for the dy-
+namic analysis setting, and against Hex-rays decompiler
+(v1.2) in IDA Pro [2] for static analysis setting. TIE outputs an upper and lower bound on the inferred
+type. We use this to measure the conservativeness of TIE. For precision, we translate the bound output by TIE into a
+single C type by translating the lower bound unless it is ⊥. If the lower bound is ⊥, we output the upper bound. We
+found this heuristic to provide the most accurate results. 14
+
+ 1 1.5 2 2.5 3 0 10 20 30 40 50 60 70 80Type interval lengthNumber of programsTIE w/ inter-procedural analysisTIE w/o inter-procedural analysis-0.4-0.2 0 0.2 0.4 0 10 20 30 40 50 60 70 80Position of real types within type intervalNumber of programsTIE w/ inter-procedural analysisTIE w/o inter-procedural analysis(a) Conservativeness for structural types. (b) Distance for structural types.

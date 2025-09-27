@@ -1,0 +1,198 @@
+1. The HCSIFTER framework. HCSIFTER takes as inputs the binary of the vulnerable program and the error-exhibiting input. It executes the program in
+a virtual environment to detect the heap overﬂow at run-time. Then HCSIFTER restores the memory to continue the execution. At last, it detects the exploit
+points and evaluates the exploitability. Taint Source. To label
+information of the allocated heap
+blocks as tainted, HCSIFTER hooks the heap allocation func-
+tions (e.g.,RtlAllocateHeap on Windows system). Taint Propagation. HCSIFTER propagates the taint value
+at the instruction level using the standard taint propagation
+mechanism. Due to taint explosion [13], HCSIFTER does not
+take control-ﬂow dependencies into account. More details on
+taint analysis can be found in [14], [15]. Taint Checking. With the base address and the size infor-
+mation propagated by taint analysis, HCSIFTER checks every
+memory access to identify heap overﬂows. Speciﬁcally, for an
+instruction involving a pointer, it retrieves the taint value of the
+pointer operand used for the memory access. From the taint
+value, it restores the base address of the heap object and the
+allocated size. It then checks whether the pointer value falls
+into the base address and the end address of the heap object. B. Exploit Point Shortlisting
+
+Once the heap overﬂow vulnerability is detected, HC-
+SIFTER analyzes the heap memory that can be corrupted by
+the overﬂow to identify data types (discussed in the second
+point below) that can be exploited by attackers. We ﬁrst present the techniques for recovering the program’s
+
+execution after the heap overﬂow. 1) Dynamic Heap Data Recovery: As discussed in Sec-
+tion II, the ﬁrst challenge to detect exploit points is to preserve
+the program execution after the memory corruption. To address
+this challenge (C1), HCSIFTER recovers the corrupted data
+back to the uncorrupted version, so that the program can
+continue its execution without any crash. By watching the
+following executed instructions, we can ﬁnd the usage of the
+corruptible data. The usage of the data is important to assess
+the exploitability. We use dynamic taint analysis to track the
+corruptible data. During the dynamic data recovery, we label
+each recovered data with the offset from the ﬁrst overﬂowed
+bytes. In the following execution, we propagate the taint value
+as for the heap pointers. 2) Exploit Point Detection: We aim to detect the exploit
+points – the instructions that can be used by attackers to launch
+attacks – based on the data type affected by the heap overﬂow. We classify data into types like code pointers, data pointers,
+
+loop bounds. The data type can be inferred by the program’s
+behavior. A heap data can directly affect program’s code
+execution or the memory access if some program variables
+derived from it (tainted by its offset) are used as pointers to
+code and data. In addition, a heap object can indirectly affect
+memory accesses if memory addresses are control-dependent
+on it. Control-dependent means the heap object affects the
+control ﬂow, and at the same time, the memory access happens
+inside the code under the control. For example, if a heap data
+is used as a counter of one loop, the memory access in the
+loop body is control-dependent on this heap data. 3) Exploitability by Second-Order Overﬂow: To address the
+challenge (C2), we identify an interesting heap meta data that
+can cause second-order heap overﬂows. It is the size ﬁeld in
+the header of a free chunk. The method to trigger the second-
+order overﬂow is to change the value of size ﬁeld into a
+larger value. We call this method SizeOverﬂow. The basic idea is, during heap allocation,
+
+if the heap
+manager checks the value of size ﬁeld in the header of
+the overﬂowed free chunk, whose value has been tampered
+be to a larger one (e.g., 0xFFFF), then this free chunk will
+be allocated. The following memory access into this chunk
+may lead to new buffer overﬂows, as its size is believed to
+be larger than the actual one. This opens a new chance to
+explore additional exploit points. Compared with the exploit
+type deﬁned in Section III-A which are Direct Exploit Point
+(DExp), we call this data as Indirect Exploit Point (IExp). C. Exploitability Assessment
+
+Besides the exploit points, HCSIFTER collects the feasibil-
+ity metrics, especially the count of pointer dereferences, from
+the corruption points to exploit points. This kind of metrics
+will depict the real difﬁculty to reach the exploit points. We
+assess the exploitability with two basic rules as follows:
+
+• Rule-1: If there is no pointer dereference from the cor-
+ruption point to any direct exploit point, we treat it as an
+EXPLOITABLE error. If there is any pointer dereference
+from the corruption point to any exploit point, we treat it
+as a DIFFICULT error and we use nearest exploit point’s
+highest difﬁculty level, deﬁned in Section III-B as the
+assessment result. Exploitability AssessmentExploit Point ShortlistingHeap Overflow IdentificationProgramInputMulti-Semantic Taint AnalysisRecoveryHeap allocationExploitabilityExploitPoints?YesAssess…Snapshot277TABLE II
+Exploitability Assessment Overview. The 2nd main columns give the details of heap overﬂow. (1-1)* means indirect table look-up operation, B!0x0 means
+each byte cannot be 0x0, B!0xA means each byte cannot be 0xA. []+ means further exploitability is possible with a higher-order (> 2nd-order) overﬂow. Heap Overﬂow Information
+
+Programs
+
+Instruction
+mov [edx],al
+
+1ClickUnzip
+Acousitca Converter mov [eax+edx], cl
+CoreFTP Client
+FoxitReader
+HTTPDX
+Python
+Vallen Zipper
+WMPlayer
+ZipItFast
+
+rep movsd
+mov [edx],al
+rep movsd
+rep movsd
+mov [edx],al
+rep movsd
+-
+
+Function
+lstrcpyA
+lstrcpyA
+recv
+lstrcpyA
+memcpy
+memcpy
+lstrcpyA
+-
+ReadFile
+
+OB
+2433
+1092
+8910
+4241
+1049
+64745
+4021
+2524
+4021
+
+Basic Metrics
+TR
+(1-1)
+(1-1)
+(1-1)
+(1-1)*
+(1-1)
+(1-1)*
+(1-1)
+(1-1)
+(1-1)
+
+TB
+6573
+10613
+17653
+443
+1059
+723419
+8443
+2547
+20899
+
+VC
+B!0x0
+B!0x0
+B!0xA
+B!0x0
+B!0xA
+B!0x0
+B!0x0
+-
+-
+
+Exploitability Assessment
+!exploitable
+HCSIFTER
+(cid:51)
+[IP]+
+[BP+PP]
+UNKNOWN
+[IP]
+UNKNOWN
+(cid:51)
+(cid:51)
+[BP+PP]
+UNKNOWN
+(cid:51)
+(cid:51)
+(cid:51)
+UNKNOWN
+(cid:51)
+(cid:51)
+(cid:51)
+(cid:51)
+
+• Rule-2: If the error is reported as DIFFICULT according
+to Rule-1 and there exists any indirect exploit point from
+corruption point to the nearest exploit point, we enable
+the second-order overﬂow and repeat the assessment with
+the rule above. We measure the pointer dereference as follows:
+• We collect all instructions between the corruption point
+and the exploit point that access tainted address to def-
+erence memories, and put them into a set S. • We retrieve the offsets of the bytes that affect the exploit
+
+point, and ﬁnd the maximum offset Max. • For any instruction inside S, if its memory operand is
+tainted with offset off and off ≤ Max, we count the
+dereferences by its types. • The ﬁnal value of the derefCount is the number of
+
+necessary tainted dereferences. V.

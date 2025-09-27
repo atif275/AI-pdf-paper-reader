@@ -1,0 +1,507 @@
+Fig. 4: Checking account balances. HSO instances over our ground truth dataset. The details for
+extracting the feature from the apps’ bytecode is provided in
+Section III-C. Behavior differences. In the case that an HSO condition is not
+satisﬁed, an ”exposed” path, without hidden activities, would
+be taken. Intuitively, the app behaviors on this path and those
+on the hidden path should be considerably different: as shown
+in Figure 2, the hidden path involves a set of sensitive API calls
+(getPhoneNumber and getLatitude), while the exposed
+path has none. Apparently in this example, a Jaccard distance:
+D = 1 − Ol∩Or
+, where Ol and Or are the sets of sensitive
+Ol∪Or
+operations on two paths of a branch statement, describes
+different behaviors between hidden and exposed paths. Such
+behaviors are speciﬁed by the APIs that are considered to have
+security and privacy implications, as provided by the Android
+ofﬁcial documentation [7] and a few other lists (PScout [26]
+and DroidSIFT [52]) and other system properties and Android
+settings. Note that the API set we choose is more general
+than that adopted in prior research. Also importantly, we place
+less restrictions on the relations (e.g., the order between a
+data retrieval API and sinks) of different types of APIs, which
+makes it more likely to capture unknown HSO activities. In practice, however, the situation could be more compli-
+cated. Figure 3 illustrates a legitimate branch, whose paths in-
+volve different sensitive APIs, even though they all perform sim-
+ilar operations, that is, querying the MAC address of the device. Interestingly, the cross path behaviors look not so different if we
+focus on different groups of similar APIs and other system prop-
+erties: e.g., NetworkInterface and WifiInfo can all be
+used to collect network information; other examples include
+system or Android properties such as ‘https.proxyHost’
+and ‘android_id’, whose content can also be acquired
+through the APIs like Proxy.getDefaultHost() and
+TelehonyManager.getDeviceId(). To address this is-
+sue, we group APIs or system keys based upon the similarity
+of their functionalities. Our distance D across different paths is
+calculated over the group identities of individual APIs or system
+properties, which we call AD (Activity distance). Table III
+shows the AD of the branch illustrated in the ﬁgure. Further, even when both paths involve different groups of
+APIs, they might still perform similar operations. Figure 4
+shows another example: API groups on both paths are quite
+different. The path under condition “operatorCode equals 01”
+includes SMS APIs, whereas the other path does not. This case
+could be ﬂagged as HSO if AD is used alone for detection. However, it turns out to be completely legitimate: the branch
+is actually within a utility app for network providers in Russia,
+which gives options to their customers to check her account
+balance through SMS or Unstructured Supplementary Service
+Data (USSD). Identifying such a subtle relation across paths
+is clearly nontrivial. However, in our research, we observed
+that the presence of shared variables and constants across the
+
+paths often indicates the existence of such a relation. In the
+above example, content like the key of shared preference shows
+up across the paths, for the purpose of updating the value of
+account balance. Intuitively a legitimate branch is more likely
+to have data dependency across its paths than an HSO branch. Based upon this observation, we utilize another feature in
+our research, called DD (data distance), to complement AD. 2 ( Vl∩Vr
+Speciﬁcally, DD = 1 − 1
+), where Vl and Vr
+Vl∪Vr
+are the sets of variables (excluding those locally deﬁned on
+current path), and Fl and Fr are the sets of referenced class
+ﬁelds on two paths of a branch statement. Table I shows the
+F-scores for both AD and DD over our ground-truth dataset. + Fl∩Fr
+Fl∩Fr
+
+Condition-path relation. Further, we observe that for a branch
+involving hidden behaviors, the link between its condition and
+the operations along its paths is often remarkably thin. Indeed
+the former sits right on the control ﬂow of the latter. Except for
+this relation, however, a trigger typically does not propagate
+any data ﬂow to its paths or share other resources with the
+operations there. Fundamentally, while an HSO condition is
+meant to determine the right situation for running its hidden
+code, the code itself is not meant to process any inputs provided
+by the condition. For example, when an HSO app reads from a
+register to ﬁnd out whether it is running inside an emulator, the
+code for stealing private user data, as invoked by the condition,
+is not supposed to take the OS ﬁngerprints as its input. To
+leverage this property, we come up with two unique features,
+as elaborated below. Speciﬁcally, we attempt to ﬁnd out whether any operation
+or variable on paths has data dependency with any variable
+within the condition. This is done through a deﬁne-use
+analysis performed on every single variable on each path (see
+Section III-C for details). Also analyzed in our research are
+implicit condition-path relations: we recover system-related
+object instances from variables on each path, in order to check
+whether these resource objects (e.g., LocationManager)
+are also related to the variables, APIs or system keys (e.g.,
+‘location_providers_allowed’) within the condition. For example, an implicit relation can be a check on the
+key location_providers_allowed within the condi-
+tion (whether location information can be accessed), and an
+access to LocationManager in the path (use of the location
+data). Some of the relations can be found through program
+analysis, in the case of shared object instances (e.g., check
+the state of default SIM card by getSimState() with a
+TelephonyManager instance and get phone number by
+getLine1Number() of the same instance in the path). In
+other cases, we need domain knowledge to determine whether
+a key relates to an API or whether two APIs are related. In
+our research, we collected such relations from legitimate apps,
+using the most pervasive API-API or key-API pairs observed
+from their branches. The details are presented in Section III-C. Features describing such trigger-behavior relations include
+DF (data dependency), which is the ratio of the variables on
+
+5
+
+a path connected to the condition through data ﬂows, and IR
+(implicit relation), which is the number of variables, keys and
+APIs implicitly related to the condition. The F-scores for both
+features, as measured on our ground-truth set, are illustrated
+in Table I. TABLE I: F-score of features
+
+SI
+0.85
+
+AD
+0.579
+
+DD DF 2
+0.766
+0.67
+
+IR2
+0.774
+
+HSO
+1 F-score is calculated based on classiﬁcation with
+
+each single feature. 2 Each of DF and IR is related with two paths. C. Detection
+
+All the features are chosen based not only upon their
+differentiating powers but also upon their relative convenience
+of collection from an app’s code. Following we explicate how
+to run lightweight, localized program analyses to recover these
+features and how to use them to detect HSO activities. Pre-processing. Given an app, the preprocessor ﬁrst runs
+Apktool [6] to unpack it and extracts bytecode from its apk ﬁle. Then, our analysis tool, built on top of Soot [15], looks for entry
+points of different packages, including lifecycle callbacks (e.g.,
+onCreate), user interactive callbacks (e.g., onClick) and
+broadcast receiver callback (i.e., onReceive), as prior studies
+do [41], [52]. From each of the entry points, HSOMINER
+explore all reachable code to create a control-ﬂow graph (CFG),
+which we call global subgraph with regard to the entry or
+simply global subgraph. To improve the performance of this
+analysis, we use a technique to automatically identify the
+packages analyzed before [49], based upon a set of features
+(e.g., call frequency of a set of Android APIs, total number
+of API calls, and other statistical features in meta-data) that
+ﬁngerprint them. For those packages, which almost always are
+shared libraries, our approach skips their entry points, without
+building their global subgraphs. A global subgraph models the Android Activity/Service
+life-cycles and handles inter-component communications (ICC)
+and asynchronous tasks: ICC is analyzed using Epicc, an
+open-source ICC mapping system [44], in our implementation
+and asynchronous classes within the Android framework are
+described using the calling convention table provided by
+DroidSIFT [52]. Our approach also supports a context-sensitive,
+ﬂow-sensitive and inter-procedural backward data-ﬂow analysis
+on selected variables to construct their data-dependency graphs
+(DDG). This technique serves the purpose of discovering the
+origins of selected variables within the conditions leading
+to sensitive APIs (Section III-B), which is important to the
+missions such as establishment of the link between a branch
+condition and system inputs. Over each subgraph, HSOMINER ﬁrst locates all basic
+blocks (a block of statements not
+involving any branch)
+containing sensitive activities, which are represented by a broad
+set of APIs as deﬁned by the Android documentation [7]. Note that unlike other prior work with description of an app’s
+behaviors, here we intend to adopt a much more general list,
+with almost all prominent APIs onboard except for those of
+fundamental classes in Java/Android (e.g., java.lang.*),
+utility classes (e.g., android.util.Log) and other classes
+related to data format (e.g., JSONObject), since they can
+
+6
+
+hardly be linked to any damaging operations. Once such a
+sensitive block is discovered, the preprocessor goes backward
+over the CFG to ﬁnd all the branch statements (e.g., if-then,
+switch-case, etc.) predicate the block. Once found, the scope of
+such a branch is determined on the subgraph through exploring
+different paths of the branch until the program location where
+the paths converge. Further, a backward data-ﬂow analysis
+is performed for each branch, generating the DDG for the
+variables its condition carries. The DDG and the scope of the
+branch forms a new graph, called condition-path graph (CPG),
+which is used for the follow-up feature extraction. An example
+CPG is shown in Figure 5. As we can see from the ﬁgure, like
+the subgraph, the CPG is inter-procedural, fully preserving the
+information for a precise branch analysis. Feature extraction. Over the CPG,
+the feature extractor
+automatically identiﬁes the branch features for HSO ﬁnding,
+as elaborated below. • SI. As mentioned in Section III-B, SI is used to determine
+whether a branch condition is related to system inputs, which is
+more pervasive among trigger conditions than innocent condi-
+tional branches (those not involving any HSO). To extract this
+feature from a given branch, HSOMINER inspects all variables
+in the branch condition to ﬁnd out whether they are affected (via
+accessibility analysis on backward DDG) by any APIs that re-
+ceive inputs either from system resources (such as geo-locations,
+IMEI, etc.) or from user interfaces. Examples of such APIs in-
+clude <Date getTime()>, <Locale getCountry()>
+and <Settings$Secure getInt(· · · )>. In our research,
+the list of such APIs are obtained using SuSi [25], which
+automatically classiﬁes Android API into sources and sinks. Our implementation includes the sources identiﬁed by SuSi
+as system inputs, with 18,076 APIs for Android 4.2.3 Note
+that system inputs not always come from APIs. Actually
+an app can directly read from system properties such as
+android.os.Build and receive data from Intents or other
+system events. Therefore, we also add these properties and
+events to the list (so a condition related to these properties and
+events is considered to receive system inputs). Given the list of system inputs, our feature extractor
+automatically traverses the CPG of a branch to look for the
+presence of the inputs on the DDGs of the branch’s conditional
+variables. The SI for the branch linked to any of such inputs
+is set to one. Otherwise, it becomes zero. It is important to
+note that this constraint on the condition (relation with system
+inputs) is much looser than that of Triggerscope [34], which
+utilizes speciﬁc constraints like whether the current time is
+after ‘2016-12-22’. In this way, we expect the feature, together
+with others, can help ﬁnd unknown types of HSO. • AD and DD. AD and DD are used to measure the behavior
+difference between two paths of the same branch. As mentioned
+earlier, our study shows that paths associated with a true
+HSO tend to act differently than those attached to a normal
+branch (Section III-B) due to the fact that the hidden activities
+(such as accessing location data, sending SMS and modifying
+system settings) are clearly dissimilar to, and often completely
+independent of those exposed. To extract AD, our approach
+simply goes through the paths attached to a branch on its CPG
+to identify all the sensitive APIs and the operations involving
+
+3Note that the set of Android APIs is relatively stable. Fig. 5: The condition-path graph (CPG) of a branch. sensitive system properties (Section III-B) along the paths, maps
+them to their corresponding behavior groups before calculating
+the Jaccard distance between these two sets of behavior groups
+(on two paths respectively). To discover the data dependency between paths, a generic
+approach is to backtrack the data ﬂow for each variable on a
+path to ﬁnd out whether indeed it is related to some variable(s)
+on the other path: that is, they are all traced back to the same
+assignment or deﬁnition statement or all referring to the same
+object. This analysis is clearly heavyweight and does not seem
+to be necessary: for all the legitimate branches with such
+relations found in our study, we observed that related variables
+are all associated with a common statement (assignment or
+deﬁnition) within the CPG of the branch or an object passed to
+the method hosting the branch through an inter-procedural call. Therefore, we can establish the data dependecies between the
+variables across paths by simply analyzing their data ﬂows over
+the CPG of the branch and the current method. This enables us
+to conveniently calculate DD, as described in Section III-B. • DF and IR. Like other features, both DF and IR, which
+describe the explicit data-ﬂow and implicit relations between a
+branch condition and its path, are also extracted from a branch’s
+CPG. Speciﬁcally, DF measures how variables on paths are
+affected by the condition through data ﬂows. This feature is
+extracted from a branch through a deﬁne-use analysis: that is,
+whether any variable used on a path has actually been deﬁned
+at the condition. Here “deﬁne” means that the variable is the
+target of the operation performed by either a deﬁnition or an
+assignment statement (that is, where the variable gets a new
+value). Given a set of variables on a path, v1, · · · , vn, our
+approach simply inspects each variable on the CPG to ﬁnd out
+whether it has been deﬁned in the condition. DF is calculated
+as k
+n , with k being the number of those related to the condition. Also as mentioned in Section III-B, a branch condition
+through shared
+can be
+(e.g.,
+instances
+resources, particularly,
+java.net.Socket, whose isConnected() property is
+checked in the condition and getInputStream() method
+is used in the path), related APIs (e.g., <Environment
+getExternalStorageState()> and <OutputStream
+write(· · · )>),
+(e.g. “ACCESS_FINE_LOCATION” and <LocationManager
+requestLocationUpdates(· · · )>). In our research, we
+systematically collected a set of such related resources through
+inspecting 11,463 branches within 1500 popular legitimate
+
+linked to a path implicitly,
+common object
+
+system key-API
+
+related
+
+pairs
+
+apps and picked up top 50 pervasive API-API and key-API
+pairs from the branches (see Table II for the examples). During
+its operation, HSOMINER automatically inspect the CPG of
+a branch, looking for the variables associated with the same
+resource object and related APIs or key-API pairs between the
+condition and the paths. A path’s IR is then calculated as the
+number of its related APIs, variables and keys. It is important to note that all these features, SI, AD,
+DD, DF and IR, are identiﬁed through a localized analysis,
+which focuses on a branch’s CPG. In this way, we make feature
+extraction lightweight, which is critical for achieving scalability
+for an HSO analysis. Classiﬁcation. As illustrated in Table I, those lightweight
+features do contribute to the detection of HSO activities
+individually. However, such a contribution is limited, coming
+with signiﬁcant false positives and negatives: the precisions of
+these features range from 56.4% to 84.6% and their coverage
+from 51.4% to 84.3%. Clearly none of them is perfect and none
+of them can work alone. This is mainly caused by the generality
+preserved by these features, which is important for ﬁnding
+unknown HSO: for example, instead of precisely specifying
+how a trigger condition should look like (e.g., a time variable
+compared with a constant [34]), we only expect the condition
+to involve system inputs. The key idea of HSOMINER is to use
+these imperfect yet lightweight features collectively to enhance
+their effectiveness in ﬁnding hidden activities. For this purpose,
+we resort to machine learning techniques, using a classiﬁcation
+model to predict whether a branch is indeed an HSO. Our
+study shows that this approach signiﬁcantly elevates the quality
+of HSO detection, raising precision to 98% and coverage to
+94.4% (Section III-D). Speciﬁcally, we
+
+feature vector v =
+(SI, AD, DD, DFl, DFr, IRl, IRr), where l and r represent
+the left and right paths of a branch, respectively. For simplicity,
+the vector here only describes the branch with two paths. When
+it comes to those involving multiple paths, we can use AD
+and DD to represent the largest distance across all pairs of
+paths, and add DF and IR for each path to v. Table III shows
+a few examples of the feature vectors, including a time bomb
+that triggers hidden behaviors on a certain day (the trigger
+continuously checks the current date using a calendar), a benign
+instance that checks INTERNET permission before initiating
+network procedure, and two other instances (accessing MAC
+and checking account balance) described in Section III-B. construct
+
+a
+
+7
+
+TABLE II: Examples of APIs and key/API pairs used in IR
+
+Item in condition
+〈android.location.LocationManager: isProviderEnabled(· · · )〉
+〈android.webkit.WebViewClient: 〈init〉()〉
+〈android.net.NetworkInfo: getState()〉
+〈android.os.Environment: getExternalStorageState()〉
+‘location providers allowed’
+‘PACKAGE CHANGED’
+‘GET ACCOUNTS’
+
+Item in path
+〈android.location.LocationManager: requestLocationUpdates(· · · )〉
+〈android.webkit.WebView: loadUrl(· · · )〉
+〈android.net.ConnectivityManager: getNetworkInfo(· · · )〉
+〈java.io.File: mkdir()〉
+〈android.location.LocationManager: getLastKnownLocation(· · · )〉
+〈android.content.pm.PackageManager: java.util.List getInstalledPackages(· · · )〉
+〈android.accounts.AccountManager: getAccountsByType(· · · )〉
+
+Using the vector, a classiﬁcation model is then trained over
+a ground-truth dataset. The dataset in our research includes
+conﬁrmed HSO apps like Android.HeHe [5] and legitimate ones
+(Section III-D). The machine learning algorithm implemented
+in HSOMINER is support vector machine (SVM), which was
+chosen in our research due to its over-ﬁtting resistant feature. Like other learning-based approach, we trained and then
+evaluated the SVM model using cross-validation, before running
+it against 330K real-world apps. Section III-D provides the
+details of this study. TABLE III: Feature vector for HSOMINER
+
+time bomb (Calendar)
+permission check
+access MAC
+account balance
+
+SI
+True
+False
+True
+True
+
+AD DD DFl
+1.0
+1.0
+1.0
+1.0
+1.0
+0.0
+0.5
+1.0
+
+0.0
+0.31
+0.0
+0.0
+
+IRl DFr
+0
+2
+0
+1
+
+0.0
+0.0
+0.0
+0.0
+
+IRr
+0
+1
+0
+0
+
+D. Evaluation
+
+In this section, we report our evaluation of HSOMINER,
+in terms of its capability to identify HSO activities and its
+performance. Settings. Our implementation was evaluated over a labeled
+bad set, a labeled good set and an unknown set. To avoid
+overﬁtting caused by unbalanced data, we made the good set
+and bad set of same size. The bad set contains conﬁrmed 213
+PHAs, each with one HSO branch. The good set involves 213
+Google-Play apps that have never been ﬂagged by any Anti-
+Virus (AV) service hosted on VirusTotal [16]. To overcome the
+potential overﬁtting caused by small training set and make our
+classiﬁer more generic, we did two rounds of retraining by using
+manually conﬁrmed classiﬁed samples as training samples. The
+unknown set has 338,354 apps, with 124,207 of them collected
+from Google Play, and the rest 214,147 randomly downloaded
+from VirusTotal. The details of our data sources are described
+in Table IV. Note here that although a large number of apps
+were ﬂagged by at least one VirusTotal scanner, many of them
+can actually be innocent, due to the false positives introduced
+by these 57 scanners, which are particularly sensitive to the
+apps with rich functionalities such as collection of location
+information. Also many apps hosted by VirusTotal are also
+legitimate. TABLE IV: Details of the unknown set
+(with the number of the apps ﬂagged by
+at least one VirusTotal scanner)
+
+Google Play
+VirusTotal
+Total
+
+Not ﬂagged
+52,319
+47,937
+100,256
+
+ﬂagged
+71,888
+166,210
+238,098
+
+Total
+124,207
+214,147
+338,354
+
+8
+
+For the performance evaluation, we randomly selected 3000
+popular apps from Google Play, with their sizes ranging from
+36KB to 90MB. Further, 35 relatively small apps used by the
+prior research [34] were also tested, to give us some idea about
+how our system performs compared with the prior one. These
+experiments were conducted on a Dell desktop with 3.3GHz
+Intel Core i5 processor and 16GB RAM. The timeout of the
+analysis was set to 60 minutes, in line with the prior study [51]. Effectiveness. To understand the effectiveness of HSOMINER,
+we ﬁrst trained the classiﬁer over the labeled sets, using a
+polynomial-kernel based SVM. Our 4-fold cross validation
+shows that HSOMINER achieved a precision of 98% for HSO
+detection and a recall of 94.4%. The detailed results are
+presented in Table V. TABLE V: Detailed accuracy of SVM
+classiﬁer
+
+HSO
+Non-HSO
+Weighted Avg. Precision
+0.98
+0.946
+0.963
+
+Recall
+0.944
+0.981
+0.962
+
+F-score
+0.962
+0.963
+0.962
+
+We then ran the trained model to predict unknown instances
+across all 338,354 apps. Altogether, 63,372 apps with 70,660
+branches were ﬂagged as suspicious HSO. Among them, we
+randomly sampled 125 apps (with one ﬂagged branch each) for
+a manual validation. All except two instances were considered
+to be true positives, with a precision of 98.4%, in line with
+what we found from the labeled set. In the two likely false
+positives, the apps ﬁrst attempt to retrieve Device ID and if
+unsuccessful, try to read the current device’s MAC address. We
+did not see concrete evidence that the apps intend to hide such
+activities through some narrow trigger conditions. Nor did we
+observe that sensitive user data was leaked. As a result, we did
+not count them as true positives. In all other cases, clearly we
+found HSO behaviors such as triggering hidden activities based
+upon time, UI inputs, environment types (emulator or not), etc. Table VI presents the types of trigger conditions discovered
+from these instances. Top on the list are “Time”, “Device Info”
+and “System Event”. Our approach also revealed some less
+known triggers such as “progress bar”, “account manager”, as
+well as unique hidden behaviors, like broadcast relay
+and system version inference. Details of our ﬁndings
+from the unknown set are presented in Section IV.

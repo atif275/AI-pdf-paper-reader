@@ -1,0 +1,6 @@
+Jing. Deepdroid:
+
+Dynamically enforcing enterprise policy on android devices. In NDSS, 2015. [53] F. Wei, S. Roy, X. Ou, et al. Amandroid: A precise and
+
+general inter-component data ﬂow analysis framework for
+security vetting of android apps. In CCS, 2014.

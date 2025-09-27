@@ -1,0 +1,238 @@
+[76]
+
+[74]
+
+[73]
+
+[75]
+
+[72] K. Zetter, Researchers solve juniper backdoor mystery; signs point to
+nsa, Dec. 2015. [Online]. Available: https://www.wired.com/2015/12/
+researchers-solve-the-juniper-mystery-and-they-say-its-partially-the-
+nsas-fault/.
+L. H. Newman, Inside the unnerving supply chain attack that corrupted
+ccleaner, Apr. 2018. [Online]. Available: https://www.wired.com/story/
+inside-the-unnerving-supply-chain-attack-that-corrupted-ccleaner/.
+L. H. Newman, Hack brief: How to check your computer for asus
+update malware, Mar. 2019. [Online]. Available: https://www.wired.
+com/story/asus-software-update-hack/.
+J. Cappos, J. Samuel, S. Baker, and J. H. Hartman, “Package man-
+agement security,” University of Arizona Technical Report, pp. 08–02,
+2008.
+J. Cappos, J. Samuel, S. Baker, and J. H. Hartman, “A look in the
+mirror: Attacks on package managers,” in Proc. 15th ACM CCS,
+Alexandria, VA, Oct. 2008.
+T. K. Kuppusamy, S. Torres-Arias, V. Diaz, and J. Cappos, “Diplomat:
+Using delegations to protect community repositories,” in Proc. 13th
+USENIX NSDI, Santa Clara, CA, Mar. 2016.
+T. K. Kuppusamy, V. Diaz, and J. Cappos, “Mercury: Bandwidth-
+effective prevention of rollback attacks against community reposito-
+ries,” in Proc. 2017 USENIX Annual Technical Conference (ATC),
+Santa Clara, CA, Jul. 2017.
+S. Torres-Arias, H. Afzali, T. K. Kuppusamy, R. Curtmola, and
+J. Cappos, “In-toto: Providing farm-to-table guarantees for bits and
+bytes,” in Proc. 28th USENIX Sec., Santa Clara, CA, Aug. 2019.
+[80] A. Decan, T. Mens, and E. Constantinou, “On the impact of security
+vulnerabilities in the npm package dependency network,” in Proc.
+15th Working Conference on Mining Software Repositories (MSR),
+Gothenburg, Sweden, May 2018.
+
+[77]
+
+[78]
+
+[79]
+
+[82]
+
+[81] K. Garrett, G. Ferreira, L. Jia, J. Sunshine, and C. Kästner, “Detecting
+suspicious package updates,” in Proceedings of the 41st International
+Conference on Software Engineering: New Ideas and Emerging Results,
+IEEE Press, 2019, pp. 13–16.
+P. C. Q. Authority, Bandit is a tool designed to find common security
+issues in python code, Jul. 2018. [Online]. Available: https://github.
+com/PyCQA/bandit.
+T. N. S. Platform, Node security platform command-line tool, May
+2018. [Online]. Available: https://github.com/nodesecurity/nsp.
+S. Taute, A javascript malware analysis tool, Jan. 2015. [Online].
+Available: https://github.com/svent/jsdetox.
+
+[84]
+
+[83]
+
+[85] A. Madan, S. Muppidi, N. Patel, and A. Buecker, “Securely adopting
+mobile technology innovations for your enterprise using ibm security
+solutions,” Redguide for Business Leaders, IBM Corp, pp. 1–42, 2013.
+[86] N. System, Detect potentially malicious php files, Jul. 2018. [Online].
+Available: https://github.com/nbs-system/php-malware-finder.
+
+15
+
+[87] Rubysec, Patch-level verification for bundler, Dec. 2017. [Online].
+
+[88]
+
+[89]
+
+Available: https://github.com/rubysec/bundler-audit.
+S. Arzt, S. Rasthofer, C. Fritz, E. Bodden, A. Bartel, J. Klein, Y. Le
+Traon, D. Octeau, and P. McDaniel, “Flowdroid: Precise context, flow,
+field, object-sensitive and lifecycle-aware taint analysis for android
+apps,” Jun. 2014.
+F. Wang and Y. Shoshitaishvili, “Angr-the next generation of binary
+analysis,” in Cybersecurity Development (SecDev), 2017 IEEE, IEEE,
+2017, pp. 8–9.
+T. Kojm, Clamav, 2004.
+
+[90]
+[91] D. Bruening, Qz: Dynamorio: Dynamic instrumentation tool platform,
+Jul. 2018. [Online]. Available: https://github.com/DynamoRIO/dynam
+orio.
+
+[92] RunKit, Runkit is node prototyping, Jul. 2018. [Online]. Available: htt
+
+ps://runkit.com/home.
+
+[93] Q. Chen and A. Kapravelos, “Mystique: Uncovering information leak-
+age from browser extensions,” in Proc. 25th ACM CCS, Toronto, ON,
+Canada, Oct. 2018.
+
+[94] A. Kapravelos, C. Grier, N. Chachra, C. Kruegel, G. Vigna, and V.
+Paxson, “Hulk: Eliciting malicious behavior in browser extensions,” in
+Proc. 23rd USENIX Sec., San Diego, CA, Aug. 2014.
+T. Reed and M. Grenier, “Osquery - windows, macos, linux monitoring
+and intrusion detection,” 2017.
+
+[95]
+
+[96] V. Total, “Virustotal-free online virus, malware and url scanner,”
+
+Online: https://www. virustotal.com/en, 2012.
+
+[97] Wikipedia contributors, Bleeping computer — Wikipedia,
+
+the free
+encyclopedia, 2020. [Online]. Available: https://en.wikipedia.org/w/
+index.php?title=Bleeping_Computer&oldid=945358309.
+
+[98] R. Duan, O. Alrawi, R. P. Kasturi, R. Elder, B. Saltaformaggio, and
+W. Lee, Measuring and preventing supply chain attacks on package
+managers, 2020. [Online]. Available: https://github.com/osssanitizer/
+maloss/tree/master/config.
+
+[99] R. Duan, O. Alrawi, R. P. Kasturi, R. Elder, B. Saltaformaggio, and
+W. Lee, Measuring and preventing supply chain attacks on package
+managers, 2020. [Online]. Available: https://github.com/osssanitizer/
+maloss/tree/master/malware.
+
+16
+
+TABLE V: Examples and statistics of manually labeled APIs. The full list of labeled APIs is available in our project source
+code repository [98].
+
+APPENDIX
+
+Runtime
+
+Type
+
+Network
+
+Python
+
+Filesystem
+
+Process
+Code Generation
+
+Network
+
+Node.js
+
+Filesystem
+
+Process
+Code Generation
+
+Network
+
+Ruby
+
+Filesystem
+
+Process
+Code Generation
+
+Source
+Sink
+Source
+Sink
+Sink
+Sink
+Source
+Sink
+Source
+Sink
+Sink
+Sink
+Source
+Sink
+Source
+Sink
+Sink
+Sink
+
+Example
+socket.recv, urllib.urlretrieve, ssl.SSLSocket.read, http.client.HTTPSConnection.request
+socket.send, ssl.SSLSocket.send, smtplib.SMTP_SSL.sendmail, http.server.HTTPServer
+os.read, fileinput.input, tarfile.open, http.cookiejar.FileCookieJar.load
+os.write, shutil.rmtree, tempfile.NamedTemporaryFile.write, pathlib.Path.rmdir
+os.popen, subprocess.Popen, multiprocessing.Process, concurrent.futures.Executor
+eval, ctypes.CDLL, code.InteractiveInterpreter.runsource, compileall.compile_file
+https.get, socket.connect, dgram.createSocket, net.createConnection
+socket.send, session.post, request.write, http2stream.respond
+fs.readFile, fs.readFileSync, fsPromises.readFile, fsPromises.readdir
+fs.writeFile, fs.rmdir, filehandle.appendFile, fsPromises.writeFile
+child_process.exec, child_process.spawnSync, subprocess.send, cluster.Worker.send
+eval, script.runInNewContext, vm.runInContext, WebAssembly.compile
+Socket.recvfrom, UDPSocket.recvfrom_nonblock, Net::HTTP.get, Net::FTP.get
+Socket.send, UDPSocket.send, Net::HTTP.post, Net::SMTP.sendmail
+IO.read, IO.readlines, Readline.readline, File.open
+IO.write, IO.pwrite, FileUtils.rmdir, FileUtils.copy
+spawn, system, Process.new, Process.fork,
+eval, load, Binding.eval, RubyVM::InstructionSequence.eval
+
+Count
+58
+46
+64
+34
+72
+45
+24
+34
+16
+34
+23
+15
+61
+52
+35
+44
+19
+12
+
+TABLE VI: The listed packages are the ones that are reported by the authors but not removed by registry maintainers. The full
+list of packages reported by the authors and the community is available in our project source code repository [99].
+
+Package Names
+
+ikst, mktmpio, npm_scripts_test_metrics,
+botbait, npmtracker, p4d-rpi-tools,
+install-stats, scrimba,
+rsa-csr, ecdsa-csr, greenlock-ssh-
+fingerprint, jwk-to-ssh, rsa-compat, ssh-to-jwk, tysapi, zenapi, majuro, yummy-
+bolts, ping-me-maybe, avo
+
+igniteui-cli, uasn1,

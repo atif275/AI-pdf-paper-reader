@@ -1,0 +1,55 @@
+Figure 3a shows
+two functions4. The ﬁrst function (lines 2 - 6) creates
+a Color object and adds it to the color cache. The
+other (lines 7 - 14) renders a window, including drawing
+the Color to a frame and emitting the window title as
+a string. Note that different executions may add differ-
+ent Color objects to the cache. Speciﬁcally, the num-
+ber of Color objects and their order vary across execu-
+tions. Later, the window rendering function will look up
+a Color object from the cache using its id. Assume we (as
+
+lab staff) mark the
+forensics
+EmitString() function at line 13 as F and s (the win-
+dow title) as B. Following the candidate identiﬁcation al-
+gorithm, we compute the backward data-dependence of
+B as those boxed statements. We further identify line 8
+as the closure point candidate. However, when we test this candidate, cross-state ex-
+ecution leads to undesirable results if not properly han-
+dled. Let us assume that two Color objects were cached
+during the original execution, whereas only one Color is
+added in the candidate test execution. Figure 3b shows
+the trace of the candidate test execution on the left, and,
+
+4Our discussion is at the source code level for readability, whereas
+
+our design and implementation assume only the application binary. USENIX Association  
+
+23rd USENIX Security Symposium  261
+
+Program Code
+
+int k=0; 
+int AddColor (int R, int G, int B ) {
+  Color * c = new Color (R,G,B);
+  color_cache [k] = c;
+  return k++;     
+
+}
+void Display (Window * w) { 
+  String s = w→name;
+  int i = w→colorId;
+  Color * c = color_cache[i];
+  DrawFrame (c,…);
+  s = w→Type + s + user→name;  
+  EmitString(s);
+B
+
+F
+
+}
+
+C
+
+1. 2.

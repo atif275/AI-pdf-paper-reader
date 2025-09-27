@@ -1,0 +1,7 @@
+Hu, Z. L. Chua, S. Adrian, P. Saxena, and Z. Liang, “Automatic
+the 24th
+
+Generation of Data-Oriented Exploits,” in Proceedings of
+USENIX Security Symposium, 2015. [5] “!exploitable Crash Analyzer,” http://msecdbg.codeplex.com/. [6] M. Zalewski, “American Fuzzy Lop,” http://lcamtuf.coredump.cx/aﬂ/. [7] P. Godefroid, M. Y. Levin, and D. Molnar, “SAGE: Whitebox Fuzzing
+
+for Security Testing,” Queue, vol. 10, no.

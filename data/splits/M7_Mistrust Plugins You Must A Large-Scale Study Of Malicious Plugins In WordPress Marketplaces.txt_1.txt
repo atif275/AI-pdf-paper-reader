@@ -1,0 +1,238 @@
+Mistrust Plugins You Must: A Large-Scale Study Of Malicious Plugins
+In WordPress Marketplaces
+
+Ranjita Pai Kasturi, Jonathan Fuller, Yiting Sun, Omar Chabklo,
+Andres Rodriguez, Jeman Park∗, Brendan Saltaformaggio∗
+Georgia Institute of Technology
+
+Abstract
+Modern websites owe most of their aesthetics and
+functionalities to Content Management Systems (CMS)
+plugins, which are bought and sold on widely popular
+marketplaces. Driven by economic incentives, attackers
+abuse the trust in this economy: selling malware on
+legitimate marketplaces, pirating popular plugins, and
+infecting plugins post-deployment. This
+research
+studied the evolution of CMS plugins in over 400K
+production webservers dating back to 2012. We
+developed YODA, an automated framework to detect
+malicious plugins and track down their origin. YODA
+uncovered 47,337 malicious plugins on 24,931 unique
+websites. Among these, $41.5K had been spent on 3,685
+plugin
+malicious
+marketplaces. Pirated plugins cheated developers out of
+$228K in revenues. Post-deployment attacks infected
+$834K worth of previously benign plugins with malware. Lastly, YODA informs our remediation eﬀorts, as over
+94% of these malicious plugins are still active today. legitimate
+
+plugins
+
+sold
+
+on
+
+1 Introduction
+
+Many modern websites are almost entirely constructed
+from plugins and themes, which place implicit trust on
+large amounts of un-vetted code with limitless access to
+the webserver. Our research uncovered that this trust is
+often broken for monetary gains and that malicious
+plugin authors are literally selling plugins packed with
+malware to unsuspecting victims. Worse still, we found
+that most malicious plugins sold on popular plugin
+marketplaces do not employ evasion or obfuscation
+techniques, preferring to brazenly hide in plain sight. Popular content management system (CMS) plugin
+marketplaces generate over a billion dollars in revenue
+every year [1], but little has been done by the research
+community to evaluate, assess, and ensure the safety of
+the consumers (website owners). Past research studied
+
+malicious apps in the Google Play Store [2], malicious
+extensions on the Chrome Web Store [3], [4], and
+malicious packages in package registries [5]. Prior work
+also exposed malicious behaviors on webservers, such as
+the presence of vulnerabilities [6], [7], webshells [8], and
+backdoors [9], but none analyzed the underlying plugins
+which lead to many of these attacks. Further, the
+complexities of prior research solutions have prevented
+the average CMS-user from adopting them. CMS website owners often rely on simple indicators
+such as plugin popularity, ratings, and reviews on the
+plugin marketplaces to determine that a plugin is safe to
+install on their website [10]. The diligent CMS-user may
+consult freely available [11] or commercial [12], [13] plugin
+vulnerability scan databases before installing a plugin. Unfortunately, these sources provide neither complete
+nor robust measures of security. Driven by economic
+incentives, attackers buy the codebase of popular free
+plugins, add malicious code, and wait for plugin users to
+auto-update [14]. In such cases, none of the commonly
+used simple indicators can help prevent malware from
+inﬁltrating the website. Our research performed a global measurement of the
+malicious WordPress plugins ecosystem. We worked
+with CodeGuard1, to analyze the WordPress plugins in
+over 400,000 unique webservers dating back to 2012. We
+uncovered 47,337 malicious plugin installs on 24,931
+unique websites. Even worse, 3,685 of these plugin
+instances were sold on legitimate plugin marketplaces. Tracking the webservers and plugins over 8 years gave
+us a unique vantage point to study the temporal
+evolution of malicious plugins from a global perspective. We found that the number of malicious plugins on
+websites has steadily increased over the years, and
+malicious activity peaked in March 2020. Shockingly,
+94% of the malicious plugins installed over those 8 years
+are still active today. 1One of the largest corporate website security and backup
+
+*Co-corresponding author. solutions on the market. Throughout our study, we found that solving this
+problem is challenging due to the diverse range of
+stakeholders in the CMS plugin ecosystem. Each has
+diﬀerent motivations and visibilities into this malicious
+plugin problem. Website owners have full visibility over
+the webserver activity, but they rely on naive indicators
+when installing plugins. Hosting providers have no
+visibility into the plugin installations but need to ensure
+their hosting platform remains malware-free. Plugin
+marketplaces have visibility over the plugins they host
+but need a scalable and eﬃcient measurement of the
+malicious plugins being sold on their marketplaces. An ideal solution must ensure ease of use and reliable
+detection since plugins could be malicious anywhere in
+this supply chain: from the source marketplace to a
+post-deployment web attack (i.e., fake plugin injection). To address these challenges, we developed YODA, an
+automated framework to identify malicious plugins and
+their origin. Towards usability, this can be integrated as
+part of the webserver hosting platform or deployed by the
+plugin marketplace. Website owners are often unaware
+of the plugins installed or injected into their website,
+so when deployed by a hosting provider, YODA starts
+by detecting a webserver’s (possibly hidden) plugins. YODA also crawls popular CMS plugin marketplaces
+to identify each plugin’s provenance, ownership, and
+global impact. Using YODA, website owners and hosting
+providers can identify malicious plugins on the webserver;
+plugin developers and marketplaces can vet their plugins
+before distribution. Our 8-year study using YODA revealed several
+concerning facts: While the website owners trusted the
+plugin ecosystem and spent a total of $7.3M on only the
+plugins in our dataset, we found that this trust is often
+broken for the attackers’ monetary gains. Attackers
+impersonated benign plugin authors and spread
+malware by distributing pirated plugins. YODA found
+1,354 instances of pirated plugins responsible for one of
+the largest known malvertising campaigns [15], many of
+which are still active today. Furthermore, $41.5K was
+spent on malicious plugins sold on legitimate plugin
+marketplaces, and plugins that cost a total of $834K
+were infected post-deployment by attackers. We hope
+that YODA can regulate and reinstate the trust
+between all stakeholders in the plugin ecosystem. Lastly,
+we have made YODA’s source code available at:
+https://cyfi.ece.gatech.edu/
+
+2 Preliminary Study: Perilous Economy
+
+Plugins are groups of ﬁles that work together to add
+aesthetic features and functionalities to a CMS website. Upon each visit to the website, the CMS loads all active
+plugins (i.e., executes plugin code) on the webserver. Our Dataset. Our collaboration with CodeGuard
+
+Disclosure. are
+
+furnished access to the nightly backups of over 400K
+unique WordPress websites. These backups contain the
+server-side ﬁles and their version-controlled changes
+collected from July 2012 to July 2020. They give
+YODA the vantage point of both an individual website
+owner as well as a hosting provider (i.e., access to the
+webserver ﬁles). This allows us to retroactively deploy
+YODA over 8 years by executing YODA on each
+nightly backup for every website. Note that CodeGuard
+anonymized the website owner proﬁles — only a
+random ID and the URL were linked to each website
+backup. Furthermore, we only analyzed the webserver
+ﬁles with no database access. All websites in our study
+are CodeGuard’s active clients, i.e., if a client stops
+using CodeGuard’s service all their data is immediately
+deleted, thus we will not have access to it. Responsible
+individual
+The
+anonymized by CodeGuard. website-owners
+However, all of CodeGuard’s customers agree to their
+Privacy Policy whereby their data may be shared with
+third-parties
+to help CodeGuard safeguard their
+websites. Since we cannot directly contact the aﬀected
+victims, we have alerted CodeGuard about our ﬁndings
+and they are processing the disclosure. Plugin Marketplaces. WordPress plugins and themes
+generate millions of dollars in sales every year [1]. These
+plugins2 are either created by an individual or teams
+of developers, including WordPress themselves. After
+detecting the plugins in our dataset (5.7M of them), we
+performed a preliminary study to understand the scale
+of this economy. We measured the plugin downloads and
+price data in July 2020 for the plugins in our dataset. This required scraping and cross-correlating data from
+the plugin code and online marketplaces. Table 1 lists
+the plugin marketplaces, the total number of plugins, and
+the unique number of plugins from these marketplaces in
+our dataset. As seen in Table 1, thousands of plugins are
+freely available on the WordPress repositories [16], [17]
+and software development platforms, such as Github [18]. In rare cases (below 0.5% in our dataset), some plugins
+are available on multiple marketplaces. (EDD)
+
+Paid versions of the plugins are sold through
+marketplaces, e.g., ThemeForest [20], CodeCanyon [19],
+and Easy Digital Downloads
+[22]. Here,
+individual plugins are sold for as little as $2, while the
+bestselling plugins are valued at around $63. Table 1
+Columns 4-6 highlight the plugin popularity in terms of
+the number of downloads. WP Plugins [16] is the most
+popular marketplace
+overall, with 7.5M average
+downloads per plugin. Some marketplaces do not sell
+individual plugins and instead provide a subscription
+service for all plugins at a ﬂat rate. For example,
+
+2Plugins and themes are together referred to as plugins. Markeplace
+
+e
+e
+r
+F
+
+s WP Plugins [16]
+n
+i
+WP Themes [17]
+g
+u
+Github [18]1
+P
+
+l
+
+d
+i
+a
+P
+
+s CodeCanyon [19]2
+n
+ThemeForest [20]
+i
+g
+WPMU DEV [21]3
+u
+P
+EDD [22]4
+
+l
+
+#Plugins
+
+Downloads Range
+
+Cost of Plugins
+
+Money Spent
+
+Total Unique
+
+Min. Avg.

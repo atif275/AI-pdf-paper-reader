@@ -1,0 +1,83 @@
+This is very common for data structures with
+application-speciﬁc encoding, such as those represent-
+ing images, ﬁgures, passwords, and formatted ﬁle con-
+tents. For example, an investigator may know that a
+buffer ﬁeld is holding a photo image, but still can-
+not display (and hence understand) the image. We call
+this the data structure content reverse engineering chal-
+In this paper, we present DSCRETE, a system
+lenge. that enables automatic interpretation and rendering of in-
+memory data structure contents. DSCRETE is based on
+the observation that the application in which a data struc-
+ture is deﬁned usually contains interpretation and render-
+ing logic to generate human-understandable output for
+that data structure. Hence DSCRETE aims to identify
+and reuse such logic in the program’s binary and create
+a “scanner+renderer” tool for scanning and rendering in-
+stances of the data structure in a memory image. Differ-
+ent from signature-based approaches, DSCRETE avoids
+reverse engineering data structure signatures. Our evalu-
+ation with a wide range of real-world application binaries
+shows that DSCRETE is able to recover a variety of ap-
+plication data — e.g., images, ﬁgures, screenshots, user
+accounts, and formatted ﬁles and messages — with high
+accuracy. The raw contents of such data would otherwise
+be unfathomable to human investigators. 1
+
+Introduction
+
+Traditionally, digital investigations have aimed to re-
+cover evidence of a cyber-crime or perform incident re-
+sponse via analysis of non-volatile storage. This routine
+
+involves powering down a workstation, preserving im-
+ages of any storage devices (e.g., hard disks, thumb drive,
+etc.), and later analyzing those images to recover eviden-
+tiary ﬁles. However, this procedure results in a signiﬁ-
+cant loss of live evidence stored in the system’s RAM —
+executing processes, open network connections, volatile
+IPC data, and OS and application data structures. Increasingly, forensic investigators are looking to ac-
+cess the wealth of actionable evidence stored in a sys-
+tem’s memory. Typically, this requires that an investiga-
+tor have access to a suspected machine, prior to it being
+powered down, to capture an image of its volatile mem-
+ory. Further, memory acquisition (both hardware [6] and
+software [25] based) must be as minimally invasive as
+possible since they operate directly on the machine under
+investigation. The resulting memory image is then ana-
+lyzed ofﬂine using memory analysis tools. Therefore, the
+goal of memory analysis tools (like the work presented in
+this paper) is to recreate, in the forensics lab, the system’s
+previously observable state based on the memory image. Uncovering evidence from memory images is now
+an essential capability in modern computer forensics. Most state-of-the-art solutions locate data structure in-
+stances in a memory image via signature-based scan-
+ning. Currently these signatures are either value-
+invariant based [2, 3, 9, 21, 23, 26], where data struc-
+ture ﬁelds are expected to have known value patterns,
+or structural-invariant based [5, 16, 17, 24], which rely
+on points-to invariants between data structures. In both
+cases, data structure signatures will ﬁrst be derived by
+analyzing the corresponding programs. Then the signa-
+tures will be used to scan memory images and identify
+instances of the data structures. Contents of the identi-
+ﬁed instances will be presented to forensic investigators
+as potential evidence. A signiﬁcant challenge, not addressed in existing
+memory forensics techniques, is that investigators may
+not be able to interpret the content of data structure
+ﬁelds, even with the data structure’s syntax and seman-
+
+USENIX Association  
+
+23rd USENIX Security Symposium  255
+
+XRefWriter @ 0xf5e7c0 {
+ ... std::string pdfVersion {
+  int length = 3
+  char* s = 0xcfc660 "1.4"
+ }
+ uint* streamEnds = 0x0 
+ int streamEndsLen = 0 
+ ObjectStream* objStr = 0x0
+ bool useEncrypt = 0
+ bool encrypted = 0
+ ...

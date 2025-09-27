@@ -1,0 +1,5 @@
+ACM, 2013. [43]
+
+J. Oberheide and C. Miller. Dissecting the android bouncer. Summer-
+Con2012, New York, 2012. [44] D. Octeau, P. McDaniel, S. Jha, A. Bartel, E. Bodden, J. Klein, and
+Y.

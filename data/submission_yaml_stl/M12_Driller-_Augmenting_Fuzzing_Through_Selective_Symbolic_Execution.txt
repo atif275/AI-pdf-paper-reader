@@ -1,0 +1,135 @@
+00_ttl_: 'Driller: Augmenting fuzzing through selective symbolic execution.'
+03_ttl_: M12_Driller-_Augmenting_Fuzzing_Through_Selective_Symbolic_Execution.txt
+05_ath_: Stephens, Nick and Grosen, John and Salls, Christopher and Dutcher, Andrew
+  and Wang, Ruoyu and Corbetta, Jacopo and Shoshitaishvili, Yan and Kruegel, Christopher
+  and Vigna, Giovanni
+1:
+  10_Q___: What problem is the paper focused on?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The paper discusses memory corruption in software, stressing the need
+    for tools to detect and patch these vulnerabilities with the rise in exploitable
+    systems. This is marked by research investments from DARPA, underlining the importance
+    of this cybersecurity challenge.
+  60_A___: The paper focuses on the problem of memory corruption vulnerabilities in
+    software, which attackers exploit to gain unauthorized access to confidential
+    information. As the number of systems with access to sensitive data increases,
+    there is a growing need for effective automated tools to identify and patch these
+    vulnerabilities.
+  70_Aref: The paper addresses the issue of memory corruption vulnerabilities in software,
+    emphasizing the need for automated tools to detect and patch these vulnerabilities
+    as the number of exploitable systems increases. This is underscored by significant
+    research investments, such as those from DARPA, highlighting the critical nature
+    of this cybersecurity challenge.
+  80_expl: The excerpts directly support the answer by discussing the prevalence of
+    memory corruption vulnerabilities in software and the increasing need for automated
+    tools to address these vulnerabilities due to the rising number of systems with
+    access to sensitive data. The mention of DARPA's funding for research in automated
+    vulnerability finding and patching further emphasizes the growing importance and
+    focus on this problem.
+  90_excr:
+  - Memory corruption vulnerabilities are an ever-present risk in software, which
+    attackers can exploit to obtain unauthorized access to confidential information.
+  - As products with access to sensitive data are becoming more prevalent, the number
+    of potentially exploitable systems is also increasing, resulting in a greater
+    need for automated software vetting tools.
+  - DARPA recently funded a competition, with millions of dollars in prize money,
+    to further research focusing on automated vulnerability finding and patching,
+    showing the importance of research in this area.
+2:
+  10_Q___: What solutions/techniques are proposed?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The paper presents Driller, a tool that merges fuzzing with concolic execution
+    to expose software vulnerabilities. Driller uses fuzzing to explore application
+    compartments and concolic execution for complex input checks, improving the effectiveness
+    of both methods.
+  60_A___: The paper proposes a hybrid vulnerability excavation tool named Driller,
+    which combines fuzzing and selective symbolic execution to find deeper bugs in
+    software. Driller uses fuzzing to exercise different compartments of an application
+    and employs selective symbolic execution to generate inputs that satisfy complex
+    checks between these compartments, thus overcoming the limitations of each individual
+    technique.
+  70_Aref: The paper introduces Driller, a hybrid tool that integrates fuzzing with
+    selective concolic execution to uncover deeper software vulnerabilities. Driller
+    employs fuzzing to navigate application compartments and uses concolic execution
+    to handle complex input checks, enhancing the effectiveness of each method.
+  80_expl: The supplied answer is supportable based on the excerpts found in the paper.
+    The excerpts explicitly mention the use of a hybrid tool combining fuzzing and
+    selective concolic execution, which aligns with the answer's description of Driller.
+    The paper details how fuzzing and concolic execution are used in tandem to overcome
+    each other's limitations, which supports the answer's claim about overcoming individual
+    technique limitations.
+  90_excr:
+  - We present Driller, a hybrid vulnerability excavation tool which leverages fuzzing
+    and selective concolic execution in a complementary manner, to find deeper bugs.
+  - Inexpensive fuzzing is used to exercise compartments of an application, while
+    concolic execution is used to generate inputs which satisfy the complex checks
+    separating the compartments.
+  - By combining the strengths of the two techniques, we mitigate their weaknesses,
+    avoiding the path explosion inherent in concolic analysis and the incompleteness
+    of fuzzing.
+  - Driller uses selective concolic execution to explore only the paths deemed interesting
+    by the fuzzer and to generate inputs for conditions that the fuzzer cannot satisfy.
+3:
+  10_Q___: How did they evaluate their work?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: Driller was assessed through 126 applications from the DARPA Cyber Grand
+    Challenge qualifying event, proving its merit by equalling the vulnerability detection
+    rate of the leading team in the same period.
+  60_A___: Driller was evaluated on 126 applications from the DARPA Cyber Grand Challenge
+    qualifying event. The evaluation demonstrated Driller's efficacy by identifying
+    the same number of vulnerabilities as the top-scoring team of the qualifying event,
+    within the same timeframe, showcasing its capability to effectively augment fuzzing
+    with selective symbolic execution.
+  70_Aref: Driller was evaluated using 126 applications from the DARPA Cyber Grand
+    Challenge qualifying event, demonstrating its effectiveness by matching the vulnerability
+    detection performance of the top-scoring team within the same timeframe.
+  80_expl: The provided answer is supportable based on the excerpt from the paper.
+    The excerpt explicitly states that Driller was evaluated on 126 applications from
+    the DARPA Cyber Grand Challenge qualifying event, and it successfully identified
+    the same number of vulnerabilities as the top-scoring team within the same timeframe.
+    This directly supports the claims made in the answer regarding the evaluation
+    of Driller and its efficacy.
+  90_excr:
+  - We evaluate Driller on 126 applications released in the qualifying event of the
+    DARPA Cyber Grand Challenge and show its efficacy by identifying the same number
+    of vulnerabilities, in the same time, as the top-scoring team of the qualifying
+    event.
+4:
+  10_Q___: What future research opportunities can you think of?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: Future research will focus on integrating fuzzing with symbolic execution
+    to handle inputs across application parts, and on refining state representation
+    in fuzzing to identify and exploit vulnerabilities, thus improving the effectiveness
+    of hybrid approaches like Driller.
+  60_A___: Future research opportunities include improving the integration of fuzzing
+    and symbolic execution to handle cases where specific inputs are treated as generic
+    in one part of the application but as specific in another, potentially leading
+    to inefficiencies. Additionally, exploring ways to enhance state representation
+    in fuzzing to better identify and exploit complex vulnerabilities could further
+    improve the effectiveness of hybrid approaches like Driller.
+  70_Aref: Future research opportunities include enhancing the integration of fuzzing
+    with symbolic execution to efficiently handle specific inputs across different
+    application parts, and improving state representation in fuzzing to better identify
+    and exploit complex vulnerabilities, thereby enhancing the effectiveness of hybrid
+    approaches like Driller.
+  80_expl: The provided answer is supportable based on the excerpts from the paper.
+    The text discusses how Driller combines fuzzing and selective concolic execution
+    to effectively handle deeper bugs and complex vulnerabilities by leveraging the
+    strengths of both techniques. This supports the answer's mention of improving
+    integration of fuzzing and symbolic execution and enhancing state representation
+    in fuzzing.
+  90_excr:
+  - Driller uses selective concolic execution to explore only the paths deemed interesting
+    by the fuzzer and to generate inputs for conditions that the fuzzer cannot satisfy.
+  - By combining the strengths of the two techniques, we mitigate their weaknesses,
+    avoiding the path explosion inherent in concolic analysis and the incompleteness
+    of fuzzing.
+  - Driller is a hybrid vulnerability excavation tool which leverages fuzzing and
+    selective concolic execution in a complementary manner, to find deeper bugs.
+  - We propose a new method to improve the effectiveness of fuzzing by leveraging
+    selective concolic execution to reach deeper program code, while improving the
+    scalability of concolic execution by using fuzzing to alleviate path explosion.

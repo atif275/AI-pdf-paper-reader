@@ -1,0 +1,15 @@
+Suppose  we  wish  to  alter the  C  compiler  to  inclucL<e 
+the  sequence  "\v"  to represent  the  vertical  tab  char ~<::_ 
+ter. The  extension  to  Figure  2,1  is obvious  and  is prive- 
+sented  in  Figure  2,2,  We  then  recompile  the  C  corn- 
+prier,  but  we  get  a  diagnostic. Obviously,  since  the  G:i- 
+nary  version  of the  compiler  does  not  know  about  "\<:~ .... the  source  is not  legal  C,  We  must  "train"  the  comp:[ t~,~r ° 
+After it  "knows"  what  "\v"  means,  then  our  new 
+change  wilt  become  legal C. We  look  up  on  an  ASC[I 
+chart  that  a  vertical  tab  is  decimal  11. We  alter  our 
+source  to  look like  Figure  2.3. Now  the  old  cornpitec 
+accepts the  new  source. We install the  resulting  bina r~y 
+as the  new  official C  compiler and  now  we  can  writ,~ 
+the  portable  version  the  way  we  had  it  in  Figure  2.2, 
+This  is  a  deep  concept. It is as  close  to  a  "learning ~" 
+program  as  I have  seen. You  simply tell it  once.

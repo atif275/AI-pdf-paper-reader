@@ -1,0 +1,4 @@
+Chan. Addetect:
+
+Automated detection of android ad libraries using
+semantic analysis. In ISSNIP’14.

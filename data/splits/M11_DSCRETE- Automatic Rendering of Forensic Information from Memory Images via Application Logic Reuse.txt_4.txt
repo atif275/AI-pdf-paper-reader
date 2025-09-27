@@ -1,0 +1,22 @@
+For each node visited (n) the algorithm builds
+a graph containing all previously visited nodes which de-
+pend on n (G in Algorithm 1). Essentially, graph G will
+resemble a subgraph rooted at n with its leaves accessing
+some bytes of B. For each node n added to these subgraphs, the algo-
+rithm performs the following heuristic checks; any node
+which passes these checks is considered a closure point
+candidate. First, n must store a value (either to a regis-
+ter or memory location) which could be a possible data
+structure pointer (any integer value that falls within a
+memory segment marked readable and writable). Sec-
+ond, the size of the dependence subgraph rooted at n
+must be larger than the previous candidate’s subgraph. The intuition here is that a correct closure point will
+take as input a pointer to a data structure instance, and
+store this pointer to be reused by the rendering func-
+tion P. Thus for the part of the data dependence graph
+responsible for rendering a data structure instance, the
+largest subgraph must have the closure point at its root. Consider a data dependence graph for the file_save
+function from gnome-paint: The largest subgraph of
+this data dependence graph should be rooted at the input
+GdkPixbuf pointer. Another heuristic is to stop the algorithm after only a
+small percent of the data dependence graph is analyzed.

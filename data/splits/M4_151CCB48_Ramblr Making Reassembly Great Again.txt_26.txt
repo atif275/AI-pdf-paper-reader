@@ -1,0 +1,3 @@
+[3] A. R. Bernat and B. P. Miller, “Anywhere, Any-Time Binary Instrumen-
+tation,” in Proceedings of the 10th ACM SIGPLAN-SIGSOFT Workshop
+on Program Analysis for Software Tools (PASTE ’11), 2011, pp. 9–16.

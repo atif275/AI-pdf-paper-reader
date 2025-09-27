@@ -1,0 +1,242 @@
+In summary, this paper makes the following contributions:
+
+• We propose a new method to improve the effectiveness
+of fuzzing by leveraging selective concolic execution
+to reach deeper program code, while improving the
+scalability of concolic execution by using fuzzing to
+alleviate path explosion.
+
+• We designed and implemented a tool, Driller,
+
+to
+
+demonstrate this approach.
+
+• We demonstrate the effectiveness of Driller by identifying
+the same number of vulnerabilities, on the same dataset,
+as the winning team of the Cyber Grand Challenge
+qualifying event.
+
+II. RELATED WORK
+
+Driller is a guided whitebox fuzzer which builds on top of
+state-of-the-art fuzzing techniques, adding concolic execution
+to achieve effective vulnerability excavation. As some other
+existing vulnerability excavation tools also combine multiple
+techniques, we will use this section to distinguish Driller
+from other solutions which draw on related techniques.
+
+A. Guided Fuzzing
+
+Fuzzing was originally introduced as one of several tools
+to test UNIX utilities [23]. Since then, it has been extensively
+used for the black-box security testing of applications. How-
+ever, fuzzing suffers from a lack of guidance – new inputs are
+generated based on random mutations of prior inputs, with no
+control over which paths in the application should be targeted.
+
+The concept of guided fuzzing arose to better direct
+fuzzers toward speciﬁc classes of vulnerabilities. For example,
+many studies have attempted to improve fuzzing by selectively
+choosing optimal test cases, honing in on interesting regions
+of code contained in the target binary [21], [25]. Speciﬁcally,
+
+2
+
+Dowser [21] uses static analysis to ﬁrst identify regions of
+code that are likely to lead to a vulnerability involving a buffer
+overﬂow. To analyze this code, Dowser applies taint-tracking
+to available test cases to determine which input bytes are
+processed by these code regions and symbolically explores
+the region of code with only these bytes being symbolic.
+it requires test
+Unfortunately, Dowser has two drawbacks:
+cases to reach the region of code containing the memory
+corruption vulnerability, and it only supports buffer overﬂow
+vulnerabilities. Unlike Dowser, Driller supports arbitrary
+vulnerability speciﬁcations (though the current implementation
+focuses on vulnerabilities that lead to a crash) and does not
+require input
+test cases. Additionally, Dowser still suffers
+from the path explosion problem of symbolic execution, while
+Driller mitigates this problem through its use of fuzzing.
+
+Similar to Dowser, BuzzFuzz [17] applies taint-tracking
+to sample input test cases to discover which input bytes are
+processed by ’attack-points’ deﬁned by the auditor, most often
+system call arguments and library code. Unlike BuzzFuzz,
+Driller does not rely on input test cases that reach vulnerable
+code, nor does it rely on auditor deﬁned ’attack-points’.
+
+In another attempt
+
+to improve the state of
+
+fuzzing,
+Flayer [15] allows an auditor to skip complex checks in the
+target application at-will. This allows the auditor to fuzz logic
+deeper within the application without crafting inputs which
+conform to the format required by the target, at the cost of
+time spent investigating the validity of crashing inputs found.
+Similarly, Taintscope uses a checksum detection algorithm
+to remove checksum code from applications, effectively
+“patching out” branch predicates which are difﬁcult to satisfy
+with a mutational approach [30]. This enables the fuzzer to
+handle speciﬁc classes of difﬁcult constraints. Both these
+approaches, however, either require a substantial amount of
+human guidance in Flayer’s case, or manual effort to determine
+false positives during crash triaging. Driller does not modify
+any code of the target application, meaning crashes discovered
+do not require an in-depth investigation, additionally Driller
+does not require human intervention, as it attempts to discover
+well-formed inputs using its concolic execution backend.
+
+Another approach is Hybrid Fuzz Testing, in which limited
+symbolic exploration is utilized to ﬁnd “frontier nodes” [26].
+Fuzzing is then employed to execute the program with random
+inputs, which are preconstrained to follow the paths leading
+to a frontier node. This method is useful for ensuring that
+the fuzzed inputs take different paths early in the execution
+of the binary, but it does not handle complex checks, deeper
+in the program, which separate compartments. Additionally,
+the path explosion problem effectively prevents the symbolic
+exploration from solving more than just the shallow checks
+in the binary.
+
+B. Whitebox Fuzzing
+
+Other systems attempt
+
+to blend fuzzing with symbolic
+execution to gain maximal code coverage [6], [7], [19], [20].
+These approaches tend to augment fuzzing by symbolically
+executing input produced by a fuzzing engine, collecting
+symbolic constraints placed on that input, and negating these
+constraints to generate inputs that will
+take other paths.
+However, these tools lack Driller’s key insight, that symbolic
+
+3
+
+execution is best used to recover input for driving code
+execution between application compartments. Without
+this
+the unique capabilities of symbolic execution are
+insight,
+wasted on creating divergent paths within compartments.
+These tools are, in essence, symbolic execution engines acting
+in a serialized manner, one path at a time, and as such, they
+are deeply affected by the path explosion problem.
+
+While Driller is similar in a number of implementation
+details, we propose that we can ofﬂoad the majority of unique
+path discovery to an instrumented fuzzing engine. We limit
+our costly symbolic execution invocations to satisfy conditions
+that will allow us to enter additional compartments for fuzzing.
+Since we only use symbolic execution for generating the basic
+block transitions that the fuzzer has not been able to generate
+itself, the symbolic execution engine handles a manageable
+the aforementioned tools
+number of
+repetitively negate constraints using concolic execution, slowly
+analyzing an exponentially increasing number of transitions,
+most of which can be analyzed more efﬁciently by a fuzzer.
+
+inputs. Conversely,
+
+C. Concolic Execution
+
+With the continuing increase of computing power
+in
+recent years, concolic execution (also known as dynamic
+symbolic execution) has risen in popularity. Introduced with
+EXE [5], reﬁned with KLEE [4], and applied to binary code
+with Mayhem [8] and S2E [10], concolic execution engines
+interpret an application, model user input using symbolic
+variables, track constraints introduced by conditional jumps,
+and use constraint solvers to create inputs to drive applications
+down speciﬁc paths. While these systems are powerful, they
+suffer from a fundamental problem: if a conditional branch
+depends on symbolic values, it is often possible to satisfy
+both the taken and non-taken condition. Thus, the state has to
+fork and both paths must be explored. This quickly leads to
+the well-known path explosion problem, which is the primary
+inhibitor of concolic execution techniques.
+
+Various approaches have been attempted to mitigate the
+path explosion problem. Veritesting [1] proposed an advanced
+path merging technique to reduce the number of paths being
+executed, Firmalice [29] performs extensive static analysis
+and limits symbolic execution to small slices of code, and
+under-constrained symbolic execution exchanges precision for
+scalability [16], [27]. However, these techniques either fail
+to mitigate the path explosion problem (Veritesting delays
+the explosion, but such explosion still eventually occurs) or
+produce inputs that are not directly actionable (for example,
+the slicing done by Firmalice produces inputs that satisfy the
+constraints of a particular slice, but no input is provided to
+reach the code in the ﬁrst place).
+
+Driller attempts to mitigate this by ofﬂoading most of the
+path exploration task to its fuzzing engine, using concolic
+execution only to satisfy complex checks in the application
+that guard the transition between compartments.
+
+III. DRILLER OVERVIEW
+
+A core intuition behind the design of Driller is that
+applications process two different classes of user
+input:
+general input, representing a wide range of values that can
+be valid, and speciﬁc input, representing input
+that must
+
+take on one of a select few possible values. Conceptually,
+an application’s checks on the latter type of input split the
+application into compartments. Execution ﬂow moves between
+compartments through checks against speciﬁc input, while,
+within a compartment, the application processes general input.
+This concept is explored in more depth in Section VI-G in
+the context of an actual binary in our experimental dataset.
+
+the program in Figure 1. This fuzzing step explores the ﬁrst
+compartment and gets stuck on the ﬁrst complex check – the
+comparison with the magic number. Then, Driller executes
+the concolic execution engine to identify inputs that will drive
+execution past the check, into other program compartments.
+The extra transitions discovered by the concolic execution
+component, for this example, are shown in Figure 2.
+
+Driller functions by combining the speed of fuzzing with
+the input reasoning ability of concolic execution. This allows
+Driller to quickly explore portions of binaries that do not
+impose complex requirements on user input while also being
+able to handle, without the scalability issues of pure concolic
+execution, complex checks on speciﬁc input. In this paper, we
+deﬁne “complex” checks as those checks that are too speciﬁc
+to be satisﬁed by input from an input-mutating fuzzer.
+
+Driller is composed of multiple components. Here, we
+will summarize these components and provide a high-level
+example of Driller’s operation. In the rest of the paper, we
+will describe these components in depth.
+
+Input test cases. Driller can operate without input test cases.
+However, the presence of such test cases can speed up
+the initial fuzzing step by pre-guiding the fuzzer toward
+certain compartments.
+
+Fuzzing. When Driller is invoked,
+
+it begins by launching
+its fuzzing engine. The fuzzing engine explores the
+ﬁrst compartment of the application until it reaches the
+ﬁrst complex check on speciﬁc input. At this point, the
+fuzzing engine gets “stuck” and is unable to identify
+inputs to search new paths in the program.
+
+its
+
+invokes
+
+concolic

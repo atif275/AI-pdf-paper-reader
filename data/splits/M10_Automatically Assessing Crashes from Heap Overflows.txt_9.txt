@@ -1,0 +1,6 @@
+Andrey, K. Sachin, S. Shenker, L. Fowler, and M. McCauley,
+“Towards Practical Taint Tracking,” in Technical Report No. UCB/EECS-
+2010-92, 2010. [14] E. J. Schwartz, T. Avgerinos, and D. Brumley, “All You Ever Wanted to
+Know About Dynamic Taint Analysis and Forward Symbolic Execution
+(but Might Have Been Afraid to Ask),” in Proceedings of the 31st IEEE
+Symposium on Security and Privacy, 2010. [15] X.

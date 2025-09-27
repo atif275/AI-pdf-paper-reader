@@ -1,0 +1,98 @@
+[21] YAN, W., ZHANG, Z., AND ANSARI, N. Revealing packed mal-
+
+ware. Security & Privacy, IEEE 6, 5 (2008), 65–69. [22] ZAREMBA, W., AND SUTSKEVER, I. Learning to execute. arXiv
+
+preprint arXiv:1410.4615 (2014). [23] ZAREMBA, W., SUTSKEVER, I., AND VINYALS, O. Recurrent
+neural network regularization. arXiv preprint arXiv:1409.2329
+(2014). A Backpropagation
+
+We can view backpropagation as repeated application of
+the chain rule. We sketch how it works using the follow-
+ing example of a three-layer network:
+
+h1 = f1(x; θ1)
+h2 = f2(h1; θ2)
+ˆy = f3(h2; θ3)
+
+where θi = (Wi, bi), and we have named all of the inter-
+mediate hidden values for convenience of reference. We
+wish to minimize the error between the predicted ˆy and
+the true value y. For example:
+
+L = d(y, ˆy) =
+
+ˆy
+
+2
+
+y
+
+(cid:31)
+
+−
+
+(cid:31)
+
+Then we can compute the following partial derivatives
+using the chain rule:
+
+= 2( ˆy
+
+y)
+
+−
+∂ ˆy
+∂ h2
+∂ h2
+∂ h1
+
+∂ L
+∂ ˆy
+∂ L
+∂ h2
+
+=
+
+=
+
+∂ L
+∂ ˆy
+∂ L
+∂ h2
+∂ L
+∂ h1
+
+16
+
+∂ L
+∂ θ3
+∂ L
+∂ θ2
+∂ L
+∂ θ1
+
+=
+
+=
+
+=
+
+∂ L
+∂ ˆy
+∂ L
+∂ h2
+∂ L
+∂ h1
+
+∂ ˆy
+∂ θ3
+∂ h2
+∂ θ2
+∂ h1
+∂ θ1
+
+626  24th USENIX Security Symposium 
+
+USENIX Association
+
+

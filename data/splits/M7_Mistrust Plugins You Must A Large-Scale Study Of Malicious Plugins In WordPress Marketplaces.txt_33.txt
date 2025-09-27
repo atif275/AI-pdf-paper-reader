@@ -1,0 +1,6 @@
+Johns, and M. Backes,
+“Hey, you have a problem: On the feasibility of large-scale
+web vulnerability notiﬁcation,” in Proc. 25th USENIX Sec.,
+Austin, TX, Aug. 2016. [60] F. Li, Z. Durumeric, J. Czyz, M. Karami, M. Bailey, D. McCoy, S. Savage, and V. Paxson, “You’ve got vulnerability:
+Exploring eﬀective vulnerability notiﬁcations,” in Proc. 25th
+USENIX Sec., Austin, TX, Aug. 2016.

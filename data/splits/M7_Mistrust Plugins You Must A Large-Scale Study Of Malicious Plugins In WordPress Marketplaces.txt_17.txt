@@ -1,0 +1,62 @@
+[35] N. Popov, A PHP parser written in PHP, Jul. 2019. [Online]. Available: https://github.com/nikic/PHP-Parser. [36] V. Total, “Virustotal-free online virus, malware and url
+
+scanner,” Online: https://www. virustotal.com/en, 2012. [37] URLHaus
+
+online
+
+scanner,
+virus, malware
+author=URLHaus, https://www.urlhaus.com, [Accessed:
+2021-26-04]. and url
+
+[16] WordPress Themes, https : / / wordpress . org / plugins/,
+
+[38] CMS Market Share, https://w3techs.com/technologies/
+
+[Accessed: 2020-08-08]. overview/content_management, [Accessed: 2020-06-12]. [17] WordPress Themes, https : / / wordpress . org / themes/,
+
+[Accessed: 2020-08-08]. [18] Github, https://github.com/, [Accessed: 2020-08-08]. [19] CodeCanyon, https://codecanyon.net/, [Accessed: 2020-
+
+08-08]. [20] ThemeForest, https://themeforest.net/, [Accessed: 2020-
+
+08-08]. [21] WPMU DEV, https://premium.wpmudev.org/, [Accessed:
+
+2020-08-08]. [22] Easy Digital Downloads, https://easydigitaldownloads. com/, [Accessed: 2020-08-08]. [23] The 10 Million Dollar Plugin: Choco Drops + Admob
+Reskin,
+(Android
+https : / / codecanyon . net / item / choco - drops - admob -
+android - studio - eclipse - easy - reskin / 21423129,
+[Accessed: 2020-07-29]. Eclipse)
+
+Studio
+
+Easy
+
++
+
+[24] PLR Products, https://www.plrproducts.com/keyword-
+
+swarm-wp-plugin/, [Accessed: 2020-08-18]. [25]
+
+Jeroen Sormani - WordPress Plugin Developer, https://
+jeroensormani.com/, [Accessed: 2020-08-20]. [39] Flatsome | Multi-Purpose Responsive WooCommerce
+Theme, https : / / themeforest . net / item / flatsome -
+multipurpose - responsive - woocommerce - theme / 5484319,
+[Accessed: 2020-09-23]. [40] WPBakery Page Builder for WordPress, https://codec
+anyon . net / item / visual - composer - page - builder - for -
+wordpress/242431, [Accessed: 2020-09-23]. [41] FormCraft - Premium WordPress Form Builder, https :
+//codecanyon.net/item/formcraft- premium- wordpress-
+form-builder/5335056, [Accessed: 2020-09-23]. [42] Gravity Forms, https://www.gravityforms.com/pricing/,
+
+[Accessed: 2020-09-23]. [43] WP Robot 5 - Your Blog On Autopilot, https://wprobot. net/order/, [Accessed: 2020-09-23]. [44] BeTheme - Responsive Multi-Purpose WordPress Theme,
+https : / / themeforest . net / item / betheme - responsive -
+multipurpose-wordpress-theme/7758048, [Accessed: 2020-
+09-23]. [45] WoodMart - Responsive WooCommerce WordPress Theme,
+https://themeforest.net/item/woodmart- woocommerce-
+wordpress-theme/20264492, [Accessed: 2020-09-23]. [26] VaultPress - Daily and Real-time Backups, https://vault
+
+press.com/, [Accessed: 2020-08-20]. [46]
+
+Internet Archive: Wayback Machine, https://archive.org/
+web/, [Accessed: 2021-05-10]. [27] WordPress File Permissions: Complete Beginner’s Guide,
+http://www.themeshunter.com/stats/themeforest- net. html, [Accessed: 2021-09-09].

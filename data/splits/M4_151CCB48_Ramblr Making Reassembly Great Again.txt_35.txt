@@ -1,0 +1,4 @@
+C. Rd, “Binary
+Stirring: Self-randomizing Instruction Addresses of Legacy x86 Binary
+Code,” in Proceedings of the 2012 ACM Conference on Computer and
+Communications Security (CCS ’12), 2012, pp. 157–168.

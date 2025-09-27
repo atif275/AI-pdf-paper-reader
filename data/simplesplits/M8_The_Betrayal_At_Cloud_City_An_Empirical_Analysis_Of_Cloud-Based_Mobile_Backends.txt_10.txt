@@ -1,0 +1,75 @@
+[55] SecurityFTW - cs-suite, Cloud Security Suite - One stop tool
+for auditing the security posture of AWS/GCP/Azure infras-
+tructure. https : / / github . com / SecurityFTW / cs -
+suite, 2018.
+
+[56]
+
+J. Arnold and M. F. Kaashoek, “Ksplice: Automatic reboot-
+less kernel updates,” in Proceedings of the 4th European
+Conference on Computer Systems (EuroSys), Nuremberg,
+Germany, Mar. 2009.
+
+[57] R. Duan, A. Bijlani, Y. Ji, O. Alrawi, Y. Xiong, M. Ike, B.
+Saltaformaggio, and W. Lee, “Automating patching of vul-
+nerable open-source software versions in application bina-
+ries,” in Proceedings of the 2019 Annual Network and Dis-
+tributed System Security Symposium (NDSS), San Diego,
+CA, Feb. 2019.
+
+[58] F. Li, Z. Durumeric, J. Czyz, M. Karami, M. Bailey, D. Mc-
+Coy, S. Savage, and V. Paxson, “You‘ve got vulnerability:
+Exploring effective vulnerability notiﬁcations,” in Proceed-
+ings of the 25th USENIX Security Symposium (Security),
+Austin, TX, Aug. 2016.
+
+[59] Z. Durumeric, F. Li, J. Kasten, J. Amann, J. Beekman, M.
+Payer, N. Weaver, D. Adrian, V. Paxson, M. Bailey, et al.,
+“The matter of heartbleed,” in Proceedings of the 14th Inter-
+net Measurement Conference (IMC), 2014.
+
+[60] T. Ristenpart, E. Tromer, H. Shacham, and S. Savage, “Hey,
+you, get off of my cloud: Exploring information leakage
+in third-party compute clouds,” in Proceedings of the 16th
+ACM Conference on Computer and Communications Secu-
+rity (CCS), Chicago, Illinois, Nov. 2009.
+
+[61] S. Subashini and V. Kavitha, “A survey on security issues
+in service delivery models of cloud computing,” Journal of
+network and computer applications, vol. 34, no. 1, pp. 1–11,
+2011.
+
+[62] M. Almorsy, J. Grundy, and I. M¨uller, “An analysis of
+the cloud computing security problem,” arXiv preprint
+arXiv:1609.01107, 2016.
+
+[63] Y. Sun, G. Petracca, X. Ge, and T. Jaeger, “Pileus: Protect-
+ing user resources from vulnerable cloud services,” in Pro-
+ceedings of the 32th Annual Computer Security Applications
+Conference (ACSAC), 2016.
+
+[64] S. Iqbal, M. L. M. Kiah, B. Dhaghighi, M. Hussain, S. Khan,
+M. K. Khan, and K.-K. R. Choo, “On cloud security at-
+tacks: A taxonomy and intrusion detection and prevention as
+a service,” Journal of Network and Computer Applications,
+vol. 74, pp. 98–120, 2016.
+
+[65] N. V. Juliadotter and K.-K. R. Choo, “Cloud attack and
+risk assessment taxonomy,” IEEE Cloud Computing, vol. 2,
+no. 1, pp. 14–20, 2015.
+
+[66] A. Singh and K. Chatterjee, “Cloud security issues and chal-
+lenges: A survey,” Journal of Network and Computer Appli-
+cations, 2017.
+
+[67] Z. Durumeric, J. Kasten, M. Bailey, and J. A. Halderman,
+“Analysis of the https certiﬁcate ecosystem,” in Proceedings
+of the 13th Internet Measurement Conference (IMC), 2013.
+
+[68] Codenomicon and Google, The Heartbleed Bug, https://
+
+heartbleed.com/, 2017.
+
+566    28th USENIX Security Symposium
+
+USENIX Association

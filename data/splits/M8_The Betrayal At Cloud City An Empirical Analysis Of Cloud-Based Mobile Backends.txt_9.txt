@@ -1,0 +1,13 @@
+[12] C. Zuo, Z. Lin, and Y. Zhang, “Why does your data leak? uncovering the data leakage in cloud from mobile apps,” in
+Proceedings of the 40th Symposium on Security and Privacy
+(Oakland), San Francisco, CA, May 2019. [13] National Institute of Standards and Technology, NATIONAL
+VULNERABILITY DATABASE, https://nvd.nist.gov,
+2019. [14] OWASP, OWASP Top 10 - 2017: The Ten Most Critical Web
+Application Security Risks, https : / / www . owasp . org /
+images/7/72/OWASP_Top_10- 2017_%28en%29.pdf. pdf, 2018. [15] Kony, Kony Fabric, https://www.kony.com/products/
+
+fabric/, 2018. [16] OutSystems, Build Mobile Apps, https://www.outsyste
+ms.com/platform/build-mobile-apps/, 2018. [17] Apache, Architectural overview of Apache Cordova plat-
+
+form, https://cordova.apache.org, 2018. [18] Backbase, Backbase Enterprise Integration Framework, ht
+tps://backbase.com/platform/integration/, 2018. [19] C.

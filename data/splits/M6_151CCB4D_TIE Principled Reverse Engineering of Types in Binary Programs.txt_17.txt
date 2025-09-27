@@ -1,0 +1,11 @@
+Figure 11. Conservativeness and distance for structural types
+
+Caveats. Hex-rays and REWARDS have an inherently
+less informative type system than ours since they are re-
+stricted to only C types. For example, REWARDS guesses
+that a register holds an uint32 t with no additional
+information for 32-bit registers, while Hex-rays guesses
+int32 t in the same situation. Our reg32 t reﬂects in
+the same situation that we do not know whether the register
+is a signed number, unsigned number or pointer. Thus, we must either convert their types to ours, or vice-
+versa.

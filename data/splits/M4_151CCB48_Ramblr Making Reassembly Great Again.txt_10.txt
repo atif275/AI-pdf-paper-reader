@@ -1,0 +1,4 @@
+Woo, and D. Brumley, “Blanket Execution: Dynamic
+Similarity Testing for Program Binaries and Components,” in 23rd
+USENIX Security Symposium (USENIX Security ’14). San Diego, CA:
+USENIX Association, 2014, pp.

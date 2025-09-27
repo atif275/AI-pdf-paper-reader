@@ -1,0 +1,1 @@
+2004. Gdiplus vuln - ms04-028 - crash test jpeg. full-disclosure at lists.netsys.com. Forum message. FORREST, S., HOFMEYR, S. A., SOMAYAJI, A., AND LONGSTAFF, T. A.

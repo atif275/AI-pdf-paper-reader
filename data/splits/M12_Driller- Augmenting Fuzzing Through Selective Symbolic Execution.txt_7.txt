@@ -1,0 +1,186 @@
+9. For the binary 2b03cf01, which Driller crashed in about 2.25 hours,
+this graph shows the number of basic blocks found over time. Each line
+represents a different number of invocations of symbolic execution from zero
+to three invocations. After each invocation of symbolic execution, the fuzzer
+is able to ﬁnd more basic blocks. This section will focus on a single application to explain,
+in-depth, Driller’s operation. We will focus on the CGC
+qualifying event application whose identiﬁer is 2b03cf01. 11
+
+Type of State Transition
+
+Percentage of discovered blocks
+across all binaries
+
+Initial Fuzzing Run
+Identiﬁed by Concolic Execution
+Post-Concolic Fuzzing Runs
+Total
+
+84.2
+3.3
+12.5
+100
+
+Percentage of discovered blocks
+across binaries where concolic
+execution found at least one input
+28.4
+15.1
+56.5
+100
+
+TABLE I. BREAKDOWN OF WHAT PERCENTAGE OF DISCOVERED STATE TRANSITIONS WERE FOUND BY WHAT
+
+METHOD, AMONG BINARIES WHICH INVOKED CONCOLIC EXECUTION AND BINARIES FOR WHICH CONCOLIC EXECUTION IDENTIFIED AT LEAST ONE INPUT. s i z e o f ( u i n t 3 2 t ) ) ;
+
+MODE BUILD = 1 3 9 8 0 ,
+MODE EXAMINE = 8 0 9 1 1 0 ,
+
+1 enum {
+2
+3
+4 } ;
+5
+6 . . . 7
+8 RECV( mode ,
+9
+10 s w i t c h ( mode [ 0 ] ) {
+11
+12
+13
+14
+15
+16
+17
+18
+19 }
+
+d e f a u l t :
+
+c a s e MODE BUILD :
+
+r e t = d o b u i l d ( ) ;
+break ;
+
+c a s e MODE EXAMINE:
+
+r e t = d o e x a m i n e ( ) ;
+break ;
+
+r e t = ERR INVALID MODE ;
+
+Listing 7. The ﬁrst complex check in the 2b03cf01 application. this
+The interested reader can ﬁnd the source code for
+application on DARPA’s github repository [12] under the
+public name NRFIN_00017. Additionally, we present the
+call graph of this binary, which we will refer to throughout
+this case study, in Figure 10. This graph demonstrates the
+performance of successive invocations of Driller’s fuzzing
+and concolic execution components – the nodes discovered
+by successive fuzzing invocations are drawn in progressively
+darker colors and the transitions recovered by the concolic
+execution component are illustrated with differently-drawn
+edges. The different colors of nodes represent different
+compartments in this binary – within the compartment,
+fuzzing successfully produces inputs to trigger new interesting
+paths while concolic execution is needed to satisfy the complex
+checks and guide execution ﬂow between compartments. in
+This application represents a power testing module,
+which the client provides the server an electrical design and
+the server builds a model of the electrical connectivity. This
+it provides a variety of complex
+is not a simple binary:
+functionality to the user and requires properly formatted
+input, against which there are a number of complex checks. When Driller fuzzes this binary, the ﬁrst of these complex
+immediately
+checks causes the fuzzer to get stuck almost
+after ﬁnding only 58 basic blocks across a fairly small
+compartment of the application, consisting of a handful of
+functions containing initialization code. The fuzzing engine
+gets stuck on a check on user input. For convenience, the
+snippet in question, corresponding to node “A” in Figure 10, is
+reproduced in Listing 7, although, of course, Driller operates
+directly on binary code. Looking at the source code, we see that the two primary
+
+12
+
+commands called from the main loop require the user to give
+a speciﬁc 32-bit number to select a “mode of operation”. To
+call the function do build(), the user must provide the number
+13980, and to call the function do examine(), the user must
+provide the number 809110. Although, these checks appear
+simple to a human, a fuzzer must essentially brute force
+them. Thus, the chance that the fuzzer will guess these magic
+numbers is minuscule, and, as a result, the fuzzing component
+gets stuck. After the fuzzer is unable to identify new interesting
+paths, Driller invokes the concolic execution component to
+trace the inputs that the fuzzer has collected thus far, and
+ﬁnd new state transitions. Driller ﬁnds inputs which will
+drive execution to both of the aforementioned functions, and
+returns them to the fuzzer for exploration. Again, the fuzzer
+gets stuck fairly quickly, this time at node “B” in Figure 10
+at another complex check. Driller’s concolic execution engine
+is invoked a second time, generating enough new inputs to
+pass these checks. From this point, the fuzzer is able to ﬁnd
+271 additional basic blocks within a large compartment of
+the application that processes generic input which, for this
+application, consists of parsing code relating to analysis of the
+user-provided electrical design. Eventually, the fuzzer ﬁnds
+all of the interesting paths that it can in that compartment
+and decides that it is not making further progress, leading to
+another invocation of Driller’s concolic execution engine. This time, Driller ﬁnds 74 new basic blocks and generates
+inputs that reach them by successfully passing checks on
+the input that the fuzzer had not previously satisﬁed. These
+additional basic blocks (represented by the black nodes in
+Figure 10) comprise the functionality of adding speciﬁc circuit
+components. For the interested reader, Listing 9 presents one
+of the functions that contains speciﬁc checks against user
+input with which fuzzers have trouble. Input representing
+these components must adhere to an exact speciﬁcation of
+a circuit component, and the checks of these speciﬁcations
+is what the third invocation of Driller’s concolic execution
+engine ﬁnds. These constants that are used in this function’s
+checks are deﬁned in the code reproduced in Listing 8. A fuzzer cannot guess these constants without exhausting
+a huge search space, as they are speciﬁc values of 32-bit
+integers. Driller’s symbolic execution, however, can ﬁnd these
+constants easily, since the comparisons in the code produce
+easy-to-solve-for conditions on paths taking these branches. 1 t y p e d e f enum {
+2
+3
+4 } CIRCUIT MODELS T ;
+
+FIFTEEN AMP = 0 x0000000f ,
+TWENTY AMP = 0 x00000014 ,
+
+Listing 8. An enum deﬁnition with explicit constants. In order to
+guess these constants, these speciﬁc values must be guessed from a
+search space of 232 numbers. A
+
+B
+
+D6
+
+C
+
+D5
+
+D2
+
+D4
+
+D3
+
+D1
+
+Fuzzed transitions
+Concolic #1 transitions
+Concolic #2 transitions
+Concolic #3 transitions
+
+Compartment 1 (found initially)
+Compartment 2 (after concolic invocation #1)
+Compartment 3 (after concolic invocation #2)
+Compartment 4 (after concolic invocation #3)
+
+Fig. 10. Graph visualizing the progress made by Driller in discovering new compartments. Each node is a function; each edge is a function call, but return
+edges are excluded to maintain legibility.

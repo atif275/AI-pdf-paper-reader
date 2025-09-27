@@ -1,0 +1,3 @@
+GHANDALI et al.. A Design Methodology for Stealthy Paramet-
+ric Trojans and Its Application to Bug Attacks. In CHES (2016),
+pp.

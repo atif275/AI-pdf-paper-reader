@@ -1,0 +1,7 @@
+As we will show throughout the rest of
+this section and in our evaluation, this incorrect classiﬁcation
+happens rather frequently. Uroboros depends on the three assumptions described
+previously in order to lower the chance of collisions between
+normal data and pointers, without the need of any advanced
+static analysis. Now we demonstrate why this approach is not
+generally applicable.

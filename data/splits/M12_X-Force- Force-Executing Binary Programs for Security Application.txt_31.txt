@@ -1,0 +1,8 @@
+Ferrie. Attacks on virtual machine emulators. Symantec Advanced Threat Research, 2006. [18] P. Ferrie. Attacks on more virtual machine emula-
+tors. Symantec Technology Exchange, 2007. [19] FireEye. Advanced targeted attacks: How to pro-
+tect against the new generation of cyber attacks. In
+White Paper, 2013. [20] P. Godefroid, N. Klarlund, and K. Sen. Dart: Di-
+In Proceedings
+rected automated random testing. of the ACM SIGPLAN 1991 Conference on Pro-
+gramming Language Design and Implementation
+(PLDI), 2005. [21] Hex-Rays. Ida pro disassembler. http://www. hex-rays.com/products/ida/index.shtml. [22] R. Johnson and A.

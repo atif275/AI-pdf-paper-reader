@@ -1,0 +1,5 @@
+Pettersson, t. Cryptographic key 
+
+recovery from linux memory dumps. Presentation, Chaos Communication 
+Camp (august 2007). 16. shamir, a., van someren, n. Playing 
+“hide and seek” with stored keys. LNCS 1648 (1999), 118–124. 17.

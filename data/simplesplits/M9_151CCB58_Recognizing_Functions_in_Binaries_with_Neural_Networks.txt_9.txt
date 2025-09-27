@@ -1,0 +1,173 @@
+[5] CHO, K., VAN MERRIENBOER, B., GULCEHRE, C.,
+BOUGARES, F., SCHWENK, H., AND BENGIO, Y. Learning
+phrase representations using rnn encoder-decoder for statistical
+machine translation. arXiv preprint arXiv:1406.1078 (2014).
+
+[6] HARRIS, L. C., AND MILLER, B. P. Practical analysis of
+stripped binary code. ACM SIGARCH Computer Architecture
+News 33, 5 (2005), 63–68.
+
+[7] JACOBSON, E. R., ROSENBLUM, N., AND MILLER, B. P. La-
+beling library functions in stripped binaries. In Proceedings of
+the 10th ACM SIGPLAN-SIGSOFT workshop on Program anal-
+ysis for software tools (2011), ACM, pp. 1–8.
+
+[8] KARAMPATZIAKIS, N. Static analysis of binary executables us-
+ing structural svms. In Advances in Neural Information Process-
+ing Systems (2010), pp. 1063–1071.
+
+[9] KRUEGEL, C., ROBERTSON, W., VALEUR, F., AND VIGNA, G.
+Static disassembly of obfuscated binaries. In USENIX security
+Symposium (2004), vol. 13, pp. 18–18.
+
+[10] MARTIGNONI, L., CHRISTODORESCU, M., AND JHA, S. Om-
+niunpack: Fast, generic, and safe unpacking of malware.
+In
+Computer Security Applications Conference, 2007. ACSAC 2007.
+Twenty-Third Annual (2007), IEEE, pp. 431–441.
+
+[11] MIKOLOV, T., KARAFI ´AT, M., BURGET, L., CERNOCK `Y, J.,
+AND KHUDANPUR, S. Recurrent neural network based language
+In INTERSPEECH 2010, 11th Annual Conference of
+model.
+the International Speech Communication Association, Makuhari,
+Chiba, Japan, September 26-30, 2010 (2010), pp. 1045–1048.
+
+[12] MOAZZEZI, R. Change-based population coding. PhD thesis,
+
+UCL (University College London), 2011.
+
+[13] MOU, L., LI, G., LIU, Y., PENG, H., JIN, Z., XU, Y., AND
+ZHANG, L. Building program vector representations for deep
+learning. arXiv preprint arXiv:1409.3358 (2014).
+
+[14] ROSENBLUM, N. E., ZHU, X., MILLER, B. P., AND HUNT,
+K. Learning to analyze binary computer code. In AAAI (2008),
+pp. 798–804.
+
+[15] SCHMIDHUBER, J. Long short-term memory: Tutorial on lstm
+recurrent networks. http://people.idsia.ch/~juergen/
+lstm/sld004.htm, 2003.
+
+[16] SUTSKEVER, I. Training recurrent neural networks. PhD thesis,
+
+University of Toronto, 2013.
+
+[17] SUTSKEVER, I., VINYALS, O., AND LE, Q. V. Sequence to
+sequence learning with neural networks. In Advances in Neural
+Information Processing Systems (2014), pp. 3104–3112.
+
+[18] THEILING, H. Extracting safe and precise control ﬂow from bi-
+naries. In Real-Time Computing Systems and Applications, 2000.
+Proceedings. Seventh International Conference on (2000), IEEE,
+pp. 23–30.
+
+[19] TIELEMAN, T., AND HINTON, G. Lecture 6.5—RmsProp: Di-
+vide the gradient by a running average of its recent magnitude.
+COURSERA: Neural Networks for Machine Learning, 2012.
+[20] VINYALS, O., KAISER, L., KOO, T., PETROV, S., SUTSKEVER,
+I., AND HINTON, G. Grammar as a foreign language. arXiv
+preprint arXiv:1412.7449 (2014).
+
+[21] YAN, W., ZHANG, Z., AND ANSARI, N. Revealing packed mal-
+
+ware. Security & Privacy, IEEE 6, 5 (2008), 65–69.
+
+[22] ZAREMBA, W., AND SUTSKEVER, I. Learning to execute. arXiv
+
+preprint arXiv:1410.4615 (2014).
+
+[23] ZAREMBA, W., SUTSKEVER, I., AND VINYALS, O. Recurrent
+neural network regularization. arXiv preprint arXiv:1409.2329
+(2014).
+
+A Backpropagation
+
+We can view backpropagation as repeated application of
+the chain rule. We sketch how it works using the follow-
+ing example of a three-layer network:
+
+h1 = f1(x; θ1)
+h2 = f2(h1; θ2)
+ˆy = f3(h2; θ3)
+
+where θi = (Wi, bi), and we have named all of the inter-
+mediate hidden values for convenience of reference. We
+wish to minimize the error between the predicted ˆy and
+the true value y. For example:
+
+L = d(y, ˆy) =
+
+ˆy
+
+2
+
+y
+
+(cid:31)
+
+−
+
+(cid:31)
+
+Then we can compute the following partial derivatives
+using the chain rule:
+
+= 2( ˆy
+
+y)
+
+−
+∂ ˆy
+∂ h2
+∂ h2
+∂ h1
+
+∂ L
+∂ ˆy
+∂ L
+∂ h2
+
+=
+
+=
+
+∂ L
+∂ ˆy
+∂ L
+∂ h2
+∂ L
+∂ h1
+
+16
+
+∂ L
+∂ θ3
+∂ L
+∂ θ2
+∂ L
+∂ θ1
+
+=
+
+=
+
+=
+
+∂ L
+∂ ˆy
+∂ L
+∂ h2
+∂ L
+∂ h1
+
+∂ ˆy
+∂ θ3
+∂ h2
+∂ θ2
+∂ h1
+∂ θ1
+
+626  24th USENIX Security Symposium 
+
+USENIX Association

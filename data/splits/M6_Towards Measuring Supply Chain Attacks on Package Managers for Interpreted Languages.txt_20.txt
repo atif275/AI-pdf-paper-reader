@@ -1,0 +1,9 @@
+[On-
+line]. Available: https : / / withatwist . dev / strong - password - rubygem -
+hijacked.html. L. Tal, Malicious remote code execution backdoor discovered in the
+popular bootstrap-sass ruby gem, Apr. 2019. [Online]. Available: https:
+//snyk.io/blog/malicious-remote-code-execution-backdoor-discovered-
+in-the-popular-bootstrap-sass-ruby-gem/. [29]
+
+[30] N. Inc., Reported malicious module: Getcookies, May 2018. [Online]. Available: https://blog.npmjs.org/post/173526807575/reported-malicio
+us-module-getcookies. [31] Ö.

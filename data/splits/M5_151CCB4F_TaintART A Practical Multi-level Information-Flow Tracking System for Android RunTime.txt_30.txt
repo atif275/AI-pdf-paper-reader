@@ -1,0 +1,4 @@
+[54] M. Y. Wong and D. Lie. Intellidroid: A targeted input
+
+generator for the dynamic analysis of android malware. In
+NDSS, 2016.

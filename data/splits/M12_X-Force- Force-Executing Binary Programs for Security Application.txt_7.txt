@@ -1,0 +1,6 @@
+Fig. 4 presents part of a sample execution
+with the linear set tracing and memory safety semantics. The program is from the motivation example (Fig. 1). In
+the execution, the else branch of line 3 is taken but the
+true branch of line 5 is forced. As such, pointer p has
+a null value when it is passed to function genName(),
+which would cause an exception at line 22. In Fig.

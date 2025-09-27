@@ -1,0 +1,200 @@
+That would be
+less power-eﬃcient if they each run their own push service. // use UNIX domain socket to
+// prevent subsequent initialization
+new LocalServerSocket("com.android.internal.telephony");
+
+105 try {
+106
+107
+108
+109 } catch (java.io.IOException ex) {
+110
+111 }
+
+hasException = true;
+
+Figure 3: com.android.internal.telephony.PhoneFactory
+uses a Unix domain socket for locking. Code excerpted
+from AOSP 6.0.1_r10. They choose to share one push service instance across mul-
+tiple apps and realize that with a Unix domain socket. 4.2.3
+
+Implementing Global Lock
+
+This use case also takes advantage of the feature that AB-
+STRACT addresses are used exclusively. There is demand
+on global locks because some resources cannot be used by
+two diﬀerent processes/threads simultaneously, or certain
+operations should be serialized instead of parallelized. How-
+ever, Android itself does not provide global locks shared be-
+tween diﬀerent apps. Facebook apps all have a DEX opti-
+mization service. They will not do optimization before suc-
+cessfully acquiring a global lock implemented with a Unix
+domain socket. This ensures that only one optimization task
+runs in background, and helps reduce negative impact on
+user experience. 4.2.4
+
+Implementing Watchdog
+
+Service
+
+Service
+
+Service
+
+read()
+
+read()
+
+read()
+
+read()
+
+read()
+
+read()
+
+Daemon
+
+Daemon
+
+Daemon
+
+(a) Service and 
+Daemon are 
+both alive. (b) Service is dead so 
+Daemon’s read() 
+returns. Start Service. (c) Daemon is dead so 
+Service’s read() 
+returns. Start Daemon. Figure 4: The Kaspersky app’s service and daemon monitor
+each other through a Unix domain socket. Some apps have important services that are expected
+to always run in background. Such “immortal” services
+are against Android’s memory management philosophy, and
+therefore developers have to to ﬁnd a workaround to au-
+tomatically restart them, in case they are somehow termi-
+nated. They implement a watchdog mechanism leveraging
+Unix domain sockets. For example, the Kaspersky Security
+app starts a native daemon in a service. The daemon and
+the service monitor each other mutually, through a Unix
+domain socket channel. If one is died, the other will gets
+notiﬁed and restart it immediately, as Figure 4 depicts. 4.3 Peer Authentication
+
+We reﬁne the categorization made by SInspector’s Au-
+thentication Detector module, and classify peer authentica-
+tion checks into four types: UID/GID checks, process name
+checks, user name checks, and permission checks. Table 7
+shows the numbers of apps and system daemons adopting
+each type of checks. Apps and daemons tend to use diﬀerent
+types of authentication checks. Apps only adopt UID/GID
+
+86Table 5: Libraries that use Unix domain socket. ABS and FS under “Namespace” are short for ABSTRACT and FILESYS-
+TEM. DI and DL in the last column stand for data injection and data leakage. Library
+Baidu Push
+Tencent XG
+Umeng Message
+Facebook SocketLock
+Yandex Metrica
+Facebook Stetho
+Sony Liveware
+Samsung SDK
+QT5
+Clean Master
+Amazon Whisperlink
+OpenVPN
+
+# Apps (reachable)
+9 (9)
+11 (11)
+17 (17)
+13 (13)
+95 (95)
+97 (97)
+8 (5)
+12 (10)
+10 (10)
+9 (9)
+11 (7)
+7 (4)
+
+Usage
+Singleton
+Singleton
+Singleton
+Global lock
+Global lock
+Debugging interface
+Data transfer
+Data transfer
+Debugging interface
+Data transfer
+Data transfer
+Cmd & control
+
+Namespace
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+ABS
+FS
+FS
+
+Auth
+N/A
+N/A
+N/A
+N/A
+N/A
+Permission
+None
+None
+None
+None
+None
+None
+
+Susceptible attack(s)
+DoS
+DoS
+DoS
+DoS
+DoS
+DoS
+DoS, DI, DL
+DoS, DI, DL
+DoS, DI, DL
+DoS, DI, DL
+Not vulnerable
+Not vulnerable
+
+Table 6: Code patterns for categorizing Unix domain socket usage. Usage
+
+IPC
+
+Singleon/
+Global Lock
+
+Watchdog
+
+Key APIs
+LocalSocketServer.<init>()
+LocalSocketServer.accept()
+LocalSocket.connect()
+LocalSocket.getInputStream()
+LocalSocket.getOutputStream()
+LocalServerSocket.<init>()
+LocalSocket.bind()
+LocalSocket.connect()
+LocalSocket.getInputStream()
+
+Code Pattern
+
+# Apps
+
+Unix domain socket server/client reads data
+from (or write data to) the other end. Server has no reading/writing operations
+after binding to an address.

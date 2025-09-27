@@ -1,0 +1,7 @@
+S. Foundation, The ast module helps python applications to process
+trees of the python abstract syntax grammar, Aug. 2019. [Online]. Available: https://docs.python.org/3/library/ast.html. [42]
+
+[43] G. M. Bravo, Ecmascript parsing infrastructure for multipurpose
+analysis, Aug. 2018. [Online]. Available: https://github.com/Kronuz/
+esprima-python. [44] whitequark, Parser is a production-ready ruby parser written in pure
+ruby. Aug.

@@ -1,0 +1,132 @@
+00_ttl_: 'Lest we remember: cold-boot attacks on encryption keys'
+03_ttl_: M11_Lest_We_Remember-_Cold-Boot_Attacks_on_Encryption_Keys.txt
+05_ath_: Halderman, J Alex and Schoen, Seth D and Heninger, Nadia and Clarkson, William
+  and Paul, William and Calandrino, Joseph A and Feldman, Ariel J and Appelbaum, Jacob
+  and Felten, Edward W
+1:
+  10_Q___: What problem is the paper focused on?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The paper addresses data remanence in DRAM, permitting memory contents
+    to persist after power loss. This vulnerability may be exploited to extract information
+    such as cryptographic keys, thus compromising systems like disk encryption.
+  60_A___: The paper addresses the issue of data remanence in dynamic RAM (DRAM),
+    which allows memory contents to persist after power loss longer than commonly
+    assumed. This vulnerability enables attackers with physical access to extract
+    cryptographic keys and other sensitive data from a computer's memory, compromising
+    security systems including disk encryption.
+  70_Aref: The paper focuses on the problem of data remanence in DRAM, which allows
+    memory contents to persist unexpectedly after power loss. This vulnerability can
+    be exploited to extract sensitive information such as cryptographic keys, thereby
+    compromising security systems like disk encryption.
+  80_expl: The excerpts clearly support the answer provided. They directly address
+    the issue of data remanence in DRAM and its implications for security, particularly
+    in the context of disk encryption and the extraction of sensitive data like cryptographic
+    keys. The paper explicitly discusses how DRAM retains data longer than expected,
+    which can be exploited to compromise security systems.
+  90_excr:
+  - Contrary to widespread assumption, dynamic RAM (DRAM), the main memory in most
+    modern computers, retains its contents for several seconds after power is lost,
+    even at room temperature and even if removed from a motherboard.
+  - We show that this phenomenon limits the ability of an operating system to protect
+    cryptographic key material from an attacker with physical access to a machine.
+  - 'It poses a particular threat to laptop users who rely on disk encryption: we
+    demonstrate that it could be used to compromise several popular disk encryption
+    products without the need for any special devices or materials.'
+2:
+  10_Q___: What solutions/techniques are proposed?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The paper presents methods to reduce DRAM data remanence risks. It includes
+    algorithms to find cryptographic keys in memory and correct bit decay errors.
+    It shows the value of cooling DRAM to prolong data retention and using systems
+    with minimal memory to access residual data.
+  60_A___: The paper proposes several techniques to mitigate the risks of DRAM data
+    remanence, including new algorithms for finding cryptographic keys in memory images
+    and for correcting errors caused by bit decay. It also discusses strategies like
+    cooling DRAM to prolong data retention and using minimal memory footprint systems
+    to access residual memory.
+  70_Aref: The paper proposes techniques to mitigate DRAM data remanence risks, including
+    algorithms for identifying cryptographic keys in memory and correcting bit decay
+    errors. It also highlights the effectiveness of cooling DRAM to extend data retention
+    and employing systems with minimal memory footprints to access residual data.
+  80_expl: The excerpts directly support the answer provided. The paper discusses
+    new algorithms for finding cryptographic keys and correcting errors due to bit
+    decay, aligning with the first part of the answer. It also mentions the use of
+    cooling techniques to increase data remanence times and strategies involving minimal
+    memory footprint systems, which corroborate the strategies mentioned in the answer.
+  90_excr:
+  - We offer new algorithms for finding cryptographic keys in memory images and for
+    correcting errors caused by bit decay.
+  - remanence times can be increased dramatically with simple cooling techniques.
+  - The simplest is to reboot the machine and launch a custom kernel with a small
+    memory footprint that gives the adversary access to the residual memory.
+3:
+  10_Q___: How did they evaluate their work?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The authors assessed techniques through experiments to study memory retention
+    under conditions and devised algorithms to correct cryptographic keys in memory
+    images. They showed vulnerabilities in disk encryption products, confirming their
+    methods' effectiveness.
+  60_A___: The authors evaluated their techniques by experimentally characterizing
+    the extent and predictability of memory retention across different systems and
+    temperatures. They demonstrated the effectiveness of their attacks and recovery
+    methods on several popular disk encryption products, showing practical vulnerabilities.
+  70_Aref: The authors evaluated their techniques by conducting experiments to characterize
+    memory retention under various conditions and developed algorithms to find and
+    correct cryptographic keys in memory images. They demonstrated the practical vulnerabilities
+    of several popular disk encryption products, confirming the effectiveness of their
+    methods.
+  80_expl: The excerpts from the paper confirm that the authors evaluated their techniques
+    by experimentally characterizing memory retention across different systems and
+    temperatures, as mentioned in the first excerpt. They also developed algorithms
+    to find and correct cryptographic keys in memory images, supporting the claim
+    of demonstrating the effectiveness of their attacks and recovery methods on disk
+    encryption products, as stated in the second and third excerpts.
+  90_excr:
+  - We experimentally characterize the extent and predictability of memory retention
+    and report that remanence times can be increased dramatically with simple cooling
+    techniques.
+  - We offer new algorithms for finding cryptographic keys in memory images and for
+    correcting errors caused by bit decay.
+  - We demonstrate that it could be used to compromise several popular disk encryption
+    products without the need for any special devices or materials.
+4:
+  10_Q___: What future research opportunities can you think of?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: Future research must aim to develop cryptographic key management methods
+    to lessen exposure in memory, create hardware for secure data erasure at power
+    loss, and explore integration of secure memory technologies to reduce reliance
+    on DRAM for essential operations.
+  60_A___: Future research could explore more robust cryptographic key management
+    solutions that minimize exposure in volatile memory, develop hardware-based countermeasures
+    that can more effectively erase sensitive data upon power loss, and investigate
+    the feasibility of integrating secure non-volatile memory technologies to reduce
+    reliance on DRAM for sensitive operations.
+  70_Aref: Future research should focus on developing advanced cryptographic key management
+    techniques to reduce exposure in volatile memory, creating hardware solutions
+    for secure data erasure upon power loss, and exploring the integration of secure
+    non-volatile memory technologies to decrease dependency on DRAM for critical operations.
+  80_expl: The excerpts from the paper support the answer by discussing various strategies
+    and future research directions in the context of mitigating DRAM remanence vulnerabilities.
+    The paper outlines the development of algorithms for key recovery and error correction,
+    which aligns with the answer's suggestion to develop more robust cryptographic
+    solutions. Additionally, the discussion on countermeasures and the complexity
+    of ensuring secure memory management highlights the need for ongoing research
+    into hardware-based solutions and secure memory technologies.
+  90_excr:
+  - We suggest a variety of mitigation strategies ranging from methods that average
+    users can employ today to long-term software and hardware changes. However, each
+    remedy has limitations and trade-offs, and we conclude that there is no simple
+    fix for DRAM remanence vulnerabilities.
+  - Our attacks come in three variants of increasing resistance to countermeasures.
+    The simplest is to reboot the machine and launch a custom kernel with a small
+    memory footprint that gives the adversary access to the residual memory.
+  - We have developed algorithms for correcting errors in symmetric and private keys
+    that can efficiently reconstruct keys when as few as 27% of the bits are known,
+    depending on the type of key.
+  - 'We propose the following algorithm for locating scheduled AES keys in extracted
+    memory: Iterate through each byte of memory. Treat that address as the start of
+    an AES key schedule.'

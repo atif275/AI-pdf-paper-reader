@@ -1,0 +1,4 @@
+J. Caballero, P. Poosankam, C. Kreibich, and D. Song, “Dispatcher: Enabling
+Active Botnet Infiltration Using Automatic Protocol Reverse-engineering,” in
+Proceedings of the 16th ACM Conference on Computer and Communications
+Security (CCS), Chicago, Illinois, Nov. 2009, pp.

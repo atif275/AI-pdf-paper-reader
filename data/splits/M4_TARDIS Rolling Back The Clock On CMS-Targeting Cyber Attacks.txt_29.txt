@@ -1,0 +1,6 @@
+[39] K.-K. Muniswamy-Reddy, U. Braun, D. A. Holland, P. Macko, D. L. MacLean, D. W. Margo, M. I. Seltzer, and
+R. Smogor, “Layering in provenance systems.,” in Proc. 2009 USENIX Annual Technical Conference (ATC), San
+Diego, CA, Jun. 2009. [40] S. Arshad, A. Kharraz, and W. Robertson, “Identifying
+extension-based ad injection via ﬁne-grained web
+content provenance,” in Proc. 19th RAID, Evry, France,
+Sep.

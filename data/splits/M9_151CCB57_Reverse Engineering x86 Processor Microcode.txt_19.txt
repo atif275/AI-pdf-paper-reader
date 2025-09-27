@@ -1,0 +1,4 @@
+SUH et al.. AEGIS: Architecture for Tamper-Eevident and
+In International Conference on
+
+Tamper-Resistant Processing. Supercomputing (2003), pp.

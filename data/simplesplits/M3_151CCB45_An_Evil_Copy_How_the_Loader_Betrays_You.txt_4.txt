@@ -1,0 +1,139 @@
+There are two advantages of the second-type instrumen-
+tation compared to the ﬁrst type. First, given that a vtable
+commonly contains multiple function pointers, there are fewer
+vtables than actual
+targets, making checking vtables more
+efﬁcient. Second, if a program continuously makes virtual
+method calls on the same object and the compiler keeps the
+vtable pointer in a callee-saved register (e.g., %rbx), only one
+check is necessary when checking the vtable, while the ﬁrst
+type of instrumentation needs to check on every virtual method
+call. As a result, researchers propose to check the vtable pointer
+to achieve better performance [41], [10]. Note that mechanisms
+using the second type of instrumentation must consider the
+security implications of spilling the register to the stack where
+it could potentially be overwritten [4].
+
+However, vtables are not always read-only because of
+unintended copy relocations. This will render the defenses that
+are based on the second type of instrumentation ineffective,
+such as [41]. For instance, if an adversary corrupts the function
+pointers in the vtable but leaves the vtable pointer untouched,
+she can potentially redirect control ﬂow to arbitrary code
+locations without detection.
+
+To trigger vtables being moved to writable memory, a
+
+program must satisfy the following two invariants:
+
+•
+
+•
+
+A class having virtual methods is implemented in a
+dynamic library and its vtable is in the library’s read-
+only region.
+
+The constructor of the same class is implemented in
+the executable. This is possible when a class does
+not have an explicit constructor or its constructor is
+deﬁned in a header ﬁle.
+
+Fig. 5: Two types of instrumentations for protecting virtual
+method calls.
+
+essentially an array of function pointers to the implementations
+of the virtual functions declared by its class (or its ancestor
+classes). Objects of different classes along the inheritance
+chain can have different implementations of the same virtual
+method (e.g., A::a1 vs B::a1). Therefore, by embedding
+the vtable pointer into every object, the vtable can dispatch
+the virtual method calls based on the object’s runtime type.
+Vtables are not supposed to change at runtime, thus they are
+statically initialized at compile time and allocated from read-
+only memory.
+
+Attackers have demonstrated successful exploits by hi-
+jacking virtual method calls [38]. Broadly speaking, these
+attacks either corrupt the vtable in place or overwrite the vtable
+pointer stored in some object so that it points to something
+under the attacker’s control. Current defenses [41] focus on the
+latter because the defenses (wrongly) assume that the vtable
+is allocated in a read-only section and cannot be modiﬁed by
+the attacker.
+
+Furthermore, current defenses leverage the read-only nature
+of vtables to optimize their checks for better performance [41].
+
+6
+
+class	A	{				int	m_a;				virtual	int	a1(void);				…				virtual	int	aN(void);};class	B:	public	A	{				int	m_b;				virtual	int	b1(void);				…				virtual	int	bN(void);};void	main()	{				A	*obj_a	=	new	A;				B	*obj_b	=	new	B;				obj_b->a1();				obj_b->a2();}vtable_ptrvtable_ptrA::a1A::a2…A::aNB::a1B::a2…B::aNB::b1B::b2…B::bNobj_aobj_bint	A::a1(void)	{				return	m_a;}int	B::a1(void)	{				return	m_a	+	m_b;}m_am_am_b(a) source code(b) object memory layout(c) vtables(d) methodsmain:		...		//	NOW	obj_b	is	in	%rdi		//	load	vtable	ptr	in	%rbx		movq		(%rdi),%rbx		//	load	a1	to	%rax		movq		(%rbx),%rax		//	obj_b->a1()		callq	*%rax		//	vtable	ptr	remains	in	%rbx		//	load	a2	to	%rax		movq		0x8(%rbx),%rax		//	obj_b->a2()		callq	*%rax		(e) assembly of virtual method callsmain:		...		//	NOW	obj_b	is	in	%rdi		//	load	vtable	ptr	to	%rbx		movq		(%rdi),%rbx		//	load	a1	to	%rax		movq		(%rbx),%rax		//	obj_b->a1()		assert	%rax	is	valid	target		callq	*%rax		//	vtable	ptr	remains	in	%rbx		//	load	a2	to	%rax		movq		0x8(%rbx),%rax		//	obj_b->a2()		assert	%rax	is	valid	target		callq	*%rax		main:		...		//	NOW	obj_b	is	in	%rdi		//	load	vtable	ptr	to	%rbx		movq		(%rdi),%rbx		//	load	a1	to	%rax		assert	%rbx	is	a	valid	vtable		movq		(%rbx),%rax		//	obj_b->a1()		callq	*%rax		//	vtable	ptr	remains	in	%rbx		//	load	a2	to	%rax		movq		0x8(%rbx),%rax		//	obj_b->a2()		callq	*%rax		We revisit the cause of copy relocations to illustrate why
+the two invariants lead to writable vtables. A copy relocation
+occurs when the executable references a symbol deﬁned in
+an external dynamic library. In the case of vtables, the ﬁrst
+invariant ensures that vtables are externally-deﬁned symbols.
+The second invariant further ensures that there exists a symbol
+reference to the vtables in the executable because the construc-
+tor needs to initialize the object’s memory including the vtable
+pointer (Figure 4 (b)). On the other hand, if the constructor is
+implemented as an external library function, the executable
+simply makes an inter-module call into the constructor for
+initializing objects, which eliminates the vtable reference from
+the executable.
+
+B. Format Strings
+
+Functions like printf use format strings as templates
+to direct outputs. Researchers have long known that such
+functions may be vulnerable if an adversary controls the
+format string input or the program uses directives that enable
+unauthorized memory accesses, which have become known as
+format string vulnerabilities [6]. More recently, researchers
+have shown that, by controlling the format string used in
+printf, an adversary can basically use the function as
+an interpreter and achieve Turing-complete computation [12]
+that evades control-ﬂow defenses that they call printf-oriented
+programming.
+
+One obvious defense against such vulnerabilities is to use
+static format strings. While such a defense may not always be
+possible, it is simple and encouraged where it is possible [14].
+When enabled, the fortify gcc patch [27] enforces read-only
+format strings at the compiler level. The compiler-based check
+assumes that format strings allocated from read-only sections
+remain immutable (which is not true for COREV). For exam-
+ple, printf-oriented programming requires that the adversary
+be able to modify the format string at runtime to implement
+branches in their attack. Thus, the current assumption is that
+the use of static format strings will prevent attacks on functions
+that use format strings.
+
+Unfortunately, copy relocations can make format strings
+writable, enabling such attacks. Speciﬁcally, if a format string
+(i.e., a constant char array) is deﬁned in a library and ref-
+erenced from the executable, the loader will copy the entire
+string to writable memory and make it susceptible to memory
+corruption. Then, an adversary can implement printf-oriented
+programming simply by modifying the value of a supposedly
+static format string.
+
+C. Other Static Data
+
+Programs use a variety of other static data, such as static
+ﬁle names and IP addresses to utilize system resources uncon-
+ditionally, such as program conﬁguration ﬁles and well-known
+IP addresses like “127.0.0.1”. Researchers have long been
+concerned about adversaries modifying the names of system
+resources accessed by programs. In general, various types
+of confused deputy attacks [24], such as link traversal [17]
+and Time-Of-Check-To-Time-Of-Use (TOCTTOU) [9], [28],
+enable an adversary to direct a vulnerable program to a
+resource of the adversary’s choosing. Such an attack may
+enable an adversary to access a resource that is available to the
+
+victim, but not to the adversary (e.g., password ﬁles or secret
+key ﬁles). Alternatively, such attacks may enable an adversary
+to direct the victim to use an adversary-controlled resource
+instead (e.g., adversary-deﬁned conﬁguration or IP address). In
+these attacks, adversaries gain unauthorized access over victim
+resources or control inputs the victim depends upon.

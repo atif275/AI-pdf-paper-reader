@@ -1,0 +1,3 @@
+Zhao. Semantics-aware android
+malware classiﬁcation using weighted contextual api dependency graphs. In Proceedings of the 2014 ACM SIGSAC Conference on Computer and
+Communications Security, pages 1105–1116.

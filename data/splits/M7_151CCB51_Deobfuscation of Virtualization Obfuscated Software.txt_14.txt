@@ -1,0 +1,33 @@
+These are omitted here for the sake of clarity. Deps = ∅
+SimpEqnList = ∅
+for each equation in EqnList:
+if IsConditional(equation)
+then
+
+Deps = Deps ∪ equation
+
+endif
+MemAccesses = GetMemoryAccessesForEqn(equation)
+for each memAcc in MemAccesses:
+Deps = Deps ∪ memAcc→deps
+
+endfor
+ExprList = SimpEqnList ∪ equation
+for each term in equation:
+
+replacement = FindReplacement(EqnList, term)
+if replacement != ∅
+then
+
+ReplaceTerm(term, replacement)
+Deps = Deps ∪ replacement→deps
+
+endif
+equation→deps = Deps
+
+endfor
+
+endfor
+return SimpEqnList
+
+. .

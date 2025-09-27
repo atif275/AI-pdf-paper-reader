@@ -1,0 +1,233 @@
+5.2 System Daemons
+
+5.2.1 LG AT daemon
+
+The privileged AT Daemon, /system/bin/atd, on (at
+least) the LG G3 is vulnerable, which allows any app with
+only the INTERNET permission to factory reset the phone,
+toggle the SIM card, and more, causing permanent data loss
+and denial of service. atd is a proprietary daemon developed
+by LG. It starts a Unix domain socket server that performs
+no client authentication, listening on socket ﬁle /dev/sock-
+et/atd, whose permissions are not correctly conﬁgured (i.e.,
+srw-rw---- system inet). The permission conﬁguration
+means all users in the inet Linux group can read and write
+this socket ﬁle. Android apps having the INTERNET permis-
+sion all belong to the inet group. As a result, they are able
+to read and write this socket ﬁle so that they can talk to
+the AT daemon through this Unix domain socket channel.
+Commands from any apps, if in the right format, will be
+processed by the daemon.
+
+By reversing the message format atd accepts, we success-
+fully crafted commands that can instruct atd to perform
+factory reset, wiping all user data and toggle the SIM card.
+In fact, atd accepts a large set of commands (only a subset
+were successfully reversed); reverse engineering the protocol
+allows us to send arbitrary SMS requests, make phone calls,
+get user’s geographic location, etc.. This vulnerability has
+been assigned CVE-2016-3360.
+
+5.2.2 Qualcomm Time Daemon
+
+We ﬁrst found that a LG G3 daemon /system/bin/-
+time_daemon opens a Unix domain socket server listening on
+an ABSTRACT address @time_genoff. This daemon veri-
+ﬁes the client’s identity. However, veriﬁcation is weak and
+can be easily bypassed — it only checks whether the process
+name of the client is a constant string “comm.timeservice”.
+This vulnerability allows any app with the INTERNET per-
+mission to change the system date and time, aﬀording at-
+tackers to DoS services relying on exact system date and
+/system/bin/-
+time, e.g., validating server certiﬁcate.
+time_daemon is developed by Qualcomm, therefore other
+Android phones using Qualcomm time daemon are also vul-
+
+The Android Bluetooth stack implementation is call blue-
+droid, which exposes a Unix domain socket channel for con-
+trolling the A2DP protocol [1]. The ABSTRACT address,
+@/data/misc/bluedroid/.a2dp_ctrl, is expected to be en-
+forced by SEAndroid. To our surprise, we are able to con-
+nect to the server through this address and send control
+commands to it on a Nexus 4. We are able to control the
+audio playing on a peripheral device connected to the phone
+through Bluetooth. Though the LG G3 and the Galaxy
+S4 also expose the same channel, accesses from third-party
+apps always fail at connecting stage due to insuﬃcient per-
+mission. This case suggests that vendors may have made
+some security improvements despite their tendency to intro-
+duce vulnerabilities [34].
+
+6. COUNTERMEASURE DISCUSSION
+
+As our study suggests, the misuse of Unix domain sock-
+ets on Android has resulted in severe vulnerabilities. We
+discuss possible countermeasures to minimize the problem
+from two aspects: (1) OS-level mitigations and (2) better
+approaches to implementing secure IPC that utilizes Unix
+domain sockets.
+
+6.1 OS-level Solutions
+
+Changing the default namespace. For now, Unix do-
+main socket channels created by apps use the ABSTRACT
+namespace by default. Due to the lack of DAC, socket chan-
+nels based on ABSTRACT addresses are less secure than
+those based on FILESYSTEM addresses. Therefore, an in-
+tuitive mitigation is to change the default namespace from
+ABSTRACT to FILESYSTEM; or more radically, disable
+the use of ABSTRACT namespace.
+
+More ﬁne-grained SEAndroid polices and domain
+assignment.
+In the current SEAndroid model, all third-
+party apps, although having individual UIDs and GIDs, are
+assigned the same domain label, i.e., untrusted_app. Unix
+domain sockets accesses between third-party apps are not
+enforceable by SEAndroid because domain-level policies can-
+not tell one third-party app from another.
+
+Therefore, we need to assign diﬀerent domain labels to
+diﬀerent third-party apps so that more ﬁne-grained policies
+can be made to regulate Unix domain socket accesses. Nev-
+ertheless, this could introduce new problems: pre-deﬁned
+policies would not be able to cover apps, and making ﬁxed
+policies editable at runtime may open new attack vectors.
+Moreover, it would be untenable to deﬁne policies for every
+app; each user may install any number of apps.
+
+6.2 Secure IPC on Unix Domain Sockets
+
+We demonstrate three scenarios where apps and system
+daemons require Unix domain sockets for IPC and discuss
+possible solutions to their security problems.
+
+A privileged system daemon exposes its function-
+ality to apps. A system daemon may need to provide
+diverse functionality to apps that have diﬀerent privileges.
+For example, the LG AT daemon may want to expose the
+capability of doing factory reset to only system apps, and
+allow apps with location permissions to get the user’s GPS
+coordinates. To achieve this, system daemons will have to
+
+89enforce app permissions themselves. Unfortunately, the lack
+of Android runtime context in system daemons precludes
+daemons from easily obtaining the app’s permission(s).
+
+Figure 6 demonstrates the proposed solution. The goal
+being to delegate peer authentication to the existing An-
+droid security model. Instead of letting apps and daemons
+communicate directly through a Unix domain socket, a sys-
+tem service acts as an intermediary between the two. This
+new system service runs as the system user with UID 1000,
+thus can be easily authenticated by the daemon. Apps talk
+to this system service through Android Binder and their per-
+missions are validated by the system service. In this way,
+daemon functionality is indirectly exposed to apps with the
+help of a system service.
+
+Binder
+
+System Service
+(Check app 
+permission)
+
+App
+
+Direct access denied
+
+Unix
+domain
+socket
+
+System Daemon
+(Check sys UID)
+
+Figure 6: A secure way to expose system daemon function-
+ality to apps. A system service is added between apps and
+the system daemon.
+
+An app consisting of both Java and native code
+performs cross-layer IPC. Apps having native executa-
+bles need an intra-application, cross-layer IPC. An app cre-
+ates a native process to run its executable, and uses Unix
+domain sockets to communicate with the native process from
+its non-native part. In this case, executables still have the
+same UID as their owner apps. Therefore, it is convenient
+to check UID on both client and server sides.
+
+§
+
+An app exposes interfaces to other apps. Android-
+speciﬁc IPCs such as Intents are expected to be used for
+inter-application communications. However, apps have to
+choose Unix domain sockets for cross-layer IPCs. We pro-
+pose a token-based mechanism inspired by Helium described
+4.3, as Figure 7 illustrates. The client app ﬁrst sends a
+in
+broadcast to the server app to request a communication to-
+ken. The server responds by asking the user to allow or deny
+the incoming request. If the user allows, the server app gen-
+erates a one-time token for that particular client and returns
+the token. After that, the client connects to the server with
+its token and a Unix domain socket connection will be es-
+tablished. Note that the token is not meaningful to anyone
+else. Even if it was stolen, the attacker would not be able
+to use it to talk to the server app.
+
+Request token
+
+Ask for user 
+decision
+Reply a token
+
+Unix domain socket
+
+Client
+App
+
+Server
+App
+
+Figure 7: Token-based secure Unix domain socket IPC. Dot-
+ted arrow lines stand for permission-protected broadcasts.
+
+7. RELATED WORK
+
+As the community continues to explore and understand
+Android and its ecosystem, novel attacks and innovative
+ways of uncovering vulnerabilities are being developed.
+Many of the existing works in Android security leverage
+static and/or dynamic analysis of Android apps and frame-
+work. By comparing our work with that of others we distin-
+guish and demonstrate how our work contributes to Android
+security research.
+
+Android IPC and framework vulnerabilities. The
+Android IPC mechanisms, e.g., Binder, Messenger, and In-
+tents, have been thoroughly studied [17, 27, 20, 14, 31, 22].
+These works aim to exploit the IPC mechanisms in order
+to disclose sensitive information such as SMS messages, call
+history, and GPS data [30]. For example, Chin et. al. [17]
+examined Android application interaction and identiﬁed se-
+curity risks in app components. They presented ComDroid
+to detect app communication vulnerabilities. There also ex-
+ist works focusing on detecting implemention ﬂaws of the
+Android framework. Aafer et. al.
+[13] studied the threat
+of hanging attribute references; Kratos [29] found frame-
+work vulnerabilities from the perspective of inconsistent se-
+curity enforcement. Unfortunately, none of the aforemen-
+tioned works explore traditional Linux IPCs on Android,
+e.g., Unix domain sockets, as exploitable interfaces.
+
+Static analysis of Android apps. We use static anal-
+ysis to detect the misuse of Unix domain sockets in apps.
+Techniques that serve this purpose have been extensively
+studied [14, 31, 21, 22]. Particularly, FlowDroid [14] has
+been widely used for doing taint analysis on Android apps.
+However, it does not handle inter-component communica-
+tions (ICC) well. Amandroid [31] is a data ﬂow analysis
+framework that provides better ICC support, and we build
+our tool on top of it.

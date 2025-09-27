@@ -1,0 +1,211 @@
+USENIX Association
+
+This matrix provides a starting point for app developers to
+explore their options, i.e., migrate or wait for a ﬁx. In some
+cases, the offering from cloud providers includes HW and
+OS (as in the motivating example which uses Google Com-
+pute Engine Flexible Environment). In this case, developers
+have to make sure they use the latest OS images supported
+by their cloud provider.
+
+7.2 Recommendations
+
+The empirical analysis provides insight not only about inse-
+cure mobile backends, but also secure practices that devel-
+opers can learn from. For developers who decide to build
+their own ﬁrst-party backends, we recommend the follow-
+ing: First, developers should delegate as much of the back-
+end functionality to reputable third-party backends and min-
+imize the number of features and functions their backend
+needs to support. Second, developers should dedicate per-
+sonnel to manage and maintain their backends including the
+routine maintenance of OS, SS and CS, and timely ﬁxes of
+known vulnerabilities affecting their cloud backends and mo-
+bile apps using patching tools [55]–[57]. Third, developers
+should develop an audit plan and a mitigation plan and be
+familiar with it to execute during an incident or vulnera-
+bility disclosure. Finally, developers should utilize defense
+tools like web app ﬁrewalls (WAF), DDoS mitigation, and
+crawler/scanner blockers to protect from internet scanners,
+DDoS threats, and web app attacks (SQLi, authentication by-
+pass, etc.). We identiﬁed over 730 backends using defense
+services, all of which had smaller footprints when ﬁnger-
+printed and no vulnerabilities were detected.
+
+8 Measurement Considerations
+
+Ethical. Because our work does not require or implicate hu-
+man subjects, no IRB approval was required by our institute.
+Our study identiﬁed a large number of 0-day and N-day vul-
+nerabilities in active mobile app backends through scanning
+and probing. Our techniques include service scans, banner
+grabs, and side-channel probes. We emphasize that no ac-
+tive exploitation, disruption, or sensitive data access was at-
+tempted against the mobile backends. Although there are no
+set guidelines for vulnerability measurements in the commu-
+nity, several previous works (e.g., [48], [58]–[60]) have set
+some precedent. Our measurements followed the best prac-
+tices used in previous work using the following approach:
+
+• Good Internet Citizenship: Similar to the work of Li
+et al. [58], we provided an opt-out page for our scanner
+IP that gives targets an option to be removed from the
+study. Further, we signal our benign intention by setting
+the user-agent string in the scans and provide a reverse
+DNS record for our IP to give targets additional infor-
+mation about our study. We were contacted by one app
+
+developer and requested that we remove their backends
+and related infrastructure from our study.
+
+• Non-Exploit Payloads: Similar to the work of Du-
+rumeric et al. [59], our scanning and measurement tech-
+niques did not include any active exploits against the
+mobile app backends. We used side-channel measure-
+ments with time delay probes to infer vulnerabilities.
+The requests were carefully crafted to ensure that vul-
+nerabilities are triggered for veriﬁcation and not persis-
+tent or full system exploitation. Further, our scanning
+approach was throttled to ensure the availability of the
+backend is not affected by the additional load.
+
+• Responsible Disclosure: Lastly, we notiﬁed affected
+mobile app developers and third-party mobile service
+providers through the appropriate channels. For devel-
+opers and third-party service providers who did not re-
+spond to our communication, we reported the vulnera-
+bilities through the US-CERT [47].
+
+Legal. Similar to Ristenpart et al. [60], we operate within
+In the US, the
+the legal bounds in conducting this study.
+Computer Fraud and Abuse Act (CFAA) is the governing law
+that pertains to use and access of computer systems. The law
+states, in brief, that access to any computer system must be
+authorized, but does so in broad terms. The decision from the
+case of Moulton v VC3 (2000) sets a precedent that service
+discovery scanning does not cause damages or direct harm to
+target systems. Additionally, we assume any internet-facing
+service gives implicit permission to access the target com-
+puter system, in particular, we refer to how web crawlers
+and internet indexing services operate. As we outlined in
+our ethical section earlier, we provide subjects the option
+to opt-out, perform non-malicious measurement probes, and
+use responsible disclosure to notify affected parties.
+
+9 Related Work
+
+Cloud Security. Cloud security has been surveyed exten-
+sively [61]–[65]. Xiao et al. [9] performed a comprehensive
+analysis of the security issues in cloud services by surveying
+high-level provider and tenant issues for the cloud-based ser-
+vices in general. Singh et al. [66] presented a survey to iden-
+tify common issues reported in third-party cloud services
+and summarize the work from the architecture framework,
+service and deployment, and cloud technologies perspective.
+Our work looks at “in-the-wild” deployment of cloud
+services from the OS, SS, AS, and CS perspectives to empiri-
+cally study and uncover common issues in mobile backends.
+
+Measurement Studies. Durumeric et al. [67] conducted a
+comprehensive internet-wide study of the HTTPS certiﬁcate
+ecosystem. Later, Durumeric et al. [59] carried out a simi-
+lar internet-wide study for the Heartbleed vulnerability [68].
+
+USENIX Association
+
+28th USENIX Security Symposium    563
+
+Perez-Botero et al. [69] presented an in-depth study charac-
+terizing hypervisor vulnerabilities in cloud services. Zuo et
+al. [19] proposed a system to identify mobile app URLs and
+examine their reputation with public blacklists to detect ma-
+licious apps. Our work differs from prior work by studying
+a range of vulnerabilities which may affect mobile app back-
+ends on the internet.
+
+Empirical Backend Analysis. Zuo et al. [12] performed
+an assessment of mobile app backend services by investigat-
+ing the cloud offerings of Google, Amazon, and Microsoft.
+Our work provides a wider analysis by going beyond just
+the third-party service backends and by examining a diverse
+set of cloud-based backends. Fernandes et al. [70] analyzed
+the top apps found in the Samsung SmartThings platform to
+identify permission issues. We follow a similar approach but
+focus on the mobile app integration with cloud services in-
+stead of IoT apps and cloud services. Alrawi et al. [71] pre-
+sented a systematization security assessment of home-based
+IoT devices and their companion cloud and mobile apps. Our
+work encompasses a wider application, beyond only IoT mo-
+bile apps, and a more focused assessment by looking at the
+supporting backends provided by cloud services.
+
+10 Conclusion
+
+This paper presented SkyWalker, an analysis pipeline to
+study mobile app backends. We used SkyWalker to empiri-
+cally analyze the top 5,000 mobile apps in the Google Play
+store and uncovered 655 0-days and 983 N-days instances
+affecting thousands of apps. Lastly, we offer SkyWalker as
+a public service to help app developers improve the security
+of their backends, give insight on what platforms are vulner-
+able, and guide developers to ﬁx issues found in their back-
+ends: https://MobileBackend.vet.
+
+Acknowledgement
+
+We thank Manos Antonakakis, Yizheng Chen, Angelos
+Keromytis, Panagiotis Kintis, Chaz Lever, Frank Li, Xi-
+aojing Liao, Yinqian Zhang, and the anonymous reviewers
+for their insightful comments. This work was partially
+supported by AFOSR under grant FA9550-14-1-0119, NSF
+awards 1834215, and 1834216.
+
+References
+
+[1] S. Ghosh, British Airways customer data stolen from its web-
+site, https://www.theguardian.com/business/2018/
+sep/06/british- airways- customer- data- stolen-
+from-its-website, 2018.
+
+[2] Z. Whittaker, Air Canada conﬁrms mobile app data breach,
+https://techcrunch.com/2018/08/29/air-canada-
+confirms-mobile-app-data-breach/, 2018.
+
+[3] A. Martonik, Epic‘s ﬁrst Fortnite Installer allowed hack-
+ers to download and install anything on your Android
+phone silently, https : / / www . androidcentral . com /
+epic- games- first- fortnite- installer- allowed-
+hackers-download-install-silently, 2018.
+
+[4] K. Watkins, “HospitalGown: The Backend Exposure Putting
+Enterprise Data at Risk,” Appthority, Tech. Rep., 2017.
+
+[5] S. Subashini and v. Kavitha, “A survey on security issues
+in service delivery models of cloud computing,” Journal of
+Network and Computer Applications, 2011.
+
+[6] C. H¨ofer and G. Karagiannis, “Cloud computing services:
+Taxonomy and comparison,” Journal of Internet Services
+and Applications, 2011.
+
+[7] L. Youseff, M. Butrico, and D. Da Silva, “Toward a uniﬁed
+ontology of cloud computing,” in In Proc. IEEE Grid Com-
+puting Environments Workshop (GCE), 2008.
+
+[8] D. Gonzales, J. M. Kaplan, E. Saltzman, Z. Winkelman, and
+D. Woods, “Cloud-trust-A security assessment model for in-
+frastructure as a service (IaaS) clouds,” IEEE Transactions
+on Cloud Computing, 2017.
+
+[9] Z. Xiao and Y. Xiao, “Security and privacy in cloud comput-
+ing,” IEEE Communications Surveys & Tutorials, 2013.
+
+[10] K. Watkins and S. M. Kywe, “Unsecured Firebase
+Databases: Exposing Sensitive Data via Thousands of Mo-
+bile Apps,” Appthority, Tech. Rep., 2018.
+
+[11] C. Zuo, Q. Zhao, and Z. Lin, “Authscope: Towards automatic
+discovery of vulnerable authorizations in online services,” in
+Proceedings of the 24th ACM Conference on Computer and
+Communications Security (CCS), Dallas, TX, Oct. 2017.

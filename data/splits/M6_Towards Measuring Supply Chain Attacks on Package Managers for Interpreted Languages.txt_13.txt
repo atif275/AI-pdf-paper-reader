@@ -1,0 +1,3 @@
+Staicu and M. Pradel, “Freezing the web: A study of redos
+vulnerabilities in javascript-based web servers,” in Proc. 27th USENIX
+Sec., Baltimore, MD, Aug.

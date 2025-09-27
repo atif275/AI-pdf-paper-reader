@@ -1,0 +1,160 @@
+[30] O. Alrawi, M. Ike, M. Pruett, R. P. Kasturi, S. Barua, T. Hirani, B. Hill, and B.
+Saltaformaggio, “Forecasting Malware Capabilities From Cyber Attack Mem-
+ory Images,” in Proceedings of the 30th USENIX Security Symposium (Security),
+Virtual Conference, Aug. 2021.
+
+[31] Mandiant, APT1: Exposing One of China’s Cyber Espionage Units, https://www.
+fireeye . com / content / dam / fireeye - www / services / pdfs / mandiant - apt1 -
+report.pdf, [Accessed: 2020-05-23].
+[32]
+Attack matrix for enterprise, https://attack.mitre.org/, [Accessed: 2020-06-09].
+[33] M. D. Brown and S. Pande, “CARVE: Practical Security-focused Software De-
+bloating using Simple Feature Set Mappings,” in Proceedings of the 3rd ACM
+Workshop on Forming an Ecosystem Around Software Transformation (FEAST),
+London, United Kingdom, 2019, pp. 1–7.
+
+[34] Microsoft Documentation, [Accessed: 2021-01-09]. [Online]. Available: https:
+
+[35]
+
+//docs.microsoft.com/en-us/.
+C. Kalt, “Internet relay chat: Client protocol,” RFC Editor, RFC 2812, Apr. 2000.
+[Online]. Available: https://tools.ietf.org/html/rfc2812.
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3363[36] MRFC 1350 - The TFTP Protocol, [Accessed: 2021-01-09]. [Online]. Available:
+
+https://tools.ietf.org/html/rfc1350.
+
+[37] MySQL Documentation, [Accessed: 2021-01-09]. [Online]. Available: https :
+
+//dev.mysql.com/doc/.
+
+[38] MongoDB C Driver, [Accessed: 2021-01-09]. [Online]. Available: https://docs.
+
+mongodb.com/drivers/c.
+
+[40]
+
+[41]
+
+[39] Malpedia: Free and Open Malware Reverse Engineering Resource offered by Fraun-
+hofer FKIE, https://malpedia.caad.fkie.fraunhofer.de, [Accessed: 2020-05-29].
+G. Hunt and D. Brubacher, “Detours: Binary Interception of Win32 Functions,”
+in Proceedings of the 3rd USENIX Windows NT Symposium, Seattle, WA, Jul.
+1999.
+Y. Shoshitaishvili, R. Wang, C. Salls, N. Stephens, M. Polino, A. Dutcher, J.
+Grosen, S. Feng, C. Hauser, C. Kruegel, and G. Vigna, “SoK: (State of) The
+Art of War: Offensive Techniques in Binary Analysis,” in Proceedings of the
+37th IEEE Symposium on Security and Privacy (S&P), San Jose, CA, May 2016,
+pp. 138–157.
+S. Sebastián and J. Caballero, “AVclass2: Massive Malware Tag Extraction from
+AV Labels,” in Proceedings of the 36th Annual Computer Security Applications
+Conference (ACSAC), Virtual Conference, Dec. 2020, pp. 42–53.
+
+[42]
+
+[49]
+
+[48]
+
+[46]
+
+[45]
+
+[47]
+
+[44]
+
+[43] M. Sebastián, R. Rivera, P. Kotzias, and J. Caballero, “Avclass: A Tool for Mas-
+sive Malware Labeling,” in Proceedings of the 19th International Symposium on
+Research in Attacks, Intrusions and Defenses (RAID), Evry, France, Sep. 2016,
+pp. 230–253.
+C. Lever, P. Kotzias, D. Balzarotti, J. Caballero, and M. Antonakakis, “A Lustrum
+of Malware Network Communication: Evolution and Insights,” in Proceedings
+of the 38th IEEE Symposium on Security and Privacy (S&P), San Jose, CA, May
+2017, pp. 788–804.
+P. Kotzias, L. Bilge, and J. Caballero, “Measuring PUP Prevalence and PUP Dis-
+tribution through Pay-Per-Install Services,” in Proceedings of the 25th USENIX
+Security Symposium (Security), Austin, TX, Aug. 2016, pp. 739–756.
+X. Mi, X. Feng, X. Liao, B. Liu, X. Wang, F. Qian, Z. Li, S. Alrwais, L. Sun, and
+Y. Liu, “Resident Evil: Understanding Residential IP Proxy as a Dark Service,”
+in Proceedings of the 40th IEEE Symposium on Security and Privacy (S&P), San
+Francisco, CA, May 2019, pp. 1185–1201.
+D. Kim, B. J. Kwon, K. Kozák, C. Gates, and T. Dumitras, , “The Broken Shield:
+Measuring Revocation Effectiveness in the Windows Code-Signing PKI,” in
+Proceedings of the 27th USENIX Security Symposium (Security), Baltimore, MD,
+Aug. 2018, pp. 851–868.
+R. Perdisci, W. Lee, and N. Feamster, “Behavioral Clustering of HTTP-based Mal-
+ware and Signature Generation using Malicious Network Traces,” in Proceedings
+of the 7th USENIX Symposium on Networked Systems Design and Implementation
+(NSDI), San Jose, CA, Apr. 2010.
+R. F. M. Dollah, M. Faizal, F. Arif, M. Z. Mas’ud, and L. K. Xin, “Machine Learning
+for HTTP Botnet Detection Using Classifier Algorithms,” vol. 10, Universiti
+Teknikal Malaysia Melaka, 2018, pp. 27–30.
+T. Nelms, R. Perdisci, and M. Ahamad, “Execscent: Mining for new C&C Do-
+mains in Live Networks with Adaptive Control Protocol Templates,” in Pro-
+ceedings of the 22th USENIX Security Symposium (Security), Washington, DC,
+Aug. 2013.
+A. Oprea, Z. Li, R. Norris, and K. Bowers, “Made: Security Analytics for Enter-
+prise Threat Detection,” in Proceedings of the 34th Annual Computer Security
+Applications Conference (ACSAC), 2018.
+New Chrome Password Stealer Sends Stolen Data to a MongoDB Database, https:
+/ / www . bleepingcomputer . com / news / security / new - chrome - password -
+stealer-sends-stolen-data-to-a-mongodb-database/, [Accessed: 2020-02-06].
+X. Lin, Expiro malware is back and even harder to remove, https://www.mcafee.
+com / blogs / other - blogs / mcafee - labs / expiro - infects - encrypts - files - to -
+complicate-repair/, [Accessed: 2020-08-14].
+Packerid, [Accessed: 2021-04-03]. [Online]. Available: https://www.aldeid.com/
+wiki/Packerid.
+T. Ristenpart, E. Tromer, H. Shacham, and S. Savage, “Hey, You, Get Off of
+My Cloud: Exploring Information Leakage in Third-party Compute Clouds,”
+in Proceedings of the 16th ACM Conference on Computer and Communications
+Security (CCS), Chicago, Illinois, Nov. 2009, pp. 199–212.
+F. Li, Z. Durumeric, J. Czyz, M. Karami, M. Bailey, D. McCoy, S. Savage, and
+V. Paxson, “You’ve got Vulnerability: Exploring Effective Vulnerability Notifica-
+tions,” in Proceedings of the 25th USENIX Security Symposium (Security), Austin,
+TX, Aug. 2016, pp. 1033–1050.
+A. J. Burstein, “Conducting Cybersecurity Research Legally and Ethically,” in
+Proceedings of the 1st USENIX Workshop on Large-Scale Exploits and Emergent
+Threats (LEET), vol. 8, San Francisco, CA, Apr. 2008, pp. 1–8.
+
+[55]
+
+[54]
+
+[57]
+
+[56]
+
+[51]
+
+[50]
+
+[52]
+
+[53]
+
+[58] Moulton vs. VC3], http://www.internetlibrary.com/pdf /Moulton- VC3.pdf/,
+
+[59]
+
+[Accessed: 2020-08-14].
+Latest steam malware shows signs of rat activity, https://blog.malwarebytes.
+com/cybercrime/2016/03/latest-steam-malware-shows-sign-of-rat-activity/,
+[Accessed: 2020-08-20].
+
+[60]
+
+[61]
+
+[62]
+
+[63]
+
+[64]
+
+[65]
+
+[66]
+
+[67]

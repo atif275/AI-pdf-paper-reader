@@ -1,0 +1,192 @@
+It remains to design the dynamic checks. There are several possible strate-
+gies. For instance, CFI may be enforced by dynamic checks that compare the
+target address of each computed control-ﬂow transfer to a set of allowed des-
+tination addresses. Such a comparison may be performed by the machine-code
+equivalent of a switch statement over a set of constant addresses. Since the set
+of allowed destination addresses may be large, this na¨ıve strategy will lead to
+unacceptable overhead.
+
+Next, we explain our preferred alternatives for dynamic checks. Some of the
+initial explanations are deliberately simplistic, for the purposes of the exposi-
+tion, variants and elaborations appear later in the text. In particular, for these
+initial explanations, we rely on three new machine-code instructions, with an
+immediate operand ID: an effect-free label ID instruction; a call instruction
+call ID, DST that transfers control to the code at the address contained in reg-
+ister DST only if that code starts with label ID; and a corresponding return
+instruction ret ID. Such instructions could perhaps be added to common pro-
+cessors to form the basis for attractive hardware CFI implementations [Budiu
+et al. 2006]. However, it is unrealistic to expect the deployment of hardware
+CFI support in the near future. In the remainder of the article, we discuss only
+software CFI implementations. As we demonstrate, inlined CFI enforcement
+can be implemented in software on current processors, in particular on the x86
+processor, with only a modest overhead.
+
+CFI instrumentation modiﬁes—according to a given CFG—each source in-
+struction and each possible destination instruction of computed control-ﬂow
+transfers. Two destinations are equivalent when the CFG contains edges to
+each from the same set of sources. For the present purposes, let us assume that
+if the CFG contains edges to two destinations from a common source, then the
+destinations are equivalent; we reconsider this assumption in Section 3.4. At
+each destination, instrumentation inserts a bit pattern, or ID, that identiﬁes
+an equivalence class of destinations. Instrumentation also inserts, before each
+source, a dynamic check, or ID-check, that ensures that the runtime destination
+has the ID of the proper equivalence class.
+
+Figure 1 shows a C program fragment where the function sort2 calls a qsort-
+like function sort twice, ﬁrst with lt and then with gt as the pointer to the com-
+parison function. The right side of Figure 1 shows an outline of the machine-code
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:10
+
+•
+
+M. Abadi et al.
+
+Fig. 1. Example program fragment and an outline of its CFG and CFI instrumentation.
+
+blocks for these four functions and all CFG edges between them. In the ﬁgure,
+edges for direct calls are drawn as light, dotted arrows; edges from source in-
+structions are drawn as solid arrows, and return edges as dashed arrows. In
+this example, sort can return to two different places in sort2. Therefore, the
+CFI instrumentation includes two IDs in the body of sort2, and an ID-check
+when returning from sort, arbitrarily using 55 as the ID bit pattern. (Here, we
+do not specify to which of the two callsites sort must return; Section 5 shows
+how to guarantee that each return goes to the most recent callsite, by using a
+protected shadow call stack.) Similarly, because sort can call either lt or gt,
+both comparison functions start with the ID 17; and the call instruction, which
+uses a function pointer in register R, performs an ID-check for 17. Finally, the
+ID 23 identiﬁes the block that follows the comparison callsite in sort, so both
+comparison functions return with an ID-check for 23.
+
+This example exposes patterns that are typical when CFI instrumentation
+is applied to software compiled from higher-level programming languages. CFI
+instrumentation does not affect direct function calls: only indirect calls require
+an ID-check, and only functions called indirectly (such as virtual methods)
+require the addition of an ID. Function returns account for many ID-checks,
+and an ID must be inserted after each function callsite, whether that function
+is called indirectly or not. The remaining computed control ﬂow is typically a
+result of switch statements and exceptions, and in both cases an ID is needed
+at each possible destination and an ID-check at the point of dispatch.
+
+3.2 CFI Instrumentation Code
+
+Reﬁning the basic scheme for CFI instrumentation, we should choose speciﬁc
+machine-code sequences for ID-checks and IDs. The choice is far from trivial.
+Those code sequences should use instructions of the architecture of interest,
+and ideally they should be both correct and efﬁcient.
+
+Figures 2 and 3 show example x86 CFI instrumentation of ID-checks and
+IDs, respectively. The ﬁgures give two alternative forms of ID-checks and IDs,
+showing both their actual x86 opcode bytes and x86 assembly code equivalents.
+The ﬁgures use the 32-bit hexadecimal value 12345678 as the ID. The source
+(shown in Figure 2) is a computed jump instruction jmp ecx, whose destination
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:11
+
+Fig. 2. Example CFI instrumentations of an x86 computed jump instruction.
+
+Fig. 3. Example CFI instrumentations of a valid destination for an x86 computed jump.
+
+(shown in Figure 3) may be a mov from the stack. Here, the destination is al-
+ready in ecx, so the ID-checks do not have to move it to a register—although,
+in general, ID-checks must do this in order to avoid a race condition (see Sec-
+tion 4.1). The code sequences for ID-checks overwrite the x86 processor ﬂags,
+and in (b), a register is assumed available for use; Section 4 explains why this
+behavior is reasonable.
+
+In alternative (a), the ID is inserted as data before the destination mov in-
+struction, and the ID-check modiﬁes the computed destination using a lea in-
+struction to skip over the four ID bytes. The ID-check directly compares the
+original destination with the ID value. Thus, the ID bit pattern is embedded
+within the ID-check cmp opcode bytes. As a result, in (a), an attacker that can
+somehow affect the value of the ecx register might be able to cause a jump to
+the jne instruction instead of the intended destination.
+
+Alternative (b) avoids the subtlety of (a) by using ID−1 as the constant in the
+ID-check and incrementing it to compute the ID at runtime. Also, alternative (b)
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:12
+
+•
+
+M. Abadi et al.
+
+does not modify the computed jump destination but, instead, effectively inserts
+label ID at the start of the destination—using a side-effect-free x86 prefetch
+instruction to synthesize the label ID instruction.
+
+Section 4 describes machine-code sequences that build on these two alterna-
+
+tives.
+
+3.3 Assumptions
+
+In our design, CFI enforcement provides protection even against powerful ad-
+versaries that control the data memory of the executing program. The machine-
+code instruction sequences that implement ID-checks and IDs do not rely on
+the integrity of data memory. It is, however, critical that three assumptions
+hold. These three assumptions are the following.
+
+UNQ. Unique IDs: After CFI instrumentation, the bit patterns chosen as
+IDs must not be present anywhere in the code memory except in IDs and ID-
+checks. This property is easily achieved by making the space of IDs large enough
+(say 32 bits, for software of reasonable size) and by choosing IDs so that they
+do not conﬂict with the opcode bytes in the rest of the software.
+
+NWC. Nonwritable Code: It must not be possible for the program to modify
+code memory at runtime. Otherwise, an attacker might be able to circumvent
+CFI, for example, by causing the overwriting of an ID-check. NWC is already
+true on most current systems, except during the loading of dynamic libraries
+and runtime code generation.
+
+NXD. Nonexecutable Data: It must not be possible for the program to exe-
+cute data as if it were code. Otherwise, an attacker could cause the execution
+of data that is labeled with the expected ID. NXD is supported in hardware
+on the latest x86 processors, and Windows XP SP2 uses this support to en-
+force the separation of code and data [Microsoft Corporation 2004]. NXD can
+also be implemented in software [PaX Project 2004]. By itself (without CFI),
+NXD thwarts some attacks, but not those that exploit pre-existing code, such
+as “jump-to-libc” attacks (see Section 4.3).
+
+Somewhat weaker assumptions may sometimes do. In particular, even with-
+out NXD, inlined CFI enforcement may be successful as long as the IDs are
+randomly chosen from a sufﬁciently large set; then, if attackers do not know
+the particular IDs chosen, ID-checks will probably fail whenever data execution
+is attempted. This “probabilistic” defense is similar to that provided by Stack-
+Guard and other mitigation mechanisms based on secrets [Cowan et al. 2003;
+Cowan et al. 1998; Xu et al. 2003]. Since a lucky, persistent, or knowledgeable
+attacker will still succeed [Shacham et al. 2004; Sovarel et al. 2005; Tuck et al.
+2004], we do not favor this CFI variant and do not discuss it further. We believe
+that CFI should be supported by either hardware or software NXD; Section 5
+shows how CFI enforcement can be integrated with one particular software
+implementation of NXD.
+
+The assumptions can be somewhat problematic in the presence of self-
+modifying code, runtime code generation, and the unanticipated dynamic
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:13
+
+loading of code. Fortunately, most software is rather static—either statically
+linked or with a statically declared set of dynamic libraries. For example, al-
+though the Apache Web server is a complex, extensible software system, conﬁg-
+uration ﬁles bound the set of its loadable modules prior to the start of execution.
+Similarly, for the Outlook email client, the Windows registry bounds the set of
+loadable components. Nevertheless, we have considered expanding inlined CFI
+enforcement with the goal of handling runtime code generation and other dy-
+namic additions of code.

@@ -1,0 +1,178 @@
+should encourage the use of strong passwords and employ 
+password  strengthening  techniques2  to  make  checking 
+guesses  slower.  Some  existing  systems,  such  as  Loop-AES, 
+can be configured to suspend safely in this sense, although 
+this is usually not the default behavior.
+
+7.2. storing keys differently
+Our attacks show that using precomputation to speed crypto-
+graphic operations can make keys more vulnerable, because 
+redundancy  in  the  precomputed  values  helps  the  attacker 
+reconstruct keys in the presence of memory errors. To miti-
+gate this risk, implementations could avoid storing precom-
+puted  values,  instead  recomputing  them  as  needed  and 
+erasing the computed information after use. This improves 
+resistance to memory remanence attacks but can carry a sig-
+nificant performance penalty. (These performance costs are 
+negligible compared to the access time of a hard disk, but 
+disk encryption is often implemented on top of disk caches 
+that are fast enough to make them matter.)
+
+Implementations could transform the key as it is stored in 
+memory in order to make it more difficult to reconstruct in 
+the case of errors. This problem has been considered from a 
+theoretical perspective; Canetti et al.3 define the notion of an 
+exposure-resilient function (ERF) whose input remains secret 
+even if all but some small fraction of the output is revealed. 
+This  carries  a  performance  penalty  because  of  the  need  to 
+reconstruct the key before using it.
+
+7.3. Physical defenses
+It may be possible to physically defend memory chips from 
+being  removed  from  a  machine,  or  to  detect  attempts  to 
+open a machine or remove the chips and respond by erasing 
+memory. In the limit, these countermeasures approach the 
+methods used in secure coprocessors7 and could add con-
+siderable cost to a PC. However, a small amount of memory 
+soldered to a motherboard would provide moderate defense 
+for sensitive keys and could be added at relatively low cost.
+
+7.4. architectural changes
+Some  countermeasures  involve  changes  to  the  computer’s 
+architecture that might make future machines more secure. 
+DRAM systems could be designed to lose their state quickly, 
+though this might be difficult, given the need to keep the prob-
+ability  of  decay  within  a  DRAM  refresh  interval  vanishingly 
+small.  Key-store  hardware  could  be  added—perhaps  inside 
+the CPU—to store a few keys securely while erasing them on 
+power-up, reset, and shutdown. Some proposed architectures 
+would routinely encrypt the contents of memory for security 
+purposes6, 12; these would prevent the attacks we describe as 
+long as the keys are reliably destroyed on reset or power loss.
+
+7.5. encrypting in the disk controller
+Another approach is to perform encryption in the disk con-
+troller rather than in software running on the main CPU and 
+to  store  the  key  in  the  controller’s  memory  instead  of  the 
+PC’s DRAM. In a basic form of this approach, the user sup-
+plies a secret to the disk at boot, and the disk controller uses 
+this secret to derive a symmetric key that it uses to encrypt 
+and decrypt the disk contents.
+
+For  this  method  to  be  secure,  the  disk  controller  must 
+erase  the  key  from  its  memory  whenever  the  computer  is 
+rebooted.  Otherwise,  an  attacker  could  reboot  into  a  mali-
+cious kernel that simply reads the disk contents. For similar 
+reasons, the key must also be erased if an attacker attempts 
+to transplant the disk to another computer.
+
+While we leave an in-depth study of encryption in the disk 
+controller to future work, we did perform a cursory test of two 
+hard disks with this capability, the Seagate Momentus 5400 
+FDE.2 and the Hitachi 7K200. We found that they do not appear 
+to defend against the threat of transplantation. We attached 
+both disks to a PC and confirmed that every time we powered 
+on the machine, we had to enter a password via the BIOS in 
+order to decrypt the disks. However, once we had entered the 
+password, we could disconnect the disks’ SATA cables from 
+the motherboard (leaving the power cables connected), con-
+nect them to another PC, and read the disks’ contents on the 
+second PC without having to re-enter the password.
+
+7.6. trusted computing
+Though useful against some attacks, most Trusted Computing 
+hardware deployed in PCs today does not prevent the attacks 
+described  here.  Such  hardware  generally  does  not  perform 
+bulk data encryption itself; instead, it monitors the boot pro-
+cess to decide (or help other machines decide) whether it is 
+safe to store a key in RAM. If a software module wants to safe-
+guard  a  key,  it  can  arrange  that  the  usable  form  of  that  key 
+will not be stored in RAM unless the boot process has gone as 
+expected. However, once the key is stored in RAM, it is subject 
+to our attacks. Today’s Trusted Computing devices can pre-
+vent a key from being loaded into memory for use, but they 
+cannot prevent it from being captured once it is in memory.
+
+In  some  cases,  Trusted  Computing  makes  the  problem 
+worse.  BitLocker,  in  its  default  “basic  mode,”  protects  the 
+disk  keys  solely  with  Trusted  Computing  hardware.  When 
+the machine boots, BitLocker automatically loads the keys 
+into  RAM  from  the  Trusted  Computing  hardware  without 
+requiring  the  user  to  enter  any  secrets.  Unlike  other  disk 
+encryption systems we studied, this configuration is at risk 
+even if the computer has been shut down for a long time—
+the attacks only needs to power on the machine to have the 
+keys loaded back into memory, where they are vulnerable to 
+our attacks.
+
+8. PReVious WoRk
+We owe the suggestion that DRAM contents can survive cold 
+boot  to  Pettersson,15  who  seems  to  have  obtained  it  from 
+Chow  et  al.5  Pettersson  suggested  that  remanence  across 
+cold boot could be used to acquire forensic memory images 
+and  cryptographic  keys.  Chow  et  al.  discovered  the  prop-
+erty during an unrelated experiment, and they remarked on 
+its  security  implications.  Neither  experimented  with  those 
+implications.
+
+MacIver  stated  in  a  presentation14  that  Microsoft  con-
+sidered memory remanence in designing its BitLocker disk 
+encryption system. He acknowledged that BitLocker is vul-
+nerable to having keys extracted by cold-booting a machine 
+when used in a “basic mode,” but he asserted that BitLocker 
+is not vulnerable in “advanced modes” (where a user must 
+
+May 20 09  |   V ol. 52  |   no. 5  |   communications of the  acm     97
+
+ 
+research highlights 
+
+provide key material to access the volume). MacIver appar-
+ently has not published on this subject.
+
+Researchers have known since the 1970s that DRAM cell 
+contents  survive  to  some  extent  even  at  room  temperature 
+and  that  retention  times  can  be  increased  by  cooling.13  In 
+2002, Skorobogatov17 found significant retention times with 
+static  RAMs  at  room  temperature.  Our  results  for  DRAMs 
+show even longer retention in some cases.
+
+Some  past  work  focuses  on  “burn-in”  effects  that 
+occur when data is stored in RAM for an extended period. 
+Gutmann9, 10 attributes burn-in to physical changes in mem-
+ory cells, and he suggests that keys be relocated periodically 
+as a defense. Our findings concern a different phenomenon. 
+The remanence effects we studied occur even when data is 
+stored only momentarily, and they result not from physical 
+changes but from the electrical capacitance of DRAM cells.
+A  number  of  methods  exist  for  obtaining  memory 
+images from live systems. Unlike existing techniques, our 
+attacks do not require access to specialized hardware or a 
+privileged account on the target system, and they are resis-
+tant to operating system countermeasures.
+
+9. concLusion
+Contrary  to  common  belief,  DRAMs  hold  their  values  for 
+surprisingly  long  intervals  without  power  or  refresh.  We 
+show that this fact enables attackers to extract cryptographic 
+keys and other sensitive information from memory despite 
+the  operating  system’s  efforts  to  secure  memory  contents. 
+The attacks we describe are practical—for example, we have 
+used  them  to  defeat  several  popular  disk  encryption  sys-
+tems.  These  results  imply  that  disk  encryption  on  laptops, 
+while beneficial, does not guarantee protection.
+
+In recent work Chan et al.4 demonstrate a dangerous exten-
+sion to our attacks. They show how to cold-reboot a running 
+computer,  surgically  alter  its  memory,  and  then  restore  the 
+machine to its previous running state. This allows the attacker 
+to  defeat  a  wide  variety  of  security  mechanisms—including 
+disk encryption, screen locks, and antivirus software—by tam-
+pering with data in memory before reanimating the machine. 
+This attack can potentially compromise data beyond the local 
+disk; for example, it can be executed quickly enough to bypass 
+a locked screen before any active VPN connections time out. 
+Though it appears that this attack would be technically chal-
+lenging  to  execute,  it  illustrates  that  memory’s  vulnerabil-
+ity  to  physical  attacks  presents  serious  threats  that  security 
+researchers are only beginning to understand.

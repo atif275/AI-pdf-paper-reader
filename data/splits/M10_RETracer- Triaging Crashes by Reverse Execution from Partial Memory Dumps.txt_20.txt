@@ -1,0 +1,12 @@
+Yang. PSE: Explaining program failures via postmortem static
+analysis. In Proceedings of the 12th ACM SIGSOFT 12th
+International Symposium on Foundations of Software
+Engineering (FSE), pages 63–72, 2004. [23] Microsoft. The !analyze extension. https://msdn.microsoft.com/en-us/library/windows/
+hardware/ff562112(v=vs.85).aspx. [24] Microsoft. Debugging tools for Windows. https://msdn.microsoft.com/en-us/library/windows/
+hardware/ff551063(v=vs.85).aspx. [25] Microsoft. Visual Studio. https://www.visualstudio.com/. [26] N. Modani, R. Gupta, G. Lohman, T. Syeda-Mahmood, and
+L. Mignet. Automatically identifying known software
+problems. In Proceedings of the 23rd International
+Conference on Data Engineering (ICDE), pages 433–441,
+2007. [10] Y. Cao, H. Zhang, and S. Ding. SymCrash: Selective
+
+[27] D. Molnar, X. C. Li, and D. A.

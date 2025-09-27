@@ -1,0 +1,219 @@
+E. Object Creation and Destruction
+
+As mentioned in Section II-A, constructors are used for
+initializing the memory area previously allocated to hold a
+speciﬁc object. Additionally to any initialization performed
+by the programmer (such as setting default values for object
+attributes), the compiler adds statements to set an object’s
+vtable pointer(s). In case of inheritance, constructors are called
+top-down, i. e., the base class constructor is executed prior to
+the constructor of the derived class.
+
+Analogous principles apply to the destructor of a class.
+However, destructors are invoked in reverse order (bottom-up,
+invoking the most speciﬁc destructor ﬁrst).
+
+III. ANALYSIS APPROACH
+
+Given a binary executable, we aim at extracting the C++
+class hierarchies as accurately as possible. To this end, we
+extract distinct properties that result from the way a C++
+compiler implements the aforementioned high-level concepts
+on the binary level. In the following, we describe the design
+of our approach that is implemented in a tool called Marx.
+
+Generally speaking, our analysis is divided into two steps:
+
+Fig. 2. Structure of an Itanium C++ ABI vtable. The vtable pointer referenced
+in the code points to offset 0, where the table of function pointers starts. The
+two metadata ﬁelds (RTTI and Offset-to-Top) precede said table.
+
+1)
+
+2)
+
+Vtable Extraction. Distinct patterns that are typical
+for vtables in the code are searched and information
+about the vtables is extracted.
+Static Analysis. Given that these heuristics might lead
+to an overestimation, a static analysis of the code is
+conducted which searches for usages of the vtables
+found in the previous step.
+
+In the following, we focus on the Itanium C++ ABI [3].
+However, we stress that the presented methodology is applica-
+ble to other ABIs as well, such as the ARM [6] or the Microsoft
+C++ ABI [14].
+
+A. Vtable Extraction
+
+Virtual function tables in a binary are the key element
+to our analysis. By extracting usages of vtables, one easily
+ﬁnds points in the program where objects are either created
+(constructors) or destroyed (destructors). This, in turn, yields
+valuable information about the relation of different classes.
+Hence, one can view vtables as roughly analogous to a certain
+class and relation of vtables as corresponding to certain class
+hierarchies.
+
+Our analysis applies multiple heuristics in order to locate
+vtables in a binary (H-1 to H-6), as we discuss in the
+following. A rough, albeit simple, estimate can be used to
+restrict the search space to speciﬁc sections: As vtables are
+fully speciﬁed at compile time, they can be placed in read-only
+sections (heuristic H-1). Therefore, only those sections that
+typically hold vtables, such as .rodata, .data.rel.ro,
+and .data.rel.ro.local, are analyzed.
+
+Figure 2 shows the typical structure of an Itanium C++
+ABI vtable. A vtable consists of three different parts: the
+Offset-to-Top ﬁeld, the RTTI pointer, and multiple function
+entries. Each type has different properties which can be used
+to distinguish between them. Also, their order is ﬁxed, which
+makes it possible to search for a series of consecutive patterns
+in a memory range, e. g., a speciﬁc section.
+
+As seen in the ﬁgure, the vtblptr references the beginning
+of the function entries. Usually, this reference will be used in
+a constructor or destructor. However, we note that the other
+ﬁelds are usually not referenced at all (heuristic H-2).
+
+Offset-to-Top is used to implement multiple inheritance for
+objects and encodes the offset from the sub-object to the base
+object. It is a mandatory ﬁeld and always contains 0 if multiple
+inheritance is unused. Our approach checks the sanity of this
+entry by only allowing values in the range from -0xFFFFFF
+to 0xFFFFFF as proposed by Prakash et al. [21]. In addition,
+
+4
+
+the value cannot be a relocation entry and these checks
+constitute heuristic H-3.
+
+RTTI holds a pointer to further type information for the
+class. Since this ﬁeld is optional, the entry is either a pointer
+or 0. If the entry is, in fact, a pointer to data, it has to point to
+non-executable memory (heuristic H-4). Since the vtable can
+be part of a shared library, this entry can also be a relocation
+entry.
+
+Function entries hold a pointer to the virtual functions the
+class provides. Hence, an entry either points to the .text,
+.plt, or the .extern section of the binary, or it
+is a
+relocation entry. One of these properties has to be satisﬁed
+such that the analysis deems the function pointer to be valid
+(heuristic H-5).
+
+In rare cases, the compiler sets the ﬁrst few function entries
+of the vtable to 0. This can happen for multiple inheritance
+constructs inheriting from abstract classes. To cope with these
+edge cases, our approach allows the ﬁrst two function entries
+of the vtable to be 0. This number was empirically found to
+be sufﬁcient (relaxing heuristic H-6).
+
+Finally, we can determine the beginning of a vtable by
+searching three consecutive words in memory that fulﬁll the
+properties outlined above. Further, the length of the vtable can
+be estimated by checking the subsequent function entries for
+validity.
+
+To sum up, the heuristics we employ are:
+
+H-1
+H-2
+
+H-3
+
+H-4
+H-5
+
+H-6
+
+Vtables have to lie in read-only sections.
+In a candidate vtable, only the beginning of the
+function entries is referenced from the code.
+Offset-to-Top lies within a well-deﬁned range and it
+is no relocation entry.
+RTTI either points into a data section or is 0.
+A function entry points into a code section or is a
+relocation entry.
+(relaxing) The ﬁrst two function entries may be 0.
+
+Note that the heuristics to ﬁnd these patterns can lead
+to an overestimation of extracted vtables. Nevertheless, this
+does not impact the subsequent analysis notably since only
+existing vtables are referenced in the code (cf. heuristic H-2).
+We note that only in rare cases an overestimated vtable can
+result in an overestimated hierarchy. On the other hand, only
+an underestimation of vtables would lower the precision of the
+analysis, which is unlikely for the presented approach.
+
+B. Static Analysis
+
+Now that we obtained a possibly overestimated set of
+vtable candidates, the second phase of our approach statically
+analyzes their relation based on indicators found in the binary
+code. Eventually, it yields distinct sets of vtables that are part
+of a class hierarchy. In the following, we discuss the various
+indicators the approach uses.
+
+1) Overwrite Analysis: In Section II-E, we discussed how
+during object creation, the constructor writes the vtblptr into
+the object. Further, when class C inherits from class A, as
+depicted in Figure 1, the constructor of class A is executed
+before the constructor of class C (top-down approach). This
+
+ensures that the inherited attributes of class A are initialized
+before the constructor of class C accesses them. Consequently,
+the vtblptr of the base class A is written into the new objects
+before the derived constructor writes the vtblptr of class C as
+shown in Figure 3. This also holds for multiple inheritance.
+In the given example, class C also inherits from class B.
+Hence, the constructor of class B is also executed before the
+constructor of class C. In this case, however, the vtblptr of
+class B is overwritten by the vtblptr to the sub-vtable of class
+C.
+
+In contrast, during object deletion, the destructor of class
+C is executed before the destructor of class A, i. e., invocation
+follows a bottom-up approach. Therefore, the vtblptr of class
+C is overwritten by the vtblptr of class A. This also holds in
+the case of multiple inheritance for the sub-vtable of class C
+and vtblptr of class B, analogously. We can leverage this and
+detect the dependency of two classes by tracking if one vtblptr
+in an object is overwritten by another vtblptr. Remember that
+classes are roughly analogous to their vtable for our approach.
+
+Naturally, this also means that we have to track the creation
+of a potential object by monitoring the new operators of
+the memory allocator. By correctly identifying constructors
+and destructors, our approach would also be able to make a
+statement about the direction of the inheritance, i. e., detect
+which class is the base and which the deriving class. In its
+current implementation, however, our approach reconstructs
+the class hierarchy as a plain set.
+
+Due to compiler optimizations, constructors are often in-
+lined next
+in the
+to the memory allocation of the object
+same function. The same concept is applied to destructors,
+analogously. While our approach does not identify constructors
+and destructors directly, it detects the characteristic pattern
+of vtblptr overwrites. As a result, we are able to detect
+overwrites for which a concrete classiﬁcation as constructor
+or destructor is more involved. More precisely, our overwrite
+analysis is performed on statically calculated paths through
+multiple functions, as discussed in Section IV. Thus, we avoid
+having problems with function inlining as opposed to other
+approaches such as the one presented by Jin et al. [17].
+
+2) Vtable Function Entries: Classes in the same hierarchy
+share attributes and a subset of virtual functions. Also, a class
+that inherits virtual functions from another class does not have
+to overwrite it. As a result, the vtables of both classes, base and
+derived, may contain multiple entries that point to the same
+function as in the other classes’ vtable. In order to work in
+polymorphic constructs, this function entry has to be at the
+same position in the vtables.

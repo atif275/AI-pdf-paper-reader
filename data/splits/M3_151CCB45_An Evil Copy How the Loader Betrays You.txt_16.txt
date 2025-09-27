@@ -1,0 +1,3 @@
+Qu, and A. Perrig, “SecVisor: A tiny hypervisor
+to provide lifetime kernel code integrity for commodity OSes,” ACM
+SIGOPS Operating Systems Review, vol. 41, no.

@@ -1,0 +1,8 @@
+Dahse and T. Holz, “Static detection of second-order
+vulnerabilities in web applications,” in Proc. 23rd USENIX
+Sec., San Diego, CA, Aug. 2014. [29] M. Backes, S. Bugiel, and E. Derr, “Reliable third-party
+library detection in android and its security applications,”
+in Proc. 23rd ACM CCS, Vienna, Austria, Oct. 2016. [8] L. Invernizzi, P. M. Comparetti, S. Benvenuti, C. Kruegel,
+M. Cova, and G. Vigna, “Evilseed: A guided approach to
+ﬁnding malicious web pages,” in Proc. 33rd IEEE S&P, San
+Francisco, CA, May 2012.

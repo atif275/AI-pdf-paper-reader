@@ -1,0 +1,28 @@
+3. An auxiliary mapping accessible() is introduced to de-
+note if an address has been allocated and hence accessi-
+ble. The M-ALLOC and M-FREE rules are standard. Upon reading or writing an un-accessible address, X-
+Force calls function recovery () with the register hold-
+ing the invalid address to perform recovery. In the func-
+tion, we ﬁrst acquire the values of all the variables in the
+linear set and identify the minimal and maximum val-
+ues (lines 1-6). Note that the values may be different
+(through address offsetting operations). We then allocate
+a piece of memory on demand according to the range of
+the values and a pre-deﬁned default memory block size. Then in lines 9-12, the variables in the linear set are up-
+dated according to their offsets in the block. We want
+to point out that on-demand allocation may not allocate
+enough space. However, such insufﬁciency will be de-
+tected when out-of-bound accesses occur and further on-
+demand re-allocation will be performed. We also want
+to point out that a correctly developed program would
+ﬁrst write to an address before it reads. As such, the on-
+demand allocation is often triggered by the ﬁrst write to
+an invalid buffer such that the value could be correctly
+written and later read. In other words, we do not need to
+recover values in the on-demand allocated buffers. In our real implementation, we also update all the reg-
+isters that are linearly correlated, which can be deter-
+mined by identifying the registers pointing to the same
+set. Furthermore, the rules only describe how we ensure
+heap memory safety whereas X-Force protects critical
+stack addresses such as return addresses and parameters,
+which we will discuss later. Example.

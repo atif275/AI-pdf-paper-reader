@@ -1,0 +1,69 @@
+Performance. To understand the performance of HSOMINER,
+we ran our prototype on 3000 randomly-selected apps from
+Google Play, with an average size of 8.43 MB. On average,
+HSOMINER spent 765.3s on each app (except 8.4% apps
+that were partially analyzed before timing out). Further, we
+attempted to compare our approach with TriggerScope [34],
+a logic-bomb detector. Without access to its code, the only
+
+TABLE VI: Trigger condition of detected HSO
+
+System Event
+Time
+Device Info
+Device Settings
+Location/Environment
+UI
+Miscellaneous
+
+Cases
+screen on, boot completed
+calendar, current time, date
+device id, build info
+system settings
+latitude, country, network operator
+key repeat count, progress bar
+uid, account manager
+
+Count
+19
+43
+41
+6
+8
+2
+4
+
+Fig. 7: How HSO instances are distributed across apps. Here
+“Degree of HSO instance” means the number of apps affected
+by one HSO instance. As we can see, a large proportion of HSO
+instances are used only once (see solid line); However, many
+apps include shared libraries with HSO activities (indicated by
+dotted line). Fig. 6: Distribution of apps by number of AV scanners. thing we could do is to test HSOMINER on the apps also
+used to evaluate TriggerScope. Altogether, we got 35 of such
+apps, whose sizes range from 14KB to 461KB. All other apps
+apparently are too obsolete to be found online. With the analysis
+timeout set to 60 minutes, HSOMINER successfully processed
+each of these apps within 42 seconds on average, with 255
+seconds in the worst case and less than 60 seconds for 79.2%
+of the apps. Note that the prior research reports an average
+performance of 219.21 seconds per app, around 5.2 times slower
+compared with our approach, though this comparison may not
+be entirely fair, due to the lack of the code of Triggerscope and
+uncertainty about its evaluation environment. At the very least,
+the study does show that HSOMINER indeed works efﬁciently. IV. MEASUREMENT AND DISCOVERIES
+
+The efﬁciency of HSOMINER enables us to study HSO
+on a scale that has never been achieved before. Through a
+systematic analysis of over 330K apps, including popular apps
+from Google Play, our research reveals the pervasiveness of the
+HSO activities, which were found in 18.7% of the apps, and
+the diversity of triggers (based on patterns of UI events, states
+of system servers, etc.) and hidden activities (dynamic code
+loading, video recording, etc.). Also importantly, HSOMINER
+discovered new HSO activities never reported before. Examples
+include user data collection happens only after 10 ms of video
+playing and sensitive activities invoked only when a speciﬁc
+area on the screen is clicked upon. Further our study sheds
+light on how HSO activities evolve and HSO techniques are
+disseminated. Following we elaborate these ﬁndings.

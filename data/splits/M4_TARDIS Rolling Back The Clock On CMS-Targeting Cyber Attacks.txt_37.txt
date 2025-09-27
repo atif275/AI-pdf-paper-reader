@@ -1,0 +1,8 @@
+2014. [47] G. Wassermann and Z. Su, “Static detection of
+in Proc. 30th
+scripting vulnerabilities,”
+on Software Engineering
+
+cross-site
+International Conference
+(ICSE), Leipzig, Germany, May 2008. [48] M.

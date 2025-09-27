@@ -1,0 +1,4 @@
+Oral Presentation. [5] CHO, K., VAN MERRIENBOER, B., GULCEHRE, C.,
+BOUGARES, F., SCHWENK, H., AND BENGIO, Y. Learning
+phrase representations using rnn encoder-decoder for statistical
+machine translation. arXiv preprint arXiv:1406.1078 (2014).

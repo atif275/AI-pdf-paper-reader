@@ -1,0 +1,4 @@
+Naderi-Afooshteh, Y. Kwon, A. Nguyen-Tuong,
+M. Bagheri-Marzijarani, and J. W. Davidson, “Cubismo:
+Decloaking server-side malware via cubist program
+analysis,” in Proc. 35th ACSAC, 2019.

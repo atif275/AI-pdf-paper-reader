@@ -1,0 +1,116 @@
+start
+at 7? byte 0
+
+byte 1
+
+byte 2
+
+byte 3
+
+byte 4
+
+byte 5
+
+byte 6
+
+byte 7
+
+Figure 2: A depiction of the basic architecture of our
+approach. near 0. A normal distribution with small variance and
+mean 0 also sees much use for this purpose. Having the
+proper initialization can prove crucial to whether we can
+successfully learn useful parameters for the neural net-
+work. We do not initialize the weights to 0, as this leaves
+the loss function on a saddle point and prevents optimiza-
+tion. Recall the form of the loss function from Section 3. If
+we have N different items in the training data, then the
+loss function for the network requires evaluating the net-
+work over all training examples, since it takes the form
+
+1
+N
+
+N
+∑
+i=1
+
+d(yi, ˆyi). Due to how backpropagation works, computing the gra-
+dient also requires evaluating the network on all training
+data. Since we need to compute the gradient a very large
+number of times during optimization, we would like to
+avoid performing such an expensive step as a part of it. Instead of computing the loss over all N items, we
+can instead compute it over a randomly-selected one at
+a time. The expectation of the gradient computed in this
+way equals the gradient averaged over all N examples. Optimization using these gradients is called stochastic
+gradient descent. It is possible to show that given a
+well-behaved convex function, stochastic gradient de-
+scent will ﬁnd the minimum value. Even in the case of
+neural networks, where we lack such theoretical guaran-
+tees, experience shows that stochastic gradient descent
+can work quite well; in fact, since computing each gra-
+dient takes much less time, results show that stochastic
+gradient descent allows for much faster convergence in
+practice. The most elementary gradient descent methods pre-
+scribe changing the parameters in the direction of the
+gradient each iteration, but optimization of some kinds of
+functions can beneﬁt from moving in a slightly different
+direction. Consider a two-dimensional function, which
+when graphed looks like an elliptical bowl. Then along
+the axis in which we are closest to the minimum point,
+the gradient will have the largest magnitude, as the sur-
+face of the bowl is steeper in that direction, even though
+we should move further in the other axis and only a little
+bit in this one. In this work, we use a method called rmsprop [19]; it
+involves keeping a running average of the magnitude of
+each dimension in the gradients seen so far. It then scales
+each dimension in the gradient, enlarging the dimensions
+which have a small average and shrinking those which
+have a large one. This follows the intuition given in the
+previous paragraph about the elliptical bowl. We also scale the entire gradient each time by a step
+If the step size is too big, then the optimiza-
+size. tion might fail as the value of the function does not de-
+crease; if the step size is too small, then optimization will
+progress slowly or get stuck at a local minimum. Often it
+makes sense to reduce the learning rate over time, since
+in the beginning we expect radically-incorrect weights
+(given their random initialization), whereas after some
+iterations, the weights should have nearly reached an op-
+timum value. For our experiments, we scaled the learn-
+ing rate by the inverse square root of the current iteration
+number (i.e., halved after 4 iterations, quartered after 16
+iterations, and so on), which we found to work well. 4.3 Training with mini-batches
+
+In stochastic gradient descent, we compute the gradient
+of the weights with respect to only one example in each
+iteration. However, this can cause a large variance in the
+gradients since each example might signiﬁcantly differ
+from one to the next. So instead of computing the gradi-
+ent over only one example at a time, it can help to average
+the gradients from a small number of examples, called a
+mini-batch. While this increases the time needed for each iteration,
+it does so more modestly than it may initially seem. Eval-
+uating the neural network with a single example involves
+a large number of matrix-vector multiplications, so we
+can efﬁciently and simultaneously evaluate for many ex-
+amples by replacing these with matrix-matrix multipli-
+cations, especially when using highly-optimized linear
+algebra libraries. In our application, since each example is a sequence
+of bytes from a binary, one might vary in length from
+another. However, to compute with mini-batches efﬁ-
+ciently, we need to pack the examples together into a ma-
+trix or tensor with padding to extend too-short examples. Then all examples get evaluated for the same number of
+time steps, so it helps to put examples of similar length
+together in a mini-batch to avoid wasted computation. Also, we need to take care as to avoid computing the loss
+over those parts of the mini-batch added as padding. 4.4 Data preparation
+
+For the task of function identiﬁcation, we can intuitively
+expect that solving the problem likely does not require
+
+618  24th USENIX Security Symposium 
+
+USENIX Association
+
+8
+
+f. start
+at 0?

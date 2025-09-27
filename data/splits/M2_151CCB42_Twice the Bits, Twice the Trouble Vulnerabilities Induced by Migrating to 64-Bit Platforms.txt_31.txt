@@ -1,0 +1,3 @@
+Long, S. Sidiroglou-Douskos, D. Kim, and M. Rinhard. Sound input ﬁlter generation for integer overﬂow errors. In
+Proc. of ACM SIGPLAN-SIGACT Symposium on Principles
+of Programming Languages (POPL), pages 439–452, 2014. [25] M. L´opez-Ib´a˜nez and I. L.

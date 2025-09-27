@@ -1,0 +1,200 @@
+Speciﬁcally, we attempt to ﬁnd out whether any operation
+or variable on paths has data dependency with any variable
+within the condition. This is done through a deﬁne-use
+analysis performed on every single variable on each path (see
+Section III-C for details). Also analyzed in our research are
+implicit condition-path relations: we recover system-related
+object instances from variables on each path, in order to check
+whether these resource objects (e.g., LocationManager)
+are also related to the variables, APIs or system keys (e.g.,
+‘location_providers_allowed’) within the condition.
+For example, an implicit relation can be a check on the
+key location_providers_allowed within the condi-
+tion (whether location information can be accessed), and an
+access to LocationManager in the path (use of the location
+data). Some of the relations can be found through program
+analysis, in the case of shared object instances (e.g., check
+the state of default SIM card by getSimState() with a
+TelephonyManager instance and get phone number by
+getLine1Number() of the same instance in the path). In
+other cases, we need domain knowledge to determine whether
+a key relates to an API or whether two APIs are related. In
+our research, we collected such relations from legitimate apps,
+using the most pervasive API-API or key-API pairs observed
+from their branches. The details are presented in Section III-C.
+Features describing such trigger-behavior relations include
+DF (data dependency), which is the ratio of the variables on
+
+5
+
+a path connected to the condition through data ﬂows, and IR
+(implicit relation), which is the number of variables, keys and
+APIs implicitly related to the condition. The F-scores for both
+features, as measured on our ground-truth set, are illustrated
+in Table I.
+
+TABLE I: F-score of features
+
+SI
+0.85
+
+AD
+0.579
+
+DD DF 2
+0.766
+0.67
+
+IR2
+0.774
+
+HSO
+1 F-score is calculated based on classiﬁcation with
+
+each single feature.
+
+2 Each of DF and IR is related with two paths.
+
+C. Detection
+
+All the features are chosen based not only upon their
+differentiating powers but also upon their relative convenience
+of collection from an app’s code. Following we explicate how
+to run lightweight, localized program analyses to recover these
+features and how to use them to detect HSO activities.
+
+Pre-processing. Given an app, the preprocessor ﬁrst runs
+Apktool [6] to unpack it and extracts bytecode from its apk ﬁle.
+Then, our analysis tool, built on top of Soot [15], looks for entry
+points of different packages, including lifecycle callbacks (e.g.,
+onCreate), user interactive callbacks (e.g., onClick) and
+broadcast receiver callback (i.e., onReceive), as prior studies
+do [41], [52]. From each of the entry points, HSOMINER
+explore all reachable code to create a control-ﬂow graph (CFG),
+which we call global subgraph with regard to the entry or
+simply global subgraph. To improve the performance of this
+analysis, we use a technique to automatically identify the
+packages analyzed before [49], based upon a set of features
+(e.g., call frequency of a set of Android APIs, total number
+of API calls, and other statistical features in meta-data) that
+ﬁngerprint them. For those packages, which almost always are
+shared libraries, our approach skips their entry points, without
+building their global subgraphs.
+
+A global subgraph models the Android Activity/Service
+life-cycles and handles inter-component communications (ICC)
+and asynchronous tasks: ICC is analyzed using Epicc, an
+open-source ICC mapping system [44], in our implementation
+and asynchronous classes within the Android framework are
+described using the calling convention table provided by
+DroidSIFT [52]. Our approach also supports a context-sensitive,
+ﬂow-sensitive and inter-procedural backward data-ﬂow analysis
+on selected variables to construct their data-dependency graphs
+(DDG). This technique serves the purpose of discovering the
+origins of selected variables within the conditions leading
+to sensitive APIs (Section III-B), which is important to the
+missions such as establishment of the link between a branch
+condition and system inputs.
+
+Over each subgraph, HSOMINER ﬁrst locates all basic
+blocks (a block of statements not
+involving any branch)
+containing sensitive activities, which are represented by a broad
+set of APIs as deﬁned by the Android documentation [7].
+Note that unlike other prior work with description of an app’s
+behaviors, here we intend to adopt a much more general list,
+with almost all prominent APIs onboard except for those of
+fundamental classes in Java/Android (e.g., java.lang.*),
+utility classes (e.g., android.util.Log) and other classes
+related to data format (e.g., JSONObject), since they can
+
+6
+
+hardly be linked to any damaging operations. Once such a
+sensitive block is discovered, the preprocessor goes backward
+over the CFG to ﬁnd all the branch statements (e.g., if-then,
+switch-case, etc.) predicate the block. Once found, the scope of
+such a branch is determined on the subgraph through exploring
+different paths of the branch until the program location where
+the paths converge. Further, a backward data-ﬂow analysis
+is performed for each branch, generating the DDG for the
+variables its condition carries. The DDG and the scope of the
+branch forms a new graph, called condition-path graph (CPG),
+which is used for the follow-up feature extraction. An example
+CPG is shown in Figure 5. As we can see from the ﬁgure, like
+the subgraph, the CPG is inter-procedural, fully preserving the
+information for a precise branch analysis.
+
+Feature extraction. Over the CPG,
+the feature extractor
+automatically identiﬁes the branch features for HSO ﬁnding,
+as elaborated below.
+
+• SI. As mentioned in Section III-B, SI is used to determine
+whether a branch condition is related to system inputs, which is
+more pervasive among trigger conditions than innocent condi-
+tional branches (those not involving any HSO). To extract this
+feature from a given branch, HSOMINER inspects all variables
+in the branch condition to ﬁnd out whether they are affected (via
+accessibility analysis on backward DDG) by any APIs that re-
+ceive inputs either from system resources (such as geo-locations,
+IMEI, etc.) or from user interfaces. Examples of such APIs in-
+clude <Date getTime()>, <Locale getCountry()>
+and <Settings$Secure getInt(· · · )>. In our research,
+the list of such APIs are obtained using SuSi [25], which
+automatically classiﬁes Android API into sources and sinks.
+Our implementation includes the sources identiﬁed by SuSi
+as system inputs, with 18,076 APIs for Android 4.2.3 Note
+that system inputs not always come from APIs. Actually
+an app can directly read from system properties such as
+android.os.Build and receive data from Intents or other
+system events. Therefore, we also add these properties and
+events to the list (so a condition related to these properties and
+events is considered to receive system inputs).
+
+Given the list of system inputs, our feature extractor
+automatically traverses the CPG of a branch to look for the
+presence of the inputs on the DDGs of the branch’s conditional
+variables. The SI for the branch linked to any of such inputs
+is set to one. Otherwise, it becomes zero. It is important to
+note that this constraint on the condition (relation with system
+inputs) is much looser than that of Triggerscope [34], which
+utilizes speciﬁc constraints like whether the current time is
+after ‘2016-12-22’. In this way, we expect the feature, together
+with others, can help ﬁnd unknown types of HSO.
+
+• AD and DD. AD and DD are used to measure the behavior
+difference between two paths of the same branch. As mentioned
+earlier, our study shows that paths associated with a true
+HSO tend to act differently than those attached to a normal
+branch (Section III-B) due to the fact that the hidden activities
+(such as accessing location data, sending SMS and modifying
+system settings) are clearly dissimilar to, and often completely
+independent of those exposed. To extract AD, our approach
+simply goes through the paths attached to a branch on its CPG
+to identify all the sensitive APIs and the operations involving
+
+3Note that the set of Android APIs is relatively stable.
+
+Fig. 5: The condition-path graph (CPG) of a branch.
+
+sensitive system properties (Section III-B) along the paths, maps
+them to their corresponding behavior groups before calculating
+the Jaccard distance between these two sets of behavior groups
+(on two paths respectively).
+
+To discover the data dependency between paths, a generic
+approach is to backtrack the data ﬂow for each variable on a
+path to ﬁnd out whether indeed it is related to some variable(s)
+on the other path: that is, they are all traced back to the same
+assignment or deﬁnition statement or all referring to the same
+object. This analysis is clearly heavyweight and does not seem
+to be necessary: for all the legitimate branches with such
+relations found in our study, we observed that related variables
+are all associated with a common statement (assignment or
+deﬁnition) within the CPG of the branch or an object passed to
+the method hosting the branch through an inter-procedural call.
+Therefore, we can establish the data dependecies between the
+variables across paths by simply analyzing their data ﬂows over
+the CPG of the branch and the current method. This enables us
+to conveniently calculate DD, as described in Section III-B.

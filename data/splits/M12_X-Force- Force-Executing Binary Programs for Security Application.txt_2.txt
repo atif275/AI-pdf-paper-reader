@@ -1,0 +1,90 @@
+For readability, we focus on explaining how
+to detect and recover from memory errors in this subsec-
+tion, and then gradually introduce the other aspects of
+forced execution such as path exploration and handling
+libraries and threads in later sections. Program
+Stmt
+
+Operator
+Expr
+Register
+Const
+Addr
+PC
+
+P ::= s
+s ::= s1; s2 |
+W(cid:31)(ra, rv)
+jmp(cid:31)(r)
+|
+free(cid:31)(r)
+
+nop
+
+|
+
+r :=(cid:31) e
+|
+jmp(cid:31)((cid:31)1)
+|
+|
+r := malloc(cid:31)(rs)
+call(cid:31)((cid:31)1)
+>
+/
+
+r :=(cid:31) R(ra)
+if (r(cid:31)) then jmp((cid:31)1)
+
+|
+
+|
+
+|
+call(cid:31)(r)
+... <
+
+ret(cid:31)
+
+|
+
+|
+
+|
+
+|
+
+|
+
+op ::= +
+e ::= c
+r ::=
+c ::=
+a ::=
+(cid:31) ::=
+
+|
+| − | ∗ |
+r1 op r2
+a
+|
+esp, eax, ebx, ... {
+true, f alse, 0, 1, 2, ... {
+0, MIN ADDR, MIN ADDR + 1, ..., MAX ADDR
+{
+}
+(cid:31)1, (cid:31)2, (cid:31)3, ... {
+
+}
+
+}
+
+}
+
+|
+
+Language. Due to the complexity of the x86 instruction
+set, we introduce a simple low-level language that mod-
+els x86 binary executables to facilitate discussion. We
+only model a subset that is sufﬁcient to illustrate the key
+ideas. Fig.

@@ -1,0 +1,4 @@
+Lui. Droidanalytics: a
+
+signature based analytic system to collect, extract, analyze
+and associate android malware. In TrustCom, 2013.

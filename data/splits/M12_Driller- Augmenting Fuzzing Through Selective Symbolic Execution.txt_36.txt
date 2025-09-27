@@ -1,0 +1,10 @@
+Engler. Under-constrained symbolic execution:
+In Proceedings of the USENIX
+
+Correctness checking for real code. Security Symposium, 2015. Resources
+
+[28] Secunia. review 2015. //secunia.com/resources/vulnerability-review/introduction/. vulnerability
+
+http:
+
+[29] Y. Shoshitaishvili, R. Wang, C. Hauser, C. Kruegel, and G.

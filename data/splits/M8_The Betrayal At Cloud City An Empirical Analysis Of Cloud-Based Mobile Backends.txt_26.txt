@@ -1,0 +1,4 @@
+B. Lee, “Characteriz-
+ing hypervisor vulnerabilities in cloud computing servers,”
+in Proceedings of the 20th ACM Conference on Computer
+and Communications Security (CCS), Berlin, Germany, Oct. 2013.

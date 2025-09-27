@@ -1,0 +1,4 @@
+Nadji, M. Antonakakis, R. Perdisci, D. Dagon, and W. Lee, “Beheading Hy-
+dras: Performing Effective Botnet Takedowns,” in Proceedings of the 20th ACM
+Conference on Computer and Communications Security (CCS), Berlin, Germany,
+Oct. 2013, pp.

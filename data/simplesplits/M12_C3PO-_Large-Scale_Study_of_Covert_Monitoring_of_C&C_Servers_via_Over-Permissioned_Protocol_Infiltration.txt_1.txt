@@ -1,0 +1,175 @@
+C3PO: Large-Scale Study of Covert Monitoring of C&C Servers
+via Over-Permissioned Protocol Infiltration
+
+Jonathan Fuller, Ranjita Pai Kasturi, Amit Sikder, Haichuan Xu, Berat Arik
+Vivek Verma, Ehsan Asdar, Brendan Saltaformaggio
+Georgia Institute of Technology
+
+ABSTRACT
+Current techniques to monitor botnets towards disruption or take-
+down are likely to result in inaccurate data gathered about the
+botnet or be detected by C&C orchestrators. Seeking a covert and
+scalable solution, we look to an evolving pattern in modern malware
+that integrates standardized over-permissioned protocols, exposing
+privileged access to C&C servers. We implement techniques to
+detect and exploit these protocols from over-permissioned bots
+toward covert C&C server monitoring. Our empirical study of 200k
+malware captured since 2006 revealed 62,202 over-permissioned
+bots (nearly 1 in 3) and 443,905 C&C monitoring capabilities, with
+a steady increase of over-permissioned protocol use over the last
+15 years. Due to their ubiquity, we conclude that even though
+over-permissioned protocols allow for C&C server infiltration, the
+efficiency and ease of use they provide continue to make them
+prevalent in the malware operational landscape. This paper presents
+C3PO, a pipeline that enables our study and empowers incident
+responders to automatically identify over-permissioned protocols,
+infiltration vectors to spoof bot-to-C&C communication, and C&C
+monitoring capabilities that guide covert monitoring post infiltra-
+tion. Our findings suggest the over-permissioned protocol weak-
+ness provides a scalable approach to covertly monitor C&C servers,
+which is a fundamental enabler of botnet disruptions and take-
+downs.
+
+CCS CONCEPTS
+• Security and privacy → Malware and its mitigation;
+
+KEYWORDS
+Malware; Botnets; Covert Infiltration; Symbolic Execution
+
+ACM Reference Format:
+Jonathan Fuller, Ranjita Pai Kasturi, Amit Sikder, Haichuan Xu, Berat Arik
+and Vivek Verma, Ehsan Asdar, Brendan Saltaformaggio. 2021. C3PO: Large-
+Scale Study of Covert Monitoring of C&C Servers via Over-Permissioned
+Protocol Infiltration. In Proceedings of Proceedings of the 2021 ACM SIGSAC
+Conference on Computer and Communications Security, Virtual Event, Repub-
+lic of Korea, November 15–19, 2021 (CCS ’21), 14 pages.
+https://doi.org/10.1145/3460120.3484537
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for profit or commercial advantage and that copies bear this notice and the full citation
+on the first page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior specific permission
+and/or a fee. Request permissions from permissions@acm.org.
+CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea
+© 2021 Copyright held by the owner/author(s). Publication rights licensed to Associa-
+tion for Computing Machinery.
+ACM ISBN 978-1-4503-8454-4/21/11. . . $15.00
+https://doi.org/10.1145/3460120.3484537
+
+1 INTRODUCTION
+Botnet disruptions and takedowns are driven by Command and
+Control (C&C) server monitoring before any action is taken and
+after to gauge success. This means that disruption or takedown
+attempts are not only provably necessary, but must be targeted
+and effective [1]–[9]. Modern approaches can be categorized as
+passive or active monitoring. Passive monitoring (e.g., sensor node
+injection) is coarse-grained and may not give accurate insights into
+the botnet [10], [11], i.e., the number and location of the victims
+and the extent of damages incurred. It also requires a full reverse
+engineering effort to maintain sensor nodes making this approach
+not widely used [11]. Therefore, active monitoring is the preferred
+approach [1], [10], generally providing better insights into botnet
+operations. However, active monitoring techniques, including re-
+mote penetration testing [12]–[16] and domain seizure [1], [3]–[6],
+[17], are noisy making them easily detectable. Seeking a better so-
+lution, this research proposes that standard protocols, which are
+increasingly used by botnets, can be leveraged for general and covert
+C&C server monitoring.
+
+In previous botnet disruption and takedown attempts, authori-
+ties first monitored the C&C server to prove malware as the catalyst
+for incurred damages before legal permission was granted for coun-
+teraction [18]. Yet, accurate monitoring goes beyond determining
+the legality of counteraction. For example, to protect the 2020 elec-
+tion, Microsoft took down 120 of 128 Trickbot C&C servers [19].
+Accurately identifying C&C servers pre-takedown (profiling), then
+tracking successes post takedown (validation), required an in-depth
+understanding of the peers in the botnet, C&C server locations, and
+weaknesses to leverage for botnet disruption. Therefore, successful
+monitoring must result in accurate, legally-admissible information
+gathered during profiling and remain covert to avoid discovery by
+C&C orchestrators, prompting defensive evasion or hardening [11],
+[20], [21]. An ideal solution should provide authorities with a means
+to access the C&C server under the guise of normal bot operation.
+As the end-host agents of a C&C orchestrator, bots are entrusted
+with C&C server access. In fact, attackers are entirely dependent
+on the information exfiltrated by bots to gain situational aware-
+ness in a victim’s network. To enable command and control, bots
+use standard protocols for file transfer, data storage, and message-
+based communication. However, many standard protocols are over-
+permissioned, meaning that they provide feature-rich and unfet-
+tered access to the server beyond the subset of features implemented
+by a given client. A similar trend has been observed in benign soft-
+ware where over-permissioned client-side protocols lead to unau-
+thorized server access [22]–[25]. This prompted our key insight:
+over-permissioned protocols combined with the trust C&C servers
+place in their bots expose a scalable opportunity for covert monitoring
+of C&C servers through protocol infiltration.
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3352To explore this insight, a systematic study is needed to iden-
+tify the evolution of over-permissioned protocol use in malware.
+Moreover, to conduct such a study, the analysis must be scalable,
+reproducible, and provide the requisite information to covertly mon-
+itor C&C servers through over-permissioned protocol infiltration.
+The study must expose over-permissioned protocols, how they are
+being used, and the associated levels of access and recoverable data
+on the C&C server. Finally, an automated pipeline must be made
+available to enable the authorities to take action on these common
+malware weaknesses in future botnet outbreaks.
+
+We turned our attention to how the authorities could recover
+C&C server access privileges from over-permissioned bots (bots
+using over-permissioned protocols) allowing them to spoof bot-to-
+C&C communication. To this end, we designed and implemented
+C3PO1, an automated memory-image-based symbolic analysis mea-
+surement pipeline. C3PO analyzes a malware memory image to
+identify (1) over-permissioned protocols, (2) infiltration vectors (i.e.,
+authentication information to spoof bot-to-C&C communication),
+and (3) C&C monitoring capabilities (i.e., capabilities in the end-
+host bot that reveal the C&C server’s composition and content to
+guide covert monitoring post infiltration).
+
+Through our collaboration with Netskope, the leading Secure
+Access Service Edge (SASE) provider, which provides cloud secu-
+rity and networking to more than 30% of the Fortune 100, we used
+C3PO to study the evolution of over-permissioned protocol use
+in 200k malware spanning back 15 years. C3PO uncovered 62,202
+over-permissioned bots (≈1 in 3). Our empirical measurement re-
+vealed several interesting findings: FTP is the most prevalent over-
+permissioned protocol found in over 79% of all over-permissioned
+bots. C3PO also identified 443,905 C&C monitoring capabilities (an
+average of 7 per bot), enabling victim profiling, evidence collection
+from spyware, and even client-side code reflection. This trend has
+only increased since 2006, with over 8,000 over-permissioned bots
+appearing per year in 2018 and 2019. Furthermore, recent bots (since
+2015) implemented as many as 3 over-permissioned protocols.
+
+Finally, we present two case studies to demonstrate covert C&C
+server monitoring through protocol infiltration. We were careful
+to follow ethical guidelines and adhere to applicable laws when
+conducting this study. Covert monitoring succeeded and revealed
+the number of files, their contents, and validation of information
+inferred by the C&C monitoring capabilities, which will support
+future botnet disruption and takedown attempts. We are working
+with Netskope towards the disclosure and remediation of the iden-
+tified C&C servers. Lastly, we have made C3PO available to the
+community at: https://cyfi.ece.gatech.edu/.
+
+2 A MOTIVATING EXAMPLE
+Botnet disruptions and takedowns rely on accurate C&C server
+monitoring to profile the botnet beforehand and validate successes
+after. Consider Sanny, an APT that targets government agencies
+through spearfishing. After infection, Sanny hijacks Windows ser-
+vice components to enable persistence, deletes dropped files to cover
+their tracks, and conducts sensitive data exfiltration. The Sanny
+botnet survived takedown attempts in 2013 [26] and persists today.
+After botnet monitoring began to fail, an extensive investigation
+
+1C3PO: Covert Monitoring of C&C Servers via Protocol InfiltratiOn
+
+Figure 1: C3PO-enabled Covert Monitoring of Sanny.
+
+was conducted in 2018, revealing Sanny’s C&C server update [27],
+but this required a tedious manual analysis.

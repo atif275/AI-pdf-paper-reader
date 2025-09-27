@@ -1,0 +1,20 @@
+52  |   no. 5  |   communications of the  acm     95
+
+ 
+research highlights 
+
+that key schedules are contiguous regions of memory in the 
+byte order used in the AES specification; this can be adjusted 
+for particular cipher implementations. A threshold param-
+eter controls how many bit errors will be tolerated. As  described  in  Section  6,  we  successfully  used  key-
+find  to  recover  keys  from  closed-source  disk  encryption 
+programs without having to reverse engineer their key data 
+structures. In other tests, we even found key schedules that 
+were partially overwritten after the memory where they were 
+stored was reallocated. This  approach  can  be  applied  to  many  other  ciphers, 
+including DES. To locate RSA keys, we can search for known 
+key data or for characteristics of the standard data structure 
+used  for  storing  RSA  private  keys;  we  successfully  located 
+the SSL private keys in memory extracted from a computer 
+ running Apache 2.2.3 with mod_ssl. For details, see the full 
+version of this paper.

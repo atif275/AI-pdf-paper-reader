@@ -1,0 +1,92 @@
+Although we have seen some experi-
+mental evidence about the performance of the RNN un-
+der various conditions, we lack a clear explanation of
+the internal mechanics of the model. One potential ap-
+proach towards an explanation proceeds through an anal-
+ysis of the eigenvector structure by linearizing the state
+of the network as it evolves over time and analyzing
+which eigenvectors of the linearized systems carry the
+task-relevant information [12]. This analysis can provide
+an understanding of how the network ignores irrelevant
+information while selecting, integrating, and communi-
+cating relevant information, and allows identiﬁcation of
+which eigenvector(s) of the linearized system are respon-
+sible for these tasks performed by the network. However,
+if the neural network’s parameters are available to adver-
+saries interested in disrupting the accuracy of the model,
+they may be able to use such analyses to more effectively
+add extra instructions which are not orthogonal to the
+eigenvectors carrying the task-relevant information, thus
+preventing its transmission and signiﬁcantly affecting the
+RNN’s performance. 7 Related Work
+
+Function identiﬁcation. Given that function identiﬁ-
+cation serves as a basis for many applications within bi-
+nary analysis, it should not surprise that many past papers
+have discussed the topic. For example, Kruegel et al. [9]
+identify functions as a prelude to static disassembly, and
+Theiling [18] for inferring control-ﬂow graphs. How-
+ever, these do not focus speciﬁcally on function identi-
+ﬁcation as a speciﬁc problem, so here we point out some
+other works that do. Rosenblum et al. [14] ﬁrst framed the function identi-
+ﬁcation problem as a task for machine learning. They
+combine a logistic regression classiﬁer that uses “id-
+ioms” (short patterns of instructions) with a conditional
+
+Neural networks. Much research using neural net-
+works have focused on domains with continuous input
+data, such as vision and speech. In contrast, binary code
+contains discrete, multinomial values, where there typi-
+cally exists no obvious ordering relationship between the
+possible values (unlike intensities of light or sound, for
+example). Natural language processing also involves multino-
+mial values (typically sequences of words), and neural
+networks have been successfully used for some applica-
+tions there. Bengio et al. [3] ﬁrst used neural networks to
+make a language model. Language models give a proba-
+bility distribution over the next word in a sentence given
+the words so far, and see usage in machine translation
+and speech recognition. Mikolov et al. [11] moved to
+using a RNN. More recently, Sutskever et al. [17], Bah-
+danau et al. [1], and Cho et al. [5] have used RNNs for
+machine translation, and Vinyals et al. [20] for parsing. We could not ﬁnd any previous works which applied
+neural networks to binary code, but some use them on
+source code. Zaremba and Sutskever [22] attempt to train
+recurrent neural networks to evaluate short Python pro-
+grams. Mou et al. [13] learn a vector representation from
+ASTs for supervised classiﬁcation of programs. 8 Conclusion
+
+In this paper, we proposed a new machine-learning-based
+approach for function identiﬁcation in binary code based
+on recurrent neural networks. To our knowledge, there
+exists no previous works which apply neural networks
+to any problems in binary analysis. We address this gap
+by demonstrating how to use recurrent neural networks
+for function identiﬁcation, and empirically show drastic
+reductions in computation time despite achieving com-
+parable or better accuracy on a prior test suite. We hope
+
+USENIX Association  
+
+24th USENIX Security Symposium  625
+
+15
+
+that this work can serve as an inspiration for further ad-
+vancements in binary analysis through neural networks. Acknowledgements
+
+We would like to thank Philipp Moritz for help with
+the initial implementation and experiments. We ac-
+knowledge Kevin Chen, Warren He, and the anony-
+mous reviewers for their helpful feedback. This work
+was supported in part by FORCES (Foundations Of Re-
+silient CybEr-Physical Systems), which receives sup-
+port from the National Science Foundation (NSF award
+numbers CNS-1238959, CNS-1238962, CNS-1239054,
+CNS-1239166); by the National Science Foundation un-
+der award CCF-0424422; and by DARPA under award
+HR0011-12-2-005. References
+
+[1] BAHDANAU, D., CHO, K., AND BENGIO, Y. Neural ma-
+chine translation by jointly learning to align and translate. arXiv
+preprint arXiv:1409.0473 (2014).

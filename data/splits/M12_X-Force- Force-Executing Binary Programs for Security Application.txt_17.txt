@@ -1,0 +1,151 @@
+8 and Fig. 9, our system has much
+better accuracy than IDA (90% vs. 55% on average) and
+better coverage than the original REWARDS, i.e., 84%
+vs. 57% (test+reference) or 34% (test input only). The
+better accuracy than IDA is achieved by the more precise
+modeling of behavior difﬁcult for static analysis, such as
+heap accesses and indirect calls and jumps. 6 Discussion and Future Work
+
+X-Force is intended to be a practical solution for ana-
+lyzing unknown (malicious) binaries without requiring
+any source code or inputs. Hence, X-Force trades sound-
+ness and completeness for practicality. It is unsound
+as it could explore infeasible paths. It is incomplete as
+it cannot afford exploring all paths. Figure 10 shows
+how X-Force compares with static and dynamic analysis:
+The “Reachable Program State” oval denotes all states
+that can be reached through possible program inputs –
+the ideal coverage for program analysis. Static analyses
+often make conservative approximations such that they
+yield over-approximate coverage. Dynamic analyses an-
+alyze a number of real executions and hence yield under-
+approximate results. X-Force explores a larger set of ex-
+ecutions than dynamic analyses. Since X-Force makes
+unsound approximations, its results may be invalid (i.e.,
+outside the ideal oval). Furthermore, it is incomplete as
+its results may not cover the ideal ones. However, we argue that X-Force is still of importance
+in practice:
+(1) There are many security applications
+whose analysis results are not so sensitive to paths, such
+as the three studies in this paper. As such, path infeasi-
+bility may not affect the results much. However, having
+concrete states in path exploration is still critical in these
+applications such that an execution based approach like
+X-Force is suitable; (2) Only a very small percentage of
+predicates are switched (Section 5.1) in X-Force. Execu-
+tion is allowed to proceed naturally in most predicates,
+respecting path feasibility. According to our observa-
+tions, most of the predicates that got switched in linear
+
+search are those checking if the program has been pro-
+vided the needed parameters, if ﬁles are properly opened,
+and if certain environmental conﬁgurations are correctly
+set-up; (3) In X-Force, taint analysis is used to identify
+predicates that are affected by inputs and only such pred-
+icates are eligible for switching. Moreover, X-Force allows users to (1) rapidly explore
+the behaviors of any (unknown) binary as it simply exe-
+cutes the binary (without solving constraints); (2) handle
+binaries in a much broader spectrum (e.g., large, packed,
+or obfuscated binaries); (3) easily port or develop dy-
+namic analysis on X-Force as the executions in X-Force
+are no different from regular concrete executions. Future Work. We believe this paper is just an initial step
+in developing a unique type of program analysis different
+from the traditional static, dynamic, and symbolic anal-
+ysis. We have a number of tasks in our future research
+agenda. •
+
+•
+
+•
+
+•
+
+While X-Force simply forces the branch outcomes
+of a few predicates without considering their feasi-
+bility, we suspect that there is a chance in practice
+the forced paths are indeed feasible in many cases. Note that the likelihood of infeasibility is not high if
+the forced predicates are not closely correlated. We
+plan to use a symbolic analysis engine that mod-
+els the path conditions along the forced paths to ob-
+serve how often they are infeasible. We develop 3 exploration algorithms in this pa-
+per. From the evaluation data on the SPECINT2000
+programs, there are cases (e.g., perlbmk) that the
+current exploration algorithms cannot handle well. More effective algorithms, for example, based on
+modeling functions behaviors and caching previous
+exploration choices, will be developed. We currently handle multi-threaded programs by se-
+rializing their executions. In the future, we will ex-
+plore forcing real concurrent executions. We envi-
+sion this has to be integrated with ﬂipping sched-
+ule decisions, which is a standard technique in ex-
+ploring concurrent execution state. How to handle
+the enlarged state space and the potentially intro-
+duced infeasible thread schedules will be the new
+challenges. The current system is implemented as a tool on
+top of PIN. To build a tool that makes use of X-
+Force, for example REWARDS, the implementation
+of the additional tool is currently mixed with X-
+Force. They are compiled together to a single PIN-
+tool. We aim to make X-Force transparent to dy-
+namic analysis developers by providing an PIN-like
+interface. Ideally, existing PIN-tools can be easily
+
+USENIX Association  
+
+23rd USENIX Security Symposium  841
+
+ported to X-Force to beneﬁt from the large number
+of executions provided by the X-Force engine. •
+
+We also plan to port the core X-Force engine to
+other platforms such as mobile and HTML5 plat-
+forms. 7 Related Work
+
+Researchers proposed to force branch outcomes for
+patching software failures in [51]. Hardware support was
+proposed to facilitate path forcing in [31]. Both require
+source code and concrete program inputs. Branch out-
+comes are forced to explore paths of binary programs
+in [48] to construct control ﬂow graphs. The technique
+does not model any heap behavior. Moreover, it skips all
+library calls. Similar techniques are proposed to expose
+hidden behavior in Android apps [22, 45]. These tech-
+niques randomly determine each branch’s outcome, pos-
+ing the challenge of excessive infeasible paths. Forced
+execution was also proposed to identify kernel-level
+rootkits [46]. It completely disregards branch outcomes
+during execution and performs simple depth-ﬁrst search. None of these techniques performs exception recovery
+and instead simply terminates executions when excep-
+tions arise. Constraint solving was used in exploring
+execution paths to expose malware behavior in [33, 6]. They require concrete inputs to begin with and then mu-
+tate such inputs to explore different paths. X-Force is related to static binary analysis [21, 3, 25,
+42, 41], dynamic binary analysis [30, 39, 24] and sym-
+bolic binary analysis [10, 40]. We have discussed their
+differences from X-Force in Section 6, which are also
+supported by our empirical results in Section 5. X-Force
+is also related to failure oblivious computing [36] and
+on-the-ﬂy exception recovery [34], which are used for
+failure tolerance and debugging and require source code. 8 Conclusion
+
+We develop a novel binary analysis engine X-Force,
+which forces a binary to execute without any inputs or the
+needed environment. It systematically forces the branch
+outcomes at a small number of predicates to explore dif-
+ferent paths. It can recover from exceptions by allocat-
+ing memory on-demand and ﬁxing correlated pointers
+accordingly. Our experiments on three security applica-
+tions show that X-Force has similar precision as dynamic
+analysis but much better coverage due to the capability of
+exploring many paths with any inputs. Acknowledgements
+
+part by the earlier research of Dr. Vinod Yegneswaran
+on brute-force malware execution and analysis. His in-
+ﬂuence and support is gratefully acknowledged. This
+research has been supported, in part, by DARPA under
+Contract 12011593 and by a gift from Cisco Systems. Any opinions, ﬁndings, and conclusions in this paper are
+those of the authors only and do not necessarily reﬂect
+the views of the sponsors. References
+
+[1] Exposing the password secrets of internet ex-
+http://securityxploded.com/
+
+plorer. iepasswordsecrets.php. [2] G. Balakrishnan, R. Gruian, T. Reps, and T.

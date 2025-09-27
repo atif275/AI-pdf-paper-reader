@@ -1,0 +1,6 @@
+[28] X. Framework, Xposed Module Repository, https://rep
+o.xposed.info/module/de.robv.android.xposed. installer, 2018. [37] W. You, P. Zong, K. Chen, X. Wang, X. Liao, P. Bian, and
+B. Liang, “Semfuzz: Semantics-based automatic generation
+of proof-of-concept exploits,” in Proceedings of the 24th
+ACM Conference on Computer and Communications Secu-
+rity (CCS), Dallas, TX, Oct. 2017.

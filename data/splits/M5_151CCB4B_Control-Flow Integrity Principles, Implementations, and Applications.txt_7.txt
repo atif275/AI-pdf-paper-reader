@@ -1,0 +1,7 @@
+2003;
+Cowan et al. 1998; PaX Project 2004; Tuck et al. 2004; Xu et al. 2003] also rely
+on secret values that inﬂuence the semantics of pointer addresses stored in
+memory. For instance, PaX ASLR shufﬂes the virtual-address-space layout of
+a process at the time of its creation, using a random permutation derived from
+
+ACM Transactions on Information and System Security, Vol. 13, No.

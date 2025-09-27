@@ -1,0 +1,4 @@
+40. [20] MOVALL, P., NELSON, W., AND WETZSTEIN, S. Linux phys-
+ical memory analysis. In Proc. USENIX Annual Technical Con-
+ference, FREENIX Track (2005). [21] PETRONI JR, N. L., WALTERS, A., FRASER, T., AND AR-
+BAUGH, W.

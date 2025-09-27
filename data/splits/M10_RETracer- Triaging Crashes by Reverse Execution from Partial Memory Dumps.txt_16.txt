@@ -1,0 +1,6 @@
+Ernst. ReCrash: Making
+
+software failures reproducible by preserving object states. In
+Proceedings of the 22nd European Conference on
+Object-Oriented Programming (ECOOP), pages 542–565,
+2008. [8] S.

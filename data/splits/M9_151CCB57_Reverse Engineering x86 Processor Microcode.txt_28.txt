@@ -1,0 +1,4 @@
+J. Detouring: Translating Soft-
+ware to Circumvent Hard Faults in Simple Cores. In IEEE/IFIP
+International Conference on Dependable Systems and Networks,
+DSN (2008), pp. 80–89.

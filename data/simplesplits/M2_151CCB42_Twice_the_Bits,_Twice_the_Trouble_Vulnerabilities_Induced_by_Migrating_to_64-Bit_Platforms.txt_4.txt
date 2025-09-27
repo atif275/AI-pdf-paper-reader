@@ -1,0 +1,230 @@
+3.1.2 New Signedness Issues
+
+Two types of integer signedness issues arise as code is
+ported from 32-bit to 64-bit platforms. First, sign extensions
+may occur as signed integers are converted to unsigned types
+that have become wider than their ILP32 equivalents. Second,
+the signedness of comparisons potentially changes, rendering
+checks to protect from buﬀer overﬂows ineﬀective.
+
+Sign extensions. When converting from one signed type to
+another wider signed type, a sign extension is performed
+for value preservation. Converting a signed type to a wider
+unsigned type follows the same principle, but the resulting
+value is eventually interpreted as unsigned integer. In eﬀect,
+negative numbers are converted into large positive numbers,
+a possible source for vulnerabilities. The latter case can be
+formalized as follows: Let M1 be a 64-bit data model and
+M2 be the 32-bit reference data model. For the assignment
+x = e, sign extensions with successive unsigned interpretation
+is performed in M1, but not in M2 if 0 = S((cid:104)x(cid:105)) (cid:54)= S((cid:104)e(cid:105)) = 1
+and WM1 ((cid:104)x(cid:105)) > WM1 ((cid:104)e(cid:105)) = WM2 ((cid:104)x(cid:105)) = WM2 ((cid:104)e(cid:105)).
+
+Table 2 indicates signedness errors in assignments as gray
+circles ( ), where sign extensions are additionally marked ( E ).
+For the LLP64 data model, new sign extensions occur for
+conversions from int and long to size_t and for LP64 from
+int to unsigned long and size_t.
+
+From a security perspective, conversions to the size_t type
+appear to be especially fruitful when looking for vulnerabili-
+ties. The example of the zlib vulnerability presented in the
+introduction illustrates this issue in a real-world scenario (see
+Section 5 for further details).
+
+Signedness of comparisons. Checks to ensure that a buﬀer
+does not overﬂow are only eﬀective if they correctly account
+for the signedness of the integers involved. Typically, this
+means that all integers should be converted to unsigned types
+prior to comparison. In many cases, explicit conversions can
+be omitted on 32-bit systems as integer conversion rules
+ensure that the comparisons will be performed unsigned.
+This, however, is not guaranteed on 64-bit platforms anymore,
+bringing forth comparisons that change their signedness when
+being ported. Those cases can be formally summarized as
+follows: Let M1 be a 64-bit data model and M2 be the
+32-bit reference data model. Then, a comparison a ∼ b,
+where (without loss of generality) 0 = S((cid:104)a(cid:105)) (cid:54)= S((cid:104)b(cid:105)) = 1
+is unsigned in M2, but signed in M1 if R((cid:104)b(cid:105)) > R((cid:104)a(cid:105)) and
+max IM2 ((cid:104)a(cid:105)) /∈ IM2 ((cid:104)b(cid:105)) and max IM1 ((cid:104)a(cid:105)) ∈ IM1 ((cid:104)b(cid:105)), that
+is signed type (cid:104)b(cid:105) can not hold the maximum value of the
+unsigned type (cid:104)a(cid:105).
+
+Table 3 provides an overview of the signedness of com-
+parisons for basic integer types and diﬀerent data models.
+Unsigned comparisons are marked as ﬁlled circles ( ) while
+signed comparisons are indicated by empty circles ( ). Of
+particular interest are those cases where the indicators change
+between 32-bit and 64-bit data models. For instance, a com-
+parison involving long and unsigned int is unsigned on both,
+ILP32 and LLP64, but signed on the LP64 data model.
+
+Figure 6 presents a corresponding vulnerability. An attacker-
+
+controlled value is ﬁrst stored in a long integer named len on
+line 2, and then checked to ensure it does not exceed the buﬀer
+size BUF_SIZE on line 4. Finally, len bytes are copied into
+the buﬀer. As in the previous example, compiling this code
+produces no warnings. Moreover, the comparison between
+len and BUF_SIZE is unsigned on 32-bit data models. This is
+the case because long and unsigned int have the same width
+and therefore long cannot hold the full range of unsigned int.
+Consequently, len gets reinterpreted as unsigned value to con-
+duct the comparison. For instance, given len = -1 the com-
+parison is performed unsigned as 0xffffffff > 0x00000080.
+Although a reinterpretation of the value occurs, the result
+still matches the developer’s expectations.
+
+5451
+
+2
+
+3
+
+4
+
+5
+
+6
+
+const unsigned int BUF_SIZE = 128;
+long len = attacker_controlled();
+
+if(len > BUF_SIZE)
+
+return;
+
+memcpy(buffer, src, len);
+
+Figure 6: A check to avoid buﬀer overﬂows on 32-bit
+systems that is ineﬀective on LP64 platforms.
+
+In contrast, on LP64 the type long is 8 bytes wide, while
+an unsigned int is only 4 bytes wide. Therefore, a variable of
+type long can hold the full range of an unsigned int, and a
+signed comparison is performed. This is problematic, as the
+check in line 4 can be bypassed by supplying a negative value,
+for instance -1, for len. When copying data on line 6, this
+value is sign-extended and interpreted as unsigned integer,
+0xffffffffffffffff, resulting in a buﬀer overﬂow.
+
+3.2 Effects of a Larger Address Space
+
+In addition to ﬂaws that result from changes in integer
+widths, code running on 64-bit platforms has to be able
+to deal with larger amounts of memory as the size of the
+address space has increased from 4 Gigabytes to several
+hundreds of Terabytes. In eﬀect, the developer can no longer
+assume that buﬀers larger than 4 Gigabytes cannot exist
+in memory. As a result, additional integer truncations and
+overﬂows emerge, which do exist on 32-bit data model in
+the ﬁrst place, but cannot be triggered on the corresponding
+platforms in practice.
+
+3.2.1 Dormant Integer Overﬂows
+
+A security-relevant integer overﬂow cannot be detected
+by reasoning about the types of variables alone. Instead,
+the range in which these variables operate also needs to be
+considered. A larger address space allows (a) larger objects
+to be created and (b) a larger number of objects to be used.
+Thus, code that performs arithmetic operations on the sizes
+or number of objects with variables narrower than that of
+pointers become candidates for integer overﬂows on 64-bit
+platforms.
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+unsigned int i;
+size_t len = attacker_controlled();
+char *buf = malloc(len);
+
+for(i = 0; i < len; i++) {
+
+*buf++ = get_next_byte();
+
+}
+
+Figure 7: Buﬀer overﬂow resulting from an integer
+overﬂow due to larger strings on 64-bit platforms.
+
+Figure 7 provides an example of an integer overﬂow result-
+ing from large objects, which also does not trigger a compiler
+warning. For LP64 and LLP64, the type unsigned int is nar-
+rower than size_t, that is, WM (unsigned int) < WM (size_t),
+M ∈ {LP64, LLP64}. If the attacker-controlled value len is
+larger than UINT_MAX (len > max IM ((cid:104)i(cid:105))), the loop-variable
+i can never attain a value greater or equal to len as it would
+ﬁrst overﬂow and eventually result in a loop that endlessly
+copies data into the buﬀer. Platforms using ILP32, however,
+are not aﬀected since len ≤ max IILP32((cid:104)i(cid:105))—in other words,
+the loop terminates before i overﬂows.
+
+Vulnerabilities resulting from the large number of objects
+are typically tied to reference counters with a type smaller
+
+than the pointer size. We provide examples of previously un-
+known vulnerabilities in the Boost C++ Libraries, Chromium
+and the GNU Standard C++ from this class in Section 5.
+
+3.2.2 Dormant Signedness Issues
+
+In addition to truncations, signedness issues may also lie
+dormant in existing code and become exploitable as the
+size of the address space grows. A common occurrence of
+such dormant signedness issues is the practice of assigning
+the return value of strlen to a variable of type int. For
+strings longer than INT_MAX, this results in a negative length.
+However, on 32-bit platforms, exploiting this type of ﬂaw is
+deemed unrealistic due to the restricted amount of memory
+available [20, Chp. 18 pp. 494]. On 64-bit platforms, however,
+strings of this size can be easily allocated by a single process,
+making it possible to trigger these dormant signedness issues.
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+char buffer[128];
+int len = strlen(attacker_str);
+
+if(len >= 128)
+
+return;
+
+memcpy(buffer, attacker_str , len);
+
+Figure 8: Buﬀer overﬂow caused by the common
+pattern of assigning the result of strlen to an int.
+
+Figure 8 shows a corresponding vulnerability. The length
+of the attacker-controlled string is determined using strlen
+and is assigned to a variable of type int. If the attacker
+controlled input is of length l, where max IM ((cid:104)len(cid:105)) < l <
+max IM (unsigned int), the return value stored in len is mis-
+takenly interpreted as a negative number and consequently
+the check in line 4 is rendered ineﬀective. As len is subse-
+quently passed to memcpy, it is sign-extended and interpreted
+as unsigned int, causing a buﬀer overﬂow in line 6.
+
+3.2.3 Unexpected Behavior of Library Functions

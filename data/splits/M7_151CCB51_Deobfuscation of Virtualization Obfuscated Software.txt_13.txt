@@ -1,0 +1,13 @@
+We could analyze the code, as we did here, and
+recognizing that it was address 5000 that was used, and not 5004. However, this requires understanding how the code works at each
+step, and will quickly become more difﬁcult as code complexity
+increases. Instead, we add new equations to our set that deﬁne
+where the calculation of memory addresses come from. We in-
+troduce a new variable for each memory access, named with the
+preﬁx “LOC” followed by the actual address that was accessed. Then a new equation is added that sets the value of that new vari-
+able according to how the calculation was done. Each variable is
+labeled with the order number as before to guarantee that they are
+unique. Figure 6 shows the addition of the memory location equa-
+tion (marked *) for the memory access of instruction I19 in Figure
+5. In practice, we would add similar equations for all memory ac-
+cesses.

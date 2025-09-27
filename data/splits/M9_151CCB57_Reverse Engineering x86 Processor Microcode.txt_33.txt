@@ -1,0 +1,3 @@
+QUADIR et al.. A Survey on Chip to System Reverse
+Engineering. J. Emerg. Technol. Comput. Syst. 13, 1 (Apr. 2016),
+6:1–6:34. [47] S.

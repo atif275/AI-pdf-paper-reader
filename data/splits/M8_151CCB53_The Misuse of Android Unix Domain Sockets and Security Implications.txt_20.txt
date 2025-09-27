@@ -1,0 +1,4 @@
+of USENIX Security, 2007. [19] L. Davi, A. Dmitrienko, A.-R. Sadeghi, and
+
+M. Winandy. Privilege escalation attacks on android. In Information Security, pages 346–360. Springer,
+2010. [20] W. Enck, P. Gilbert, S. Han, V. Tendulkar, B.-G. Chun, L. P. Cox, J. Jung, P. McDaniel, and A. N.

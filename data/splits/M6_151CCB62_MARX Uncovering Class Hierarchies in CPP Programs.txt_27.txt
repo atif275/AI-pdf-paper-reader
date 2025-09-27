@@ -1,0 +1,1 @@
+Akritidis. Cling: A Memory Allocator to Mitigate Dangling Pointers. In USENIX Security Symposium, 2010.

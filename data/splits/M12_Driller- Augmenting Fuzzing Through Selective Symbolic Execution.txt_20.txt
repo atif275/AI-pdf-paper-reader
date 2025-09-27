@@ -1,0 +1,2 @@
+Details. Vulnerability distribution of CVE security vulnerabilities
+by type. http://www.cvedetails.com/vulnerabilities-by-types.php. [15] W.

@@ -1,0 +1,12 @@
+7. Graph showing how many times concolic execution was invoked in
+binaries where fuzzing could not crash the binary on its own. As shown in Figure 5, 68 of the 126 applications in the data
+set did not have any difﬁcult checks that needed Driller’s sym-
+bolic execution. These correspond to applications for which the
+fuzzing component independently found crashing inputs or for
+which it never became “stuck”. These applications tend to be
+the ones with simple protocols and fewer complex checks. On
+the other hand, Driller was able to satisfy at least one difﬁcult
+check in 13 of the binaries and multiple difﬁcult checks in
+4 of the binaries. These compartments are difﬁcult for basic
+fuzzers to enter because of the speciﬁc checks separating them,
+but solvable by the hybrid approach employed by Driller. Fig.

@@ -1,0 +1,4 @@
+Bellard. QEMU, a fast and portable dynamic translator. In USENIX
+Annual Technical Conference, FREENIX Track, pages 41–46, 2005. [3] S. Bucur. Improving Scalability of Symbolic Execution for Software
+with Complex Environment Interfaces. PhD thesis, ´Ecole Polytechnique
+F´ed´erale de Lausanne, 2015. [4] C.

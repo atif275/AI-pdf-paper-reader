@@ -1,0 +1,609 @@
+24
+24
+
+5
+5
+
+60
+60
+
+5
+5
+
+0
+0
+0
+0
+0
+0
+
+15
+0
+0
+0
+15
+
+0
+0
+
+0
+21
+21
+
+24
+24
+
+5
+5
+
+60
+60
+
+5
+5
+
+0
+0
+0
+0
+0
+0
+
+15
+0
+0
+0
+15
+
+0
+0
+
+0
+21
+21
+
+24
+24
+
+5
+5
+
+60
+60
+
+5
+5
+
+0
+0
+0
+0
+0
+0
+
+39
+39
+
+39
+39
+
+39
+39
+
+35 135
+
+134
+
+121
+
+13
+
+14
+
+169
+
+169
+
+169
+
+0
+0
+0
+0
+0
+
+0
+0
+
+0
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+0
+0
+0
+0
+
+0
+0
+
+0
+
+0
+0
+0
+0
+0
+
+0
+0
+
+0
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+0
+0
+0
+0
+
+0
+0
+
+0
+
+would increase FPs and FNs, respectively (e.g., some IRC bots use
+multiple tokens in one message, while in general, FTP bots do not).
+Of the 135 manually-verified 𝐿𝐿 identifiers, C3PO produced 14
+FNs because of undocumented tokens resulting in 121 of 135 TPs.
+The only FNs occurred during the IRC and WebDAV protocols iden-
+tification via their 𝐿𝐿 implementation in the Rbot and Equationdrug
+samples, respectively. Whenever we encountered undocumented
+tokens, we subsequently added them to the protocol database. How-
+ever, we retained our accuracy metrics results pre-modification as
+it represents a more accurate depiction of C3PO’s protocol iden-
+tification capability given the possibility of future undocumented
+tokens. Overall, C3PO was 94% accurate in identifying protocols
+making it robust enough to be applied to the large-scale study.
+
+4.2 C&C Monitoring Capabilities Evaluation
+Table 5 presents our evaluation of C3PO’s ability to identify C&C
+monitoring capabilities. Columns 3-8 present the capabilities we
+consider in our study, but C3PO can be extended to support other
+capabilities. Their sub-columns are divided into two categories:
+GT and C3PO represents the number of ground truth capabilities
+identified and automatically identified, respectively. We found that
+C3PO correctly identified 100 (TP) C&C monitoring capabilities.
+Our GT analysis confirmed 104 capabilities, revealing 7 FPs, 4 FNs,
+and an overall accuracy of over 94%.
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3357Table 5: Validating C&C Monitoring Capabilities Identification. 𝑉 𝑎𝑟 represents malware variants. GT and C3PO represent the number of manually verified
+and automated capability identifiers per category, respectively.
+
+Malware 𝑉 𝑎𝑟
+
+Browser
+Password
+Stealer
+
+Service
+Password
+Stealer
+
+Victim
+Profiling
+
+File
+Exfiltration
+
+Spying,
+Live
+Monitoring
+
+Code
+Reflection
+
+Accuracy
+Metrics
+
+GT C3PO GT C3PO GT C3PO GT C3PO GT C3PO GT C3PO TP FP FN
+
+Softcnapp 5
+1
+Cstealer
+2
+Ragebot
+Expiro 3
+2
+Sathurbot
+1
+Icloader
+2
+Alma
+4
+Zbot
+2
+Rbot
+4
+Slackbot
+4
+Delf
+Blackhole
+3
+Equationdrug 2
+
+5
+1
+0
+0
+2
+0
+0
+0
+1
+0
+0
+2
+0
+
+Total 35 11
+
+5
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+1
+0
+
+8
+
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+2
+0
+
+2
+
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+2
+0
+
+2
+
+5
+1
+2
+3
+2
+1
+2
+0
+2
+4
+4
+3
+2
+
+5
+0
+2
+3
+2
+1
+2
+1
+2
+4
+4
+3
+2
+
+5
+0
+2
+3
+2
+1
+2
+0
+2
+4
+0
+3
+2
+
+5
+0
+2
+3
+2
+1
+2
+0
+2
+4
+4
+3
+2
+
+5
+0
+0
+3
+2
+1
+2
+4
+2
+0
+4
+3
+2
+
+5
+0
+2
+3
+2
+1
+2
+4
+2
+0
+4
+3
+2
+
+31
+
+31
+
+26
+
+30
+
+28
+
+30
+
+0
+0
+2
+0
+0
+0
+0
+0
+2
+0
+0
+0
+2
+
+6
+
+0
+0
+2
+0
+0
+0
+0
+0
+2
+0
+0
+0
+2
+
+6
+
+20 0
+0
+1
+2
+6
+0
+9
+0
+6
+0
+3
+0
+6
+1
+4
+0
+9
+0
+8
+8
+4
+12 0
+0
+8
+
+100 7
+
+0
+1
+0
+0
+2
+0
+0
+0
+0
+0
+0
+1
+0
+
+4
+
+Table 5 shows that Victim Profiling ranks highest among the
+capabilities, accounting for 29% (31 of the 104) of the capabilities.
+Next are Live Monitoring and File Exfiltration, with 28 (27%) and
+26 (25%) capabilities, respectively. Toward covert monitoring, this
+shows that the authorities can expect to locate victim information
+on the C&C server including system information, personal files,
+and legally admissible evidence of spying.
+
+Among 35 variants, 3 of them (Ragebot, Zbot, and Delf) had 7
+FPs from the Victim Profiling, File Exfiltration, and Live Monitoring
+identification. Next, 3 of the FNs occurred in the Browser Pass-
+word Stealer while 1 occurred in the Victim Profiling distributed
+among Cstealer, Sathurbot, and Blackhole. Further investigation
+revealed that both the FPs and the FNs are attributed to issues ex-
+perienced using angr either due to unresolved symbolic constraints
+during CFG generation or temporary variable reuse causing spuri-
+ous dependencies in the backward slice. However, our investigation
+confirmed these are rare occurrences. Given the low number of
+FPs and FNs, and over 94% accuracy, C3PO provides the means to
+effectively identify C&C monitoring capabilities.
+
+5 LARGE-SCALE DEPLOYMENT
+We deployed C3PO to measure over-permissioned protocols and
+C&C monitoring capabilities. We demonstrate that our automated
+measurement pipeline provides a scalable means for over-permissioned
+bot analysis.
+
+5.1 Post Deployment Dataset Highlights
+Deploying C3PO on our dataset exposed a growing trend of over-
+permissioned protocol use in malware. C3PO revealed that 62,202
+(over 30%) of malware use one or more over-permissioned proto-
+cols. Figure 4 illustrates the adoption of over-permissioned pro-
+tocols per bot from April 2006 to June 2020. We found that over-
+permissioned protocol use peaked in years 2015-2019, which also
+accounted for 80% of all over-permissioned protocols C3PO identi-
+fied in our study. Interestingly, Figure 4 shows that not only has the
+use of over-permissioned protocols increased, but also the number
+of protocols used per malware. While a single bot using multiple
+over-permissioned protocols was uncommon, this practice is more
+prevalent now than ever before with over 4,000 bots using multiple
+protocols. In fact, since 2019 alone, C3PO found over 1,500 malware
+that used more than one over-permissioned protocol.
+
+C3PO found the remainder of the malware (i.e., 70%) in our
+dataset used only HTTP-based communication for command and
+control. The prevalence of HTTP-based communication in our
+dataset is inline with observations by Peredisci et. al. [48], who
+reported that 75% of malware exhibit network activity via HTTP-
+based communication. This prevalence led many prior works [49]–
+[51] to target HTTP-based malware exclusively. HTTP-based mal-
+ware send and receive data in HTTP packets using non-standard
+message protocols. Unlike the protocols considered in this paper,
+these HTTP-based messages do not readily provide authorities ac-
+cess to the C&C server. As such, these HTTP-only malware do not
+function as over-permissioned bots.
+
+5.2 Over-Permissioned Bot Landscape
+Table 6 presents interesting insights into over-permissioned proto-
+col use. Columns 1 shows the protocols we studied; Column 2, the
+number of protocol uses; and Columns 3-4, the total number of 𝐻𝐿
+and 𝐿𝐿 identifiers found. Columns 5-6 show their distribution with
+temporal protocol changes of each sample displayed in Column
+8. The total number of malware families observed using specific
+protocols, as well as the first and last time the malware was seen in
+2006-2020 are presented in the remaining columns.
+
+C3PO detected 65,739 uses of over-permissioned protocols. Con-
+firming our hypothesis that protocol efficiency supports continued
+prevalence, FTP is predominant among all protocols occurring
+53,687 accounting for 81% of protocols identified (Column 2, Row
+1). Besides, FTP has been consistently used across 88% of the 8,512
+malware families over 15 years. This confirms our suspicion that
+malware authors either do not realize the inherent vulnerabilities
+from using over-permissioned protocols or simply do not expect
+them to be used as IVs. We expect the latter to be the case given the
+
+Figure 4: #Over-Permissioned Protocols Per Bot Since 2006.
+
+1204008000160000200620072008200920102011201220132014201520162017201820192020Year SeenOneTwoThreeFourFiveSix# Bots# ProtocolsSession 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3358Table 6: Distribution of Over-Permissioned Bots Identified During the Large-Scale Study.
+
+Over-Permissioned
+Protocol
+
+#Used
+
+#Protocol ID Identifiers/Protocol
+
+𝐻𝐿
+
+𝐿𝐿 Min Avg Max
+
+Temporal Changes
+2006 - 2020
+
+#Families
+
+First
+Seen
+
+Last
+Seen
+
+FTP/TFTP
+BitTorrent/𝜇TP
+
+55,494 32,531 22,963
+
+953
+
+892
+
+61

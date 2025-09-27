@@ -1,0 +1,196 @@
+Lest We Remember: Cold-Boot 
+Attacks on Encryption Keys
+
+By J. Alex Halderman, Seth D. Schoen, Nadia Heninger, William Clarkson, William Paul,  
+Joseph A. Calandrino, Ariel J. Feldman, Jacob Appelbaum, and Edward W. Felten
+
+Doi:10.1145/1506409.1506429
+
+abstract
+Contrary to widespread assumption, dynamic RAM (DRAM), 
+the  main  memory  in  most  modern  computers,  retains  its 
+contents  for  several  seconds  after  power  is  lost,  even  at 
+room  temperature  and  even  if  removed  from  a  mother-
+board. Although DRAM becomes less reliable when it is not 
+refreshed,  it  is  not  immediately  erased,  and  its  contents 
+persist sufficiently for malicious (or forensic) acquisition of 
+usable full-system memory images. We show that this phe-
+nomenon limits the ability of an operating system to protect 
+cryptographic  key  material  from  an  attacker  with  physical 
+access  to  a  machine.  It  poses  a  particular  threat  to  laptop 
+users  who  rely  on  disk  encryption:  we  demonstrate  that  it 
+could be used to compromise several popular disk encryp-
+tion  products  without  the  need  for  any  special  devices  or 
+materials.  We  experimentally  characterize  the  extent  and 
+predictability  of  memory  retention  and  report  that  rema-
+nence  times  can  be  increased  dramatically  with  simple 
+cooling  techniques.  We  offer  new  algorithms  for  finding 
+cryptographic  keys  in  memory  images  and  for  correcting 
+errors caused by bit decay. Though we discuss several strate-
+gies for mitigating these risks, we know of no simple remedy 
+that would eliminate them.
+
+1. intRoDuction
+Most security practitioners have assumed that a computer’s 
+memory is erased almost immediately when it loses power, 
+or that whatever data remains is difficult to retrieve without 
+specialized equipment. We show that these assumptions are 
+incorrect. Dynamic RAM (DRAM), the hardware used as the 
+main memory of most modern computers, loses its contents 
+gradually  over  a  period  of  seconds,  even  at  normal  operat-
+ing  temperatures  and  even  if  the  chips  are  removed  from 
+the motherboard. This phenomenon is called memory rema-
+nence. Data will persist for minutes or even hours if the chips 
+are kept at low temperatures, and residual data can be recov-
+ered  using  simple,  nondestructive  techniques  that  require 
+only momentary physical access to the machine.
+
+We  present  a  suite  of  attacks  that  exploit  DRAM  rema-
+nence  to  recover  cryptographic  keys  held  in  memory.  They 
+pose  a  particular  threat  to  laptop  users  who  rely  on  disk 
+encryption products. An adversary who steals a laptop while 
+an encrypted disk is mounted could employ our attacks to 
+access the contents, even if the computer is screen-locked or 
+suspended when it is stolen.
+
+On-the-fly disk encryption software operates between the 
+file system and the storage driver, encrypting disk blocks as 
+they are written and decrypting them as they are read. The 
+
+encryption key is typically protected with a password typed 
+by  the  user  at  login.  The  key  needs  to  be  kept  available  so 
+that  programs  can  access  the  disk;  most  implementations 
+store it in RAM until the disk is unmounted.
+
+The  standard  argument  for  disk  encryption’s  security 
+goes  like  this:  As  long  as  the  computer  is  screen-locked 
+when it is stolen, the thief will not be able to access the disk 
+through  the  operating  system;  if  the  thief  reboots  or  cuts 
+power to bypass the screen lock, memory will be erased and 
+the key will be lost, rendering the disk inaccessible. Yet, as 
+we show, memory is not always erased when the computer 
+loses power. An attacker can exploit this to learn the encryp-
+tion key and decrypt the disk. We demonstrate this risk by 
+defeating  several  popular  disk  encryption  systems,  includ-
+ing BitLocker, TrueCrypt, and FileVault, and we expect many 
+similar products are also vulnerable.
+
+Our  attacks  come  in  three  variants  of  increasing  resis-
+tance  to  countermeasures.  The  simplest  is  to  reboot  the 
+machine and launch a custom kernel with a small memory 
+footprint  that  gives  the  adversary  access  to  the  residual 
+memory. A more advanced attack is to briefly cut power to the 
+machine, then restore power and boot a custom kernel; this 
+deprives  the  operating  system  of  any  opportunity  to  scrub 
+memory  before  shutting  down.  An  even  stronger  attack  is 
+to cut the power, transplant the DRAM modules to a second 
+PC prepared by the attacker, and use it to extract their state. 
+This attack additionally deprives the original BIOS and PC 
+hardware of any chance to clear the memory on boot.
+
+If the  attacker is forced  to cut power  to  the  memory for 
+too long, the data will become corrupted. We examine two 
+methods for reducing corruption and for correcting errors 
+in recovered encryption keys. The first is to cool the memory 
+chips  prior  to  cutting  power,  which  dramatically  prolongs 
+data retention times. The second is to apply algorithms we 
+have  developed  for  correcting  errors  in  private  and  sym-
+metric  keys.  These  techniques  can  be  used  alone  or  in 
+combination.
+
+While  our  principal  focus  is  disk  encryption,  any  sensi-
+tive data present in memory when an attacker gains physical 
+access to the system could be subject to attack. For example, 
+we found that Mac OS X leaves the user’s login password in 
+memory, where we were able to recover it. SSL-enabled Web 
+
+The  full  version  of  this  paper  was  published  in  Proceed-
+ings  of  the  17th  USENIX  Security  Symposium,  August  2008, 
+USENIX Association. The full paper, video demonstrations, 
+and source code are available at http://citp.princeton.edu/ 
+memory/.
+
+May 20 09  |   V ol. 52  |   no. 5  |   communications of the  acm     91
+
+research highlights 
+
+servers are vulnerable, since they normally keep in memory 
+private keys needed to establish SSL sessions. DRM systems 
+may  also  face  potential  compromise;  they  sometimes  rely 
+on software to prevent users from accessing keys stored in 
+memory, but attacks like the ones we have developed could 
+be used to bypass these controls.
+
+It  may  be  difficult  to  prevent  all  the  attacks  that  we 
+describe even with significant changes to the way encryption 
+products are designed and used, but in practice there are a 
+number  of  safeguards  that  can  provide  partial  resistance. 
+We  suggest  a  variety  of  mitigation  strategies  ranging  from 
+methods that average users can employ today to long-term 
+software and hardware changes. However, each remedy has 
+limitations and trade-offs, and we conclude that there is no 
+simple fix for DRAM remanence vulnerabilities.
+
+Certain  segments  of  the  computer  security  and  hard-
+ware  communities  have  been  conscious  of  DRAM  rema-
+nence for some time, but strikingly little about it has been 
+published.  As  a  result,  many  who  design,  deploy,  or  rely 
+on  secure  systems  are  unaware  of  these  phenomena  or 
+the  ease  with  which  they  can  be  exploited.  To  our  knowl-
+edge, ours is the first comprehensive study of their security 
+consequences.
+
+2. chaRacteRiZing Remanence
+A DRAM cell is essentially a capacitor that encodes a single 
+bit  when  it  is  charged  or  discharged.10  Over  time,  charge 
+leaks out, and eventually the cell will lose its state, or, more 
+precisely, it will decay to its ground state, either zero or one 
+depending on how the cell is wired. To forestall this decay, 
+each cell must be refreshed, meaning that the capacitor must 
+be  recharged  to  hold  its  value—this  is  what  makes  DRAM 
+“dynamic.”  Manufacturers  specify  a  maximum  refresh 
+interval—the time allowed before a cell is recharged—that 
+is typically on the order of a few milliseconds. These times 
+are chosen conservatively to ensure extremely high reliabil-
+ity for normal computer operations where even infrequent 
+bit errors can cause problems, but, in practice, a failure to 
+refresh any individual DRAM cell within this time has only a 
+tiny probability of actually destroying the cell’s contents.
+
+To characterize DRAM decay, we performed experiments 
+on  a  selection  of  recent  computers,  listed  in  Figure  1.  We 
+filled  representative  memory  regions  with  a  pseudoran-
+dom test pattern, and read back the data after suspending 
+refreshes for varying periods of time by cutting power to the 
+machine.  We  measured  the  error  rate  for  each  sample  as 
+
+figure 1: test systems. We experimented with six systems  (designated 
+a–f) that encompass a range of recent DRam  architectures and circuit 
+densities.
+
+Density 
+
+type 
+
+system 
+
+a 
+B 
+C 
+D 
+E 
+F 
+
+128mB 
+512mB 
+256mB 
+512mB 
+512mB 
+512mB 
+
+SDRam 
+DDR 
+DDR 
+DDR2 
+DDR2 
+DDR2

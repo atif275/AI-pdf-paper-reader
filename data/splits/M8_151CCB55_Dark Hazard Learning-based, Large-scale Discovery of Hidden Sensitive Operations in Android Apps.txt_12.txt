@@ -1,0 +1,2 @@
+ACM, 2012. [27] D. Balzarotti, M. Cova, C. Karlberger, E. Kirda, C. Kruegel, and G. Vigna. Efﬁcient detection of split personalities in malware. In NDSS. Citeseer,
+2010. [28] D. Brumley, C. Hartwig, Z. Liang, J. Newsome, D. Song, and H.

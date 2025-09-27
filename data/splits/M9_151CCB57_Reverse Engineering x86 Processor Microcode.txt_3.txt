@@ -1,0 +1,9 @@
+In addition, this work was partly sup-
+ported by the German Federal Ministry of Education and
+Research (BMBF Grant 16KIS0592K HWSec). Responsible Disclosure
+
+We contacted AMD in a responsible disclosure process
+more than 90 days prior to publication and provided de-
+tailed information about our ﬁndings. References
+
+[1] A.

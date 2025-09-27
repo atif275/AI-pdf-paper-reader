@@ -1,0 +1,12 @@
+We are grateful for the sug-
+gestions and guidance from Dr. Golden G. Richard III. This research was supported, in part, by NSF under
+Award 1049303 and DARPA under Contract 12011593. Any opinions, ﬁndings, and conclusions in this paper are
+those of the authors only and do not necessarily reﬂect
+the views of our sponsors. References
+
+[1] AYERS, D. A second generation computer forensic analysis sys-
+
+tem. Digital Investigation 6 (2009), 34–42. [2] BETZ, C. Memparser forensics tool. http://www.dfrws.org/
+
+2005/challenge/memparser.shtml, 2005. [3] BUGCHECK, C. Grepexec: Grepping executive objects from pool
+memory. In Proc.

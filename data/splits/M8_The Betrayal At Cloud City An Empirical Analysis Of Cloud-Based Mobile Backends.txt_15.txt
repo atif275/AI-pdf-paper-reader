@@ -1,0 +1,5 @@
+Octeau, and P. McDaniel, “Flowdroid: Pre-
+cise context, ﬂow, ﬁeld, object-sensitive and lifecycle-aware
+taint analysis for android apps,” in Proceedings of the 2014
+ACM SIGPLAN Conference on Programming Language De-
+sign and Implementation (PLDI), Edinburgh, UK, Jun. 2014.

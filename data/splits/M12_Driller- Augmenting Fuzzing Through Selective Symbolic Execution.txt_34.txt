@@ -1,0 +1,3 @@
+Pak. Hybrid fuzz testing: Discovering software bugs via fuzzing
+and symbolic execution. Master’s thesis, School of Computer Science,
+Carnegie Mellon University, May 2012. [27] D.

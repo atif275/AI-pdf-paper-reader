@@ -1,0 +1,12 @@
+Shin. Linkdroid: reducing
+unregulated aggregation of app usage behaviors. In
+USENIX Security, 2015. [22] S. Fink and J. Dolby. Wala–the tj watson libraries for
+
+analysis, 2012. [23] C. Gibler, J. Crussell, J. Erickson, and H. Chen. Androidleaks: automatically detecting potential privacy
+
+341leaks in android applications on a large scale. In TRUST,
+2012. [24] Google. Android dashboards. https:
+
+//developer.android.com/about/dashboards/index.html. [25] Google. Dalvik jit. http://android-
+
+[47] Y. Shao, J. Ott, Q. A. Chen, Z. Qian, and Z. M.

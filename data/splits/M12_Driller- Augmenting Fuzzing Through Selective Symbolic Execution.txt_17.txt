@@ -1,0 +1,4 @@
+Campana. Fuzzgrind: un outil de fuzzing automatique. In Actes du
+7`eme symposium sur la s´ecurit´e des technologies de linformation et
+des communications (SSTIC), 2009. [7] D. Caselden, A. Bazhanyuk, M. Payer, L. Szekeres, S. McCamant, and
+D. Song. Transformation-aware exploit generation using a HI-CFG. Technical report, UCB/EECS-2013-85, 2013. [8] S. K. Cha, T. Avgerinos, A. Rebert, and D.

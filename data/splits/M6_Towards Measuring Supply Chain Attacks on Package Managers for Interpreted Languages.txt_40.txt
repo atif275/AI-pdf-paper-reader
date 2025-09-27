@@ -1,0 +1,8 @@
+[67] Y. Fratantonio, A. Bianchi, W. Robertson, E. Kirda, C. Kruegel, and
+G. Vigna, “Triggerscope: Towards detecting logic bombs in android
+applications,” in Proc. 37th IEEE S&P, San Jose, CA, May 2016. [68] K. Kim, I. L. Kim, C. H. Kim, Y. Kwon, Y. Zheng, X. Zhang, and
+D. Xu, “J-force: Forced execution on javascript,” in Proceedings of the
+26th international conference on World Wide Web, 2017. [69] G. Li, E. Andreasen, and I. Ghosh, “Symjs: Automatic symbolic
+testing of javascript web applications,” in Proc. 22nd ACM SIGSOFT
+Symposium on the Foundations of Software Engineering (FSE), Hong
+Kong, Nov. 2014.

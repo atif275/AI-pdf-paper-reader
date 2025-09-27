@@ -1,0 +1,9 @@
+Zhang. Analyzing
+
+integrity protection in the selinux example policy. In
+Proceedings of the 12th conference on USENIX
+Security Symposium-Volume 12, pages 5–5. USENIX
+Association, 2003. 715[40] A. Kurtz, H. Gascon, T. Becker, K. Rieck, and
+F. Freiling. Fingerprinting mobile devices using
+personalized conﬁgurations. Proceedings on Privacy
+Enhancing Technologies, 2016(1):4–19, 2016. [41] M.

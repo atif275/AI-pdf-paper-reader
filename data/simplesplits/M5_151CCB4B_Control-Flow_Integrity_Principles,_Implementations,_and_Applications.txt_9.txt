@@ -1,0 +1,196 @@
+We give a formal operational semantics for the instructions of our language.
+For each of the instructions, the semantics says how the instruction affects
+memory, the registers, and the program counter. For example, for the instruction
+add rd , rs, rt, the semantics says:
+
+If Mc(pc) contains the encoding of add rd , rs, rt and the current state
+has code memory Mc, data memory Md , program counter value pc,
+and register values R, and if pc + 1 is within the domain of Mc, then
+in the next state the code memory and data memory are still Mc and
+Md , respectively, pc is incremented, and R is updated so that it maps
+rd to R(rs) + R(rt).
+
+We consider SMAC with a variant of these semantics that includes fewer built-
+in checks. In the example of the add rd , rs, rt instruction, the variant does not
+include the precondition that pc + 1 is within the domain of Mc. In other words,
+the machine model allows the possibility that pc points outside code memory,
+and the instrumentation aims to ensure that this possibility is harmless.
+
+We depart signiﬁcantly from the work of Hamid et al. [2002] and other previ-
+ous work by including a representation of the attacker in our model. Despite its
+simplicity, we regard this departure as one of our main formal contributions.
+Since the attacker that we have in mind is quite powerful, one might imag-
+ine that it could be difﬁcult to capture all its capabilities. Fortunately, we can
+adopt an economical representation of the attacker. This representation con-
+sists in introducing one more rule into our operational semantics. The new rule
+expresses attacker steps and says that the attacker may modify data memory
+and most registers at any time. It excludes the small number of distinguished
+registers on which the instrumentation relies; it also excludes code memory,
+consistently with our assumption NWC.
+
+As usual in programming language theory, the operational semantics de-
+scribes state transitions by precise rules. For the instruction add rd , rs, rt, for
+example, we have that
+
+(Mc|Md , R, pc) →n (Mc|Md , R{rd (cid:5)→ R(rs) + R(rt)}, pc + 1),
+when Mc(pc) holds add rd , rs, rt and pc + 1 is in the domain of Mc. The relation
+→n is a binary relation on states that expresses normal execution steps. For
+the attacker, we have a rule that enables the following transitions, for all Mc,
+Md , Md
+
+(cid:3), R, and pc:
+
+(Mc|Md , R, pc) →a (Mc|Md
+
+(cid:3), R, pc).
+
+(cid:3) is the arbitrary new
+The relation →a is a binary relation on states, and Md
+value of the data memory. We do not show the modiﬁcations to registers, for
+simplicity—our actual rule is more general in this respect. The next-state re-
+lation → is the union of →n and →a.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:28
+
+•
+
+M. Abadi et al.
+
+In our formal study, instrumentation is treated as a series of precise checks
+on programs. The checks capture the conditions that well-instrumented code
+should satisfy and do not address how the instrumentation happens. Only the
+former concern is directly relevant to security. We write I (Mc) when code mem-
+ory Mc is well instrumented according to our criteria. These criteria include,
+for example, that every computed jump instruction is preceded by a particular
+sequence of instructions, which depends on a given CFG. When we consider
+SMAC, we also require that every memory operation is preceded by a particu-
+lar sequence of instructions. Those sequences are analogous to the ones used
+in our actual implementation and described in detail in this article. There are,
+however, differences in speciﬁcs, largely because of the differences between the
+simple machine model of our formal study and the x86 architecture.
+
+With these deﬁnitions, we obtain formal results about our instrumentation
+methods. Those results express the integrity of control ﬂow despite memory
+modiﬁcations by an attacker. Our main theorems say that every execution step
+of an instrumented program is either an attack step in which the program
+counter does not change or a normal step to a state with a valid successor
+program counter. That is:
+
+THEOREM. Let S0 be a state with code memory Mc, such that I (Mc) and pc = 0,
+and let S1, . . . , Sn be states, such that S0 → S1 → · · · → Sn. Then, for all
+i ∈ 0..(n − 1), either Si →a Si+1 or the pc at Si+1 is one of the allowed successors
+for the pc at Si according to the given CFG.
+
+Thus, despite attack steps, the program counter always follows the CFG.
+Although this theorem is fairly easy to state, it has strong consequences.
+In particular, it implies that the attacker cannot cause the execution of code
+that would appear unreachable according to the CFG. For example, if a certain
+libc routine should not be reachable, then executing the code memory will
+never result in running that routine. Thus, “jump-to-libc” attacks that target
+dangerous routines (such as system in Unix and ShellExecute in Windows) can
+be effectively thwarted.
+
+We have yet to pursue a similar formal study for the x86 architecture.
+Such a study may well be viable (as suggested by recent work [McCamant and
+Morrisett 2005]), but it may produce diminishing returns, and it would be ardu-
+ous, not least because of the current absence of a complete formal speciﬁcation
+for the x86 architecture.
+
+6.2 The Formal Setting: Programs and their Semantics
+
+Next, we deﬁne the setting for our formal work.
+
+6.2.1 Machine Model. For our machine model, we deﬁne words, memories,
+
+register ﬁles, and states as follows:
+
+Word = {0, 1, . . . }
+Mem = Word → Word
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:29
+
+Fig. 12.
+
+Instructions.
+
+Regnum = {0, 1, . . . , 31}
+
+Regﬁle = Regnum → Word
+
+State = Mem × Regﬁle × Word.
+
+We often adopt the notations w and pc for elements of Word, and M , R, and
+S for elements of Mem, Regﬁle, and State, respectively. When S is a state, we
+may write S.M , S.R, and S.pc for the Mem component, the Regﬁle component,
+and the pc in S, respectively.
+
+We further distinguish between code memory (Mc) and data memory (Md ),
+so we split memories into two functions with disjoint domains, each of them con-
+tiguous. We assume that a statically deﬁned program that comprises n > 0 in-
+structions always occupies memory locations 0 to n−1, with the ﬁrst instruction
+of the program located at address 0. When we split a memory M into Mc and Md ,
+we write M = Mc|Md , provided Mc contains n > 0 instructions and the follow-
+ing constraints hold: dom(Mc) = {0..(n−1)} and dom(Md ) = dom(M )−dom(Mc)
+and Mc(a) = M (a) for all a ∈ dom(Mc) and Md (a) = M (a) for all a ∈
+dom(Md ). We consider only states whose memory is partitioned in this way.
+We write S.Mc to indicate the code memory of state S and S.Md for the data
+memory.
+
+Similarly, we split register ﬁles into distinguished and general registers.
+When we split R into R0−2 and R3−31, we write R = R0−2|R3−31, provided the
+following constraints hold: dom(R0−2) = {r0, r1, r2} and dom(R3−31) = {r3..r31},
+and R0−2(r) = R(r) for all r ∈ dom(R0−2) and R3−31(r) = R(r) for all r ∈
+dom(R3−31). We distinguish the registers r0, r1, and r2 because we assume that
+they are used only in CFI enforcement code.
+
+6.2.2 Instructions. Our language is that of Hamid et al. [2002] plus a label
+instruction in which an immediate value can be embedded and which behaves
+like a no-op. The set of instructions is given in Figure 12. In the ﬁgure, w is
+a word and rs, rt, and rd are registers. Thus, instructions may contain words.
+Like Hamid et al. [2002], we omit the routine details of instruction storage and
+decoding. We assume a function Dc : Word → Instr that decodes words into
+instructions.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:30
+
+•
+
+M. Abadi et al.
+
+Fig. 13. Normal steps.
+
+Fig. 14. Attacker steps.
+
+6.2.3 A Semantics of Programs under Attack.
+
+In this section, we give a
+ﬁrst semantics for instructions. Figures 13 and 14 deﬁne two binary relations
+on states →n and →a.
+
+—The relation →n models normal small steps of execution, that is, those steps
+that may occur in the absence of an attacker. This relation is deliberately
+incomplete: Many states are “stuck,” including those where Dc (Mc(pc)) =
+illegal.
+
+—The relation →a models attack steps. In such a step, an attacker may uncon-
+ditionally and arbitrarily perturb data memory and nondistinguished regis-
+ters. For example, the attacker may modify a part of memory to contain a
+bit pattern that appears elsewhere in memory. Thus, intuitively, the attacker
+can read all of memory.
+An attack step is quite similar to the possible effect of a computation step in
+another execution thread (which our model does not represent). In particular,
+another thread can access all of memory and arbitrarily modify data memory.
+Moreover, registers are speciﬁc to a thread, and the values of the registers
+of one thread might be affected by another thread if those values are read
+from memory (possibly after being “spilled” into memory). An attack step,
+therefore, corresponds to a computation step in another thread if the values

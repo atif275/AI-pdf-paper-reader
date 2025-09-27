@@ -1,0 +1,4 @@
+[70] E. Fernandes, J. Jung, and A. Prakash, “Security analysis of
+emerging smart home applications,” in Proceedings of the
+37th Symposium on Security and Privacy (Oakland), San
+Jose, CA, May 2016. [71] O.

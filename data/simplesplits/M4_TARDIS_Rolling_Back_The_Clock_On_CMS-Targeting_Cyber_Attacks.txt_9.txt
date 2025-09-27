@@ -1,0 +1,263 @@
+[37]. Similar
+
+et.al.
+
+also
+
+[26]
+
+[36]
+
+these
+
+attack
+
+(nightly
+
+log-based
+
+detection,
+
+is
+backups)
+
+advanced multi-stage
+
+level
+ﬁne-grained
+
+already the
+to model
+
+There have been signiﬁcant
+Causality Modeling.
+advances in identifying the provenance of an attack by
+monitoring the behavior of a system in order
+to
+reconstruct the chain of events that led to the attack [4],
+[7], [12], [13], [17], [38], [39]. Most works which focused
+e.g.,
+on
+Holmes [3] and Sleuth [16], are built on OS audit data
+logs for real-time analytics.
+and used system-call
+However,
+provenance
+tracking techniques require signiﬁcant instrumentation
+and are hardly deployed by CMS hosting companies.
+TARDIS leverages what
+industry
+standard
+long-lived
+multi-stage attack progression via temporal correlation of
+spatial metrics and outlier detection.
+Web Application Security. To preemptively secure
+websites against attack, recent research has focused on
+such as ad
+analyzing particular classes of attacks,
+[44], cross-site
+injection [40]–[42], survey scams [43],
+scripting [45]–[48], PHP code injection [49],
+[50], SQL
+injection [48], [51]–[53], ﬁle inclusion attacks [54], [55],
+etc. These research techniques focus on individual layers
+of web applications. However, since CMSs contain code
+across
+and are marketed to
+less-technical website operators, attack-vector-speciﬁc
+solutions are not commonly deployed. TARDIS is
+attack-vector agnostic and enables the investigation of a
+compromised CMS post-attack.
+
+layers
+
+these
+
+all
+
+of
+
+IX. Conclusion
+
+the attack phases and enables
+
+This paper presented a systematic study of the CMS
+attack landscape across 306, 830 unique production
+websites, using TARDIS. Targeting the problem of
+investigating compromises in CMS-based websites using
+only the readily available nightly backups, TARDIS
+provides a novel provenance inference technique that
+reconstructs
+rapid
+recovery from an attack. Using the temporal correlation
+of spatial metrics representing each snapshot, TARDIS
+recovers the compromise window and the progression of
+attack phases. TARDIS uncovered 20,591 websites that
+were victims of long-lived multi-stage attacks and was
+shown to be highly accurate in revealing attacks in
+CMS-based websites, regardless of the underlying CMS.
+We are working with CodeGuard to informing the
+website owners and remediate the identiﬁed attacks.
+
+X. Acknowledgment
+
+The authors would like to thank the anonymous
+reviewers for their constructive comments and feedback.
+We also thank Professor Manuel Egele for his guidance
+while shepherding this paper, and our collaborators at
+and
+CodeGuard
+suggestions throughout this research. This work was
+supported, in part, by NSF under Award 1916550. Any
+opinions, ﬁndings, and conclusions in this paper are
+
+comments
+
+insightful
+
+their
+
+for
+
+those of the authors and do not necessarily reﬂect the
+views of our sponsors or collaborators.
+
+References
+
+[1] W3Techs - Usage of content management systems for
+websites, https://w3techs.com/technologies/overview/
+content_management/all, [Accessed: 2019-01-16].
+[2] Popular CMS by Market Share, https : / / websitesetup .
+
+org/popular-cms/, [Accessed: 2019-06-30].
+
+[3] S. M. Milajerdi, R. Gjomemo, B. Eshete, R. Sekar, and
+V. Venkatakrishnan, “HOLMES: Real-time apt detection
+through correlation of suspicious information ﬂows,” in
+Proc. 40th IEEE S&P, San Francisco, CA, May 2019.
+
+[4] S. Ma, J. Zhai, F. Wang, K. H. Lee, X. Zhang, and
+D. Xu, “MPI: Multiple perspective attack investigation
+with semantic aware execution partitioning,” in Proc.
+26th USENIX Sec., Vancouver, BC, Canada, Aug. 2017.
+[5] Y. Kwon, F. Wang, W. Wang, K. H. Lee, W.-C. Lee,
+S. Ma, X. Zhang, D. Xu, S. Jha, G. Ciocarlie,
+A. Gehani, and V. Yegneswaran, “MCI: Modeling-based
+causality
+attack
+investigation,” in Proc. 2018 NDSS, San Diego, CA,
+Feb. 2018.
+
+inference
+
+logging
+
+audit
+
+for
+
+in
+
+21st ACM International Conference
+
+[6] Y. Kwon, D. Kim, W. N. Sumner, K. Kim,
+B. Saltaformaggio, X. Zhang, and D. Xu, “LDX:
+Causality inference by lightweight dual execution,” in
+on
+Proc.
+Architectural Support for Programming Languages and
+Operating Systems (ASPLOS), Atlanta, GA, Apr. 2016.
+[7] K. H. Lee, X. Zhang, and D. Xu, “High accuracy attack
+provenance via binary-based execution partition,” in
+Proc. 20th NDSS, San Diego, CA, Feb. 2013.
+
+[8] K. H. Lee, X. Zhang, and D. Xu, “LogGC: Garbage
+collecting audit log,” in Proc. 20th ACM CCS, Berlin,
+Germany, Oct. 2013.
+
+[9] S. Ma, K. H. Lee, C. H. Kim, J. Rhee, X. Zhang, and
+low cost and instrumentation-free
+D. Xu, “Accurate,
+security audit logging for windows,” in Proc. 31st
+ACSAC, 2015.
+
+[10] P. Vadrevu, J. Liu, B. Li, B. Rahbarinia, K. H. Lee, and
+R. Perdisci, “Enabling reconstruction of attacks on users
+via eﬃcient browsing snapshots,” in Proc. 2017 NDSS,
+San Diego, CA, Feb. 2017.
+
+[11] S. Ma, J. Zhai, Y. Kwon, K. H. Lee, X. Zhang,
+G. Ciocarlie, A. Gehani, V. Yegneswaran, D. Xu, and
+S. Jha, “Kernel-supported cost-eﬀective audit logging
+for causality tracking,” in Proc. 2018 USENIX Annual
+Technical Conference (ATC), Boston, MA, Jul. 2018.
+
+[12] S. Ma, X. Zhang, and D. Xu, “ProTracer: Towards
+practical provenance tracing by alternating between
+logging and tainting,” in Proc. 2016 NDSS, San Diego,
+CA, Feb. 2016.
+
+[13] S. Sitaraman and S. Venkatesan, “Forensic analysis of
+ﬁle system intrusions using improved backtracking,” in
+Proc. 3rd IEEE International Workshop on Information
+Assurance, IEEE, College Park, MD, USA, Mar. 2005.
+
+[14] K. Pei, Z. Gu, B. Saltaformaggio, S. Ma, F. Wang,
+Z. Zhang, L. Si, X. Zhang, and D. Xu, “HERCULE:
+attack story reconstruction via community discovery on
+correlated log graph,” in Proc. 32nd ACSAC, 2016.
+[15] F. Wang, Y. Kwon, S. Ma, X. Zhang, and D. Xu,
+“Lprov: Practical library-aware provenance tracing,” in
+Proc. 34th ACSAC, 2018.
+
+Sekar,
+
+S. D.
+
+[16] M. N. Hossain, S. M. Milajerdi, J. Wang, B. Eshete,
+and
+R. Gjomemo, R.
+V. Venkatakrishnan, “Sleuth: Real-time attack scenario
+reconstruction from cots audit data,” in Proc. 26th
+USENIX Sec., Vancouver, BC, Canada, Aug. 2017.
+[17] Y. Liu, M. Zhang, D. Li, K. Jee, Z. Li, Z. Wu, J. Rhee,
+and P. Mittal, “Towards a timely causality analysis for
+enterprise security,” in Proc. 2018 NDSS, San Diego, CA,
+Feb. 2018.
+
+Stoller,
+
+[18] HostGator.com LLC, https : / / www . hostgator . com,
+
+[Accessed: 2019-06-12].
+
+[19] Dropmysite - Cloud Backups for Websites & Databases,
+
+https://www.dropmysite.com/, [Accessed: 2018-10-31].
+
+[20] CodeGuard, https : / / www . codeguard . com/, [Accessed:
+
+2019-01-20].
+
+[21] GoDaddy, https : / / www . godaddy . com / web - security /
+
+website-backup, [Accessed: 2018-01-20].
+
+[22] Sucuri, https://sucuri.net/website-backups/, [Accessed:
+
+[23]
+
+2018-10-31].
+iPage, https://www.ipage.com/web-backup, [Accessed:
+2018-10-31].
+
+[24] W. U. Hassan, S. Guo, D. Li, Z. Chen, K. Jee, Z. Li, and
+A. Bates, “Nodoze: Combatting threat alert fatigue with
+automated provenance triage,” in Proc. 2019 NDSS, San
+Diego, CA, Feb. 2018.
+
+[25] New Research from Advanced Threat Analytics, https://w
+ww.prnewswire.com/news-releases/new-research-from-
+advanced - threat - analytics - finds - mssp - incident - respo
+nders - overwhelmed - by - false - positive - security - alerts -
+300596828.html, [Accessed: 2019-01-20].

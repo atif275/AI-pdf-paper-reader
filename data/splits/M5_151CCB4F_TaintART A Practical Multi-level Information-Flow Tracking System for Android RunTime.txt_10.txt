@@ -1,0 +1,9 @@
+[6] A. Bianchi, J. Corbetta, L. Invernizzi, Y. Fratantonio,
+
+C. Kruegel, and G. Vigna. What the app is that? deception
+and countermeasures in the android user interface. In S&P,
+2015. [7] Bloomberg. Arm designs one of the world’s most-used
+
+products. http://www.bloomberg.com/bw/articles/2014-
+02-04/arm-chips-are-the-most-used-consumer-product-dot-
+where-s-the-money. [8] E.

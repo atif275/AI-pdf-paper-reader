@@ -1,0 +1,209 @@
+Hence, we can employ a heuristic that checks if multiple
+vtables share the same function entry at the same position.
+If they do, we consider them as related. Obviously, speciﬁc
+entries like a 0 entry or the pure virtual function have to
+be excluded from this heuristic. Note that, similar to the
+overwrite analysis in its current form, no direction information
+is included. Naturally, if the compiler places the same function
+entry at the same position in unrelated vtables due to optimiza-
+tion passes, our analysis would ﬁnd them to be related. This
+would lead to an overestimation of the found class hierarchy.
+However, the evaluation results in Section VI-A show that this
+case can be neglected in practice.
+
+5
+
+Fig. 3. Order of vtblptr overwrites during the creation of an object of class C. The control ﬂow of the execution of Constructor C is depicted as dotted
+lines.
+
+3) Inter-Procedural Data Flow: We perform our analysis
+on paths through multiple functions. Even if analysis within a
+function is well deﬁned, special attention has to be paid to the
+point where function boundaries are traversed.
+
+a) Forward Edge: Virtual functions are usually only
+called via an indirect call instruction. As these are dispatched
+dynamically based on a concrete object, the list of potential
+call targets is not easily retrieved statically. As the overwrite
+analysis analyzes paths through multiple functions, indirect
+callsites pose a roadblock and may prevent the analysis from
+following the call target. Consequently, vtable relations that are
+established beyond this point will be missed by the analysis.
+We say it lacks context, as no potential object at the callsite
+is known with which the callsite could be resolved.
+
+In order to tackle this problem, the static analysis tries to
+resolve the indirect call instruction with the help of the context
+(essential a memory state) it built up on the current path. If
+the argument of an indirect call instruction is known, i. e., it
+dereferences a known vtblptr, we resolve the target function
+and continue the analysis in the newly discovered function on
+the path while keeping the current context.
+
+As an additional side effect of resolving the branch targets
+at a vcall in the current analysis run, we know which vtable is
+used for it. Since in polymorphic constructs only classes within
+the same hierarchy are allowed, a vcall can only be used by
+objects of dependent classes. Hence, if during the analysis the
+same vcall is used by objects containing different vtables, these
+vtables are related (i. e., the objects are from the same class
+hierarchy). However, no information about the direction of the
+inheritance of the classes is obtained.
+
+b) Backward Edge: In addition to passing known con-
+text on to the beginning of a more deeply nested function, the
+analysis also has to take return values of a callee back to its
+caller into account. Since different paths through the callee can
+result in multiple different return values, we generalize them
+into a set of return values, which is effectively the union of
+the individual return values on each path. Then, if the return
+value is used in a point where more context is required, such
+as a vcall, the information provided all possible return values
+can be used to, e. g., resolve an indirect callsite.
+
+Consider the example given in Figure 4, which was en-
+countered in the FileZilla FTP client. This function returns a
+different object depending on the given argument. The classes
+that are used to create the object (namely, X, Y, and Z) are
+part of the same hierarchy. Without
+tracking the possible
+return values of this function into a vcall of the caller, it is
+
+Fig. 4. A simpliﬁed version of the function GetSortComparisonObject
+from the FileZilla FTP client. Depending on the given argument, it creates
+a new object of different classes and returns it. Without considering the
+backward edge, no statement about the classes referenced in this function
+can be made.
+
+Fig. 5. A class hierarchy that is connected via a shared library. Classes G
+and J both inherit from classes belonging to the same hierarchy in a different
+module. This fact is only observable when taking module boundaries into
+account.
+
+not possible to ﬁnd the relation of these classes based on
+information of the forward edge alone.
+
+4) Inter-Modular Data Flow: Applications are commonly
+divided into multiple modules (also known as libraries), where
+each module performs a speciﬁc task. On Linux, these modules
+are implemented using shared objects, which already include
+the notion that common functionality can be reused by dif-
+ferent applications. Obviously, modules can depend on each
+other. Speciﬁcally, in C++, it is possible to interact with classes
+exported by a shared object. Such relations would be hidden
+from our analysis when analyzing single modules only due
+to missing context. To counter this, we support inter-modular
+analyses.
+
+6
+
+Consider the example depicted in Figure 5. The application
+itself contains two class hierarchies that appear to be unrelated
+when looking at the main module. However, when taking the
+application’s shared library into account, it becomes apparent
+that the two hierarchies are, indeed, related. Both hierarchies
+in the main module derive from a class of the very same hier-
+archy in the shared library. Isolated analysis of the individual
+modules would not have yielded the same result.
+
+Our approach analyzes shared libraries ﬁrst and creates data
+ﬂow summaries of the return values and vtblptr overwrites
+in their respective modules. If a function in a shared library
+is called during the analysis phase, the aforementioned sum-
+maries are added to the current context accordingly. This way,
+we can also consider all class hierarchy connections that are
+outside of the currently analyzed module.
+
+IV.
+
+IMPLEMENTATION
+
+Based on the concepts presented in Section III, we im-
+plemented an analysis framework called Marx in C++ for
+Linux x86-64 binaries. Note that even though only Linux
+x86-64 binaries are supported as of now, the implementation
+can be easily extended to support more architectures. This is
+supported by the fact that we use VEX-IR from the Valgrind
+project [5] as our intermediate language.
+
+In the following, we describe the implementation of Marx,
+discuss challenges we encountered, and explain how we solved
+them. To foster research on this topic, the source code of Marx
+is freely available at https://github.com/RUB-SysSec/Marx.
+
+The ﬁrst step of our analysis, vtable extraction, is per-
+formed on an IDA database using scripting facilities provided
+by IDAPython [2]. In addition to the candidate vtables identi-
+ﬁed via the heuristics H1 – H6 described in Section III-A, the
+control-ﬂow graph (CFG) of all known functions is extracted
+as well, which is used in the subsequent static analysis step.
+
+The static analysis is mostly driven by a data tracking
+engine which updates the context collected upon a path through
+the binary, as discussed in Section III-B. Said context
+is
+used to track assignments of vtables to new objects and their
+overwrites in constructors and destructors. In its current state,
+the engine implements basic 64-bit VEX instructions, as this
+is already sufﬁcient for our needs. The constructs we want to
+identify hardly involve any complex calculations and with our
+focus on real-world applicability, we have to weigh up Marx’
+precision against its performance.
+
+A. Starting Points and Context Sensitivity
+
+Marx starts its analysis for each function in the target
+program separately, i. e., each function serves as starting point
+for at least one path. In order to obtain reasonable results for
+a speciﬁc path, however, enough context has to be known in
+which the function is executed. Otherwise, relations may be
+missed and the current traversal would not add to the overall
+results of the analysis.
+
+There are multiple ways to ensure that the analysis visits
+a function g with a reasonable amount of context. For one, if
+g lies deeper within a path, it is reasonable that its caller f
+already adds vital information to the context. By starting an
+analysis path at f , the context added by it is available when
+
+arriving at g. If f constructs an object and g overwrites its
+vtable, this information would be missed by analyzing g out
+of context. This aspect is discussed further below.
+
+On the other hand,
+
+it helps to consider the context a
+function inherently lies in. For example, g may be a virtual
+function. This, in turn, means that it belongs to (at least)
+one vtable. Hence, our analysis can be provided with some
+initial context: a thisptr exists and the object’s vtblptr can be
+initialized to point to the vtable g lies in. For example, for the
+x86-64 Itanium C++ ABI, any occurrence of [rdi + 0] is
+then known to resolve to the current vtblptr.
+
+This enables the analysis to handle operations on the object
+itself now that the target object is known (vtblptr overwrites or
+vcalls). Further, if g belongs to multiple vtables, g is analyzed
+in just as many contexts.
+
+B. Path Creation and Convergence
+
+The previous section already hinted on where possible
+paths through the binary start—at any known function. How-
+ever, care has to be taken that a path ends at a point where
+all relations have been picked up by our analysis and no
+superﬂuous calculations are performed by further following
+the path. A na¨ıve approach would be to simply analyze all
+possible paths at the given starting point. Yet, this leads to
+what is called the path explosion problem, as the number of
+paths easily exceeds a feasible amount for non-trivial CFGs.
+
+Marx decides which paths through a function are worth
+analyzing by following a heuristic: on each basic block in the
+CFG, a predicate is run which decides whether the block is
+considered interesting. We consider those blocks as interesting
+that contain one or more of the following cases: (i) an indirect
+call (i.e., a possible vcall), (ii) a (direct) call to a new operator,
+or (iii) an instruction operating on a vtblptr. With this heuristic,
+we attempt to visit only those blocks that add to the overall
+context we are interested in.

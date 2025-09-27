@@ -1,0 +1,3 @@
+[20] VINYALS, O., KAISER, L., KOO, T., PETROV, S., SUTSKEVER,
+I., AND HINTON, G. Grammar as a foreign language. arXiv
+preprint arXiv:1412.7449 (2014).

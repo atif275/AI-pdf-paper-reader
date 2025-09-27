@@ -1,0 +1,15 @@
+621–634. C. Y. Cho, J. Caballero, C. Grier, V. Paxson, and D. Song, “Insights from the
+Inside: A View of Botnet Management from Infiltration,” in Proceedings of the
+3rd USENIX Workshop on Large-Scale Exploits and Emergent Threats (LEET),
+vol. 10, San Jose, CA, Apr. 2010, pp. 1–1. J. Ma, K. Levchenko, C. Kreibich, S. Savage, and G. M, “Unexpected Means
+of Protocol Inference,” in Proceedings of the Internet Measurement Conference
+(IMC), Rio de Janeiro, Brazil, Oct. 2006, pp. 313–326. [68] W. Cui, J. Kannan, and H. J. Wang, “Discoverer: Automatic Protocol Reverse
+Engineering from Network Traces,” in Proceedings of the 26th USENIX Security
+Symposium (Security), Vancouver, BC, Canada, Aug. 2017, pp. 1–14. The protocol informatics project. [Online]. Available: http://www.baselineresear
+ch.net/PI/. [69]
+
+[70] H. Dreger, A. Feldmann, M. Mai, V. Paxson, and R. Sommer, “Dynamic Application-
+
+layer Protocol Analysis for Network Intrusion Detection,” in Proceedings of
+the 15th USENIX Security Symposium (Security), Vancouver, Canada, Jul. 2006,
+pp.

@@ -1,0 +1,55 @@
+1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:27
+
+to words, R maps register numbers to words, and pc is a word. Essentially,
+our language is a minor variant of that of Hamid et al. [2002]. We add only
+an instruction in which an immediate value can be embedded as a label and
+which behaves like a no-op. It is directly analogous to the label ID instruction
+of Section 3.1. We give a formal operational semantics for the instructions of our language. For each of the instructions, the semantics says how the instruction affects
+memory, the registers, and the program counter. For example, for the instruction
+add rd , rs, rt, the semantics says:
+
+If Mc(pc) contains the encoding of add rd , rs, rt and the current state
+has code memory Mc, data memory Md , program counter value pc,
+and register values R, and if pc + 1 is within the domain of Mc, then
+in the next state the code memory and data memory are still Mc and
+Md , respectively, pc is incremented, and R is updated so that it maps
+rd to R(rs) + R(rt). We consider SMAC with a variant of these semantics that includes fewer built-
+in checks. In the example of the add rd , rs, rt instruction, the variant does not
+include the precondition that pc + 1 is within the domain of Mc. In other words,
+the machine model allows the possibility that pc points outside code memory,
+and the instrumentation aims to ensure that this possibility is harmless. We depart signiﬁcantly from the work of Hamid et al. [2002] and other previ-
+ous work by including a representation of the attacker in our model. Despite its
+simplicity, we regard this departure as one of our main formal contributions. Since the attacker that we have in mind is quite powerful, one might imag-
+ine that it could be difﬁcult to capture all its capabilities. Fortunately, we can
+adopt an economical representation of the attacker. This representation con-
+sists in introducing one more rule into our operational semantics. The new rule
+expresses attacker steps and says that the attacker may modify data memory
+and most registers at any time. It excludes the small number of distinguished
+registers on which the instrumentation relies; it also excludes code memory,
+consistently with our assumption NWC. As usual in programming language theory, the operational semantics de-
+scribes state transitions by precise rules. For the instruction add rd , rs, rt, for
+example, we have that
+
+(Mc|Md , R, pc) →n (Mc|Md , R{rd (cid:5)→ R(rs) + R(rt)}, pc + 1),
+when Mc(pc) holds add rd , rs, rt and pc + 1 is in the domain of Mc. The relation
+→n is a binary relation on states that expresses normal execution steps. For
+the attacker, we have a rule that enables the following transitions, for all Mc,
+Md , Md
+
+(cid:3), R, and pc:
+
+(Mc|Md , R, pc) →a (Mc|Md
+
+(cid:3), R, pc). (cid:3) is the arbitrary new
+The relation →a is a binary relation on states, and Md
+value of the data memory. We do not show the modiﬁcations to registers, for
+simplicity—our actual rule is more general in this respect. The next-state re-
+lation → is the union of →n and →a. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. 4:28
+
+•
+
+M.

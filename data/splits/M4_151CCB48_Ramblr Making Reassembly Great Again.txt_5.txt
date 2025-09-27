@@ -1,0 +1,54 @@
+Ramblr addresses this through its data consumer
+check, presented in Section VII-B. Value collisions. A frequent cause of broken reassembled
+binaries is value collision within the binary: a non-pointer
+integer happens to have a value that coincides with a location
+in a pre-deﬁned memory region. This causes symbolization
+false positives, in which the colliding immediate is incorrectly
+symbolized, and its ﬁnal value is wrongly modiﬁed in the
+reassembly process. Contrary to the argument in [25] that such
+collisions are “rare”, we ﬁnd multiple cases in our dataset. When reassembling more binaries, especially those com-
+piled with optimization enabled, value collisions are not as
+rare as Uroboros claimed. For instance, Listing 6 shows a
+
+5
+
+simple collision we found in Coreutils program factor in
+byte array primes_diff. This array is the same (and with
+the same alignment) when compiled with different ﬂags and
+optimization levels, but when compiled with -O0, -O1, and
+-O2, those binaries are not big enough, and as a result, the
+address 0x8060406 is not covered by any section in those
+binaries. A similar issue is found in Coreutils’ ubiquitus
+program ls. Without handling such cases, the binary is broken
+by reassembling. static const unsigned char
+
+primes_diff[] = {
+
+1, 2, 2, 4,
+2, 4, 2, 4, ... /* at 0x805da50 */
+2, 6, 4, 2
+/* at 0x805da54 */
+6, 4, 6, 8, ... };
+
+(a) Part of the primes_diff
+byte array. .rodata:
+805da50
+805da51
+805da52
+805da53
+805da54
+
+.db 2
+.db 6
+.db 4
+.db 2
+.long 0x8060406
+
+(b) Byte sequence at 0x805da54
+falls into the memory region of
+this binary when decoded as a
+pointer. Listing 6: An extract from factor compiled with GCC
+in -O3 demonstrating a value collision occurred in array
+primes_diff. A generic solution to this issue would require an analysis
+that can reason about the purpose of an immediate value in
+a binary.

@@ -1,0 +1,232 @@
+Since static analysis is infeasible, we submit the sam-
+ple to the Anubis malware analysis platform for dynamic
+analysis. The result shows the malware does read some
+registry entries and ﬁles, however, none of them seems
+malicious. Hence, we feed the sample to our system
+in hopes of revealing its real intent. X-Force achieves
+full coverage after exploring 30 paths and generates a
+graph with 15 functions. By traversing the graph, we
+ﬁnd that this malware aims at stealing the password that
+is stored by IE and Firefox in the victim’s machine. It
+enumerates the registry entry that stores the encrypted
+auto-complete password for IE and calls library func-
+tions such as CryptUnprotectData() to decrypt the
+stored password. This is very similar to the attack men-
+tioned in [1]. Regarding Firefox, it ﬁrst gets the user
+name from profiles.ini under the Firefox applica-
+tion data directory, and then steals the password that is
+stored in the signons*.txt under the directory of the
+user name. The password is then uploaded to a remote
+FTP server using the ﬁle name [Computer Name].[IP
+Address].txt. Clearly, this sample ﬁnds the entry ad-
+dresses of these library functions at runtime using some
+obfuscation techniques. X-Force allows us to identify the
+
+USENIX Association  
+
+23rd USENIX Security Symposium  839
+
+malicious behavior without spending unnecessary time
+on reverse-engineering the API obfuscation.
+
+Moreover, the ﬂow graph also reveals the reason why
+Anubis missed the malicious behavior: the malware per-
+forms environment checks to make sure the targets ex-
+ist before trying to attack. For example, in the function
+where the malware steals password from IE, it will try
+to open the registry entry that contains the auto-complete
+password; if such entry does not exist or is empty, the
+malware will cease its operation and return from that
+function. Also, before it tries to steal password stored by
+Firefox, it will ﬁrst try querying the installation directory
+of Firefox from registry to make sure the target program
+exists in the system. Such “prerequisites“ are unlikely
+to be fulﬁlled in automated analysis systems as they are
+unpredictable. However, by force-executing through dif-
+ferent paths, X-Force is able to get through these checks
+to reveal the real intent of the malware.
+
+TYPE_1 func1(TYPE_2 arg1, TYPE_3 arg2) {
+
+TYPE_4 var1;
+var1 = strlen (arg1);
+if (arg2 >= var1)
+return 0;
+return arg1[arg2];
+
+1 
+2 
+3 
+4 
+}
+
+Figure 7: REWARDS example.
+
+5.3 Type Reverse Engineering
+Researchers have proposed techniques to reverse engi-
+neer variable and data structure types for stripped bi-
+naries [30, 39, 25]. The reverse engineered types can
+be used in forensic analysis and vulnerability detection.
+There are two common approaches. REWARDS [30]
+and HOWARD [39] leverage dynamic analysis. They
+can produce highly precise results but incompleteness
+is a prominent limitation – they cannot reverse engineer
+types of variables if such variables are not covered by ex-
+ecutions. TIE [25] leverages static analysis and abstract
+interpretation such that it provides good coverage. How-
+ever, it is challenging to apply the technique to large and
+complex binaries due to the cost of analysis.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8: Type reverse engineering coverage results.
+
+One advantage of X-Force is that the forced execu-
+tions are essentially concrete executions such that exist-
+ing dynamic analyses could be easily ported to X-Force
+
+to beneﬁt from the good coverage. Therefore in the third
+case study, we port the implementation of REWARDS to
+X-Force. Given a binary executable and a few test in-
+puts, REWARDS executes it while monitoring dataﬂow
+during execution. When execution reaches system or
+library calls, the types of the parameters of these calls
+are known. Such execution points are called type sinks.
+Through the dynamic dataﬂow during execution, such
+types could be propagated to variables that (transitively)
+contributed to the parameters in the past and to variables
+that are (transitively) dependent on these parameters.
+
+Consider the example in Fig. 7. Assume func1 is
+executed. After line 1, the type of arg1 and var1 get
+resolved using the interface of strlen(). So TYPE 2
+is char *, and TYPE 4 is unsigned int.
+In line 2,
+arg2 is compared with var1, implying they have the
+same type. Thus TYPE 3 gets resolved as unsigned
+int. Later when line 4 gets executed, it returns TYPE 1
+which is resolved as char since arg1 is of char *.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 9: Type reverse engineering accuracy results.
+
+Porting REWARDS to X-Force requires very little
+modiﬁcation of either the REWARDS or the X-Force
+systems as they only interface through the (forced) con-
+crete executions. Facilitated by X-Force, REWARDS is
+able to run legacy binaries and COTS binaries without
+any inputs. In our experiment, we run the new system on
+the 12 SPEC2000 INT binaries. They are a lot more com-
+plex than the Linux core-util programs used in the origi-
+nal paper [30]. To acquire the ground truth, we compile
+the programs with the option of generating debugging
+symbols as PDB ﬁles, and use DIA SDK to read the type
+information from the PDB ﬁles.
+
+We evaluate the system in terms of both coverage and
+accuracy. Coverage means the percentage of variables in
+the program that have been executed by our system. Ac-
+curacy is the percentage of the covered variables whose
+types are correctly reverse engineered. From Fig. 8, the
+average coverage is around 84%. The coverage heav-
+ily relies on the code coverage of X-Force. Recall that
+these programs have non-trivial portion of unreachable
+code. The variables in those code regions cannot be re-
+verse engineered by our system. From Fig.9, the average
+accuracy is about 90%. The majority of type inference
+
+840  23rd USENIX Security Symposium 
+
+USENIX Association
+
+Figure 10: Essence of X-Force.
+
+failures is caused by the fact that the variables are not
+related to any type sink.
+
+We also compare with IDA and the original RE-
+WARDS. IDA has a static type inference algorithm that
+works in a similar fashion. When we run the original
+REWARDS, we have two conﬁgurations: (1) use the test
+input only (1 input per program) and (2) use both the
+test and the reference inputs (around 4 inputs per pro-
+gram). From Fig. 8 and Fig. 9, our system has much
+better accuracy than IDA (90% vs. 55% on average) and
+better coverage than the original REWARDS, i.e., 84%
+vs. 57% (test+reference) or 34% (test input only). The
+better accuracy than IDA is achieved by the more precise
+modeling of behavior difﬁcult for static analysis, such as
+heap accesses and indirect calls and jumps.
+
+6 Discussion and Future Work
+
+X-Force is intended to be a practical solution for ana-
+lyzing unknown (malicious) binaries without requiring
+any source code or inputs. Hence, X-Force trades sound-
+ness and completeness for practicality.
+It is unsound
+as it could explore infeasible paths. It is incomplete as
+it cannot afford exploring all paths. Figure 10 shows
+how X-Force compares with static and dynamic analysis:
+The “Reachable Program State” oval denotes all states
+that can be reached through possible program inputs –
+the ideal coverage for program analysis. Static analyses
+often make conservative approximations such that they
+yield over-approximate coverage. Dynamic analyses an-
+alyze a number of real executions and hence yield under-
+approximate results. X-Force explores a larger set of ex-
+ecutions than dynamic analyses. Since X-Force makes
+unsound approximations, its results may be invalid (i.e.,
+outside the ideal oval). Furthermore, it is incomplete as
+its results may not cover the ideal ones.
+
+However, we argue that X-Force is still of importance
+in practice:
+(1) There are many security applications
+whose analysis results are not so sensitive to paths, such
+as the three studies in this paper. As such, path infeasi-
+bility may not affect the results much. However, having
+concrete states in path exploration is still critical in these
+applications such that an execution based approach like
+X-Force is suitable; (2) Only a very small percentage of
+predicates are switched (Section 5.1) in X-Force. Execu-
+tion is allowed to proceed naturally in most predicates,
+respecting path feasibility. According to our observa-
+tions, most of the predicates that got switched in linear

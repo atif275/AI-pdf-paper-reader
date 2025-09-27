@@ -1,0 +1,256 @@
+by far. Only 6.7% of nulled plugins are cleaned up, which
+further strengthens our hypothesis (§6) that despite much
+later adoption, nulled plugins provide robust persistence
+for attackers.
+
+Of the 2,697 websites that attempted to clean up
+7,042 malicious plugins, 12.5% of the websites (336 of
+2,697) were reinfected. Interestingly, nulled plugins were
+most consistently reinfected (17.8% or 63 of 353
+websites). Plugins
+downloaded from legitimate
+marketplaces show the least rate of reinfection (9.9%).
+This can be attributed to community engagement in
+identifying malicious plugins on legitimate marketplaces.
+Such plugins are either purged from the marketplace or
+their authors are forced to remove the malicious code.
+Lastly, we measured the websites that remained
+infected up to the time of writing. Despite cleanup
+eﬀorts, over 94% of all websites with malicious plugins
+remained infected. This proves that CMS plugins have
+provided a reliable webserver inﬁltration vector for
+nearly a decade.
+
+6 Persistence of Malicious Plugins
+
+To understand the persistence patterns of malicious
+plugins, Figure 2 shows a box plot measuring the
+number of days malicious plugins were identiﬁed on the
+webserver, categorized by their origin. The median
+persistence ranges between 189-209 days. Thus, over
+
+Figure 2: Persistence of Malicious Plugins.
+
+50% of the malicious plugins persist for over 6 months.
+We also noted that over 80% of the remaining malicious
+plugins (those that persisted for less than 6 months)
+were introduced during Feb - Mar 2020 and persisted
+through the end of our study. This conﬁrms our
+that 94% of the
+previous observation (Table 9)
+malicious plugins in our dataset installed over 8 years
+are still active today.
+
+Popular plugins on legitimate marketplaces mostly
+introduce malicious behaviors via plugin updates. Thus,
+we assumed that these behaviors would be cleaned up
+with updates8 as well. As seen from Figure 2, malicious
+plugins
+not
+from legitimate marketplaces
+immediately identiﬁed at source and persist for 176 -
+380 days. Recall from §4.1, over 60% of the website
+owners do not enable auto-updates and use outdated
+plugin versions. If these website owners happen to
+install a malicious version of a plugin from a legitimate
+marketplace, it persists for months or years.
+
+are
+
+Figure 2 also shows that the persistence of nulled
+plugins (131 - 232 days) is shorter compared to other
+origins. This can be attributed to the fact that even
+though nulled marketplaces existed since 2013, they
+gained popularity around 2018, and their blackhat SEO
+campaigns accelerated in early 2019. We found that
+once nulled plugins are installed on the webserver, they
+are rarely removed (§5.4). The website remains
+compromised since the website owner is unaware of the
+plugin’s malicious intentions. So despite much later
+adoption, 25% of these plugins persist for over 232 days.
+Notably, it is the injected plugins that win the
+persistence war. Over 75% of these plugins remain
+active for at least 177 days, and over 25% of these
+plugins persist for at least 525 days. This proves that
+injected plugins are never noticed by the website
+owners, who typically use GUIs to manage their CMS.
+
+7 Case Studies
+1. Malvertizing URLs. Discovered in 2019, the largest
+known malvertizing campaign downloaded content from
+malicious domains in plugins to the webserver [15]. To
+
+8The marketplace takes down community-identiﬁed malicious
+
+plugins or mandates reverting the malicious behaviors.
+
+Figure 3: Malicious URLs Created and Updated.
+
+spammer bought
+
+understand the lifecycle of these domains, we extracted
+352 URLs from all malvertizing plugins in our dataset
+and analyzed the domain creation date, last updated date
+(i.e., registration renewed), and their registrars. Figure 3
+shows the distribution of URLs created and updated over
+time. The majority of these URLs were created in 2018,
+but attackers are re-registering the same URLs with
+peak activity in 2021. Thus, the malvertizing campaign
+is still active (conﬁrmed by their use in recent malicious
+plugins) and has evaded detection. In fact, only 56 of
+these URLs were no longer registered at the time of
+writing. We believe that these were throwaway URLs
+generated for a short targeted attack. We also found
+38 of these URLs captured by the internet archive [46],
+further supporting our hypothesis.
+2. Spam Injection Insights. Starting in 2016, a
+proliﬁc
+and updated several
+WordPress plugins for a coordinated spam campaign
+over a 4.5-year period [14]. Hoping to ﬁnd how
+widespread this campaign was among our dataset, we
+drilled down into the spam injection plugins YODA
+detected. Apart from downloading malicious spam
+content from the spammer’s own domains onto the
+webserver, we discovered these same plugins also
+collected details on visitors to the infected website, such
+as URL, IP, user agent, and other attacker-deﬁned
+variables. Of the 3,723 spam injection plugins, 94% sent
+back IP and user agent using the PHP superglobal
+variables. Of
+IP using
+$_SERVER[‘REMOTE_ADDR’] and 34% used $_SERVER[
+‘SERVER_ADDR’]. These plugins also sent attacker-
+deﬁned variables ‘p’ (set to 2, 29, or 9) and ‘v’ (set to
+11 or 18). While we cannot accurately decipher what
+these variables mean, we speculate that they identify
+the spammer’s campaign and distribute proﬁts similar
+to aﬃliate tracking. 6% of the plugins did not send any
+data back to the attacker. Interestingly, these where all
+the earliest cases that appeared in late 2016.
+
+these, 66% encoded the
+
+8 Limitations and Future Work
+
+Additional CMS Platforms. YODA can accurately
+detect malicious plugins on WordPress-based websites.
+However, scaling to other CMSs only requires updating
+YODA’s plugin detection and semantic models.
+YODA’s modularity enables porting to other platforms
+by reviewing the API documentation of the target CMS.
+
+1251020501002005001,0002,000Persistence	(Days)MarketplaceInjectedNulledInfected2042091891961761771311593805252323252013-102017-062018-042019-012019-082020-022020-082021-02Time02040# URLs CreatedUpdatedWe leave handling other CMSs as future work.
+Static Behavior Detection. Since YODA relies on
+static analysis, it carries the limitations of static analysis.
+Like any static data ﬂow analysis framework, YODA can
+identify obfuscated code but it cannot detect malicious
+behaviors within the obfuscated code. This is further
+discussed in Appendix C. YODA could be augmented
+with dynamic analysis [47], [48] to achieve better coverage
+of dynamic PHP code.
+Semantic Model Evasion. Since the semantic models
+rely on data ﬂows, they cannot be evaded by rearranging
+code, inserting junk code, or splitting the attack behavior
+across ﬁles. That said, attackers can try to evade YODA
+in two ways: (1) evolve to entirely new behaviors (e.g.,
+the recently introduced SSO Backdoor behavior) or (2)
+novel implementations of known attack behaviors (via
+new PHP APIs). Such evolution is expected, and in both
+cases, new semantic models can be crafted for the new
+data source-sink combinations.
+
+9 Related Work
+Web Attacks. Past research studied web attacks as
+seen from the web browser [8], [49]–[53]. Other studies
+used webserver backups [9], [54] and high-interaction
+honeypots [55]–[57] to understand web attacks. Several
+techniques studied the role of hosting providers [58] and
+the
+from post-compromise
+notiﬁcation campaigns [59], [60]. While these studies
+focused on generic web attacks, YODA analyzed the
+spread of malware via CMS plugins.
+
+landscape
+
+response
+
+to
+
+nor
+
+enough
+
+ﬁne-grained
+
+Our previous work, TARDIS [9] also analyzed nightly
+backups to investigate targeted long-lived malware at
+an entire-website granularity, but TARDIS is neither
+vet
+proactive
+previously-unseen plugins
+for malicious behavior.
+TARDIS’s detection is coarse-grained as it relies upon
+strict temporal sequences of website-level indicators
+(e.g., stand-alone backdoor ﬁle injection followed by ﬁle
+deletion). Malicious plugins do not exhibit overt
+temporal sequences of such indicators (that TARDIS
+relies upon). They are deployed all at once and lie in
+wait until the website is loaded (e.g., blackhat SEO),
+requiring a plugin-centric detection and analysis.
+Web Malware Analysis. Recent web-based malware
+analysis research analyzed targeted attack classes like
+webshells
+[34], ad injection [61]–[63], survey
+scams [64], [65], cross-site scripting [66]–[69], PHP code
+and SQL injection [69]–[74], ﬁle inclusion attacks [75],
+[76], dictionary attacks [77], etc. Their adoption by
+website operators to detect malicious CMS plugins is
+limited by signiﬁcant instrumentation and training
+complexities
+techniques.
+Conversely, YODA is an automated investigation
+framework, agnostic to targeted attack classes, and can
+
+associated with
+
+these
+
+[33],
+
+with
+
+plugin
+
+[5]. Caballero
+
+be deployed by all stakeholders in the CMS ecosystem.
+Measurement Studies. WordPress plugin research
+focused on measuring vulnerabilities [78]–[80] and
+comparing
+vulnerability
+ratings
+exploits [81]. Researchers also assessed the role of web
+hosting providers to detect compromised websites [82],
+studied malicious web apps [2], malicious browser
+extensions [3], [4], and malicious packages in package
+[83] measured
+registries
+pay-per-install malware distribution in benign software.
+However, unlike YODA, prior work has not studied the
+impact of malicious plugins on CMS marketplaces.
+10 Conclusion
+YODA provides an automated investigation framework
+that uncovered 47,337 malicious plugin installs on 24,931
+unique websites, 94% of which are still active today. We
+have disclosed the results to CodeGuard and they are
+working on remediating the identiﬁed attacks.
+
+et.
+
+al.
+
+Acknowledgment
+
+particular, we

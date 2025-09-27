@@ -1,0 +1,234 @@
+3.2.1 Protocol Implementations. Protocols are implemented us-
+ing low-level functions or high-level, built-in library functions to
+achieve the same overall functionality. We, therefore, categorize
+protocol implementations as low-level (𝐿𝐿) or high-level (𝐻𝐿) for
+our measurement study.
+HL Implementations. Protocol-specific APIs are used for 𝐻𝐿 pro-
+tocol implementations (e.g., SQLConnect), which reduce flexibility
+in modifying or adding to the protocol but make communications
+easy and efficient given the built-in APIs.
+LL Implementations. Malware authors often hide the use of well-
+known protocols and prevent an investigator’s immediate under-
+standing of the C&C communication routines. 𝐿𝐿 implementations
+use raw-socket (non protocol specific) APIs (e.g., send) in conjunc-
+tion with official protocol tokens (e.g., NICK for the IRC protocol).
+Notably, all protocols have 𝐿𝐿 implementations, but only some
+also have a 𝐻𝐿 implementation. Although custom protocol imple-
+mentations are feasible, their uniqueness supports signature devel-
+opment making them easier to filter with firewall rules. Thus, C3PO
+identifies 𝐻𝐿 and 𝐿𝐿 implementations, and could be easily extended
+to other protocols when deemed necessary for an investigation.
+
+3.2.2 Protocol Database. Standard protocols are often used for:
+(1) file transfer, (2) data storage, and (3) message-based communi-
+cation. However, their ubiquitous integration into benign software
+has prompted research into inherent vulnerabilities which has led
+to unauthorized server access [22]–[25]. Noticing a similar trend in
+malware, we select common over-permissioned protocols discov-
+ered in preliminary research, reports from industry experts [31],
+[32], and related work [33] for our study, as shown in Table 2.
+
+Based on the protocols, we constructed a database of all proto-
+col identifiers for C3PO to reference during protocol identification
+(subsubsection 3.2.3). To construct this database, we developed a
+web-crawler and targeted it to the respective protocol documenta-
+tion [34]–[38] or manually extracted protocol details to populate
+the database. However, as other over-permissioned protocols be-
+come widely adopted by malware, they can be easily integrated
+by adding their identifiers to the protocol database. Based on the
+protocol implementations and the database as a reference, C3PO
+conducts protocol identification to pinpoint protocol use.
+
+3.2.3 Protocol Identification. To establish the execution context
+for malware analysis, C3PO parses the memory images and extracts
+code pages enabling import address and export directory tables
+(IAT and EDT) reconstruction. For each memory image, C3PO iden-
+tifies the code regions to construct a CFG starting at the point the
+memory image was taken to all reachable code. This results in one
+CFG per memory image, rooted at the instruction pointer from the
+memory image. C3PO then creates a Combined CFG (C2FG) by
+
+Table 2: Over-Permissioned Protocols
+
+Category
+
+Over-Permissioned Protocol
+
+Implementation(s)
+
+File Transfer
+
+Data Storage
+
+File Transfer Protocol (FTP/TFTP)
+Web Distributed Authoring & Versioning (WebDAV)
+BitTorrent/Micro Transport Protocol (𝜇TP)
+
+Mongo Database
+MySQL
+PostgreSQL
+Object DB Connectivity (ODBC)
+
+Message-based
+Communication
+
+Internet Relay Chat (IRC)
+Message Queuing Telemetry Transport (MQTT)
+
+𝐿𝐿, 𝐻𝐿
+𝐿𝐿, 𝐻𝐿
+𝐿𝐿, 𝐻𝐿
+
+𝐿𝐿, 𝐻𝐿
+𝐿𝐿, 𝐻𝐿
+𝐿𝐿, 𝐻𝐿
+𝐿𝐿, 𝐻𝐿
+
+𝐿𝑙 𝐿
+𝐿𝐿 𝐻𝐿
+
+matching overlapping blocks in all CFGs, ensuring no duplication.
+It then traverses this C2FG to identify all function call sites and
+compares it against the reconstructed IAT and EDT for a matching
+API. Although a common challenge in static analysis is resolving
+indirect function calls, the initial dynamic execution to generate
+memory images populates concrete function pointers in memory
+before image extraction, which aids in indirect call resolution. A
+data dependence graph, built from the C2FG, also resolves addi-
+tional indirect calls.
+HL Identification. To identify 𝐻𝐿 implementations, C3PO tra-
+verses the C2FG and resolves call targets. If it encounters an API that
+is in the protocol database, C3PO stores the call site and the called
+API. From our example in section 2, C3PO detected FTPPutFile
+in Sanny, classifying it as a over-permissioned bot because it uses
+FTP.
+LL Identification. 𝐿𝐿 implementations use raw-socket APIs with
+a protocol token. When C3PO traverses the C2FG and encounters
+a call to a raw-socket API, it extracts API arguments to deduce
+tokens (as described in subsection 3.3). If the token is in the pro-
+tocol database, C3PO stores the call site and the called API/token
+combination.
+
+C3PO identified 62,202 over-permissioned bots (≈30%) in 200k
+malware. After protocol identification, C3PO continues the analy-
+sis to identify information that can be used to spoof bot-to-C&C
+communication toward infiltration.
+
+3.3 Infiltration Vector (IV) Identification
+Infiltration vectors (IVs) are the credentials used by the bot to
+connect to the C&C server. To spoof bot-to-C&C communication,
+C3PO identifies IVs using a combination of backward slicing and
+iterative selective symbolic execution.
+Backward Slicing. C3PO uses the previously identified APIs,
+call sites, and tokens to first locate the authentication APIs (e.g.,
+SQLConnect for 𝐻𝐿 or send and a protocol token for 𝐿𝐿). C3PO
+performs backward slicing (of the C2FG) from these API arguments
+to identify a path to them through the malware. A challenge faced
+during backward slicing is that API arguments only point to the first
+byte of the data buffer (e.g., lpszPassword for InternetConnect)
+resulting in an incomplete slice. To address this, C3PO generates
+target instructions by identifying all instructions that were last to
+write to all bytes of the data buffer.
+Iterative Selective Symbolic Execution (iSSE). C3PO symboli-
+cally executes along each of the backward slices to the authentica-
+tion API. Since C3PO is constrained by the slice, symbolic execution
+is selective precluding path explosion while maintaining accuracy.
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3355To identify these capabilities, C3PO constructs a backward slice
+from all data exfiltration and code reflection targets in the mal-
+ware. It then performs API-to-capability mapping to derive the C&C
+monitoring capabilities.
+Backward Slicing. C3PO uses the previously identified APIs and
+call sites to locate data exfiltration (e.g., HttpSendRequest) and
+code reflection (e.g., ShellExecute) APIs. With each of these APIs
+as data sinks, C3PO performs backward slicing. For data exfiltration
+APIs, it backward slices from the API argument corresponding to the
+data exfiltration buffer (e.g., lpOptional for HttpSendRequest).
+For code reflection APIs, it backward slices from the operation ar-
+guments that reveal the C&C command triggers (e.g., lpOPeration
+for ShellExecute).
+API-to-Capability Mapping. C3PO locates all API calls along
+each of the backward slices, similar to the technique used in sub-
+subsection 3.2.3. This gives C3PO API sequences that influence
+the contents of the data exfiltration buffer or operation argument.
+These sequences of APIs are then compared against the capability
+models to identify the C&C monitoring capabilities. The capabil-
+ity models are derived by manually reverse engineering known
+malware and by using the insights from industry reports [32], [39].
+In our study, we considered 6 categories of 16 C&C monitoring
+capabilities, as shown in Table 3.
+
+To illustrate, C3PO identifies the victim profiling capability in
+the Sanny malware (section 2). C3PO performs backward slicing
+from the data sink HttpSendRequest. It calculates the memory
+addresses for all bytes of the sink buffer by referencing the shadow
+memory that was populated during data dependency graph genera-
+tion (subsection 3.3). C3PO then finds each instruction that was the
+last to write to each byte of the buffer. Using these target instruc-
+tions, C3PO conducts a backward slice to identify all influencing
+operations of the sink buffer. It identifies GetUserDefaultLCID and
+GetLocaleInfoW APIs leading up to HttpSendRequest API. This
+API sequence conforms with the capability model for Victim Locale
+Information, and hence the Sanny malware is classified as having a
+Victim Profiling Capability.
+
+Note that this capability can be used for covert monitoring be-
+cause it describes the type of data and format stored on the C&C
+server which results in immediate victim identification. It also re-
+veals the scope of infection and potential damages incurred (victim
+
+Table 3: C&C Monitoring Capabilities
+
+Category
+
+C&C Monitoring Capabilities
+
+Browser
+
+Password Stealing (1)
+
+Service
+
+Password Stealing (2)
+
+Mozilla Stealer
+Chrome Stealer
+Internet Explorer Stealer
+
+WiFi Stealer
+Kerberos Stealer
+Windows System Stealer
+
+Victim
+Profiling
+
+Spying, Live
+Monitoring
+
+File
+Exfiltration
+
+Code
+Reflection
+
+(3)
+
+Registry-stored System Details
+Live System Operating State
+System OS Details
+Victim Locale Information
+
+(4)
+
+Keylogger
+Screen Capture
+Audio Capture
+
+(5)
+
+High-level Protocols
+Raw Socket Transfer
+
+(6) Code Reflection
+
+Figure 3: C3PO’s Infiltration Vector Identification of Sanny.

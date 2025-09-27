@@ -1,0 +1,11 @@
+Furthermore, simply skipping instruc-
+tions that cause exceptions did not work either because
+that would have cascading effects on program state cor-
+ruption. Finally, a crash-proof execution model as pro-
+posed turned out to be the most effective one. X-Force also automatically recovers from other excep-
+tions such as division-by-zero, by skipping those instruc-
+tions that cause exceptions. Details are omitted. USENIX Association  
+
+23rd USENIX Security Symposium  833
+
+Figure 4: Sample Execution for Linear Set Tracing and Memory Safety. The code is from Fig.

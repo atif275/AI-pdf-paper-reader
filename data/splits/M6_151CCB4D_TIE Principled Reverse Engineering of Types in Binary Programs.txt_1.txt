@@ -1,0 +1,28 @@
+Carnegie Mellon University
+Research Showcase @ CMU
+
+Department of Electrical and Computer
+Engineering
+
+2-2011
+
+Carnegie Institute of Technology
+
+TIE: Principled Reverse Engineering of Types in
+Binary Programs
+JongHyup Lee
+Carnegie Mellon University
+
+Thanassis Avgerinos
+Carnegie Mellon University
+
+David Brumley
+Carnegie Mellon University, dbrumley@cmu.edu
+
+Follow this and additional works at: http://repository.cmu.edu/ece
+
+Part of the Electrical and Computer Engineering Commons
+
+Published In
+Proceedings of the Network and Distributed System Security Symposium. This Conference Proceeding is brought to you for free and open access by the Carnegie Institute of Technology at Research Showcase @ CMU. It has
+been accepted for inclusion in Department of Electrical and Computer Engineering by an authorized administrator of Research Showcase @ CMU.

@@ -1,0 +1,39 @@
+. /*I10*/
+cmp ebx, eax
+/*I11*/ mov ebx, 0x0
+/*I12*/ mov eax, 0x10
+/*I13*/
+
+jnz 10000
+(a)
+
+. . . eﬂags10 = Flag(ebx7 cmp eax6)
+ebx11 = 0x0
+eax12 = 0x10
+eﬂags13 = eﬂags10
+(b)
+
+Figure 2: Identifying control dependencies with branch in-
+structions. As seen in Figure 2(b), when we trace back to ﬁnd the deﬁnition
+of the right hand side, we see that it is the value of eﬂags from
+instruction I10 that is being used. By substituting the deﬁnition
+of eﬂags10, we see that the value of the ﬂags register used by the
+conditional jump instrution is “Flag(ebx7 cmp eax6).”
+
+Next, we consider a case where the standard branch instruc-
+tions are not used. This case would be anticipated when analyzing
+virtualization-obfuscated code, since the dispatch routine typically
+handles all control ﬂow. Consider the code snippet in Figure 3(a). We see that the indirect jump of instruction I16 is indexing into a
+table located at address 0x10000. The value of eax indexes into the
+table some number of 4-byte values. Instruction I10 sets eax equal
+to some index value to be used. Instructions I11 through I15 per-
+form some comparison that sets the value of the ﬂags register, then
+moves the ﬂag value into the ebx register, and masks the value. The
+
+effect is as follows. If the result of the comparison turned on the
+“zero” ﬂag, then the value of the ebx register after instruction I14
+is one, otherwise, it is zero. The value in ebx is then added to the
+index value stored in eax such that the actual index value used in
+the jump depends on the result of the comparison in instruction I11. In the context of virtualization-obfuscated code, the index value is
+the byte code of the next instruction, and the table contains the ad-
+dresses of virtual instruction implementations. .

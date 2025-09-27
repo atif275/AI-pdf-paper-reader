@@ -1,0 +1,8 @@
+551–566. Command and Control Used in Sanny APT Attacks Shut Down, [Accessed: 2021-
+01-09]. [Online]. Available: https://threatpost.com/command- and- control-
+used-sanny-apt-attacks-shut-down-032213/77658/. Sanny Malware Updates Delivery Method, [Accessed: 2021-01-09]. [Online]. Available: https://threatpost.com/sanny-malware-updates-delivery-method/
+130803/. B. Cheng, J. Ming, J. Fu, G. Peng, T. Chen, X. Zhang, and J.-Y. Marion, “Towards
+Paving the Way for Large-scale Windows Malware Analysis: Generic Binary
+Unpacking with Orders-of-magnitude Performance Boost,” in Proceedings of
+the 25th ACM Conference on Computer and Communications Security (CCS),
+Toronto, ON, Canada, Oct. 2018, pp.

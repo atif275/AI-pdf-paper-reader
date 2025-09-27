@@ -1,0 +1,12 @@
+[36] C. Rohlf and Y. Ivnitskiy, “The security challenges of
+client-side just-in-time engines,” IEEE Security & Pri-
+vacy, vol. 10, no. 2, pp. 84–86, March/April 2012. [37] C. Rohlf and Y. Ivnitskiy, “Attacking clientside JIT
+
+compilers,” in Black Hat USA, 2011. [38] F. J. Serna, “The info leak era on software exploitation,”
+
+in Black Hat USA, 2012. [39] F. J. Serna, “Flash JIT - spraying for info leak gadgets,”
+
+2013. [40] H. Shacham, “The geometry of innocent ﬂesh on the
+bone: Return-into-libc without function calls (on the
+x86),” in ACM Conference on Computer and Commu-
+nications Security, 2007, pp. 552–561.

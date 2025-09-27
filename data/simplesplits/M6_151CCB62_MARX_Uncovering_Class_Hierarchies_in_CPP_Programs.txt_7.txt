@@ -1,0 +1,243 @@
+The application with the best results is VboxManage. Marx
+underestimated only one hierarchy and correctly reconstructed
+the remaining 32. However, Marx also found 9 hierarchies
+that do not exist in the application. Note that non-existing
+hierarchies are most likely not used in code constructs such
+as vcalls or object creation at a new operator. Hence,
+in
+applications such as vtable protection or type-safe object reuse
+such overestimations have no effect and do not inﬂuence the
+results.
+
+For the largest application, MongoDB, Marx was able
+
+to reconstruct 137 out of 158 hierarchies correctly. Only
+8 hierarchies were underestimated and 13 were not found
+during the analysis. Most of these missing hierarchies are
+connected via an abstract class which was not referenced in the
+binary code (most likely due to compiler optimizations) and
+hence not found during the analysis. For the largest shared
+library, libwx gtk2u core-3.1.so, 31 hierarchies were correctly
+reconstructed. 2 hierarchies were underestimated and only 2
+were not found during the analysis.
+
+The application FileZilla had to be compiled with GCC
+4.9 since it requires support for C++14, which is not available
+for GCC 4.8. It has the worst results of all test cases, as
+only 3 out of 21 hierarchies were reconstructed correctly. 6
+hierarchies were overestimated during reconstruction, 4 under-
+estimated, and 8 not found at all. A manual evaluation of the
+underestimated and missing hierarchies yields two reasons for
+these results: First, most of these hierarchies are connected
+via classes for which no vtable has been emitted by the
+compiler, which is why Marx cannot leverage them. This is
+due to optimization passes that remove these vtables from
+the binary. A detailed discussion is given in Section VII.
+Second, FileZilla makes heavy use of the wxWidgets library
+(i.e., the shared objects with libwx preﬁx in Table I). Some
+underestimated hierarchies are connected via vtables from
+these shared objects. Despite Marx’s inter-modular data ﬂow
+ability, it was not able to ﬁnd a connection between all classes
+of the underestimated hierarchy with the external ones. A
+manual investigation revealed that not all classes (despite their
+connection to an external class according to RTTI) execute a
+library function that overwrites the vtblptr—presumably due
+to compiler optimizations.
+
+B. Virtual Callsite Targets
+
+With static analysis, it is hard to determine the target func-
+tion of an indirect call. As noted earlier, for binaries compiled
+from C++ code, virtual functions are mostly implemented
+using indirect call instructions. To assist a reverse engineer,
+our static analysis hence attempts to resolve the target set of a
+vcall as accurately as possible. To evaluate the correctness of
+
+10
+
+TABLE II.
+
+RESULTS OF THE VIRTUAL CALLSITE RESOLUTION. # GT AND # analysis GIVE THE NUMBER OF VIRTUAL CALLSITES IN THE GROUND TRUTH
+
+AND THE FRAMEWORK’S RESULTS, RESPECTIVELY. # correct GIVES THE NUMBER OF VIRTUAL CALLSITES IDENTIFIED CORRECTLY. identiﬁed GIVES THE
+VALUE IN PERCENT OF HOW MANY VIRTUAL CALLSITES OF THE GROUND TRUTH ARE IDENTIFIED. # resolved GIVES THE NUMBER OF RESOLVED VIRTUAL
+CALLSITE TARGETS FOR THE NON-CONSERVATIVE AND CONSERVATIVE MODE (THE LATTER IN PARENTHESES). # matching GIVES THE NUMBER OF
+RESOLVED TARGETS WHICH MATCH COMPLETELY WITH THE GROUND TRUTH. # overestimated AND # underestimated GIVE THE NUMBER OF TARGET SETS
+THAT ARE OVERESTIMATED AND UNDERESTIMATED, RESPECTIVELY. # not existing GIVES THE NUMBER OF VIRTUAL CALLLSITES RESOLVED THAT DO NOT
+EXIST IN THE GROUND TRUTH.
+
+Program
+
+VboxManage
+MySQL Server
+MongoDB
+Node.js
+FileZilla
+
+# GT
+(cid:55)
+(cid:55)
+14357
+4925
+2779
+
+Finding Virtual Callsites
+# analysis
+(cid:55)
+(cid:55)
+13369
+5591
+2544
+
+# correct
+(cid:55)
+(cid:55)
+12607
+4879
+2495
+
+identiﬁed
+(cid:55)
+(cid:55)
+87.8%
+99.0%
+89.7%
+
+Resolving Virtual Callsites
+
+# resolved
+(cid:55)
+(cid:55)
+736 (589)
+798 (754)
+226 (210)
+
+# matching
+(cid:55)
+(cid:55)
+159 (91)
+166 (142)
+3 (3)
+
+# overestimated
+(cid:55)
+(cid:55)
+550 (471)
+629 (611)
+56 (48)
+
+# underestimated
+(cid:55)
+(cid:55)
+27 (27)
+1 (0)
+167 (159)
+
+# not existing
+(cid:55)
+(cid:55)
+0 (0)
+2 (1)
+0 (0)
+
+the analysis, we utilize the VTV (Virtual Table Veriﬁcation)
+GCC pass [26] to generate the ground truth. VTV collects
+class information at compile time and emits code that veriﬁes
+each virtual call before (potentially) executing it. Veriﬁcation
+is performed by checking the object’s vtable against a set of
+allowed vtables. In essence, this performs a check against a
+speciﬁc class hierarchy. For our ground truth, we extract said
+information and try to match it to the vcall it guards. As test
+cases, we evaluated the applications used in Section VI-A.
+Unfortunately, we were unable to compile the applications
+MySQL Server and VBoxManage with VTV. More speciﬁcally,
+the compiler crashed during the compilation of MySQL Server
+and for VBoxManage we were not able to pass the conﬁgure
+script.
+
+Table II shows the results of the vcall target resolution.
+Remember that non-conservative mode did not require validity
+of the thisptr, but only a dependency on the vtblptr when
+calculating the target address. As evident from the table, non-
+conservative mode is able to resolve more vcalls during the
+analysis. Furthermore, the false positive rate did not increase
+signiﬁcantly.
+
+For the application Node.js, only 2 vcalls were wrongly
+detected in non-conservative mode, whereas only 1 was not
+found in conservative mode. In turn,
+the non-conservative
+mode ﬁnds 43 vcalls more compared to conservative mode.
+All in all, for Node.js, the analysis was able to identify 4,879
+vcalls correctly, which are 99.0% of all virtual callsites.
+
+The worst results were achieved for FileZilla. The analysis
+was only able to resolve 3 vcalls correctly and most of the re-
+maining resolved vcalls were underestimated. This results from
+the relatively poor results during class hierarchy reconstruction
+in comparison to the other applications. Due to missing and
+underestimated hierarchies, Marx underestimates the targets
+of most of the resolved vcalls. However, 2,495 vcalls were
+identiﬁed correctly, which are 89.7% of all virtual callsites.
+
+Overall, Marx is able to support an analyst by providing
+him with potential target addresses for vcalls. Depending on
+the precision of the class hierarchy reconstruction, the set of
+target addresses might be underestimated. However, most of
+the target sets are overestimated such that the analyst does not
+miss branches during the analysis. On average, 90.5% of all
+virtual callsites were identiﬁed by Marx during the analysis.
+While the results of the call target resolution are helpful for
+a reverse engineer, more comprehensive target sets can be
+obtained by combining our static approach with a dynamic
+proﬁling phase (such as in Section V-A).
+
+C. VTable Protection
+
+We focus the performance evaluation of our vtable protec-
+tion implementation on two popular Linux C++ servers and
+the seven C++ applications found in SPEC. Speciﬁcally, we
+evaluated our binary vtable protection with a cross-platform
+runtime environment for server-side web applications (Node.js
+5.10.1, statically compiled with Google’s v8 JavaScript engine)
+and a database server (MySQL 5.7.11). To benchmark Node.js,
+we conﬁgured the Apache benchmark [1] to issue 250,000
+requests with 10 concurrent connections and 10 requests per
+connection for the default page. To benchmark MySQL, we
+conﬁgured the Sysbench OLTP benchmark [4] to issue 10,000
+transactions using a read-write workload.
+
+We evaluated our vtable protection instrumentation using
+the analysis results from Marx. To determine the impact
+on runtime performance, we measured the time to complete
+the execution of the benchmarks and compared against the
+baseline—i.e., the original version of the benchmark with no
+binary instrumentation applied. Table III details our results.
+
+As shown in the table, it is evident, considering the massive
+number of executed virtual calls, that our vtable protection
+performs surprisingly well—10.8% runtime overhead across
+all
+the tested applications (geometric mean). Interestingly,
+there seems to be no direct correlation between the number
+of executed virtual calls and the resulting overhead. SPEC
+binaries astar and povray, for example, both execute over
+4.5 billion virtual calls—all resolved using Marx’s analysis
+results—but yield fairly different runtime overheads: 3% for
+astar, vs 10% for povray, a delta that might be caused
+by CPU caching behavior. We believe that these results are
+encouraging: they demonstrate that enforcing vtable protection
+(or CFI) over likely (rather than precise) invariants by using a
+slow path for second-stage veriﬁcation is feasible in practice.
+
+D. Type-safe Object Reuse
+
+To evaluate our type-safe object reuse application, imple-
+mented on top of Marx, we ran experiments on the same set of
+applications described in Section VI-C. Table IV presents our
+results. The ﬁrst two columns contain the number of unique
+new (including new[]) callsites and types found by Marx’s
+analysis. Next, we present the number of unique types caught
+by our library, followed by the number of times malloc, new
+and new[] were called (either typed or untyped) during the
+benchmark. Finally, we show the overhead from our library.

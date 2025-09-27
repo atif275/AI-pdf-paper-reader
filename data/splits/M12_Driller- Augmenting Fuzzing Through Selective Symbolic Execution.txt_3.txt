@@ -1,0 +1,192 @@
+D. Concolic Execution in Driller
+
+In most cases, fuzzing can adequately explore a large
+portion of paths on its own, simply by ﬁnding them with
+random bit ﬂips and other mutation strategies. By utilizing
+native execution, it will outperform concolic execution in most
+cases where it can randomly trigger the paths. Thus, most
+of the work is ofﬂoaded from the concolic execution engine
+to the fuzzer, which will ﬁnd many paths quickly, letting the
+concolic engine just work on solving the harder constraints. When fuzzing is unable to discover inputs that result in new
+execution paths, the concolic execution engine is invoked. It
+traces the paths discovered by the fuzzing, identiﬁes inputs that
+diverge into new program components, and performs limited
+symbolic exploration. Additionally, when a crashing input is
+found by the fuzzing component, the concolic execution engine
+“re-randomizes” it to recover the parts of a crashing input that
+are dependent on randomness and other environmental factors. 1) Pre-constrained Tracing: Driller uses concolic execu-
+tion to trace the interesting paths from the fuzzer and generate
+new inputs. A key factor in the effectiveness of this approach
+is that it allows Driller to avoid the path explosion inherent in
+concolic exploration, because only the path representing the
+application’s processing of that input is analyzed. When traces are passed from the fuzzer to the symbolic
+execution, the goal is to discover new transitions that fuzzing
+had not previously found. Driller’s concolic execution engine
+traces the input, following the same path that was taken by
+the fuzzer. When Driller comes upon a conditional control
+ﬂow transfer, it checks if inverting that condition would result
+in the discovery of a new state transition. If it will, Driller
+produces an example input that will drive execution through
+the new state transition instead of the original control ﬂow. By doing this Driller’s concolic execution engine guides the
+fuzzing engine to new compartments of the application. After
+
+7
+
+producing the input, Driller continues following the matching
+path to ﬁnd additional new state transitions. 2) Input Preconstraining: Driller uses preconstraining to
+ensure that the results of the concolic execution engine are
+identical to those in the native execution while maintaining
+the ability to discover new state transitions. In preconstrained
+is constrained to match
+input
+execution, each byte of
+each actual byte that was output by the fuzzer, e.g.,
+/dev/stdin[0] == ’A’. When new possible basic
+block transitions are discovered, the preconstraining is brieﬂy
+removed, allowing Driller to solve for an input that would
+deviate into that state transition. Preconstraining is necessary
+to generate identical traces in the symbolic execution engine
+and make the limited concolic exploration feasible. in
+To demonstrate how input preconstraining works
+Driller, we use the example in Listing 5, which is similar to
+the example from Section V-C with the addition that, to reach
+the vulnerable function, we must provide a magic number
+(0x42d614f8) at
+line 18. After fuzzing the input, Driller
+eventually recognizes that it is not discovering any new state
+transitions, since the fuzzer alone cannot guess the correct
+value. When concolic execution is invoked to trace an input,
+Driller ﬁrst constrains all of the bytes in the symbolic input to
+match those of the traced input. As the program is symbolically
+executed, there is only one possibility for each branch, so
+exactly one path is followed. This prevents the path explosion
+that was described in Section V-C. When execution reaches
+line 18, however, Driller recognizes that there is an alternate
+state transition that has never been taken during fuzzing. Driller then removes the preconstraints that were added at the
+beginning of the execution not including the predicates placed
+by symbolically executing the program with the traced input. The bytes in the character array x are partially constrained
+by the path, and the value of magic is constrained by
+the equality check if (magic == 0x42d614f8). The
+concolic execution engine thus creates an input that contains
+25 instances of B and a magic value of 0x42d614f8. This
+passes the check in line 18 and reaches the vulnerable function. i n t d e p t h ) {
+
+i n t c o u n t = ( * x == ’B ’ ) ? 1 : 0 ;
+c o u n t += c h e c k ( x +1 , d e p t h + 1) ;
+r e t u r n c o u n t ;
+
+}
+
+i f
+
+} e l s e {
+
+r e t u r n 0 ;
+
+( d e p t h >= 1 0 0 ) {
+
+1 i n t c h e c k ( char *x ,
+2
+3
+4
+5
+6
+7
+8
+9 }
+10
+11 i n t main ( v o i d ) {
+12
+13
+14
+15
+16
+17
+18
+19
+20 }
+
+char x [ 1 0 0 ] ;
+i n t magic ;
+r e a d ( 0 , x , 1 0 0 ) ;
+r e a d ( 0 , &magic , 4 ) ;
+
+v u l n e r a b l e ( ) ;
+
+i f
+
+i f
+
+( c h e c k ( x , 0 ) == 2 5 )
+
+( magic == 0 x 4 2 d 6 1 4 f 8 )
+
+transitions lying directly after a newly discovered state transi-
+tion. This symbolic exploration stub explores the surrounding
+area of the state transition until a conﬁgurable number of basic
+blocks has been traversed by the explorer. Once this number
+of blocks has been discovered, Driller concretizes inputs for
+all paths discovered by the explorer. We reason that doing
+this prevents the fuzzer from getting “stuck” quickly after
+being provided with a Driller-generated input. In a number
+of cases, Driller generates a new input that gets only partway
+through a multi-part complex check and must immediately be
+retraced to allow the fuzzer to proceed deeper into the binary. The symbolic exploration stub is a small optimization which
+allows Driller to ﬁnd further state transitions, before they are
+requested, without having to retrace its steps. 4) Re-randomization: Random values introduced during
+a program run can disrupt fuzzing attempts as described
+earlier. Listing 6 displays a small program which challenges
+the user to reﬂect back a random input. This makes fuzzing
+unstable because we can never know the concrete value of
+challenge without monitoring the program output. c h a l l e n g e ;
+r e s p o n s e ;
+
+i n t
+i n t
+
+1 i n t main ( v o i d ) {
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12 }
+
+a b o r t ( ) ;
+
+c h a l l e n g e = random ( ) ;
+
+w r i t e ( 1 , &c h a l l e n g e ,
+r e a d ( 0 , &r e s p o n s e ,
+i f
+
+( c h a l l e n g e == r e s p o n s e )
+
+s i z e o f ( c h a l l e n g e ) ) ;
+
+s i z e o f ( r e s p o n s e ) ) ;
+
+Listing 6. A program which requires re-introducing randomness. Once a vulnerability is discovered, we use symbolic execu-
+tion to trace crashing inputs and recover input bytes that need
+to satisfy dynamic checks posed by the target binary (such
+as the challenge-response in the example of Listing 6). By
+inspecting the symbolic state at crash time and ﬁnding the rela-
+tionships between the application’s output and the crashing in-
+put, Driller can determine the application’s challenge-response
+protocol. In this example, we can see that the symbolic bytes
+introduced by the call to read are constrained to being equal
+to the bytes written out by the call to write. After determin-
+ing these relationships, we can generate an exploit speciﬁcation
+that handles randomness as it occurs in a real environment. VI. EVALUATION
+
+To determine the effectiveness of our approach, we
+performed an evaluation on a large dataset of binaries. The
+goal of our evaluation is to show two things: ﬁrst, Driller
+considerably expands the code coverage achieved by an
+unaided fuzzer, and, second, this increased coverage leads to
+an increased number of discovered vulnerabilities. A.

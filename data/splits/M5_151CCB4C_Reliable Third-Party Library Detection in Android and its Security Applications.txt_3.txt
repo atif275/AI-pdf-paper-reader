@@ -1,0 +1,719 @@
+As default, we store the hash
+tree excluding the method layer to retrieve space-eﬃcient
+proﬁles. If maximum precision is required, method hashes
+can be stored with their original signatures. In addition, we
+introduce a publicOnly mode in which only public methods
+of public classes are considered during tree generation. While
+the resulting proﬁle is less unique, it is, at the same time,
+robust against changes of the internal API. We use such
+proﬁles to check library API compatibility in Section 6. Bytecode normalization. Before building the hash tree of a component (library or
+app), we normalize its bytecode, in particular we remove
+anything compiler-generated. This refers to bridge and syn-
+thetic methods such as accessor methods in nested classes
+with private attributes that are accessed by the enclosing
+class. This way we focus on developer-written code only and
+abstract from concrete compilers (usually javac for packaged
+libraries and dx for apps). Some libraries have other library dependencies (e.g. OkHttp requires Okio for some I/O classes). In apps those
+dependencies are resolved through static linking. If we an-
+alyze OkHttp in isolation, any type speciﬁed in Okio will
+not appear in the class hierarchy. For generating a fuzzy
+descriptor this is not a problem as we can treat such (non-
+existing) dependencies like normal library code. Hence, the
+application and library proﬁle will not diﬀer in this regard. 4.3 Proﬁle Matching
+
+Our matching algorithm tests whether and how a given
+library proﬁle matches an app proﬁle. To this end, for
+each library proﬁle a similarity score between zero and one is
+computed, one indicating an exact library match. In contrast
+to proﬁle extraction, matching is performed top-down in the
+Merkle tree. For testing whether a library exactly matches
+parts of the application proﬁle it suﬃces to check whether
+all library package hashes are included in the hash tree of
+the app. It becomes more complicated if an application only
+partially matches the library code, e.g. if the app includes
+a library version that is not in the library database or only
+parts of the original library are included (as result of a dead-
+code elimination). This implies that only a subset of package
+hashes matches and the similarity score drops below one. The higher the score is, the better a given library version
+is matched. If exact matching fails, the similarity score is
+computed at a deeper tree level, either on class or method
+level depending on the desired precision. We deﬁne the
+similarity score on class level between a library package lp
+and an app package ap as follows:
+
+scorec(lp, ap) =
+
+# classes in lp that match in ap
+# classes in lp
+
+∈ [0, 1]
+
+This deﬁnition tolerates the addition of classes, i.e. the score
+does not change if the application package has more classes
+than the library packages. However, if the app package con-
+
+tains less classes the similarity score will be smaller than one. Given that package hashes may no longer match, the question
+is which app packages should be compared to which library
+packages. A naïve approach would exhaustively compute the
+similarity score for any library/app package combination and
+take the global maximum, i.e. the set of best matching app
+packages. This might introduce false positives when matched
+app packages do not have the same root package and/or the
+package hierarchy is not preserved. For two library packages
+{com.google, com.google.ads} valid candidate packages in-
+clude {a.b, a.b.d} but neither {a.b, a.c} nor {a.b, c.d}. While a.b might be a valid candidate for com.google, the
+combination with a.c is invalid as the package hierarchy is no
+longer preserved. In the second invalid example, candidates
+do not have the same root package (a/c). To overcome this
+problem we apply the following four-step approach:
+
+1) Candidate list. We ﬁrst compute for each library
+package (lp) a list of candidate app packages (ap). An app
+package is a candidate if at least 50% of its class hashes
+match (conﬁgurable). An example could look like this:
+
+lp1∶ ap1(0.95), ap2(0.84), ap3(0.75)
+lp3∶ ap6(0.91), ap4(0.60)
+lp2∶ ap7(0.85), ap9(0.82)
+
+In addition, li-
+Every candidate list is sorted by score. brary packages are sorted by similarity score of their highest
+candidate match. 2) Package linking. If a library package lp1 with pack-
+age name com.foo has app package candidates starting with
+the same package name, we can remove candidates with
+diﬀerent root packages. In case identiﬁer renaming has been
+applied to the app code, this direct linking no longer works. For ﬁltering invalid combinations we therefore have to iden-
+tify potential root packages. If lp1 matches ap1 with package
+name a.b.c we deduce that a.b is one potential library
+root package within the app. By applying this to all pairs
+<lpi, apj> we receive a list of potential root packages. 3) Partitioning. Instead of exhaustively testing all com-
+binations like in the naïve approach, it suﬃces to compute
+the maximum for each partition/root package and then take
+the global maximum. For each root package we pre-ﬁlter
+the candidate list and remove any candidate that does not
+start with the current root package. For the remaining list
+the maximum is computed exhaustively via backtracking. To eliminate combinations that do not structurally match
+the library package hierarchy, we deﬁne an abort criterion
+by testing structural equivalence between app packages and
+library packages. More formally, backtracking is aborted if
+the following requirement is violated:
+
+∀api, apj, lpx, lpy,
+api candidateOf lpx, apj candidateOf lpy,
+relationship(api, apj) = relationship(lpx, lpy)
+
+relationship(p1, p2) tests whether p1 is parent, sibling, or
+child of p2 and in case of a parent/child relationship it fur-
+ther determines the package distance (an immediate sub-
+
+360package has distance 1). If, for example, the backtracking
+algorithm traverses ap1, ap6 the calculation is aborted if
+relationship(ap1, ap6) ≠ relationship(lp1, lp3). 4) Global maximum. Finally, we select the maximum
+score over the partitions and sum up the matched classes
+(denoted as sum-classes). The similarity score on class level
+is consequently computed as
+
+simScorec =
+
+sum-classes
+# of classes in library
+
+∈ [0, 1]
+
+We classify a library as partially matched if the score exceeds
+a minimum threshold such as 0.6. This value was determined
+experimentally to ﬁnd a good trade-oﬀ between false-positives
+and false-negatives since a low similarity score might either
+result from dead-code removal (partial library inclusion) or
+from a library version detected that is not in the database. To
+increase precision, the similarity score can also be computed
+on method level if method hashes are included in the proﬁles. 5. LIBRARY AND APP REPOSITORY
+
+In this section, we explain how we established a database
+of third-party libraries and of applications, which we use to
+evaluate our LibScout tool (Section 6) and on which we
+conducted a longitudinal study of third-party libraries used
+in the top apps of Google Play (Section 7). 5.1 Library Database
+
+The foundation of our approach is detecting known libraries
+in Android apps. This requires setting up a library database
+that contains the ground truth in the form of original code
+packages for each available library version. Identiﬁcation and retrieval of popular libs. The ﬁrst task to build a library database is to identify
+popular libraries, such as libs that are speciﬁcally developed
+for Android (e.g., ad and analytics libs) or Java support/u-
+tility libraries. In particular advertising libraries are one of
+the most prevalent library types for Android. Google’s devel-
+oper documentation on AdMob mediation networks3 gives a
+good but incomplete view on available ad libraries that are
+compatible to its own AdMob library. Another major source
+of library statistics is provided by the Android third-party
+market AppBrain4. It provides an Ad Detector app to gather
+statistics about the market share of popular libs. Libraries
+are identiﬁed by checking for well-known identiﬁers, such as
+package names, and are categorized into the three groups (ad
+networks, social SDKs, and development tools). In addition
+to such readily-available information, we manually analyzed
+the package trees (cf. Figure 1) of 50 popular apps to identify
+additional libraries based on package names. Following this ﬁrst bootstrapping step, we retrieve the
+identiﬁed library binaries and, if possible, their complete
+history, since our approach relies on the ground truth in the
+form of the original library code. We found that there are
+diﬀerent ways how library developers distribute their SDK. More and more libraries can be found on the maven central
+repository or are hosted on public GitHub repositories. In
+these cases it is trivial to retrieve the entire history. Other li-
+braries, such as the Facebook SDK, are hosted directly at the
+library provider’s website and might have migrated to Maven
+
+3developers.google.com/admob/android/mediation-networks
+4http://www.appbrain.com/stats/libraries/
+
+Category
+
+# Libraries # Library Versions
+
+Android
+Utilities
+Advertising
+Cloud
+SocialMedia
+Analytics
+
+Total
+
+51
+41
+40
+16
+9
+7
+
+164
+
+560
+746
+337
+149
+149
+124
+
+2,065
+
+Table 2: Number of distinct libs and versions per category
+
+(as is the case for the Facebook SDK). Early versions of
+some libraries were distributed as open-source only (without
+pre-compiled binaries), hence it took some eﬀort to compile
+each version with varying build environments. It gets more
+complicated if developer accounts are required to download
+a speciﬁc library (this is common for advertising libraries
+like Tapjoy or Flurry). Moreover, only the most current
+versions of some libraries were available. To still retrieve
+older versions, tricks like URL modiﬁcation or searching for
+lib versions in known Android projects were required. For each library version we store the binary code, name
+and auxiliary information like version number and release
+date, which are usually available via change log or directly
+from the host server. Moreover, we categorize each library in
+one of the following groups: Advertising, Analytics, Android,
+Cloud, Social-Media, and Utilities. Library Statistics. Our current database contains 164 distinct libraries with
+2,065 versions. Table 2 shows the distribution of library/-
+versions across the categories. The database includes the
+most popular libraries for each category. For about 26% of
+all libraries we got less than four versions, however, at the
+same time the database contains more than seven versions
+for 55% of the libraries. The mean number of versions per
+library is 12.59±1.09. For the advertising library Heyzap we
+were able to collect 96 distinct versions. For 2,026 (98.11%)
+of the library versions in our database we were able to collect
+their release dates. From those release dates, we derive that
+the developers of the third party libraries in our data set
+release a new version on average every 117 ± 60 days and just
+in the ﬁrst half of 2016 on average every 77 ± 20 days. On a commodity laptop the average time for proﬁle ex-
+traction is 2.8 seconds per lib version. The mean number
+of packages, classes, and methods in our library set is <13,
+304, 1701>. This even exceeds the code base of many smaller
+apps. Outliers include the Google Play Service library with
+<85, 3,416, 18,794>. Those results show that many libraries
+are very-complex and/or oﬀer a lot of functionality. 5.2 Play Store Crawler and Repository
+
+Next, we provide an overview of how we selected our
+sample applications from the Google Play Store and built a
+longitudinal version history of those selected apps. Upper Bound for Version Code. We bootstrapped building our set of sample applications
+and their history by crawling the top 50 apps for each of the
+20 categories on the Google Play Store in 2-hour intervals
+between September 2015 and July 2016, resulting in 4,666
+distinct apps, which we continue to track even after they left
+
+361Figure 4: Distribution of maximum version codes in our
+initial app set and selected threshold for our crawler. the top 50 lists. We opted for this approach, because prior
+studies [38, 46] have established that the Google Play Store
+is a “superstar” market in which a small percentage of the
+free applications (i.e., the top apps) account for almost all
+of the downloads. Thus, our sample set represents the apps
+with the largest user bases on Play—together accounting for
+almost 46 bn downloads by July 2016 according to Play. To build the version history for every discovered appli-
+cation, the Google Play API can be iteratively queried for
+lower version codes. For instance, when our initial app set
+contained the application package org.wikipedia with version
+code 10, we can iteratively request to download versions 9,
+8, 7, etc. of this app package from the server. Unfortunately,
+the versioning rules5 for Android apps do not require app
+developers to follow any speciﬁc scheme except that the ver-
+sion code must be monotonically increasing between updates. This implies that version codes can be distributed all over
+the integer value range. As a consequence, we have to de-
+termine a reasonable upper bound for the version code to
+achieve a good trade-oﬀ between coverage of package version
+histories and the required time to build the history. Figure 4
+illustrates the relative cumulative frequency distribution of
+maximum version codes in our app set. While most devel-
+opers choose their version codes from the lower end of the
+possible value range, some developers choose version codes
+from within the range of millions to billions, accounting for
+the long tail of version codes (see the subplot in Figure 4). For our study, we decided to create histories for apps at the
+lower end with a maximum version code of 40,374, providing
+a coverage of 3,910 apps (83.79%) of all apps in our set. Moreover, it is noticeable, that the long tail of version codes
+has a jump in the CFD around version code 2 ∗ 109. This
+stems from the fact that the developers of 64 apps in our set
+chose version codes based on the release date (e.g., following
+the pattern YYYYMMDDVV, where VV is the revision-per-
+day). We additionally included those 64 apps from the long
+tail of version codes, since their code immediately reveals
+the app version’s release date and we built their history by
+iterating version codes in date-format from the discovered
+version back to Jan 1, 2012. Those apps increase the coverage
+by 1.37%, for a total coverage of 85.16%. Sampled Version Codes. Figure 5 provides an overview of our application sample
+set after downloading all available versions for the top apps
+
+5developer.android.com/tools/publishing/versioning.html
+
+Figure 5: Sampled version codes and version codes per app. in the initial set. Overall, we have 96,995 packages for 3,590
+distinct apps (excluding apps that have only one version
+available in our set). This results in an average of about 27
+versions per app with a maximum of 754 available versions
+for the app com.imo.android.imoimbeta. Release Dates and Update Frequency. As a last step in building the sample set for our longitudinal
+study of apps, we complemented our sample app database
+with release dates for each app version. Since Google Play
+only provides the release date for the most recent version of an
+app, we collected the release dates of older app versions from
+market analysis services such as appannie.com, apk4fun.com,
+and appbrain.com. In total, our database contains the release
+dates of 75,339 distinct packages (77.67% of 96,995 packages)
+for the 3,590 apps for which we retrieved older versions, where
+the release dates range from 12/19/2009 to 07/29/2016. Based on those release dates, we estimate that the devel-
+opers of the apps in our sample set release an app update
+on average every 62±2.94 days, where the average update
+frequency per app has increased since 2010 (e.g., 38±1.53
+days in 2015 and only 29±0.99 days in ﬁrst half of 2016). 6. EVALUATION OF LIB DETECTION
+
+We implement our approach on top of the WALA frame-
+work[1]. Our tool LibScout requires an additional 3.5 kLOC. 6.1 Library Proﬁle Uniqueness
+
+We start by answering the question on how eﬀective our
+proﬁles are for distinguishing diﬀerent library versions and
+evaluate the memory requirements for storing our proﬁles. Since our proﬁles are generated with class hierarchy in-
+formation only, it is possible that diﬀerent library versions
+have the same proﬁle when only code has changed but no
+method interfaces of the public or private APIs of the lib. In
+these cases we still detect the library but report the set of
+possible versions. For 53/164 (32.3%) of libraries, all versions
+have unique proﬁles. For the 2,065 library versions in our
+repository, we found that 1,225/2,065 (59.3%) of proﬁles
+are unique, i.e., we can unambiguously pinpoint the exact
+library version. About 40% of all proﬁles are ambiguous,
+i.e., there exist at least two versions with the same proﬁle. All ambiguous versions occurred in clusters of consecutive
+versions. Such clusters are expected for minor version up-
+dates in which only bugﬁxes and minor code changes are
+implemented. The average size of such clusters is 2.77 ver-
+sions and only two exceptional cases (Amazon Analytics and
+braintree payments) exist with a cluster size of 10 in each case. Although we cannot pinpoint the exact library version for
+
+83.79%40,37470%80%90%100%0.0e+005.0e+081.0e+091.5e+092.0e+0978%80%82%84%0 K25 K50 K75 K100 KMax Version Code of Sample AppsRelative Cumulative Frequency27.02±1.27 versions per package (z=1.96)Max: 75401002000200400600Available versions per package (Min=2)Totally available versions: 96,995Packages (Total 3,590)362#APKs
+
+Ratio Library
+
+Category
+
+41,518
+30,310
+18,026
+16,336
+14,229
+14,146
+13,758
+12,201
+11,066
+9,694
+
+41.22% Facebook
+30.10% Gson
+17.90% Flurry Analytics
+16.22% Bolts
+14.13% Crashlytics
+14.05% OkHttp
+13.66% Nine Old Androids
+12.11% Facebook Audience Advertising
+10.99% Picasso
+9.63% Retroﬁt
+
+Social media
+Utilities
+Analytics
+Utilities
+Android
+Utilities
+Android
+
+Android
+Utilities
+
+Table 3: Top 10 detected libraries in our app repository,
+excluding Google support and play service libs. ambiguous proﬁles, we signiﬁcantly reduce the search space
+for post-analyses (e.g., code inspection) to 2–3 candidate
+versions on average. The size requirement for storing a single proﬁle is lin-
+ear to the number of packages, classes, and methods of a
+library/app and additionally depends on the chosen hash
+function (128 bit MD5). During our experiments, the preci-
+sion of our approach did not change with larger hashes. The
+largest proﬁle was generated for the Adrally Ad SDK (v2.2.0)
+with a size of 220 KB (normal proﬁle without methods). Including methods and full debug info, such as the original
+method signatures, increases the size to a total of 3.1 MB. However, the average normal proﬁle size is only ≈22 KB. 6.2 Library Prevalence
+
+We apply LibScout with partial matching on our app
+dataset to study the prevalence of libraries. In addition, we
+automatically extract the root package for each library and
+apply a naïve package name detection for cases in which our
+proﬁle matching does not report a result. Moreover, we use
+the package matching to validate the detection rate of the
+proﬁle matching. Table 3 shows the top 10 detected libraries
+of our repository in absolute and relative numbers. We
+excluded Google support and Play service libraries as they
+represent eight of the top 10 libs, with the Android support
+v4 library leading with about 80%. Moreover, six Play service
+libraries would have been listed in the top 10, since many
+developers typically include the complete set of these libraries
+although not making use of it. The new list is led by the
+popular Facebook SDK that is included by about 40% of
+all apps. Further, the list includes advertisement (Facebook
+Audience) and tracking libraries as well as commonly used
+utility libraries such as Gson, Bolts, and OkHttp. On average, we detect 13.1 distinct libraries/app. The app
+com.science.wishboneapp (various versions) contained the
+most libraries (55). By reporting the numbers for proﬁle-only
+detection we receive an average of 9.7 libs/app while the
+naïve approach ﬁnds an additional 3.4 libs/app. There are
+two main reasons for our approach to not detect a library
+via proﬁle matching. The ﬁrst reason is an incomplete set of
+library versions in our database. This particularly applies to
+advertising libraries that are not publicly retrievable, i.e. it
+is generally diﬃcult to build a complete library history. The
+second reason is that code optimization has been applied
+during an app’s build process to remove unused library code. If the app contains less than 60% of the original lib code
+our partial matching algorithm no longer reports a match. Finally, we checked whether the number of libs/app evolves
+over time. To this end, we determined the average number of
+
+Figure 6: Up-to-dateness of included lib versions across
+the most recent versions of all apps in our repository. Figure 7: Distribution of Android support v4 SDK versions
+for the current top apps on Play. libraries on the set of earliest app releases and most current
+app releases. Between these two sets, LibScout reports a
+slight increase of 3.4 on the average library count, i.e. there
+is a trend to include more libraries. 7. STUDY OF THIRD-PARTY LIBRARIES
+Lastly, we conduct a longitudinal study of third-party
+libraries in our app set to investigate important security-
+relevant questions such as “How up-to-date are libraries used
+in top apps?”, “How quickly do app developers react to dis-
+covered vulnerabilities in their included libraries?”, and “How
+prevalent is misuse of security APIs in third-party libs?”. 7.1 Up-to-dateness of Libraries in Top Apps
+
+For the most recent versions of all apps in our data set,
+we checked whether included third-party libs are up-to-date
+or outdated with respect to the app release date. Figure 6
+summarizes our results. In almost three-quarter of the cases
+(23,245 lib inclusions or 70.40%) the app developer included
+an outdated lib version, where the delta to the most recent
+library version is one in only 7.99% of all cases and in the
+most extreme case 81 versions. In terms of time diﬀerence
+between library version release and adaption by apps, the
+apps in our data set required 324 ± 1 days on average to
+include a new library version. This is a rather poor adaption
+of newly released lib versions, particularly when considering
+that app developers release new versions on average almost
+twice as frequent as lib developers (see Section 5). Thus,
+we were interested in what potential factors could inﬂuence
+the adaption of a library. In particular, we investigated the
+library distribution channel, app popularity, and the libraries’
+public API compatibility. Distribution channel and app popularity. A ﬁrst potential factor is the distribution channel of the
+library (cf. Section 5). Two popular libraries, Android sup-
+port v4 and Facebook (see Table 3), are employing opposing
+strategies: Android support v4 is shipped with Android IDEs
+
+0%20%40%60%80%100%Older version (23245)Latest version (9775)Library up-to-dateness70.40% / 29.60%0100200300400500600Number packages4.x6.x8.x9.x10.x11.x12.x13.x18.0.x19.0.x19.1.x20.0.x21.0.x22.0.x22.1.x22.2.x23.0.x23.1.x23.2.x23.3.x23.4.x24.0.x24.1.xAndroid support v4 SDK version15118143919188416785159227736131730656520215831913234363Figure 8: Distribution of Facebook SDK versions for the
+current top apps on Play. Figure 9: Daily releases of packages with a vulnerable or
+patched Facebook library between 04/2014 and 07/2016
+
+(e.g., Android Studio and ADT) and is automatically added
+to apps based on their supported Android API levels, while
+Facebook prior to version 3.23.0 had to be manually down-
+loaded from the developer pages and can since version 3.23.0
+be retrieved via the Maven central repository. For Android
+support v4 we found that there is a clear bias towards newer
+library versions among the top apps (see Figure 7), while the
+majority of the top apps contain a (highly) outdated version
+of the Facebook SDK (see Figure 8). This indicates that
+app developers attend more carefully to the up-to-dateness
+of their IDE and its shipped packages than to manually
+retrieving external libraries (even from a central repository). As a potential second factor we considered the app popu-
+larity measured in the app’s number of downloads. However,
+we could not discover any eﬀect (Kendall’s τ = 0.01 with
+p = 0.8 ⋅ 10−7) of an app’s download rank (e.g., “1K”, “50K”,
+“10M”) and the time required to adapt a new library version. Public API compatibility. Further, we were interested in whether the compatibility
+of the libraries’ public APIs, through which app developers
+integrate libs, inﬂuences lib adaption. For quick adaption
+of a new library version, a stable public library interface for
+consecutive versions is helpful. Addition of new methods to
+the API is less problematic in this regard, while deletion of
+methods or changes in the signature (parameter or return
+types) might force app developers to adapt their code. We analyzed all libraries in our database with at least
+ten consecutive versions for which we also have the release
+dates. This comprises in total 70 distinct libraries. We deﬁne
+the public API to be stable between consecutive versions,
+if there are at most additions of public methods but no
+deletions or modiﬁcations of existing signatures. The public
+API compatibility ranges from 7% (Crittercism lib) to 87%
+(Amazon Analytics lib). For this data set, we could not
+detect any statistically signiﬁcant correlation between the
+adaption rate of new lib versions and a lib’s API compatibility
+(Kendall’s τ = −0.29 with p = 0.2401) or the changes in
+the lib’s public API (Pearson’s r = 0.01 with p = 0.7637),
+respectively. This warrants further investigation into the
+motivation for app developers to adopt lib updates and
+potentially other factors, such as library documentation (e.g.,
+both Facebook and Android’s support v4 only have slightly
+above 50% compatibility on average between updates and
+
+they release detailed changelogs and even upgrade guides to
+support developers, but have quite diﬀerent rates of adaption
+of their updates among the top apps). 7.2 Detecting Vulnerable Library Versions
+
+We use LibScout to investigate the presence of vulnerable
+third-party libraries within our app repository. In particular,
+we use two highly severe vulnerabilities from the recent past
+as case studies: an account hijacking vulnerability in the
+Facebook SDK v3.15 [36] and CVE-2014-8889 of the Drop-
+box SDK versions 1.5.4–1.6.1 [8] that allowed attackers to
+capture the user’s Dropbox ﬁles via vulnerable apps. For
+each incident, we investigated the number of aﬀected pack-
+ages/apps, their user-base, as well as vulnerability window
+and time-to-ﬁx for the aﬀected apps. Facebook account hijacking. Facebook released their SDK v3.15 for Android, which
+contained an account hijacking vulnerability, on 06/11/2014. In the histories of our sample set apps, we discovered, in
+total, 394 aﬀected packages from 51 distinct apps, when
+only considering packages with exact matches of the vulner-
+able lib version. For 18 of those apps, we knew the number
+of downloads from Play and are able to estimate a lower
+bound of 69M downloads of vulnerable packages. For 356
+aﬀected packages, our data set contained the release dates
+and enabled us to investigate the vulnerability windows and
+times-to-ﬁx of those packages. Figure 9 illustrates the re-
+leases of vulnerable and ﬁxed packages in our data set, where
+we also consider removal of the Facebook lib from the app
+as a ﬁx. Most noticeably, the majority of the vulnerable
+packages (338, in the middle facet of the ﬁgure) were re-
+leased after Facebook released the ﬁxed SDK v3.16, in some
+cases even still in July 2016, i.e., more than 1.5 years after
+the patched SDK. Of the aﬀected apps, 13 apps never re-
+leased a ﬁxed version and even their latest version on Play
+is still vulnerable. For 33 of the remaining apps, we can
+calculate the average vulnerability window and time-to-ﬁx
+with absolute certainty (i.e., no gap in release dates and
+version history) and their average time-to-ﬁx is 188 ± 55 days
+and average vulnerability window is 190 ± 55 days. Those
+are worrisomely high numbers that expose the end-users
+to unnecessary long vulnerability periods when considering
+
+020406080100120140Number packages3.0.x3.5.x3.6.x3.7.x3.8.x3.14.x3.15.x3.16.x3.17.x3.18.x3.19.x3.20.x3.21.x3.22.x3.23.x4.0.x4.1.x4.2.x4.3.x4.4.x4.5.x4.6.x4.7.x4.8.x4.9.x4.10.x4.11.x4.12.x4.13.x4.14.xFacebook SDK version13201411833134929397163381274459201233784458883749732849260246Packages with patched/removed Facebook SDK0246Released packages / dayPackages with vulnerable Facebook SDK (released after patched SDK version)JulOctJan2015AprJulOctJan2016AprJul0246Patched SDK v3.16 released (18 Jul 2014)Vulnerable SDK v3.15 released (12 Jun 2014)Packages with vulnerable Facebook SDK (released before patched SDK version)364Property
+
+#Libs/Ver Veriﬁed
+
+R1: ECB mode for encryption
+R2: constant IV for CBC
+R3: constant symmetric keys
+R4: static salts for PBE
+R5: <1000 iterations for PBE
+R6: static seed for SecureRandom
+
+5/25
+7/32
+13/60
+2/2
+2/2
+3/7
+
+5/25
+4/20
+3/7
+2/2
+2/2
+2/5
+
+Table 4: Results for crypto API analysis of ad libs showing
+candidate and verified libs/versions in our library set. iterations in password-based encryption (PBE). Table 4 sum-
+marizes our ﬁndings. The middle column shows the number
+of candidate libraries and versions. The last column shows
+the veriﬁed violations after manually checking the bytecode
+of each candidate. Out of all available ad libraries, 10 libs
+violate at least one of those properties. Several libs violate
+multiple properties, e.g., Adrally (R1,R2,R4,R5,R6), Lead-
+bolt (R2,R3,R6), domob (R1+R2) and AppFlood (R4+R5). In 12 of the 18 veriﬁed libs (66%), all versions of those li-
+braries were aﬀected and in 14 cases even the latest available
+version in our data set was still aﬀected. All of the “ﬁxed”
+libraries removed the aﬀected code segment, but not one
+actually implemented a proper ﬁx for previously vulnerable
+code. The only library (Leadbolt SDK) that modiﬁed aﬀected
+code, replaced an empty initialization vector (R2) in versions
+5.x with constant IV in version 6.0. We used LibScout to
+detect the aﬀected application packages in our data set. In
+total 2,667 app versions of 296 distinct apps with a cumu-
+lative install-base of 3.7bn were aﬀected by those ad libs
+with veriﬁed crypto misuse. In summary, improper usage of
+cryptography APIs is very common among the widespread ad
+libs and thus future work should investigate to which extent
+prior results [9] must be attributed to the library developers
+instead of app developers. Second, we study dynamic code loading behavior of ad
+libs. We follow the approach described in [28] and test
+whether code loading is performed via package contexts,
+Runtime.exec, or the DexClassLoader. Only 9 out of 39 ad
+libs use any form of dynamic code loading. In fact, only the
+HeyZap lib does code loading via the package context, but it
+only exposes this functionality to app developers. Only six
+libraries (33 versions) make use of Runtime.exec to execute
+logcat or some shell operations for modifying access rights
+of ﬁles. Only one version of the ChartBoost SDK contains
+a suspicious call to check for the presence of the superuser
+binary. The DexClassLoader technique is only used by the
+last two Admob versions and one version of Tencent. Both
+libs load a supplemental jar/dex ﬁle. Hence, in summary,
+dynamic code loading is not widespread in ad libs in our
+data set and is rather attributed to other principals (e.g.,
+app developer or other libraries). 8. DISCUSSION
+
+In Section 7 we studied security vulnerabilities in third-
+party libraries and, using LibScout, we were the ﬁrst to show
+to which extent these problems actually aﬀect the current set
+of top apps on Google Play. Parts of our analyses re-applied
+prior approaches [9, 28] and our results show that third-party
+libraries are a contributing factor to those original results,
+which reported only per-app results or could only exclude
+a small set of libs from their results based on unobfuscated
+
+Figure 10: Daily releases of packages with a vulnerable
+or patched Dropbox library between 04/2014 and 07/2016
+
+that Facebook released a ﬁxed version only 36 days after the
+vulnerable version (see Figure 9). Dropbox data stealing. For the vulnerability of Dropbox SDK versions 1.5.4 and
+1.6.1, we found in our sample set 360 aﬀected packages from
+23 distinct apps, when only considering exact library matches. For 11 aﬀected apps our data set contains information on
+their downloads, which accumulate to 11M. For 301 packages
+we have the release dates available, which allow us to inves-
+tigate their time-to-ﬁx and vulnerability windows. Figure 10
+depicts the daily releases of patched/vulnerable apps with
+the Dropbox SDK and from our data set we derive an average
+time-to-ﬁx of 59 ± 110 days and an average vulnerability win-
+dow of 196 ± 127 days, where the latter one can be explained
+by the very delayed release of the patched SDK v1.6.2. Of
+the 23 aﬀected apps in our data set, 9 did not release a ﬁxed
+version and their vulnerable versions are still the most recent
+ones on Play. 7.3 Analysis of security-related APIs
+
+Prior studies [9, 28] have shown that misuse of cryptog-
+raphy APIs is widespread among Android apps and that
+dynamic code loading by apps can be exploited to hijack
+apps. However, the original studies reported their results
+on a per-app basis and did not consider the extent to which
+third-party libraries contribute to this problem. Thus, we
+were interested in how prevalent such misuse is among third-
+party libraries and how helpful techniques like LibScout
+could be to augment such studies with better accountability. We focus our analysis of security-related APIs on advertising
+libraries since they are the most popular and widespread
+type of libraries. For both analyses, we used WALA to create
+a set of candidate libraries by scanning the bytecode of the
+315 ad samples of 39 distinct ad libs (see Table 2) for the rel-
+evant API calls. Since the number of samples is suitable for
+manual review, we refrained from re-implementing the origi-
+nal analysis methods and manually veriﬁed whether security
+properties were violated or not in our candidate libraries. For the crypto API usage, we performed the same six
+checks as in prior work (R1-R6 in Table 4). This in-
+cludes checks for constant encryption keys (R3), salts/seeds
+(R4+R6), and initialization vectors (IV, R2), as well as checks
+for the discouraged usage of ECB mode and low number of
+
+0246Packages with patched/removed Dropbox SDK0246Released packages / dayPackages with vulnerable Dropbox SDK (released after patched SDK version)Jan2014Jan2015Jan2016JulJulJulJul0246Patched SDK v1.6.2 released (12/05/2014)Vulnerable SDK v1.5.4 released (03/26/2013)Vulnerable SDK v1.6.1 released (03/13/2014)Packages with vulnerable Dropbox SDK (released before patched SDK version)365library package names. Thus, we argue that a lightweight
+approach for third-party library detection, like LibScout,
+which is resilient against common obfuscation techniques,
+can greatly enhance static analysis approaches (e.g., [12, 45,
+21, 2, 42, 13, 28, 25, 11]) by allowing them to attribute their
+results to the correct principals (app or library developers). Moreover, our results show that app developers adapt new
+library versions only very slowly, even when the currently
+used version contains severe security or privacy vulnerabili-
+ties. This work does not attempt to uncover the exact reasons
+for this slow adaption, but its results surely warrant further
+investigation of those root causes and the development of
+new ways to motivate or support app developers in adapting
+library updates. Potential alleys for this future work could
+be the distribution channel of libraries (e.g., central library
+repositories like Maven, integration into IDEs, on-device li-
+brary services), compatibility of public APIs of libs, or better
+communication of library updates to developers (e.g., we
+noticed that in many cases there is no CVE entry for library
+vulnerabilities and even lib providers do not report/warn
+about such incidents in an adequate manner). Current limitations and future work. The design choice to extract proﬁles from the original li-
+braries comes with the inherent limitation of completeness. Therefore, complementary techniques such as WuKong [40] or
+Libradar [22] can be useful to detect potential libraries that
+are not in LibScout’s database. Currently, our approach
+does not detect code-only changes in libraries, however, we
+can limit the number of candidate versions to a small set. To pinpoint the exact version whenever the proﬁles are ambi-
+gious (see Section 6.1), we are experimenting with secondary,
+code-based proﬁles that are generated from dex bytecode
+operation types (e.g. invoke or move) after compiling the
+library jars to dex bytecode. These secondary proﬁles are
+still resilient to identiﬁer renaming, but could be inﬂuenced
+by code-based obfuscation such as API hiding. Although being robust against a larger number of obfus-
+cation techniques than related work, more extreme forms
+like ﬂattening the package hierarchy would still defeat our
+static approach (and any related approach). In this case the
+structure of the hierarchy is modiﬁed and the boundaries
+between app and library code become blurred. Since such
+techniques introduce severe side-eﬀects, they are rarely used
+in practice. Another open problem is the manual or auto-
+matic dead-code elimination of library code. The complete
+library code is no longer statically included but only a (small)
+subset thereof. Our partial matching algorithm covers this
+problem up to the point where only so little library code
+is left in the app that the similarity score drops below a
+certainty threshold. In general, this is a hard problem that
+can not be completely solved with static analyses techniques. Instead, only solutions in which dependencies have to be
+declared explicitly would remedy this problem. A few libraries, e.g., the Baidu SDK that recently had
+a severe vulnerability [35], are provided as native library. Such libraries could be detected based on the hashes of their
+shared object ﬁles included in the app packages. Providing a
+database for native libraries would complement our approach. Lastly, our repository contains only the top apps on Google
+Play. Thus, the results of our study might shift when we also
+consider the “long tail” of apps. We deliberately decided for
+this approach, since those top apps account for the bulk of all
+
+downloads and the largest user-base on Play. Another tech-
+nical reason is that building complete app version histories
+is also a highly time-consuming task (in our experience, one
+Google account can query one app version per 2–5 seconds). 9. CONCLUSION
+
+There is a trend to include more and more libs into apps,
+while at the same time app developers slowly adapt to new
+library versions (if at all). This puts millions of users at risk
+if security vulnerabilities remain unﬁxed in current top apps. Similar to the Android fragmentation problem, our results
+show strong indications for a library version fragmentation
+problem. Even in top apps severly outdated library versions
+were found, implying that library providers can not act on
+the assumption that end-users may use the latest features or
+have the latest bugﬁxes. We conclude that there is a need
+for additional research on third-party libraries. Ethical considerations. We inform the developers of vul-
+nerable libs and report the aﬀected apps on Google Play. Acknowledgments
+This work was supported by the German Federal Ministry
+of Education and Research (BMBF) through funding for the
+Center for IT-Security, Privacy and Accountability (CISPA)
+(FKZ: 16KIS0345, 16KIS0656) and the project SmartPriv
+(FKZ: 16KIS0377K). 10.

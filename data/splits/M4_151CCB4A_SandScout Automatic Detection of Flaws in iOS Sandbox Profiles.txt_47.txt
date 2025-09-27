@@ -1,0 +1,5 @@
+Mancini. Towards a formal model
+for security policies speciﬁcation and validation in the
+selinux system. In Proceedings of the ninth ACM
+symposium on Access control models and technologies,
+pages 136–145. ACM, 2004. 716

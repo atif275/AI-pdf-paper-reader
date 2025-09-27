@@ -1,0 +1,5 @@
+Iqbal, M. L. M. Kiah, B. Dhaghighi, M. Hussain, S. Khan,
+M. K. Khan, and K.-K. R. Choo, “On cloud security at-
+tacks: A taxonomy and intrusion detection and prevention as
+a service,” Journal of Network and Computer Applications,
+vol. 74, pp.

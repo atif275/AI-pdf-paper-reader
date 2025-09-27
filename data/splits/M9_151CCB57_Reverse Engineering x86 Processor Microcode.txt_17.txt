@@ -1,0 +1,3 @@
+HARDIN. Design and Veriﬁcation of Microprocessor Sys-
+
+tems for High-Assurance Applications. Springer, 2010.

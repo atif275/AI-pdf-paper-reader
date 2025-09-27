@@ -1,0 +1,14 @@
+[21] M. Justicz, Remote code execution on packagist.org, Aug. 2018. [Online]. Available: https : / / justi . cz / security / 2018 / 08 / 28 / packagist -
+org-rce.html. [22] M. Justicz, Remote code execution on rubygems.org, Oct. 2017. [On-
+line]. Available: https://justi.cz/security/2017/10/07/rubygems- org-
+rce.html. [23] N. Inc., ‘crossenv‘ malware on the npm registry, Aug. 2017. [Online]. Available: https://blog.npmjs.org/post/163723642530/crossenv-malwar
+e-on-the-npm-registry. [24] A. Almubayed, “Practical approach to automate the discovery and
+eradication of opensource software vulnerabilities at scale,” Blackhat
+USA, 2019. fate0, Package phishing, Jun. 2017. [Online]. Available: http://blog. fatezero.org/2017/06/01/package-fishing/. [25]
+
+[26] M. Braun, A confusing dependency, Dec. 2018. [Online]. Available:
+
+https://blog.autsoft.hu/a-confusing-dependency/. [28]
+
+[27] A. Baldwin, The package destroyer-of-worlds contained malicious
+code, May 2019. [Online].

@@ -1,0 +1,5 @@
+89–108. C. Kolbitsch, P. M. Comparetti, C. Kruegel, E. Kirda, X.-y. Zhou, and X. Wang,
+“Effective and Efficient Malware Detection at the End Host,” in Proceedings of
+the 18th USENIX Security Symposium (Security), vol. 4, Montreal, Canada, Aug. 2009, pp. 351–366. Y. Aafer, W. Du, and H. Yin, “Droidapiminer: Mining Api-level Features for
+Robust Malware Detection in Android,” in International Conference on Security
+and Privacy in Communication Systems, Springer, 2013, pp. 86–103.

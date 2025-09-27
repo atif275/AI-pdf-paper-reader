@@ -1,0 +1,7 @@
+J. Curve25519: New Difﬁe-Hellman Speed
+
+Records. In PKC (2006), pp. 207–228. [11] BIHAM, E., CARMELI, Y., AND SHAMIR, A. Bug Attacks. In
+
+CRYPTO (2008), pp. 221–240. [12] BLAZAKIS, D. Interpreter exploitation. In USENIX Workshop on
+
+Offensive Technologies (WOOT) (2010). [13] BONEH, D., DEMILLO, R.

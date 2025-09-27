@@ -1,0 +1,3 @@
+G. Kang, H. Yin, S. Hanna, S. McCamant, and D. Song. Emulating
+emulation-resistant malware. In Proceedings of the 1st ACM workshop
+on Virtual machine security, pages 11–22. ACM, 2009. [37] A. Kapravelos, Y. Shoshitaishvili, M. Cova, C. Kruegel, and G.

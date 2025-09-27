@@ -1,0 +1,44 @@
+1849–1866. C. Zuo and Z. Lin, “Smartgen: Exposing Server Urls of Mobile Apps with
+Selective Symbolic Execution,” in Proceedings of the 26th International World
+Wide Web Conference (WWW), Perth, Australia, 2017, pp. 867–876. [71]
+
+[72]
+
+[73]
+
+[74]
+
+[75]
+
+[76]
+
+[77]
+
+[78]
+
+[79]
+
+[80]
+
+[81]
+
+[82]
+
+[83]
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3364[84]
+
+[85]
+
+[86]
+
+[87]
+
+[88]
+
+[89]
+
+L. Martignoni, E. Stinson, M. Fredrikson, S. Jha, and J. C. Mitchell, “A Layered
+Architecture for Detecting Malicious Behaviors,” in Proceedings of the 11th
+International Symposium on Research in Attacks, Intrusions and Defenses (RAID),
+Cambridge, Massachusetts, Sep. 2008, pp.

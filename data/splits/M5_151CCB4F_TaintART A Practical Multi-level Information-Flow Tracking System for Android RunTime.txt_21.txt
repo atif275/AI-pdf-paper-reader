@@ -1,0 +1,7 @@
+[17] B. Davis and H. Chen. Retroskeleton: retroﬁtting android
+
+apps. In MobiSys, 2013. [18] M. Egele, D. Brumley, Y. Fratantonio, and C. Kruegel. An
+
+empirical study of cryptographic misuse in android
+applications. In CCS, 2013. [19] W. Enck, P. Gilbert, S. Han, V. Tendulkar, B.-G. Chun,
+L. P. Cox, J. Jung, P. McDaniel, and A. N.

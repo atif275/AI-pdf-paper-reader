@@ -1,0 +1,3 @@
+Cavallaro. A system call-centric analysis
+and stimulation technique to automatically reconstruct android malware
+behaviors. EuroSec, April, 2013.

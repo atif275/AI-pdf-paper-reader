@@ -1,0 +1,3 @@
+Springer, 2013. [18] Licel Corporation. Dexprotector android obfuscator. https://dexprotector.com. [19] Licel Corporation. Stringer java obfuscator. https://jfxstore.com/stringer. [20] B. Liu, B. Liu, H. Jin, and R. Govindan. Eﬃcient
+
+privilege de-escalation for ad libraries in mobile apps. In MobiSys’15. ACM, 2015. [21] L. Lu, Z. Li, Z. Wu, W. Lee, and G.

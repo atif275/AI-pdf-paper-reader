@@ -1,0 +1,5 @@
+[16] S. Crane, C. Liebchen, A. Homescu, L. Davi, P. Larsen,
+A.-R. Sadeghi, S. Brunthaler, and M. Franz, “Readactor:
+Practical code randomization resilient to memory disclo-
+sure,” in IEEE Symposium on Security and Privacy, 2015,
+pp. 763 – 780.

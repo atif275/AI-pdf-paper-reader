@@ -1,0 +1,5 @@
+Winkelman, and
+D. Woods, “Cloud-trust-A security assessment model for in-
+frastructure as a service (IaaS) clouds,” IEEE Transactions
+on Cloud Computing, 2017. [9] Z. Xiao and Y. Xiao, “Security and privacy in cloud comput-
+ing,” IEEE Communications Surveys & Tutorials, 2013. [10] K.

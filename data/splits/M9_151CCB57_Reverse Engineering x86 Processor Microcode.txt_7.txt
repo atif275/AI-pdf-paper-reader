@@ -1,0 +1,4 @@
+[6] ANONYMOUS. Opteron Exposed: Reverse Engineering AMD
+[Online]. Available: http://www. K8 Microcode Updates. securiteam.com/securityreviews/5FP0M1PDFO.html, 2004. [7] APERTURELABSLTD. Semi-automatic extraction of data from
+microscopic images of Masked ROM. https://github.com/
+ApertureLabsLtd/rompar. [8] AUSTIN, T.

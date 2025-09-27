@@ -1,0 +1,27 @@
+skorobogatov, s. low-temperature 
+data remanence in static raM. university of Cambridge Computer 
+laborary technical report 536, June 
+2002. 18. Weinmann, r.-P., appelbaum, J. unlocking FileVault. Presentation, 
+23rd Chaos Communication 
+Congress, december 2006. J. Alex Halderman  
+(jhalderm@eecs.umich.edu)  
+university of Michigan. Seth D. Schoen  
+(schoen@eff.org)  
+electronic Frontier Foundation. Nadia Heninger  
+(nadiah@cs.princeton.edu) 
+Princeton university. William Clarkson  
+(wclarkso@cs.princeton.edu) 
+Princeton university. William Paul  
+(wpaul@windriver.com) 
+Wind river systems. Joseph A. Calandrino  
+(jcalandr@cs.princeton.edu) 
+Princeton university. Ariel J. Feldman  
+(ajfeldma@cs.princeton.edu)  
+Princeton university. Jacob Appelbaum  
+(jacob@appelbaum.net) 
+the tor Project. Edward W. Felten  
+(felten@cs.princeton.edu)  
+Princeton university. © 2009 aCM 0001-0782/09/0500 $5.00
+
+ 
+

@@ -1,0 +1,3 @@
+D. Keromytis, “A Dynamic Mech-
+anism for Recovering from Buffer Overﬂow Attacks,” in Proceedings of
+the 8th International Conference on Information Security, 2005. [24] G.

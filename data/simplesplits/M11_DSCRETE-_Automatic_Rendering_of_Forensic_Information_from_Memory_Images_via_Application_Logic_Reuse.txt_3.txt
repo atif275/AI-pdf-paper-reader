@@ -1,0 +1,306 @@
+tion 4 show that in general we do not need to perform
+lengthy or in-depth interaction with an application to ac-
+complish these two requirements.
+
+Meanwhile, DSCRETE will be collecting each in-
+struction’s data dependence and recording any library
+functions or system calls invoked by the application as
+well as their input parameters. This is used to later
+identify which known external functions, speciﬁcally
+those which emit data to external devices, were invoked
+with the forensically interesting content as a parameter
+(gdk_pixbuf_save from our gnome-paint example).
+Note that since our analysis is at the binary level without
+symbolic information, we consider a parameter to be any
+memory read inside a function that depends on a value
+deﬁned prior to the function’s invocation. The memory
+may be accessed inside the function, subsequent func-
+tions, or as an argument to a system call2, and the content
+read is logged as parameters. We exclude any memory
+not previously written to by the application or a previ-
+ous library function, allowing us to ignore any memory
+which is private to the library function and not related to
+the parameter (i.e., the transformed data structure). This
+logging results in an output ﬁle containing the list of in-
+voked external functions and parameters to each (similar
+to the Linux strace utility).
+
+It is important to note here that DSCRETE saves a
+snapshot of the process’s stack and heap memory at
+the invocation of any external library function which
+leads to an output-speciﬁc system call (i.e., sys_write,
+sys_writev, etc.). We (as the forensics lab staff) may,
+optionally, further specify individual library functions
+for which a snapshot should be taken. For example,
+if we know that the forensic evidence will be rendered
+on the application’s GUI, then we may choose to only
+log visual-output related library calls in the GTK library.
+These snapshots will later be used to test possible closure
+points (deﬁned in Section 3.2).
+
+Once Steps 1 and 2 are accomplished, we may ter-
+minate the subject binary and search the log of exter-
+nal function calls for one in which the forensically in-
+
+2We assume that system call interfaces are known and thus we can
+mark which parameters and memory ranges are read and which are
+written to.
+
+258  23rd USENIX Security Symposium 
+
+USENIX Association
+
+teresting data is seen as parameters. Once suitable func-
+tions are chosen, DSCRETE only needs to identify which
+bytes of the parameters for those function invocations are
+of forensic value.
+
+The chosen function invocations and set of parameter
+bytes will be important for two reasons: First, the pa-
+rameter bytes will serve as the source nodes in our data
+dependence graph. Second, the function(s) will be used
+as the termination point for our scanner and the corre-
+sponding bytes will be the output of the scanner. For
+brevity, these functions will be referred to as F and the
+selected forensically interesting bytes of F’s parameters
+as the set B. For our running gnome-paint example,
+consider gdk_pixbuf_save as F and the image buffer
+it prints to the output ﬁle as B.
+
+Finally, a data dependence graph is generated using
+the trace gathered during dynamic instrumentation. The
+graph begins with the instructions responsible for com-
+puting the bytes of B as source nodes. Then in an iter-
+ative backwards fashion, any instruction which a graph
+node depends on is also added to the graph. Eventually,
+the graph will contain any instruction instance which led
+to the ﬁnal value of B’s bytes. This process is identical
+to that of typical dynamic slicing [13], we just chose to
+ignore control dependence as it is not required for iden-
+tifying the functional closure (to be described next).
+
+3.2
+
+Identifying Functional Closure
+
+Given F, B, and the data dependence graph, DSCRETE
+must ﬁnd a closure point for the rendering function P.
+We deﬁne a closure point as an instruction in the data
+dependence graph which satisﬁes: 1) It directly han-
+dles a pointer to the forensically interesting data struc-
+ture and 2) Any future instruction which reads a ﬁeld
+of the data structure must be dependent on the closure
+point. This leads to the nice property that by changing
+the pointer handled by the closure point, we can change
+the data output by P. Returning to the gnome-paint ex-
+ample, the closure point is the instruction which moves
+a GdkPixbuf pointer into an argument register during
+file_save.
+
+However, without source code or the effort of reverse
+engineering the subject binary, we cannot know the clo-
+sure point for certain a priori. In fact, there may be mul-
+tiple closure points in a program, any of which will sat-
+isfy our criteria above. To ﬁnd a valid, usable closure
+point we use a combination of a graph closure algorithm
+and heuristics to output a list of closure point candidates.
+Each candidate is a tuple of the following: the address of
+an instruction which may satisfy the above criteria, the
+register or memory operand which it stores a pointer to,
+and the value of that pointer from the data dependence
+trace taken during tracing (Section 3.1).
+
+Algorithm 1 Identifying Closure Point Candidates
+Input: DataDepGraph(V , E), p
+Output: Candidates[]
+
+V in Reverse Temporal Order do
+
+∅
+
+←
+
+(cid:31) Build subgraph rooted at n
+
+(cid:31) Each t that depends on n (may be ∅)
+(cid:31) SubGraph rooted at t
+
+SubGraphs[]
+Previous Candidate
+for node n
+
+←
+
+∅
+
+∅
+
+←
+
+∈
+
+G(V n, En)
+V n
+n
+← {
+for (n, t)
+
+SubGraphs[t]
+
+E do
+
+}
+∈
+Gt(V t, Et)
+V n
+V n
+∪
+En
+En
+∪
+SubGraphs[n]
+←
+if Is Store Instruction(n) then
+
+←
+V t
+Et
+
+←
+←
+
+(n,t)
+
+∪
+G
+
+(cid:31) Apply heuristics to n
+
+Stored Value(n)
+val
+loc
+Store Location(n)
+if Is Possible Pointer(val) then
+
+←
+←
+
+if
+
+|
+
+>
+
+SubGraph[n]
+|
+Candidates
+←
+Previous Candidate
+
+SubGraph[Previous Candidate]
+|
+Candidates
+
+(n, loc, val)
+
+then
+
+|
+
+n
+
+←
+
+∪
+
+|
+
+DataDepGraph
+
+then
+
+(cid:31) Only consider p% of DataDepGraph
+
+if
+
+SubGraphs
+break
+
+|
+
+|
+
+> p%
+
+×|
+
+We call this phase “candidate identiﬁcation.” The al-
+gorithm to identify closure point candidates is given in
+Algorithm 1. Starting from each byte in B, the algorithm
+steps through the data dependence graph in reverse tem-
+poral order (i.e., from the last instructions executed to
+the ﬁrst). For each node visited (n) the algorithm builds
+a graph containing all previously visited nodes which de-
+pend on n (G in Algorithm 1). Essentially, graph G will
+resemble a subgraph rooted at n with its leaves accessing
+some bytes of B.
+
+For each node n added to these subgraphs, the algo-
+rithm performs the following heuristic checks; any node
+which passes these checks is considered a closure point
+candidate. First, n must store a value (either to a regis-
+ter or memory location) which could be a possible data
+structure pointer (any integer value that falls within a
+memory segment marked readable and writable). Sec-
+ond, the size of the dependence subgraph rooted at n
+must be larger than the previous candidate’s subgraph.
+The intuition here is that a correct closure point will
+take as input a pointer to a data structure instance, and
+store this pointer to be reused by the rendering func-
+tion P. Thus for the part of the data dependence graph
+responsible for rendering a data structure instance, the
+largest subgraph must have the closure point at its root.
+Consider a data dependence graph for the file_save
+function from gnome-paint: The largest subgraph of
+this data dependence graph should be rooted at the input
+GdkPixbuf pointer.
+
+Another heuristic is to stop the algorithm after only a
+small percent of the data dependence graph is analyzed.
+Note that the data dependence graph contains instruc-
+tions from F back to the application’s main function.
+Further, P will be close to F in the graph and signif-
+
+USENIX Association  
+
+23rd USENIX Security Symposium  259
+
+icantly smaller than the rest of the application’s code.
+This percentage is taken as a conﬁgurable input (p in Al-
+gorithm 1) and is set via a forward iterative approach. In
+our evaluations in Section 4, we started with a p value
+of 1 and incremented p until a valid closure point was
+found. Even in the extreme case (top), p was never more
+than 10 and was often less than 5.
+
+In all of our evaluations, the number of candidates
+never exceeded 102 and was often below 30. Addition-
+ally, as will be explained in the next section, we never
+need to verify (or even see) any of the candidates. The
+testing of candidates is done mostly automatically.
+
+3.3 Finding the Scanner’s Entry Point
+
+To test each closure point candidate, DSCRETE will run
+a modiﬁed version of the memory scanner described in
+the next section. This modiﬁed scanner, named the can-
+didate “tester,” takes as input: 1) the known end point of
+the scanner (i.e., F), 2) the memory image taken when F
+was executed, 3) the list of candidates, and 4) the subject
+binary. The modiﬁed scanner will treat F’s memory im-
+age as the “suspect” memory image to scan. We assume
+that this memory image contains a valid instance of the
+data structure which held the data seen in B because the
+application was in the process of rendering/emitting this
+data structure instance’s ﬁelds when the memory image
+was captured.

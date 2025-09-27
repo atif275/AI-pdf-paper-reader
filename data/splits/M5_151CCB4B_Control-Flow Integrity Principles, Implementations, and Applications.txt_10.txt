@@ -1,0 +1,50 @@
+1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:9
+
+control-ﬂow transfers (those whose destination is determined at runtime) this
+requirement must be discharged with a dynamic check. Machine-code rewriting presents an apparently straightforward strategy for
+implementing dynamic checks. It is, however, not without technical wrinkles. In
+particular, a rewritten program no longer uses the same code memory, and all
+memory addresses in the program must be adjusted accordingly. Furthermore,
+changes like that of the memory layout may not be possible without poten-
+tially affecting the semantics of some unconventional programs. Modern tools
+for binary instrumentation address these and other wrinkles, often trading
+generality and simplicity for efﬁciency [Srivastava et al. 2001; Srivastava and
+Eustace 1994]. In particular, these tools exploit debug information in order to
+facilitate analysis and do not process stripped binaries (see Harris and Miller
+[2005]). As a result, machine-code rewriting is practical and dependable. It remains to design the dynamic checks. There are several possible strate-
+gies. For instance, CFI may be enforced by dynamic checks that compare the
+target address of each computed control-ﬂow transfer to a set of allowed des-
+tination addresses. Such a comparison may be performed by the machine-code
+equivalent of a switch statement over a set of constant addresses. Since the set
+of allowed destination addresses may be large, this na¨ıve strategy will lead to
+unacceptable overhead. Next, we explain our preferred alternatives for dynamic checks. Some of the
+initial explanations are deliberately simplistic, for the purposes of the exposi-
+tion, variants and elaborations appear later in the text. In particular, for these
+initial explanations, we rely on three new machine-code instructions, with an
+immediate operand ID: an effect-free label ID instruction; a call instruction
+call ID, DST that transfers control to the code at the address contained in reg-
+ister DST only if that code starts with label ID; and a corresponding return
+instruction ret ID. Such instructions could perhaps be added to common pro-
+cessors to form the basis for attractive hardware CFI implementations [Budiu
+et al. 2006]. However, it is unrealistic to expect the deployment of hardware
+CFI support in the near future. In the remainder of the article, we discuss only
+software CFI implementations. As we demonstrate, inlined CFI enforcement
+can be implemented in software on current processors, in particular on the x86
+processor, with only a modest overhead. CFI instrumentation modiﬁes—according to a given CFG—each source in-
+struction and each possible destination instruction of computed control-ﬂow
+transfers. Two destinations are equivalent when the CFG contains edges to
+each from the same set of sources. For the present purposes, let us assume that
+if the CFG contains edges to two destinations from a common source, then the
+destinations are equivalent; we reconsider this assumption in Section 3.4. At
+each destination, instrumentation inserts a bit pattern, or ID, that identiﬁes
+an equivalence class of destinations. Instrumentation also inserts, before each
+source, a dynamic check, or ID-check, that ensures that the runtime destination
+has the ID of the proper equivalence class. Figure 1 shows a C program fragment where the function sort2 calls a qsort-
+like function sort twice, ﬁrst with lt and then with gt as the pointer to the com-
+parison function. The right side of Figure 1 shows an outline of the machine-code
+
+ACM Transactions on Information and System Security, Vol. 13, No.

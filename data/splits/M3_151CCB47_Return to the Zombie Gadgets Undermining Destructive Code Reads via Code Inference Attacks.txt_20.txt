@@ -1,0 +1,4 @@
+V. Davi, A. Dmitrienko, S. N¨urnberger, and A.-R. Sadeghi, “Gadge me if you can: Secure and efﬁcient ad-
+hoc instruction-level randomization for x86 and ARM,”
+in ACM Asia Conference on Computer and Communica-
+tions Security, 2013, pp. 299–310.

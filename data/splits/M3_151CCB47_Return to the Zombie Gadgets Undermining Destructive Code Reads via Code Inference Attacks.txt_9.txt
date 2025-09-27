@@ -1,0 +1,4 @@
+Bhatkar, D. C. Duvarney, and R. Sekar, “Address
+obfuscation: an efﬁcient approach to combat a broad
+range of memory error exploits,” in USENIX Security
+Symposium, 2003, pp. 105–120.

@@ -1,0 +1,56 @@
+5. A class hierarchy that is connected via a shared library. Classes G
+and J both inherit from classes belonging to the same hierarchy in a different
+module. This fact is only observable when taking module boundaries into
+account. not possible to ﬁnd the relation of these classes based on
+information of the forward edge alone. 4) Inter-Modular Data Flow: Applications are commonly
+divided into multiple modules (also known as libraries), where
+each module performs a speciﬁc task. On Linux, these modules
+are implemented using shared objects, which already include
+the notion that common functionality can be reused by dif-
+ferent applications. Obviously, modules can depend on each
+other. Speciﬁcally, in C++, it is possible to interact with classes
+exported by a shared object. Such relations would be hidden
+from our analysis when analyzing single modules only due
+to missing context. To counter this, we support inter-modular
+analyses. 6
+
+Consider the example depicted in Figure 5. The application
+itself contains two class hierarchies that appear to be unrelated
+when looking at the main module. However, when taking the
+application’s shared library into account, it becomes apparent
+that the two hierarchies are, indeed, related. Both hierarchies
+in the main module derive from a class of the very same hier-
+archy in the shared library. Isolated analysis of the individual
+modules would not have yielded the same result. Our approach analyzes shared libraries ﬁrst and creates data
+ﬂow summaries of the return values and vtblptr overwrites
+in their respective modules. If a function in a shared library
+is called during the analysis phase, the aforementioned sum-
+maries are added to the current context accordingly. This way,
+we can also consider all class hierarchy connections that are
+outside of the currently analyzed module. IV. IMPLEMENTATION
+
+Based on the concepts presented in Section III, we im-
+plemented an analysis framework called Marx in C++ for
+Linux x86-64 binaries. Note that even though only Linux
+x86-64 binaries are supported as of now, the implementation
+can be easily extended to support more architectures. This is
+supported by the fact that we use VEX-IR from the Valgrind
+project [5] as our intermediate language. In the following, we describe the implementation of Marx,
+discuss challenges we encountered, and explain how we solved
+them. To foster research on this topic, the source code of Marx
+is freely available at https://github.com/RUB-SysSec/Marx. The ﬁrst step of our analysis, vtable extraction, is per-
+formed on an IDA database using scripting facilities provided
+by IDAPython [2]. In addition to the candidate vtables identi-
+ﬁed via the heuristics H1 – H6 described in Section III-A, the
+control-ﬂow graph (CFG) of all known functions is extracted
+as well, which is used in the subsequent static analysis step. The static analysis is mostly driven by a data tracking
+engine which updates the context collected upon a path through
+the binary, as discussed in Section III-B. Said context
+is
+used to track assignments of vtables to new objects and their
+overwrites in constructors and destructors. In its current state,
+the engine implements basic 64-bit VEX instructions, as this
+is already sufﬁcient for our needs. The constructs we want to
+identify hardly involve any complex calculations and with our
+focus on real-world applicability, we have to weigh up Marx’
+precision against its performance.

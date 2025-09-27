@@ -1,0 +1,107 @@
+IMPLEMENTATION AND EVALUATION SUMMARY
+
+A. Implementation
+
+We extend QEMU [16] to support the instruction instrumen-
+tation and the dynamic taint analysis outside the guest system. Unlike the TEMU [17] that needs to install extra drivers into
+guest system, we only use the emulated hardware information
+provided by QEMU to implement our system. By doing so,
+we can preserve the memory layout of guest system(C3). HCSIFTER uses the udis86 library [18] to help disassemble
+x86 instructions. Our implementation supports about 200 x86
+instructions for dynamic taint analysis, including the special
+support for ﬂoat point registers (FPU) and SSE registers
+(XMM, MMX). Our implementation totally contains more
+than 36,000 lines of code, including 12,000 lines of C code
+for dynamic instruction instrumentation and data recovery in
+QEMU and 24,000 lines of C/C++ code for multi-semantic
+taint analysis and exploitability assessment. B. Summary of Evaluation
+
+1) Benchmarks and Experiment Setup: We conﬁgure HC-
+SIFTER to run on a platform with 8 core-CPU, 8GB RAM,
+installed with Ubuntu 16.04 (x86-64) system. We run Windows
+XP-SP2 as a guest virtual machine to execute the vulnerable
+
+programs. To evaluate HCSIFTER, we collect 9 Windows
+programs with heap overﬂows from exploit-db [19]. All these
+programs are available either on the exploit-db site or at their
+ofﬁcial websites. 2) Efﬁcacy in Exploitability Assessment: we apply HC-
+SIFTER on the nine real-world heap overﬂow programs with
+crash PoCs and compare the result with the widely used tool
+!exploitable. HCSIFTER demonstrates its ability to accurately
+locate heap overﬂow instructions, which is the base of our
+assessment. As shown in the column of Heap Overflow
+Information, HCSIFTER conﬁrms all nine known heap
+overﬂows. The major column Basic Metrics in Table II
+shows the assessment reported by HCSIFTER. In the column
+Exploitability Assement of Table II, we show the
+exploitability assessment for all nine programs. It reports that
+ﬁve programs can be “directly exploited” and two programs
+almost cannot be exploited, unless the attackers have the
+ability to bypass the integrity checker ([BP+PP]). Besides
+there are two “easily exploited” (1ClickUnzip and CoreFtp
+Client) as the attack is constrained only by index pointers
+([IP]). 3) Importance of Indirect Exploit Points and SizeOverﬂow:
+Indirect exploit points play an important role in the exploitabil-
+ity assessment. Among ﬁve exploitable programs, one of them
+(i.e., FoxitReader) can only be easily attacked with the indirect
+exploit points, as it has one BP before the direct exploit point
+in the ﬁrst round. Two programs, the 1ClickUnzip and the
+CoreFTP Client, only leave the exploit chance in the indirect
+exploit points. For 1ClickUnzip, the indirect exploit points in
+the second round provides further exploitability. 4) Assessment Performance: Our performance evaluation
+shows that HCSIFTER can ﬁnish one assessment efﬁciently,
+with less than 2 minutes on average and at most 5 minutes. For
+the memory overhead, HCSIFTER uses 52 MB more memory
+on average than the original QEMU execution. Such a memory
+consumption is acceptable on modern systems. VI. RELATED WORK
+
+There are two main aspects related to our work in this paper. The ﬁrst one is the automatic exploitation generation. The
+
+278second is the detection of software overﬂows, especially the
+heap overﬂow as focused in this paper. Automatic Exploitation Generation. Brumley et al. [20] pro-
+posed the ﬁrst patch-based automated exploitation of software
+vulnerabilities. Later, by integrating preconditioned symbolic
+execution and dynamic instruction instrumentation, Avgerinos
+et al. [1] implemented the ﬁrst end-to-end system for fully
+automatic exploit generation. In practice, it is common that
+program source code is unavailable. Therefore, binary code
+based exploit generation is required. Mayhem [2] is the ﬁrst
+one practically targeting on binary programs to automatically
+generate exploitation. PolyAEG [21] further targets to generate
+multiple exploits for a given vulnerable program based on
+control ﬂow hijacking and redirection. FlowStitch [4] targets
+to automatically generate data-oriented exploits by searching
+ways to join program data ﬂows. Detection of Heap Overﬂows. Robertson et al. proposed to
+append additional protection data at the head or the tail of a
+heap to detect buffer overﬂows [22]. During a buffer overﬂow,
+the protection data is broken and can then be detected. Besides
+the protect data, inaccessible memory pages could also be
+allocated to detect buffer overﬂows [23]. Low-fat pointer [24]
+takes a method to detect heap overﬂow at run-time. It encodes
+the heap object information in addresses, to propagate the
+information, and to detect the buffer overﬂow. The most related work to our approach is proposed by
+Slowinska et al. [25], which is based on binary data structure
+reversal. The approach assigns different colors to different
+heaps and monitors each heap access. However, this approach
+heavily relies on binary data reversal, which will result in
+imprecision (i.e., false negatives). VII. CONCLUSION
+
+Heap overﬂow is a severe threat to computer programs. However, it is a tedious work to determine whether a heap
+overﬂow is exploitable or not. In this paper, we propose
+HCSIFTER, a platform that automatically evaluates the ex-
+ploitability of given heap overﬂows. HCSIFTER incorporates
+two kinds of metrics proposed in this paper to assess a heap
+overﬂow crash. We implement HCSIFTER as a prototype and
+evaluate it with nine real-world vulnerable programs. The
+experimental results show that HCSIFTER is effective and
+efﬁcient on evaluating heap overﬂows. ACKNOWLEDGMENT
+
+This work was supported by the National Natural Science
+Foundation of China (No. 61602457, 61572483, 61502469,
+61502465), National 973 Program of China (2014CB340702)
+and the Youth Innovation Promotion Association of the Chi-
+nese Academy of Sciences (YICAS) (2017151). REFERENCES
+
+[2] S. K. Cha, T. Avgerinos, A. Rebert, and D. Brumley, “Unleashing
+Mayhem on Binary Code,” in Proceedings of the 33rd IEEE Symposium
+on Security and Privacy, 2012. [3] S.

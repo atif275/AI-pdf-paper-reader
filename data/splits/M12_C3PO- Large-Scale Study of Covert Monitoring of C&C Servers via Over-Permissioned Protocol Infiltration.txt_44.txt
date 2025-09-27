@@ -1,0 +1,3 @@
+F. Peng, Z. Deng, X. Zhang, D. Xu, Z. Lin, and Z. Su, “X-force: Force-executing
+Binary Programs for Security Applications,” in Proceedings of the 23rd USENIX
+Security Symposium (Security), San Diego, CA, Aug. 2014, pp.

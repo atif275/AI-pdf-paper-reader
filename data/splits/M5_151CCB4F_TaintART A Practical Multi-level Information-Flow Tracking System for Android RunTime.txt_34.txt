@@ -1,0 +1,7 @@
+[60] X. Zhang, K. Ying, Y. Aafer, Z. Qiu, and W. Du. Life after
+app uninstallation: Are the data still alive? data residue
+attacks on android. In NDSS, 2016. [61] Y. Zhang, M. Yang, B. Xu, Z. Yang, G. Gu, P. Ning, X. S. Wang, and B. Zang. Vetting undesirable behaviors in
+android apps with permission use analysis. In CCS, 2013. [62] Y. Zhang, M. Yang, B. Zhou, Z. Yang, W. Zhang, and
+
+B. Zang. Swift: A register-based jit compiler for embedded
+jvms. In VEE, 2012.

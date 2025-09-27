@@ -1,0 +1,278 @@
+These features allow AFL to rapidly discover unique
+paths through an application, performing the brunt of the path
+discovery work within a given compartment of the application.
+However, the limitations of fuzzing are well-known.
+
+B. Fuzzer Limitations
+
+Because fuzzers randomly mutate input, and genetic
+fuzzers, in turn, mutate input that has, in the past, generated
+unique paths through a binary, they are able to quickly discover
+different paths that process “general” input (i.e., input that has
+many different values that can trigger meaningful program
+to
+behavior). However,
+pass complex checks in the application (i.e., checks that
+require inputs with one of very few speciﬁc values) is very
+challenging for fuzzers.
+
+the generation of “speciﬁc” input
+
+Consider the example in Listing 2.
+
+5
+
+i n t x ;
+r e a d ( 0 , &x ,
+
+1 i n t main ( v o i d )
+2 {
+3
+4
+5
+6
+7
+8 }
+
+i f
+
+s i z e o f ( x ) ) ;
+
+( x == 0x0123ABCD )
+
+v u l n e r a b l e ( ) ;
+
+Listing 2. A difﬁcult program to fuzz.
+
+This application reads a value from the user and compares
+it against a speciﬁc value. If the correct value is provided, the
+application will crash. However, due to the nature of fuzzing,
+it is extremely unlikely that a fuzzer will ever satisfy the
+predicate. For a non-instrumented fuzzer (i.e., one that chooses
+random values for the input), the likelihood that the fuzzer
+will discover the bug is the inﬁnitesimal 1 out of 232. For an
+instrumented fuzzer, the control ﬂow layout of this binary will
+result in a single path being discovered. Without the ability to
+prioritize new paths (as there are none), an instrumented fuzzer
+will be reduced to applying random mutations on the existing
+paths which is, in essence, the same as the non-instrumented
+case, with the same inﬁnitesimally small chance of success.
+
+C. Transition to Concolic Execution
+
+Driller aims to complement
+
+the fundamental weakness
+of fuzzing, determining speciﬁc user input required to pass
+complex checks, by leveraging the strength of concolic
+execution. When the fuzzing component has gone through
+length)
+a predetermined amount (proportional
+of mutations without
+identifying new state transitions, we
+consider it “stuck”. Driller then retrieves the inputs that the
+fuzzer has deemed “interesting” in the current compartment
+and invokes the concolic execution engine on them.
+
+to the input
+
+The fuzzer identiﬁes inputs as interesting if one of two
+
+conditions holds:
+
+1) The path that the input causes the application to take
+
+was the ﬁrst to trigger some state transition.
+
+2) The path that the input causes the application to take
+was the ﬁrst to be placed into a unique “loop bucket”.
+
+These conditions keep the number of inputs that are
+handed to the concolic execution component down to a
+reasonable number, while retaining a high chance of passing
+along inputs that the concolic execution can mutate to reach
+the next compartment in the application.
+
+V. SELECTIVE CONCOLIC EXECUTION
+
+When Driller determines that the fuzzer is unable to ﬁnd
+additional state transitions, the concolic execution engine is in-
+voked. The insight behind Driller’s use of concolic execution is
+as follows: one of the main causes of fuzzers failing to ﬁnd new
+state transitions in a program is the inability of fuzzers to gen-
+erate speciﬁc input to satisfy complex checks in the code. The
+concolic execution engine is used to leverage a symbolic solver
+to mutate existing inputs that reach but fail to satisfy complex
+checks into new inputs that reach and satisfy such checks.
+
+invokes the concolic execution engine,
+When Driller
+it passes all of
+the “interesting” inputs (as deﬁned in
+Section IV-C) that were identiﬁed by the fuzzing engine.
+
+6
+
+Each input is traced, symbolically, to identify state transitions
+that the fuzzing engine was unable to satisfy. When such a
+transition is identiﬁed, the concolic execution engine produces
+input that would drive execution through this state transition.
+
+After the concolic execution engine ﬁnishes processing
+the provided inputs, its results are fed back into the fuzzing
+is passed back to the fuzzing
+engine’s queue and control
+engine, so that
+it can quickly explore the newly found
+compartments of the application.
+
+The remainder of
+
+this section will describe Driller’s
+implementation of concolic execution and the speciﬁc
+adaptations that we made for Driller’s problem domain.
+
+A. Concolic Execution
+
+We leveraged angr [29], a recently open-sourced symbolic
+execution engine, for Driller’s concolic execution engine. The
+engine is based on the model popularized and reﬁned by
+Mayhem and S2E [8], [10]. First the engine translates binary
+code into Valgrind’s VEX [24] intermediate representation,
+which is interpreted to determine the effects of program
+code on a symbolic state. This symbolic state uses symbolic
+variables to represent
+that can come from the user
+or other data that
+is not constant, such as data from the
+environment. A symbolic variable is a variable (such as X)
+that can yield a number of possible concrete solutions (such as
+the number 5). Other values, such as constants hardcoded in
+the program, are modeled as concrete values. As the execution
+progresses, symbolic constraints are added to these variables.
+A constraint is a limiting statement on the potential solutions
+of the symbolic value (for example, X < 100). A concrete
+solution is any value of X that will satisfy these constraints.
+
+input
+
+The analysis engine tracks all concrete and symbolic
+values in memory and registers (the aforementioned symbolic
+state) throughout execution. At any point in the program that
+the engine reaches, a constraint resolution can be performed to
+determine a possible input that satisﬁes the constraints on all
+symbolic variables in the state. Such an input, when passed to
+a normal execution of the application, would drive the applica-
+tion to that point. The advantage of concolic execution is that
+it can explore and ﬁnd inputs for any path that the constraint
+solver can satisfy. This makes it useful for identifying solutions
+to complex comparisons (up to and including certain hash
+functions) that a fuzzer would be unlikely to ever brute force.
+
+Driller’s symbolic memory model can store both concrete
+and symbolic values. It uses an index-based memory model in
+which read addresses may be symbolic, but write address are
+always concretized. This approach, popularized by Mayhem,
+is an important optimization to keep the analysis feasible:
+if both read and write addresses were symbolic, a repeated
+read and write using the same symbolic index would result
+in a quadratic increase in symbolic constraints or, depending
+on the implementation details of the symbolic execution
+engine, the complexity of the stored symbolic expressions.
+Thus, symbolic write addresses are always concretized to a
+single valid solution. Under certain conditions, as proposed
+by literature in the ﬁeld, symbolic values are concretized to
+a single potential solution [8].
+
+The
+
+the
+scalability of the concolic execution engine, but can result in
+
+symbolic memory
+
+optimizations
+
+increase
+
+an incomplete state space, where fewer solutions are possible.
+Unfortunately, this is a trade-off that must be made to make
+analysis of real-world binaries realistic.
+
+B. Example
+
+Concolic execution is good at solving different problems
+than fuzzing. Recall the example demonstrating the drawback
+of fuzzing, from Section IV-B, reproduced in Listing 3..
+Because of the exactness of the input required to pass the check
+guarding the call to the vulnerable function, fuzzing is
+unable to explore that piece of code in a reasonable time frame.
+
+i n t x ;
+r e a d ( 0 , &x ,
+
+1 i n t main ( v o i d )
+2 {
+3
+4
+5
+6
+7
+8 }
+
+i f
+
+s i z e o f ( x ) ) ;
+
+( x == 0x0123ABCD )
+
+v u l n e r a b l e ( ) ;
+
+Listing 3. A program that yields to concolic execution.
+
+However, a concolic execution engine will be able to easily
+satisfy this check and trigger the vulnerable function.
+For this example, concolic execution only needs to explore a
+small number of paths to ﬁnd one which reaches the bug in
+this example, but for bigger binaries and real-world examples,
+there will be far too many paths to explore in the same manner.
+
+C. Limitations
+
+The traditional approach to concolic execution involves
+beginning concolic execution from the beginning of a program
+and exploring the path state with the symbolic execution
+this
+engine to ﬁnd as many bugs as possible. However,
+approach suffers from two major limitations.
+
+First, concolic execution is slow. This is caused by the
+need to interpret application code (as opposed to natively
+executing it, as with a fuzzer) and by the overhead involved
+in the constraint solving step. Speciﬁcally, the latter operation
+involves the solution of an NP-complete problem, making the
+generation of potential inputs (and the determination of which
+conditional jumps are feasible) time-consuming.
+
+Worse, symbolic execution suffers from the state explosion
+problem. The number of paths grows exponentially as the
+concolic execution engine explores the program, and it quickly
+becomes infeasible to explore more than a tiny fraction of the
+paths. Consider the example in Listing 4. In this program, the
+vulnerable() is triggered when the user enters exactly
+25 B characters, but this is a condition difﬁcult to express in
+a symbolic execution framework. Symbolic execution of this
+program will cause a huge state explosion as the simulated
+CPU steps down the recursive calls into the check()
+function. Each execution of the ternary conditional comparing
+a character to the literal B splits every simulated state into
+two, eventually resulting in 2100 possible states, which is an
+infeasible amount to process.
+
+A genetic fuzzer
+
+that selects inputs based on state
+transitions, on the other hand, does not reason about
+the
+whole state-space of a program, but only on the state
+transitions triggered by inputs. That is, it will focus chieﬂy

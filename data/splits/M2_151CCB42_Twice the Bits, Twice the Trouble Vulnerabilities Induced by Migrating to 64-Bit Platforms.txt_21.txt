@@ -1,0 +1,4 @@
+Esser. PHP printf() family 64 bit casting vulnerabili-
+ties. http://www.php-security.org/MOPB/MOPB-38-2007. html, 2007. [11] Free Software Foundation, Inc. Warning options - using the
+gnu compiler collection (gcc). https://gcc.gnu.org/onlinedocs/
+gcc/Warning-Options.html, visited August 2016. [12] P.

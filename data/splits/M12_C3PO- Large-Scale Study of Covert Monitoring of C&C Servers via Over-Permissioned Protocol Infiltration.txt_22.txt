@@ -1,0 +1,3 @@
+S. Sebastián and J. Caballero, “AVclass2: Massive Malware Tag Extraction from
+AV Labels,” in Proceedings of the 36th Annual Computer Security Applications
+Conference (ACSAC), Virtual Conference, Dec. 2020, pp.

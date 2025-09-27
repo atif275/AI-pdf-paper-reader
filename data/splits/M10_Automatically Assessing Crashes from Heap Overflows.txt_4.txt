@@ -1,0 +1,4 @@
+K. Huang, M. H. Huang, P. Y. Huang, and C. W. Lai, “CRAX:
+Software Crash Analysis for Automatic Exploit Generation by Mod-
+eling Attacks as Symbolic Continuations,” in Proceedings of the 6th
+International Conference on Software Security and Reliability, 2012. [4] H.

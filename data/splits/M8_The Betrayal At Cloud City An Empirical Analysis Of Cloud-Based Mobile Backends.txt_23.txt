@@ -1,0 +1,14 @@
+[29] T. Cymru, IP TO ASN MAPPING, http : / / www . team -
+
+[49] R. D. Graham, MASSCAN, https://github.com/rober
+
+cymru.com/IP-ASN-mapping.html, 2018. tdavidgraham/masscan, 2018. [30] Alexa, Find Website Trafﬁc, Statistics, and Analytics, https
+
+://www.alexa.com/siteinfo, 2018. [31] DomainTools, About Us, https : / / www . domaintools . com/company/, 2018. [32] T. Security, Nessus Professional, https://www.tenable. com/products/nessus/nessus-professional, 2018. [33] S. Project, sqlmap: automatic SQL injection and database
+
+takeover tool, http://sqlmap.org, 2018. [34] Acunetix, Audit Your Web Security with Acunetix Vulner-
+ability Scanner, https : / / www . acunetix . com /
+vulnerability-scanner/, 2018. [35] Geynoise, About, https://greynoise.io/about/, 2018. [36] E. Nygren, R. K. Sitaraman, and J. Sun, “The akamai net-
+work: A platform for high-performance internet applica-
+tions,” in Proceedings of the ACM SIGOPS Operating Sys-
+tem Review, vol. 44, Jul.

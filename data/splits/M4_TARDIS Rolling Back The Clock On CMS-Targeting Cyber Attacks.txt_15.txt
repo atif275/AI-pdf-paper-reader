@@ -1,0 +1,3 @@
+[15] F. Wang, Y. Kwon, S. Ma, X. Zhang, and D. Xu,
+“Lprov: Practical library-aware provenance tracing,” in
+Proc. 34th ACSAC, 2018.

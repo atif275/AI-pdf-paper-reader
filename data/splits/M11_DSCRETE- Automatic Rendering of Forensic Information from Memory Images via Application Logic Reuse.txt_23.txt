@@ -1,0 +1,23 @@
+R. Quan-
+tifying the closeness between program components and features. Journal of Systems and Software 54, 2 (2000), 87–98. [29] ZENG, J., FU, Y., MILLER, K. A., LIN, Z., ZHANG, X., AND
+XU, D. Obfuscation resilient binary code reuse through trace-
+oriented programming. In Proc. 20th ACM Conference on Com-
+puter and Communications Security (2013). [7] CASE, A., CRISTINA, A., MARZIALE, L., RICHARD, G. G.,
+AND ROUSSEV, V. Face: Automated digital evidence discovery
+and correlation. Digital Investigation 5 (2008), 65–75. [8] DOLAN-GAVITT, B., LEEK, T., ZHIVICH, M., GIFFIN, J., AND
+LEE, W. Virtuoso: Narrowing the semantic gap in virtual ma-
+chine introspection. In Proc. 2011 IEEE Symposium on Security
+and Privacy (2011). [9] DOLAN-GAVITT, B., SRIVASTAVA, A., TRAYNOR, P., AND
+GIFFIN, J. Robust signatures for kernel data structures. In Proc. 16th ACM Conference on Computer and Communications Secu-
+rity (2009). [10] FU, Y., AND LIN, Z. Space traveling across vm: Automatically
+bridging the semantic gap in virtual machine introspection via
+online kernel data redirection. In Proc. 2012 IEEE Symposium
+on Security and Privacy (2012). [11] GREEVY, O., AND DUCASSE, S. Correlating features and code
+using a compact two-sided trace analysis approach. In Proc. 9th
+European Conference on Software Maintenance and Reengineer-
+ing (2005). [12] KOLBITSCH, C., HOLZ, T., KRUEGEL, C., AND KIRDA, E. Inspector gadget: Automated extraction of proprietary gadgets
+from malware binaries. In Proc. 2010 IEEE Symposium on Secu-
+rity and Privacy (2010). [13] KOREL, B., AND LASKI, J. Dynamic program slicing. Informa-
+
+tion Processing Letters 29, 3 (1988), 155–163. [14] LEE, J., AVGERINOS, T., AND BRUMLEY, D. Tie: Princi-
+pled reverse engineering of types in binary programs. In Proc.

@@ -1,0 +1,4 @@
+Koo and M. Polychronakis, “Juggling the gadgets:
+Binary-level code randomization using instruction dis-
+placement,” in ACM Asia Conference on Computer and
+Communications Security, May 2016. [30] J.

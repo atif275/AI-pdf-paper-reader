@@ -1,0 +1,8 @@
+Brown and S. Pande, “CARVE: Practical Security-focused Software De-
+bloating using Simple Feature Set Mappings,” in Proceedings of the 3rd ACM
+Workshop on Forming an Ecosystem Around Software Transformation (FEAST),
+London, United Kingdom, 2019, pp. 1–7. [34] Microsoft Documentation, [Accessed: 2021-01-09]. [Online]. Available: https:
+
+[35]
+
+//docs.microsoft.com/en-us/. C. Kalt, “Internet relay chat: Client protocol,” RFC Editor, RFC 2812, Apr. 2000. [Online]. Available: https://tools.ietf.org/html/rfc2812. Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3363[36] MRFC 1350 - The TFTP Protocol, [Accessed: 2021-01-09]. [Online].

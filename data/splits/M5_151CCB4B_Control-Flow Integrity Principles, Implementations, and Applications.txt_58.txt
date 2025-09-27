@@ -1,0 +1,5 @@
+2002. Detecting manipulated remote call streams. In
+
+Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 61–79. GIFFIN, J. T., JHA, S., AND MILLER, B. P. 2004. Efﬁcient context-sensitive intrusion detection. In
+Proceedings of the Network and Distributed System Security Symposium (NDSS’04). ISOC, Re-
+ston, VA. GOPALAKRISHNA, R., SPAFFORD, E. H., AND VITEK, J.

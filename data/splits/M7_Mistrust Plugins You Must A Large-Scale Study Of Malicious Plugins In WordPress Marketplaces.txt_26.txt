@@ -1,0 +1,4 @@
+Khodayari, and J. Caballero, “Cross-
+Origin State Inference (COSI) Attacks: Leaking Web Site
+States through XS-Leaks,” in Proc. 2020 NDSS, San Diego,
+CA, Feb.

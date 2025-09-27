@@ -1,0 +1,76 @@
+A. Starting Points and Context Sensitivity
+
+Marx starts its analysis for each function in the target
+program separately, i. e., each function serves as starting point
+for at least one path. In order to obtain reasonable results for
+a speciﬁc path, however, enough context has to be known in
+which the function is executed. Otherwise, relations may be
+missed and the current traversal would not add to the overall
+results of the analysis. There are multiple ways to ensure that the analysis visits
+a function g with a reasonable amount of context. For one, if
+g lies deeper within a path, it is reasonable that its caller f
+already adds vital information to the context. By starting an
+analysis path at f , the context added by it is available when
+
+arriving at g. If f constructs an object and g overwrites its
+vtable, this information would be missed by analyzing g out
+of context. This aspect is discussed further below. On the other hand,
+
+it helps to consider the context a
+function inherently lies in. For example, g may be a virtual
+function. This, in turn, means that it belongs to (at least)
+one vtable. Hence, our analysis can be provided with some
+initial context: a thisptr exists and the object’s vtblptr can be
+initialized to point to the vtable g lies in. For example, for the
+x86-64 Itanium C++ ABI, any occurrence of [rdi + 0] is
+then known to resolve to the current vtblptr. This enables the analysis to handle operations on the object
+itself now that the target object is known (vtblptr overwrites or
+vcalls). Further, if g belongs to multiple vtables, g is analyzed
+in just as many contexts. B. Path Creation and Convergence
+
+The previous section already hinted on where possible
+paths through the binary start—at any known function. How-
+ever, care has to be taken that a path ends at a point where
+all relations have been picked up by our analysis and no
+superﬂuous calculations are performed by further following
+the path. A na¨ıve approach would be to simply analyze all
+possible paths at the given starting point. Yet, this leads to
+what is called the path explosion problem, as the number of
+paths easily exceeds a feasible amount for non-trivial CFGs. Marx decides which paths through a function are worth
+analyzing by following a heuristic: on each basic block in the
+CFG, a predicate is run which decides whether the block is
+considered interesting. We consider those blocks as interesting
+that contain one or more of the following cases: (i) an indirect
+call (i.e., a possible vcall), (ii) a (direct) call to a new operator,
+or (iii) an instruction operating on a vtblptr. With this heuristic,
+we attempt to visit only those blocks that add to the overall
+context we are interested in. We then compute paths that try to visit as many interesting
+basic blocks as possible before reaching an exit block. In order
+to avoid a high computational complexity, a threshold t is
+introduced. If a function contains more than t interesting basic
+blocks, paths are generated that guarantee to visit at least one
+interesting block, but no attempts are made to maximize this
+number. Empirically, we found a threshold of 20 interesting
+basic blocks to be sufﬁcient for our purposes. By trying to visit
+multiple interesting basic blocks on a path within a function,
+overwrites in the very same function are more likely to be
+detected. This is, for example, the case for inlined constructors:
+one block may allocate memory, whereas another writes the
+object’s vtable. Loops are only traversed once, i. e., paths are guaranteed
+to visit every basic block at most once. Empirically, we did
+not encounter cases where loop unrolling would have yielded
+better results in terms of object creation coverage. Up to now, we only considered paths within a certain
+function. However, such a path may contain calls to other
+functions. As already stated in the previous section, the call
+depth of a path impacts the amount of context available to our
+analysis, which, in turn, strongly impacts its results. Still, it is
+also an important factor to ensure that the analysis terminates
+
+7
+
+in a reasonable amount of time and, once again, illustrates how
+one has to weigh up performance and accuracy. Empirically,
+we determined that a maximum call depth of 2 is sufﬁcient for
+analyzing large real-world applications. Note that, depending
+on time and resources available to an analyst, higher precision
+can be achieved by increasing this number.

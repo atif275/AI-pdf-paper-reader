@@ -1,0 +1,10 @@
+B. Nightingale, J. R. Douceur, and V. Orgovan. Cycles,
+
+cells and platters: An empirical analysis of hardware failures
+on a million consumer PCs. In Proceedings of the Sixth
+European Conference on Computer Systems (EuroSys),
+pages 343–356, 2011. [30] A. Podgurski, D. Leon, P. Francis, W. Masri, M. Minch,
+J. Sun, and B. Wang. Automated support for classifying
+software failure reports. In Proceedings of the 25th
+International Conference on Software Engineering (ICSE),
+pages 465–475, 2003. [31] M. Renieres and S.

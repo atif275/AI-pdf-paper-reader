@@ -1,0 +1,6 @@
+Bosman, A. Slowinska, and H. Bos. Minemu: The
+
+world’s fastest taint tracker. In RAID, 2011. [9] S. Bugiel, S. Heuser, and A.-R. Sadeghi. Flexible and
+
+ﬁne-grained mandatory access control on android for diverse
+security and privacy policies. In USENIX Security, 2013. [10] S. Calzavara, I. Grishchenko, and M.

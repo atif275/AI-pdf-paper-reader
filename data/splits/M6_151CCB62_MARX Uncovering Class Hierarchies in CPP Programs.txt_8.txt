@@ -1,0 +1,37 @@
+2. Structure of an Itanium C++ ABI vtable. The vtable pointer referenced
+in the code points to offset 0, where the table of function pointers starts. The
+two metadata ﬁelds (RTTI and Offset-to-Top) precede said table. 1)
+
+2)
+
+Vtable Extraction. Distinct patterns that are typical
+for vtables in the code are searched and information
+about the vtables is extracted. Static Analysis. Given that these heuristics might lead
+to an overestimation, a static analysis of the code is
+conducted which searches for usages of the vtables
+found in the previous step. In the following, we focus on the Itanium C++ ABI [3]. However, we stress that the presented methodology is applica-
+ble to other ABIs as well, such as the ARM [6] or the Microsoft
+C++ ABI [14]. A. Vtable Extraction
+
+Virtual function tables in a binary are the key element
+to our analysis. By extracting usages of vtables, one easily
+ﬁnds points in the program where objects are either created
+(constructors) or destroyed (destructors). This, in turn, yields
+valuable information about the relation of different classes. Hence, one can view vtables as roughly analogous to a certain
+class and relation of vtables as corresponding to certain class
+hierarchies. Our analysis applies multiple heuristics in order to locate
+vtables in a binary (H-1 to H-6), as we discuss in the
+following. A rough, albeit simple, estimate can be used to
+restrict the search space to speciﬁc sections: As vtables are
+fully speciﬁed at compile time, they can be placed in read-only
+sections (heuristic H-1). Therefore, only those sections that
+typically hold vtables, such as .rodata, .data.rel.ro,
+and .data.rel.ro.local, are analyzed. Figure 2 shows the typical structure of an Itanium C++
+ABI vtable. A vtable consists of three different parts: the
+Offset-to-Top ﬁeld, the RTTI pointer, and multiple function
+entries. Each type has different properties which can be used
+to distinguish between them. Also, their order is ﬁxed, which
+makes it possible to search for a series of consecutive patterns
+in a memory range, e. g., a speciﬁc section. As seen in the ﬁgure, the vtblptr references the beginning
+of the function entries. Usually, this reference will be used in
+a constructor or destructor.

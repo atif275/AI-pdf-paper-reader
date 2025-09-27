@@ -1,0 +1,5 @@
+ACSAC 2007. Twenty-Third Annual (2007), IEEE, pp. 431–441. [11] MIKOLOV, T., KARAFI ´AT, M., BURGET, L., CERNOCK `Y, J.,
+AND KHUDANPUR, S. Recurrent neural network based language
+In INTERSPEECH 2010, 11th Annual Conference of
+model. the International Speech Communication Association, Makuhari,
+Chiba, Japan, September 26-30, 2010 (2010), pp. 1045–1048.

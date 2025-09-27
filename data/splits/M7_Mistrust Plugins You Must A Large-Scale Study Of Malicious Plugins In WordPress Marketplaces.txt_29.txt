@@ -1,0 +1,2 @@
+W. Davidson, “Malmax: Multi-aspect execution for
+automated dynamic web server malware analysis,” in Proc. 26th ACM CCS, London, United Kingdom, Nov.

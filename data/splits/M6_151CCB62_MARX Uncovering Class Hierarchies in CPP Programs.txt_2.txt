@@ -1,0 +1,190 @@
+g., traditional procedural
+code, since it is generally more verbose and adds complexity
+through features such as polymorphism or inheritance. Hence, a
+deep understanding of interactions between instantiated objects,
+their corresponding classes, and the connection between classes
+would vastly reduce the time it takes an analyst to understand
+the application. The growth in complexity in contemporary C++
+applications only ampliﬁes the effect. In this paper, we introduce Marx, an analysis framework
+to reconstruct class hierarchies of C++ programs and resolve
+virtual callsites. We have evaluated the results on a diverse set
+of large, real-world applications. Our experimental results show
+that our approach achieves a high precision (93.2% of the hier-
+archies reconstructed accurately for Node.js, 88.4% for MySQL
+Server) while keeping analysis times practical. Furthermore, we
+show that, despite any imprecision in the analysis, the derived
+information can be reliably used in classic software security
+hardening applications without breaking programs. We showcase
+this property for two applications built on top of the output of
+our framework: vtable protection and type-safe object reuse. This
+demonstrates that, in addition to traditional reverse engineering
+applications, Marx can aid in implementing concrete, valuable
+tools e. g., in the domain of exploit mitigations. I. INTRODUCTION
+
+Software exploitation has signiﬁcantly increased in com-
+plexity and sophistication in recent years. Despite many at-
+tempts to harden applications, exploitation of vulnerabilities
+is still possible, especially for large and complex C/C++
+programs, where attackers can leverage a rich environment of
+dynamically computed jumps. The targets of these branches
+are resolved only at runtime, and therefore they can be inﬂu-
+enced for introducing new malicious control ﬂows by taking
+
+Permission  to  freely  reproduce  all  or  part  of  this  paper  for  noncommercial 
+purposes  is  granted  provided  that  copies  bear  this  notice  and  the  full  citation 
+on the ﬁrst page. Reproduction for commercial purposes is strictly prohibited 
+without the prior written consent of the Internet Society, the ﬁrst-named author 
+(for  reproduction  of  an  entire  paper  only),  and  the  author’s  employer  if  the 
+paper  was  prepared  within  the  scope  of  employment. NDSS  ’17,  26  February  -  1  March  2017,  San  Diego,  CA,  USA
+Copyright  2017  Internet  Society,  ISBN  1-891562-46-0
+http://dx.doi.org/10.14722/ndss.2017.23096
+
+advantage of software vulnerabilities. In contrast to C, C++, the
+choice for implementing a huge industrial software base [25],
+contains an additional source of indirect branches. While C
+programs need to resolve the target of a branch when, say, a
+function returns or a function pointer is used, C++ programs
+also need to support dynamic dispatching of virtual calls. Since virtual objects support several methods from different
+classes in their hierarchy, most compilers implement dynamic
+dispatching of virtual calls using indirect branches. In practice,
+C++ programs are thus full of indirect calls, and most of these
+can be inﬂuenced not just by overﬂow-type vulnerabilities, but
+also by temporal bugs (i. e., use-after-free vulnerabilities). This plethora of indirect calls makes analyzing C++ bina-
+ries very important, since many exploits target exclusively C++
+programs, but also signiﬁcantly hard. For instance, according
+to a recent study [29], most libraries linked to Firefox contain
+almost 7% of indirect calls over direct calls and about 40% of
+them are virtual calls. Such indirect control-ﬂow transfers rank
+among the greatest challenges for even the most basic analysis
+steps, such as the recovery of the control ﬂow graph (CFG) [9],
+[24]. Resolving the targets of indirect calls and jumps in
+a binary is difﬁcult. At the binary level, we have no way
+to directly learn class hierarchy information in the program. While we know that every virtual function call indexes a
+virtual function table (so called vtable), we neither know the
+vtables’ exact locations, nor their relationships to each other. Reverse engineering such code from a given binary executable
+is therefore a very challenging task in practice. Albeit challenging, vtable reconstruction directly from
+binaries can be useful in several domains. First, the class
+hierarchy helps the analysis of C++ legacy or closed code. Second, since vtables are commonly abused by exploits, secu-
+rity analysts can explore incidents affecting C++ applications
+when source code is not available. Finally, many defenses
+that harden C++ binaries can leverage the class hierarchy
+information for delivering sound protection of programs in the
+absence of source code. Current state-of-the-art binary-only
+protection approaches use weaker characteristics typical for
+C++ applications to protect virtual callsites, such as allowing
+all existing classes at a virtual callsite [21], or enforcing that
+the pointer to the vtable resides in read-only memory [13]. This stems from a lack of precision and scalability of current
+class hierarchy reconstruction approaches [12], [17], [18]. This means that, if we can successfully recover the class hi-
+erarchy from a binary, we can improve state-of-the-art binary-
+level defenses that can beneﬁt from such information. For in-
+stance, we can ensure that virtual function calls conform to the
+class hierarchy, and therefore provide strong guarantees against
+attempts to hijack the control ﬂow of the program (so called
+vtable hijacking attacks). Another example is to ensure that
+objects of different type classes are allocated from different
+memory pools to prevent the reuse of memory in a type-unsafe
+manner—a common source of use-after-free exploits. For both
+these example applications, extracting the class hierarchy of
+the binary program is important. Notice that this is only a
+set of mitigations that rely on C++ semantics, although an
+important one given that prior work argued that C++ binary-
+level defenses have trouble stopping control-ﬂow hijacking
+attacks due to the lack of class hierarchy information [23]. In this paper, we consider the problem of reconstructing
+class relations directly from binaries. Our approach does not
+rely on embedded RTTI information (metadata emitted by
+the compiler for resolving class information at runtime, often
+stripped), does not rely on particular compiler ﬂags, and works
+on industrial software. Since reconstructing class relations
+is a hard problem by itself and information concerning the
+direction of the relation is not available in binaries, we only
+focus on reconstructing class hierarchies as a set and ignore
+the direction of inheritance. Our system, Marx, can accurately
+reconstruct 93.2% of the hierarchies for Node.js and 88.4% of
+the hierarchies for MySQL Server. Overall, we have success-
+fully applied Marx to more than 80 MiB of binary code to
+demonstrate the practicality of our implementation. Marx is a valuable framework for the reverse engineering
+community, however, as we have already mentioned, secu-
+rity applications can leverage class relations for protecting
+binaries. The information provided by the analysis allows us
+to implement stronger binary-level defenses using type-based
+invariants. To showcase the practicality of Marx, we develop
+two binary-level defenses on top of it. The ﬁrst application is
+a vtable protection system to prevent virtual calls to methods
+that do not belong to the class hierarchy and mitigate vtable
+hijacking attacks. The second application is a custom heap
+allocator to support type-safe object reuse, by placing newly
+allocated objects in memory pools based on their type. Both security applications use the class hierarchy recovered
+from a binary. We demonstrate that, even when the extracted
+class hierarchy is imperfect, our defenses can improve security
+at reasonable performance and without breaking programs. To
+compensate for the imprecision of the analysis, our vtable
+protection solution treats invariant violations as anomalies and
+triggers more heavyweight checks on a slow path (trading
+off on performance). Our type-safe object reuse solution, in
+turn, can gracefully tolerate type-to-pool mapping mismatches
+(trading off on security). In short, we show that it is possible
+to build fully conservative binary-level defense solutions on
+top of imprecise information, exposing new interesting and
+previously unexplored tradeoffs. Contributions. In summary, the contributions of this paper
+
+are as follows:
+
+1) We design and implement Marx, a framework for
+reconstructing class hierarchies directly from binary
+
+executables that do not embed RTTI information,
+and are produced with arbitrary compiler ﬂags. Marx
+is freely available at https://github.com/RUB-SysSec/
+Marx. 2) We evaluate Marx with more than 80 MiB of binary
+code and we show that vtables can be reconstructed
+from binaries with high precision. As an example,
+Marx can accurately reconstruct 93.2% of the hier-
+archies for Node.js and 88.4% of the hierarchies for
+MySQL Server. 3) We develop two security applications for binaries
+based on class hierarchies exported by Marx: vtable
+protection and type-safe object reuse. Our applica-
+tions show it is possible to tolerate imprecise in-
+formation when building sound binary-level defense
+solutions by trading off on performance and security. II. TECHNICAL BACKGROUND
+
+Given that Marx is applied to C++ binaries for extracting
+the class hierarchy, some basic knowledge of C++ internals
+is required for understanding the mechanics of our analysis. Therefore, we discuss in this section some fundamental C++
+concepts and how they are implemented in modern compilers. A. Object-oriented Programming
+
+C++ is an object-oriented programming (OOP) language
+which compiles to native code. In OOP, classes are data types
+used to instantiate concrete objects. On the latter, one can
+call functions (also called member functions or methods) as
+deﬁned by the class an object was instantiated from. Apart
+from functions, classes can also deﬁne attributes and hence
+couple code (via functions) and data (via attributes) together. OOP allows classes to inherit functions and attributes from
+other classes. This deﬁnes a relation. The class providing
+functions and attributes to another class is commonly called
+the base class in that relation, whereas the class inheriting
+these is called the derived class. This concept leads to what is
+called a class hierarchy: Every class is related to either zero or
+multiple bases as well as zero or multiple derived classes. Class
+hierarchies can be depicted as a directed graph in which the
+inheritance relation is given by the direction (base or derived
+class). If a class inherits from multiple base classes, this is
+referred to as multiple inheritance; otherwise, it is called single
+inheritance. Classes may add several modiﬁers to their functions. One
+of the most important throughout this paper is the virtual
+modiﬁer. If this modiﬁer is used on a function, a derived
+class is free to override said function and provide its own
+implementation. This concept is called polymorphism, where
+a single function invocation may behave differently, depending
+on the context in which it is called. More concretely, the
+programmer can call a virtual function on either an object
+of the base or any derived classes. Depending on the type
+of the object, the appropriate implementation of the function
+is called. This, in turn, allows programmers to work on the
+most general class and vastly simplify their code. In cases
+where the compiler cannot determine statically on which object
+the function is to be invoked, the selection of the appropriate
+implementation is made at runtime. Furthermore, abstract
+
+2
+
+Fig.

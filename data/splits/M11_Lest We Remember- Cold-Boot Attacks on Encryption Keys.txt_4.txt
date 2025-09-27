@@ -1,0 +1,24 @@
+52  |   no. 5  |   communications of the  acm     91
+
+research highlights 
+
+servers are vulnerable, since they normally keep in memory 
+private keys needed to establish SSL sessions. DRM systems 
+may  also  face  potential  compromise;  they  sometimes  rely 
+on software to prevent users from accessing keys stored in 
+memory, but attacks like the ones we have developed could 
+be used to bypass these controls. It  may  be  difficult  to  prevent  all  the  attacks  that  we 
+describe even with significant changes to the way encryption 
+products are designed and used, but in practice there are a 
+number  of  safeguards  that  can  provide  partial  resistance. We  suggest  a  variety  of  mitigation  strategies  ranging  from 
+methods that average users can employ today to long-term 
+software and hardware changes. However, each remedy has 
+limitations and trade-offs, and we conclude that there is no 
+simple fix for DRAM remanence vulnerabilities. Certain  segments  of  the  computer  security  and  hard-
+ware  communities  have  been  conscious  of  DRAM  rema-
+nence for some time, but strikingly little about it has been 
+published. As  a  result,  many  who  design,  deploy,  or  rely 
+on  secure  systems  are  unaware  of  these  phenomena  or 
+the  ease  with  which  they  can  be  exploited. To  our  knowl-
+edge, ours is the first comprehensive study of their security 
+consequences.

@@ -1,0 +1,10 @@
+Our goal is to infer conservative yet
+accurate types. Conservativeness means we want to infer no
+more than the binary code tells us, e.g., never guess a type. In addition, we want to be precise by inferring as much as
+possible from the code. More formally, let τt be a type variable for a term t. We allow a typing algorithm to output both a lower bound
+B↓(τt) and an upper bound B↑(τt) for a variable. If the
+typing algorithm wants to indicate a speciﬁc type it outputs
+τ = B↓(τt) = B↑(τt). An algorithm is conservative if the real type τ for a pro-
+gram is between the upper and lower bound. More formally:
+
+3Another option would be to introduce the unit type.

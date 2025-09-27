@@ -1,0 +1,5 @@
+J. C. King, “Symbolic Execution and Program Testing,” 7, vol. 19, ACM, 1976,
+pp. 385–394. R. S. Boyer, B. Elspas, and K. N. Levitt, “SELECT — A Formal System for
+Testing and Debugging Programs by Symbolic Execution,” 6, vol. 10, ACM,
+1975, pp. 234–245. L. A. Clarke, “A System to Generate Test Data and Symbolically Execute
+Programs,” 3, IEEE, 1976, pp. 215–222.

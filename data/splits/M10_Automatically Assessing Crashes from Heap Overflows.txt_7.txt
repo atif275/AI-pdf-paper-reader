@@ -1,0 +1,8 @@
+Chipounov, V. Kuznetsov, and G. Candea, “S2E: A Platform for In-
+vivo Multi-path Analysis of Software Systems,” in Proceedings of the
+16th International Conference on Architectural Support for Program-
+ming Languages and Operating Systems, 2011. [10] PaX Team, “PaX Address Space Layout Randomization (ASLR),” http:
+
+//pax.grsecurity.net/docs/aslr.txt, 2003. [11] A. Anisimov, “Defeating Microsoft Windows XP SP2 Heap Protec-
+tion and DEP bypass,” https://www.ptsecurity.com/download/defeating-
+xpsp2-heap-protection.pdf, 2005. [12] J.

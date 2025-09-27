@@ -1,0 +1,21 @@
+2006. Computer Architecture: A Quantitative Approach 4th
+
+Ed. Morgan Kaufmann Publishers, San Francisco, CA. KENNEDY, A. 2005. Securing the .NET programming model. APPSEM II Workshop. http://research.microsoft.com/˜akenn/sec/index.html. KIRIANSKY, V., BRUENING, D., AND AMARASINGHE, S. 2002. Secure execution via program shepherding. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 191–206. KIROVSKI, D. AND DRINIC, M. 2004. POPI: A novel platform for intrusion prevention. In Proceedings
+
+of the International Symposium on Microarchitecture. IEEE, Los Alamitos, CA. LAM, L. AND CHIUEH, T. 2004. Automatic extraction of accurate application-speciﬁc sandboxing
+policy. In Proceedings of the International Symposium on Recent Advances in Intrusion Detection
+(RAID’04). Springer, Berlin, 1–20. LAROCHELLE, D. AND EVANS, D. 2001. Statically detecting likely buffer overﬂow vulnerabilities. In
+
+Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 177–190. LARSON, E. AND AUSTIN, T. 2003. High coverage detection of input-related security faults. In Pro-
+
+ceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 121–136. MCCAMANT, S. AND MORRISETT, G. 2005. Efﬁcient, veriﬁable binary sandboxing for a CISC archi-
+
+tecture. Tech. rep. MIT-LCS-TR-988, MIT Laboratory for Computer Science. http://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-988.pdf. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:39
+
+MICROSOFT CORPORATION. 2004. Changes to Functionality in Microsoft Windows XP SP2: Memory
+
+Protection Technologies. http://www.microsoft.com/technet/prodtechnol/winxppro/maintain/sp2mempr.mspx. MORRISETT, G., WALKER, D., CRARY, K., AND GLEW, N.

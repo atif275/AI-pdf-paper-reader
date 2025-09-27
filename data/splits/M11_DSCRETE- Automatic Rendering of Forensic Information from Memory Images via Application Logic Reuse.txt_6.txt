@@ -1,0 +1,66 @@
+The
+testing of candidates is done mostly automatically. 3.3 Finding the Scanner’s Entry Point
+
+To test each closure point candidate, DSCRETE will run
+a modiﬁed version of the memory scanner described in
+the next section. This modiﬁed scanner, named the can-
+didate “tester,” takes as input: 1) the known end point of
+the scanner (i.e., F), 2) the memory image taken when F
+was executed, 3) the list of candidates, and 4) the subject
+binary. The modiﬁed scanner will treat F’s memory im-
+age as the “suspect” memory image to scan. We assume
+that this memory image contains a valid instance of the
+data structure which held the data seen in B because the
+application was in the process of rendering/emitting this
+data structure instance’s ﬁelds when the memory image
+was captured. The candidate tester will re-execute the subject binary
+from the beginning, but before the process is started the
+scanner maps the “suspect” memory image’s segments
+into the address space. Each segment (a set of pages)
+is mapped back to the address from which it was origi-
+nally taken3. This ensures that pointers in these memory
+segments will still be valid in the new process’s address
+space. Note that ASLR is disabled during DSCRETE
+operations. At this point, the new process is unaware of
+the added memory segments and executes normally us-
+ing only its new allocations. Later, we will intentionally
+force the new process to use a small portion of the old
+process’s data session to test closure point candidates,
+a technique we call cross-state execution (discussed in
+Section 3.5). In the new execution, the forensically interesting data
+seen in this run of the application should be altered (e.g.,
+executing gnome-paint with a different image). This
+will later allow the user to easily determine which can-
+didate’s output is correct (from the data structure in the
+memory image). 3We have not seen any cases where critical segments overlapped. This is because the segments are being mapped into ranges usually re-
+served for heap and stack space. Since these segments are almost uni-
+versally relocatable the new process is simply allocated pages around
+our memory image. The application runs until a closure point candidate in-
+struction is executed. Here, the tester forks an identi-
+cal copy-on-write child of the subject application to per-
+form the actual scan; the parent process will be paused
+until the child has completed. The scanner looks up
+which register or memory operand this candidate stores
+its pointer value into and overwrites this location with
+the pointer’s value stored in the candidate. Note that if
+this candidate is a correct closure point, then the stored
+pointer value is a valid pointer to a data structure instance
+in the mapped memory image. This assumes that the data
+structure instance is not corrupted from the beginning of
+the rendering function P (for which this candidate may
+be an entry point) to the invocation of F. Since all candi-
+dates are reasonably close to the invocation of F (within
+p% of the total trace size), we ﬁnd that this is never a
+problem in practice. Further, if this candidate is a correct closure point,
+the child process will now execute P, access the old
+process’s memory segments (via the changed pointer
+value), generate the same bytes for B, and invoke F
+Imagine that, for our gnome-paint
+with these bytes. example, this candidate is the instruction which moves
+a GdkPixbuf pointer into a register during file_save
+(P). Now file_save will execute in the child process
+with the GdkPixbuf structure inside the memory image
+and should call gdk_pixbuf_save (F) with an identical
+image as was previously rendered (B). Also, recall that
+the forensically interesting information seen in the new
+run is altered.

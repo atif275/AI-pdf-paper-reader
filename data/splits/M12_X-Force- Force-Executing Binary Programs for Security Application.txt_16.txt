@@ -1,0 +1,62 @@
+7. Assume func1 is
+executed. After line 1, the type of arg1 and var1 get
+resolved using the interface of strlen(). So TYPE 2
+is char *, and TYPE 4 is unsigned int. In line 2,
+arg2 is compared with var1, implying they have the
+same type. Thus TYPE 3 gets resolved as unsigned
+int. Later when line 4 gets executed, it returns TYPE 1
+which is resolved as char since arg1 is of char *. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 9: Type reverse engineering accuracy results. Porting REWARDS to X-Force requires very little
+modiﬁcation of either the REWARDS or the X-Force
+systems as they only interface through the (forced) con-
+crete executions. Facilitated by X-Force, REWARDS is
+able to run legacy binaries and COTS binaries without
+any inputs. In our experiment, we run the new system on
+the 12 SPEC2000 INT binaries. They are a lot more com-
+plex than the Linux core-util programs used in the origi-
+nal paper [30]. To acquire the ground truth, we compile
+the programs with the option of generating debugging
+symbols as PDB ﬁles, and use DIA SDK to read the type
+information from the PDB ﬁles. We evaluate the system in terms of both coverage and
+accuracy. Coverage means the percentage of variables in
+the program that have been executed by our system. Ac-
+curacy is the percentage of the covered variables whose
+types are correctly reverse engineered. From Fig. 8, the
+average coverage is around 84%. The coverage heav-
+ily relies on the code coverage of X-Force. Recall that
+these programs have non-trivial portion of unreachable
+code. The variables in those code regions cannot be re-
+verse engineered by our system. From Fig.9, the average
+accuracy is about 90%. The majority of type inference
+
+840  23rd USENIX Security Symposium 
+
+USENIX Association
+
+Figure 10: Essence of X-Force. failures is caused by the fact that the variables are not
+related to any type sink. We also compare with IDA and the original RE-
+WARDS. IDA has a static type inference algorithm that
+works in a similar fashion. When we run the original
+REWARDS, we have two conﬁgurations: (1) use the test
+input only (1 input per program) and (2) use both the
+test and the reference inputs (around 4 inputs per pro-
+gram). From Fig.

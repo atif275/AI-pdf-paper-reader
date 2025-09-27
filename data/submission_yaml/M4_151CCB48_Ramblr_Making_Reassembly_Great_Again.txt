@@ -1,0 +1,124 @@
+00_ttl_: "Ramblr: Making Reassembly Great Again."
+03_ttl_: M4_151CCB48_Ramblr_Making_Reassembly_Great_Again.txt
+05_ath_: Wang, Ruoyu and Shoshitaishvili, Yan and Bianchi, 
+  Antonio and Machiry, Aravind and Grosen, John and Grosen, 
+  Paul and Kruegel, Christopher and Vigna, Giovanni
+1:
+  10_Q___: What problem is the paper focused on?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The paper addresses the problem of static binary rewriting, specifically
+    focusing on the challenges associated with binary reassembling. It highlights
+    the issues with existing approaches that lead to breaking binaries when applied
+    to real-world binaries, especially those compiled with optimizations.
+  70_Aref: The paper is centered on addressing the challenges in static binary rewriting,
+    with a particular focus on binary reassembling. It highlights the limitations
+    of current methods in handling real-world binaries, especially those that are
+    optimized, and discusses the problems that lead to the breaking of binaries.
+  80_expl: The excerpts clearly outline that the paper focuses on the challenges and
+    issues related to static binary rewriting, particularly binary reassembling. It
+    discusses the inefficiencies and problems with existing approaches, such as incorrect
+    symbolization and failures in handling binaries compiled with optimizations. These
+    points directly support the answer provided, confirming that the paper addresses
+    the problem of static binary rewriting and the associated challenges.
+  90_excr:
+  - Static binary rewriting has many important applications in reverse engineering,
+    such as patching, code reuse, and instrumentation.
+  - Binary reassembling is an efficient solution for static binary rewriting.
+  - While there has been a proposed solution to the reassembly of binaries, an evaluation
+    on a real-world binary dataset shows that it suffers from some problems that lead
+    to breaking binaries.
+  - Those problems include incorrect symbolization of immediates, failure in identifying
+    symbolizable constants, lack of pointer safety checks, and other issues.
+  - Failure in addressing those problems makes the existing approach unsuitable for
+    real-world binaries, especially those compiled with optimizations enabled.
+2:
+  10_Q___: What solutions/techniques are proposed?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The paper proposes a new systematic approach to binary reassembling, implemented
+    in a tool called Ramblr. This approach includes advanced static analyses to correctly
+    identify symbols and intended jump targets, insert necessary patches, and reassemble
+    the assembly into a patched binary without execution overhead or size expansion.
+  70_Aref: The paper introduces Ramblr, a tool implementing a new approach to binary
+    reassembling that enhances static analysis for accurate symbol and jump target
+    identification, and efficient patch insertion. This method ensures the reassembled
+    binary is free from execution overhead and size expansion.
+  80_expl: The supplied answer is supportable based on the excerpts from the paper.
+    The text explicitly mentions the implementation of a new systematic approach for
+    binary reassembling in a tool called Ramblr, which includes capabilities to identify
+    symbols, intended jump targets, and insert patches. Furthermore, it confirms that
+    the reassembled binaries do not suffer from execution overhead or size expansion,
+    aligning well with the details provided in the answer.
+  90_excr:
+  - In this paper, we present a new systematic approach for binary reassembling. Our
+    new approach is implemented in a tool called Ramblr.
+  - We evaluate Ramblr on 106 real-world programs on Linux x86 and x86-64, and 143
+    programs collected from the Cyber Grand Challenge Qualification Event.
+  - Ramblr successfully reassembles most of the binaries, which is an improvement
+    over the state-of-the-art approach.
+  - It should be noted that our reassembling procedure yields no execution overhead
+    and no size expansion.
+  - We disassemble the original binary, properly identify symbols and intended jump
+    targets, insert the necessary patches, and reassemble the assembly into the patched
+    binary.
+3:
+  10_Q___: How did they evaluate their work?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The authors evaluated their approach by testing Ramblr on 106 real-world
+    programs on Linux x86 and x86-64, and 143 programs from the Cyber Grand Challenge
+    Qualification Event. These programs were compiled with various compilation flags
+    to cover many real-world scenarios. Ramblr successfully reassembled most of the
+    binaries, demonstrating improvements over the state-of-the-art.
+  70_Aref: The authors evaluated their approach by testing Ramblr on a total of 249
+    programs, including 106 real-world Linux programs and 143 from the Cyber Grand
+    Challenge, compiled with diverse flags to simulate different scenarios. Ramblr
+    demonstrated its effectiveness by successfully reassembling most of these programs,
+    thereby outperforming existing techniques.
+  80_expl: The supplied answer is supportable based on the excerpts found in the paper.
+    The text explicitly mentions that Ramblr was evaluated on 106 real-world programs
+    and 143 programs from the Cyber Grand Challenge, using various compilation flags
+    to ensure a broad coverage of scenarios. It also states that Ramblr successfully
+    reassembled most of the binaries, indicating an improvement over previous methods.
+  90_excr:
+  - In this paper, we present a new systematic approach for binary reassembling. Our
+    new approach is implemented in a tool called Ramblr. We evaluate Ramblr on 106
+    real-world programs on Linux x86 and x86-64, and 143 programs collected from the
+    Cyber Grand Challenge Qualification Event. All programs are compiled to binaries
+    with a set of different compilation flags in order to cover as many real-world
+    scenarios as possible. Ramblr successfully reassembles most of the binaries, which
+    is an improvement over the state-of-the-art approach.
+4:
+  10_Q___: What future research opportunities can you think of?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: Future research opportunities could include extending the approach to support
+    a wider range of binary formats and architectures, improving the efficiency and
+    accuracy of the static analysis techniques used, and exploring the integration
+    of dynamic analysis to handle cases where static analysis might be insufficient.
+    Another area could be the development of more sophisticated methods for handling
+    binaries with anti-reassembly techniques or obfuscations.
+  70_Aref: Future research opportunities include enhancing the static analysis techniques
+    for greater efficiency and accuracy, and expanding the approach to accommodate
+    a broader spectrum of binary formats and architectures. Additionally, integrating
+    dynamic analysis could address the limitations of static analysis, and developing
+    methods to manage binaries with anti-reassembly and obfuscation techniques would
+    also be beneficial.
+  80_expl: The excerpts from the paper support the answer by highlighting the effectiveness
+    of the proposed approach in achieving a high success rate in reassembly, the use
+    of advanced static analyses to improve the process, and the practical application
+    and evaluation of the tool on a large set of real-world binaries. These points
+    directly align with the suggested future research opportunities in the answer,
+    such as improving static analysis techniques and extending the approach to handle
+    more complex cases.
+  90_excr:
+  - While existing work breaks between 15% and 60% of the binaries it rewrites, our
+    approach results in a successful reassembly rate of over 98%.
+  - Our solution is based on advanced static analyses, which introduces moderate analysis
+    time requirements.
+  - Our technique builds on current work in the field to achieve safe reassembly of
+    binaries.
+  - We implement our solution in a tool called Ramblr, and evaluate it on a large
+    set of binaries from the DARPA Cyber Grand Challenge, as well as real-world binaries
+    from GNU Coreutils.

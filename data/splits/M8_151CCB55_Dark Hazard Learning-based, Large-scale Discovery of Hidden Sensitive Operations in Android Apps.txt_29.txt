@@ -1,0 +1,3 @@
+Comparetti. Detecting environment-
+sensitive malware. In International Workshop on Recent Advances in
+Intrusion Detection, pages 338–357. Springer, 2011. [41] L. Lu, Z. Li, Z. Wu, W. Lee, and G.

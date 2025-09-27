@@ -1,0 +1,22 @@
+report
+92-93%. To obtain these results, we used bidirectional models
+with RNN hidden units (i.e., rather than GRU or LSTM)
+and one hidden layer of size 16. We trained each model
+on 100,000 randomly-extracted 1000-byte chunks from
+the corresponding binaries (or 100 megabytes in total). To clarify, this means that we run two separate recurrent
+neural networks forward and backward on a 1000-byte
+sequence from the binary. The forward and backward
+RNN each computes a R16 hidden representation, which
+are concatenated together and fed into a linear transfor-
+mation and the softmax function, producing a probability
+distribution (a R2 vector) over whether that byte corre-
+sponds to the beginning (or end) of a function or not. We used rmsprop with a step size of 0.1, which was
+scaled by the inverse square root of the current number
+of iterations. We used a batch size of 32, which means
+that in each iteration, we computed the gradients for 32
+
+These hyper-parameters (like the step size, the batch
+size, and the output size of the RNN), unlike the weights
+in the neural network, cannot be trained using gradient
+descent. They have to be selected manually or through an
+exhaustive search.

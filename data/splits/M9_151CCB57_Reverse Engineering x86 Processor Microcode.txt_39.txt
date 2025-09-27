@@ -1,0 +1,3 @@
+KAUFMANN et al.. When Constant-Time Source Yields
+Variable-Time Binary: Exploiting Curve25519-donna Built with
+MSVC 2015. In CANS (2016), pp.

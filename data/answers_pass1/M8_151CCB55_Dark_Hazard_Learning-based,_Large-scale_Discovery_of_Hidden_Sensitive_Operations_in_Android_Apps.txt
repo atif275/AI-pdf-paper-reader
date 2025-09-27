@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper addresses the problem of identifying hidden sensitive operations (HSO) in Android apps, which are increasingly used by mobile malware and potentially harmful apps (PHAs) to evade detection.",
+  "2": "The paper proposes HSOMINER, a machine-learning based program analysis technique that leverages a set of program features to enable large-scale discovery of unknown HSO activities in Android apps. These features characterize an HSO branch and summarize unique observations about an HSO condition, its paths, and the relations between them.",
+  "3": "The authors evaluated their work by using HSOMINER to analyze 338,354 real-world Android apps, achieving a high precision (>98%) and coverage (>94%). They conducted a measurement study which is the largest ever on suspicious hidden operations, discovering that 18.7% of the analyzed apps contained HSO activities.",
+  "4": "Future research opportunities include improving the accuracy and completeness of the static analysis techniques used, developing methods to handle HSO embedded in native code, exploring ways to detect server-side HSO triggers, and further optimizing HSOMINER to enhance scalability and efficiency."
+}
+```

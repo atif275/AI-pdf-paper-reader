@@ -1,0 +1,30 @@
+4,
+we focus on the executions of lines 6, 22 and 7. The sec-
+ond column shows the binary code (in our simpliﬁed lan-
+guage). The third column shows the corresponding linear
+set computation and memory exception detection and re-
+covery. Initially, SM(&p = 0x8004c0) is set to pointing
+to the set
+according to rule L-INIT. At bi-
+nary code line 2, SR(eax) is set to pointing to the set of
+SM(&p). At line 3, since the value is further copied to
+a stack address 0xce0080, eax, &p and the stack address
+all point to the same linear set containing &p and the
+stack address. Intuitively, these are the three variables
+that are linearly correlated. At lines 9 and 10, edi fur-
+ther points to the same linear set. At line 12, when the
+program tries to access the address denoted by edi = 4,
+the memory safety component detects the exception and
+
+0x8004c0
+
+{
+
+}
+
+performs on demand allocation. According to the lin-
+ear set, &p and the stack address 0xce0080 are set to
+the newly allocated address 0xd34780 while edi is up-
+dated to 0xd34784 according to its offset. While it is not
+presented in the table, the program further initializes the
+newly allocated data structure.

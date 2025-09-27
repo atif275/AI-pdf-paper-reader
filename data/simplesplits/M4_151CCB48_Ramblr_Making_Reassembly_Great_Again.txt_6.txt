@@ -1,0 +1,302 @@
+0.8
+
+0.6
+
+0.4
+
+0.2
+
+0
+
+-O0
+
+-O1
+
+-O2
+
+-O3
+
+-Os
+
+0-28
+
+28-216
+
+216-224
+
+224-232 Within binary
+
+Fig. 2: Distribution of integers (instruction operands and data)
+in the 32-bit Coreutils and CGC datasets. (The ﬁrst four
+buckets exclude integers within the binary.)
+
+numerical references (absolute addresses or relative offsets)
+to symbols. This procedure, called Symbolization, converts
+absolute addresses back to labels, allowing relocation of the
+binary during the reassembly step.
+
+However, not all immediate values should be converted
+to symbols, i.e., symbolized. We call all immediate values
+that must be symbolized in reassembling symbolizable imme-
+diates, and all other immediates (i.e., actual constants) non-
+symbolizable immediates. A successful binary reassembling
+requires that all symbolizable immediates are converted to
+correct symbols, and none of the non-symbolizable immediates
+are converted.
+
+Symbolizable immediates exist in both code and data. In
+code, symbolizable immediates must be part of instructions,
+used as pointers pointing to either code or data. In data,
+symbolizable immediates are integers that are of machine’s
+bit-width, which is also used as pointers pointing to either
+code or data.
+
+Figure 2 illustrates a distribution of integers in an x86
+binary. It is worth noting that most integers fall in the range
+between the beginning and the ending of memory regions of
+the binary, because those integers are used as code or data
+references. If all immediate values falling in the range or
+memory regions are symbolizable, and all immediate values
+falling outside are non-symbolizable, then symbolization is
+simply mapping those values within the range into symbol
+references. This is a common case, but it is not the general
+case. In Section III, we described several challenges that cause
+mis-classiﬁed symbols and result in broken reassembled bina-
+ries. In this section, we detail how Ramblr surmounts these
+challenges to properly handle binaries that current techniques
+fail to reasssemble.
+
+the ideal case is that all integers (including immediate operands
+or integers in data) in the binary can be categorized into
+two groups solely based on their values, which is described
+as classiﬁcation in symbolization in Uroboros [25]. Their
+approach, in short, symbolizes integers to point to offsets in
+each memory region of the binary as long as the value of the
+integer falls into that region. If the integer does not fall into
+any memory region, it is marked as an integer, and will not
+be symbolized.
+
+The original approach seems plausible. However, it does
+not always hold in real-world binaries, especially in bina-
+ries compiled with optimization enabled, due to constant
+propagation and constant folding performed during compiler
+optimization (as described in Section III. Consider the sample
+C code shown in Listing 8, and its assembly shown in Listing 9
+compiled by gcc with ﬂag -O1. For the ease of understanding,
+some unnecessary assembly lines are omitted, and the C code
+is put on top of each corresponding line of assembly.
+
+int counters[2] = {0};
+
+int main()
+{
+
+int input;
+input = getchar();
+switch(input - 'A')
+{
+
+case 0:
+
+puts("option A");
+break;
+
+case 1:
+
+puts("option B");
+break;
+
+default:
+
+puts("Unknown option.");
+_exit(1);
+
+}
+counters[input - 'A'] ++;
+
+}
+
+Listing 8: An example of a base pointer pointing to outside of
+any memory region.
+
+call
+mov
+
+__IO_getc
+ebx, eax
+
+.text
+; input = getchar();
+80484ff
+8048504
+; switch(input - 'A')
+8048506
+8048509
+...
+; counters[input - 'A'] ++;
+8048557
+
+cmp
+jz
+
+add
+
+eax, 0x42
+short 0x8048523
+
+DWORD PTR 0x8049f30[ebx*4], 1
+
+.bss
+; int counters[2] = {0};
+804a034
+804a038
+
+counters[0]
+counters[1]
+
+A. Base Pointer Reattribution
+
+Conceptually, a pointer is a reference to a memory location.
+At some point in the life of the program, it will be dereferenced
+so that value located at the memory location it references
+is retrieved, or used as a jump target. If a pointer is never
+dereferenced or used as a jump target anywhere in the binary,
+it is the same as an integer. For the purpose of reassembling,
+
+Listing 9: The assembly manifest of Listing 8, compiled by
+gcc with -O1.
+
+The instruction at offset 0x8048557 increments the dword
+[0x8049f30+ebx×4] by 1, where ebx holds the option letter
+(either “A” or “B”) from user input. Due to optimizations, the
+pointer 0x8049f30 comes from address of the counters
+array (0x804a034), minus 4 × 0x41, where 0x41 is the ASCII
+
+9
+
+code of character “A”. Since the integer value of this pointer
+does not fall into any memory region deﬁned in this binary, it
+will be viewed as non-symbolizable by the original approach,
+and consequently the reassembled binary is functionally bro-
+ken. The problem can be even worse: a symbolizable integer
+having, due to optimizations, a value inside the .rodata
+section might actually be pointing to the .bss section when
+being dereferenced. Such cases, which cause extremely hard-
+to-detect symbolization mis-classiﬁcations, are not rare in
+binaries compiled with optimization enabled.
+
+To tackle this problem, we adopt a different approach.
+Instead of checking if the integer falls into any predeﬁned
+memory regions of the binary, we enlarge each memory region
+by some amount, both in the beginning and the end, and check
+if the integer falls into any of the enlarged memory regions.
+This is used as a pre-ﬁlter to identify potential cases of mis-
+classiﬁcation due to constant folding. Empirically, we enlarge
+each memory region by 4KB.
+
+For each symbolizable integer that matches our pre-ﬁlter,
+a forward slice is computed in the intra-function data depen-
+dence graph, until a dereferencing site of any value depending
+on the integer is reached. Then value-set analysis is performed
+on the slice, from the beginning to the dereferencing site, and
+an address (expressed as a value-set in VSA) is obtained.
+is
+this point, since the pointer must be valid when it
+At
+dereferenced, we can reasonably infer that the original sym-
+bolizable integer must point to the same memory region as this
+address belongs to. This approach not only makes it possible
+for Ramblr to correctly handle the example we described
+above (where the value of the pointer no longer falls within
+the bounds of the binary), but also ﬁnds and ﬁxes cases where
+a base pointer points to one memory region, but in fact it
+should be pointing to another memory region in the binary.
+
+B. Data Consumer Check
+
+After previous steps, all immediates and constant values
+should be categorized into two groups: symbolizables and non-
+symbolizables. Ramblr is normally guaranteed to be correct
+as long as the above categorization is perfect. However, there
+are certain scenarios where categorization fails. Such scenarios
+are rarely seen in normal binaries, but arise when a binary
+implements unusual behavior, such as pointer decryption,
+custom pointer construction (e.g., adding two integers together,
+then converting the result to a pointer and dereferencing it),
+etc. We developed a data consumer check analysis that detects
+these scenarios in two ways:
+
+1) For each non-symbolizable integer, data consumer check
+performs an intra-function data dependence analysis to
+determine if it is used as a pointer or a jump target later
+without involving any symbolizable integer. Speciﬁcally,
+the requirement to avoid involvement of any symboliz-
+able integers excludes the pointer offset case from the
+pointer construction case. The former is already handled
+by making the base pointer properly symbolizable. The
+latter, on the other hand, results in a symbolization mis-
+classiﬁcation and a broken binary. Intuitively, building
+a pointer out of integers, although acceptable,
+is an
+uncommon behavior, and we have found no way for
+it to be safely handled, in the general case, by binary
+reassembling.
+
+2) For each symbolizable integer, the data consumer check
+performs an intra-function data dependence analysis on
+it and examines if any “unusual” operation is applied on
+it. Unusual operations include operations besides add and
+subtract (which are used for pointer offsetting and can
+be supported by reassembling). If hard-coded pointers
+undergo such operations, we assume that the binary is
+doing something unusual that reassembly cannot handle.
+
+Reassembling immediately terminates when any of the
+cases above are found, as the reassembled binary would
+otherwise likely to be broken.
+
+An example of pointer encryption is shown in Listing 10.
+A pointer in the binary is encrypted before use by XORing
+with a static number 0xdead1337. It is loaded into register
+eax and decrypted before being used as a call target. Data
+consumer check recovers a data dependence graph with respect
+to the integer 0xdeed1137 loaded at instruction 0x400100.
+This analysis detects that two non-symbolizable integers are
+XORed, and then used as a jump target. Data consumer check
+deems this binary to be unsafe for reassembling, and terminates
+reassembling right away.
+
+It
+
+is important
+
+techniques,
+Ramblr is able to detect these cases and avoid producing
+a broken reassembled binary.
+
+to note that, unlike prior
+
+.text
+400100
+400105
+40010a
+
+.data
+600010
+
+mov
+xor
+call
+
+eax, DWORD PTR [0x600010]
+eax, 0xdead1337
+eax
+
+; calling address 0x400200
+
+0xdeed1137
+
+Listing 10: An example of pointer decryption using a static
+key.
+
+VIII. FAST WORKAROUNDS

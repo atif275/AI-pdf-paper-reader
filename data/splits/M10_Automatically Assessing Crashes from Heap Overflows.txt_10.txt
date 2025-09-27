@@ -1,0 +1,14 @@
+Jia, C. Zhang, P. Su, Y. Yang, H. Huang, and D. Feng, “Towards
+efﬁcient heap overﬂow discovery,” in 26th USENIX Security Symposium,
+2017. [16] F. Bellard, “QEMU, a Fast and Portable Dynamic Translator,” in
+Proceedings of the USENIX Annual Technical Conference, 2005. [17] D. Song, D. Brumley, H. Yin, J. Caballero, I. Jager, M. G. Kang,
+Z. Liang, J. Newsome, P. Poosankam, and P. Saxena, “BitBlaze: A New
+Approach to Computer Security via Binary Analysis,” in Proceedings
+of the 4th International Conference on Information Systems Security,
+2008. [18] “Udis86 Disassembler Library for x86 and x86-64,” https://github.com/
+
+vmt/udis86. [19] “Offensive Security Exploit Database Archive ,” https://www.exploit-
+
+db.com/. [20] D. Brumley, P. Poosankam, D. Song, and J. Zheng, “Automatic Patch-
+Based Exploit Generation is Possible: Techniques and Implications,” in
+Proceedings of the 29st IEEE Symposium on Security and Privacy, 2008. [21] M.

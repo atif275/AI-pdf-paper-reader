@@ -1,0 +1,285 @@
+Max. Min. Avg. Max. Dataset
+
+Global
+
+5,276,450
+506,342
+448,324
+
+27,430
+5,450
+5,155
+
+38,060
+61,574
+5,984
+13,123
+
+2,428
+5,837
+110
+245
+
+14
+3
+0
+
+7.5M 260M
+293K 7.4M
+9
+
+3
+
+1.2K
+
+1
+9K
+1 29.6K 611K
+55.4K 1.4M 10.5M
+-
+
+-
+
+-
+
+-
+-
+-
+
+$2
+$2
+$15
+$6
+
+-
+-
+-
+
+-
+-
+-
+
+$32 $1,104
+$499
+$84
+$190
+$63
+$199
+$49
+
+-
+-
+-
+
+-
+-
+-
+
+$1.2M $82.6M
+$5.1M $31.3M
+$370K $96.4M
+-
+$643K
+
+Total
+
+5,782,783
+
+43,621
+
+1
+
+939K 260M
+
+$2
+
+$63 $1,104
+
+$7.3M $210.3M
+
+1: Since Github does not provide the repository download info, we used the number of stars as a measure of popularity. 2: We found a plugin, Choco Drops [23], on CodeCanyon for $10,000,003. Since this is an outlier, it has been excluded here. 3: WPMU DEV charges a $15 monthly subscription to use any plugin on this marketplace. The price range reﬂects the yearly cost. 4: Downloads range was not publicly available for EDD and has been excluded in this table. Table 1: The Economy of WordPress Plugin Marketplaces. WPMU DEV [21] has a $49/month subscription and is
+the most popular paid plugin marketplace in our
+dataset with 1.4M average downloads per plugin. Less-popular plugins are also directly available from
+freelance developers or small businesses [24]–[26]. Since plugin marketplaces do not provide any price
+history, we used the reported download counts and the
+prices from July 2020 to estimate the money spent on
+these plugins. Table 1 shows that website owners from
+our dataset alone spent $7.3M at plugin marketplaces,
+and we estimate the revenue earned by these plugins
+globally to be over $210M based on a conservative
+estimate of the reported download counts. We found
+several plugins sold with an extended license for more
+developer support time. We considered the regular
+support pricing to estimate a lower-bound for spending
+in the plugin ecosystem. Our estimate is also conﬁrmed
+by themeshunter.com, one of the biggest WordPress
+themes catalogue on the market [27]. Nulled Marketplaces. Since most paid plugin
+marketplaces do not oﬀer a trial option, several
+marketplaces started a “try before you buy” initiative. Unfortunately, this gave rise to pirated “trial plugin”
+marketplaces, referred to as nulled marketplaces. Nulled
+plugins are pirated versions of originally paid plugins,
+freely distributed via nulled marketplaces (unbeknownst
+to the original creator). Generally, these plugins have
+been hacked or contain modiﬁed code to cause user
+harm or collect sensitive user data and made to work
+indeﬁnitely without a license key [28]. Our study has
+found that, more often than not, nulled plugins
+introduce malicious code onto webservers (§5.3). Insuﬃcient Market Oversight. While
+these
+marketplaces are growing rapidly, the regulations to
+assess plugins are minimal. For example, as mentioned
+in Table 1, our study found a CodeCanyon plugin for
+$10,000,003 [23] with a note from the plugin author to
+not buy the plugin. The fact that the plugin author was
+able to set the price so high, to dissuade downloaders,
+
+the
+
+than
+
+removing
+
+legitimately
+
+rather
+listing
+underscores how little oversight these marketplaces
+provide. We also found that attackers include malicious
+behaviors in plugins then sell them on reputable plugin
+marketplaces, such as the WordPress repository. A
+report by Wordfence [14], a leading WordPress malware
+scanner, found nine popular plugins updated at source
+(i.e., the WordPress plugin store) with malicious code as
+part of a coordinated spam campaign (see §7). It is
+more urgent now than ever to study the impact of this
+problem and address the challenges toward securing the
+plugin ecosystem. 3 Design
+Figure 1 shows an overview of the YODA pipeline. YODA ﬁrst conducts Plugin Detection (§3.1). Hosting
+providers and website owners can deploy this to detect
+plugins on their websites. But, marketplaces or plugin
+developers can skip directly to YODA’s Malicious
+Behavior Detection (§3.2) for a given plugin. Next,
+YODA identiﬁes the Origin of Malicious Plugins (§3.3). Finally,
+to
+understand the scale and impact of the plugin economy. it performs an Impact Study (§3.4)
+
+3.1 Plugin Detection
+YODA detects all of the webserver’s plugins by
+identifying the plugin root and all the associated ﬁles
+that belong to the plugin. Reliably detecting plugins
+based on the webserver ﬁles alone can be challenging
+because CMSs provide limited guidelines leading to a
+lack of code consistency. CMS-users (plugin developers,
+website owners, and attackers) often customize their
+plugins and do not follow coding guidelines. CMSs
+provide directories to maintain plugins and themes, but
+users often place them in random locations on the
+server, so we cannot solely rely on the directory
+structure to reliably detect plugins. To address these challenges, YODA performs (1)
+metadata analysis to identify the plugin root ﬁles and
+
+Figure 1: YODA Design Overview. (2) code analysis to identify all of the associated ﬁles as
+part of the plugin (shown in Figure 1). Metadata Analysis. YODA parses the comments
+from all of the server-side code ﬁles and performs regular
+expression matching to identify the plugin root ﬁles (i.e.,
+ﬁles containing the plugin header, a specially formatted
+block comment that contains metadata about the plugin). This ensures that bad coding practices and possibly
+hidden plugins injected by attackers do not go undetected. A typical plugin header is shown in Figure 4, Appendix A. Note that WordPress only identiﬁes and loads plugins
+with a header, and all plugins must contain a single plugin
+root. If an attacker tries to evade YODA’s detection by
+dropping the header, the plugin will not be loaded by the
+WordPress core and remain dormant on the webserver. For every plugin root, YODA extracts and records the
+plugin metadata from the header, including the plugin
+name, plugin URI, author name, author URI, and plugin
+version. As we will see later (§4.1), we use this plugin
+version to understand how many CMS-users maintain
+their plugins updated to the latest version. Code Analysis. With the plugin root ﬁles identiﬁed,
+YODA proceeds to ﬁnd all associated plugin ﬁles Pi,
+i.e., Pi = {fi1 , fi2 , ...} where fij is the jth ﬁle in plugin
+Pi. To do this, YODA generates and parses the
+abstract syntax tree (AST) of all of the server-side code
+ﬁles in parallel and sub-directories of the plugin root. Since several CMS-users customize their plugins either
+by using conﬁguration ﬁles or explicitly modifying the
+PHP code, YODA will detect fij based on three scores,
+listed in decreasing order of
+importance. We use
+constant weights (3, 2, and 1) coupled with inverse
+exponentials to rank these scores since it is a common
+approach for ranking program modules [29]. While we
+could have chosen any decreasing range, we found that
+this combination produced distinct ranges that identify
+plugin ﬁles from non-plugin ﬁles. 1. Header Score. The existence of a plugin header nj
+in a ﬁle fij (computed during metadata analysis) is used
+to derive the header score hj (weight = 3). Here, nj can
+take values 1 (for plugin root with a single header) or 0
+(for the associated ﬁles with no header). However, the
+header score is included in the reliability score with the
+highest weight to ensure a group of plugin-like ﬁles with
+
+no header is not incorrectly identiﬁed as a plugin. Header Score
+
+hj = 3 ∗ nj
+
+2. Reference Score. YODA uses the number of
+reference calls mj linking other ﬁles as part of the
+plugin to derive the reference score rj (weight = 2). Each score is a sum of the individual contributions from
+all of the linked ﬁles towards the entire plugin. This
+contribution is scaled by an integer weight in the
+numerator to model the importance of linked ﬁles and
+an exponential in the denominator to account for a
+large number of referenced ﬁles. Here, the exponent x
+starts with nj to further ensure the reference score
+contribution is lower than the header score. nj +mj −1
+X
+
+Ref erence Score
+
+rj =
+
+2
+2x
+
+x=nj
+
+3. API Score. The number of occurrences of plugin-
+speciﬁc API calls lj (the full list of APIs is shown in
+Appendix B) is used to derive the API score aj (weight
+= 1). Since APIs alone are insuﬃcient to detect a plugin,
+lj is scaled using a weight of 1 (numerator). Here, the
+exponent x starts with nj + mj to ensure the API score
+contribution is lower than the header and reference scores. AP I Score
+
+aj =
+
+nj +mj +lj −1
+X
+
+x=nj +mj
+
+1
+2x
+
+The sum of all three scores for all plugin ﬁles in parallel
+and sub-directories of the plugin root is divided by the
+upper bound of this sum to calculate the reliability score
+Ri for each plugin Pi. ∀ plugin ﬁles fij ∈ Pi,
+
+(hj + rj + aj)
+
+P
+fij
+2 ∗ max(hj, rj, aj)
+
+∗ 100%
+
+Reliability Score
+
+Ri =
+
+The reliability score is a measure of the likelihood of
+a group of ﬁles being part of a plugin. If this score is
+greater than 95% for a group of ﬁles, YODA detects
+it as a plugin. We set the strictest possible threshold
+because we found that for a true positive plugin this
+score is always >98% and <55% otherwise. An additional challenge (a special case of the above) is
+child plugins.

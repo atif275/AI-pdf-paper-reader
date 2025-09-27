@@ -1,0 +1,487 @@
+Spying, Live
+Monitoring
+
+File
+Exfiltration
+
+Code
+Reflection
+
+(3)
+
+Registry-stored System Details
+Live System Operating State
+System OS Details
+Victim Locale Information
+
+(4)
+
+Keylogger
+Screen Capture
+Audio Capture
+
+(5)
+
+High-level Protocols
+Raw Socket Transfer
+
+(6) Code Reflection
+
+Figure 3: C3PO’s Infiltration Vector Identification of Sanny.
+
+When iSSE reaches the authentication API, it halts to extract API
+arguments by dereferencing data buffer pointers. If the arguments
+are concrete, they are decoded to strings and iSSE analysis ends,
+as the IVs have been found. If they are symbolic, it means the API
+arguments were passed as parameters from the preceding (call-
+ing) function. C3PO, guided by the path, incrementally expands
+the exploration region by starting in the preceding function be-
+fore re-initiating iSSE. This iterative process continues until the
+IVs are found. We discuss instances where concretization is not
+possible in section 8. Although execution can begin at the entry
+point, C3PO is more likely to encounter symbolic loops which can
+cause resource exhaustion if specific functions in the malware are
+computationally complex. Therefore, C3PO starts small (within the
+function), then incrementally expands to increase the likelihood of
+argument extraction. Loop handling is still necessary and C3PO em-
+ploys a loop limiter to exit symbolic loops. However, loop avoidance
+is still preferred.
+
+Figure 3 illustrates C3PO’s IV Identification steps for the Sanny
+malware. C3PO performs backward slicing from the authentica-
+tion API InternetConnect. For each of the authentication API
+arguments (e.g., lpszServerName, nServerPort, lpszUserName,
+lpszPassword, etc.), C3PO calculates the memory addresses for all
+bytes of the data buffer using a shadow memory that was populated
+during data dependency graph generation, a prerequisite for back-
+ward slicing. C3PO finds each instruction that was the last to write
+to each byte of the data buffer (Target Identification in Figure 3).
+Using these target instructions, C3PO conducts a backward slice to
+identify all influencing operations of the data buffer (the blue line
+through four of Sanny’s functions in Figure 3). C3PO now traverses
+each slice using iSSE (iSSE in Figure 3) to extract IVs for all argu-
+ments. For Sanny, C3PO extracted the server hostname, username,
+and password (e.g., Table 1, Row 2) after covering only 3 of the 4
+functions in the backward slice (the red iSSE line in Figure 3). Thus,
+C3PO can spoof bot-to-C&C communication and masquerade as a
+trusted bot.
+
+3.4 C&C Monitoring Capabilities
+Bots execute capabilities on the infected systems, some of which
+can be leveraged to provide covert monitoring. These C&C moni-
+toring capabilities either (1) exfiltrate victim data or (2) allow bot
+orchestrators to execute arbitrary commands. These capabilities are
+valuable because the former alerts the authorities about the types
+and format of data stored on the C&C server, and the latter triggers
+commands on peer systems for botnet disruption upon infiltration.
+
+Target IdentificationBackward SlicingiSSE…buf[0]        buf[1]        buf[2]        buf[3]                          buf[n-1]push ebpmov ebp, esppush ecxcmp hfile, 0push esijnz 0x40bd43xor esi, esijmp 0x40bd71...mov esi, [ebp+20h]lea ecx, [ebp+20h]push 0push eaxcall 0x4030e7push eaxpush esipush hfile call HttpSendRequestmov ecx, [ebp+20h]call 0x4049bamov eas, esipop esileave retn 4Backward Slice Target InstructionsInfiltration Vectorsin the SliceSession 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3356credentials provide access to sensitive accounts) providing legally
+admissible evidence to confirm computer fraud and abuse.
+
+To identify code reflection, the same process holds. However, in-
+stead of identifying all APIs along the backward slice, C3PO locates
+the closest API to the sink that reads incoming information (e.g.,
+recv). Once found, C3PO extracts the argument from the buffer to
+reveal the C&C command that triggered code reflection. This allows
+the authorities with C&C access to issue the commands to peers
+in the botnet to trigger arbitrary code execution. This capability
+goes beyond C&C server monitoring, and instead supports botnet
+disruption and takedown.
+
+4 VALIDATING OUR TECHNIQUES
+C3PO is implemented in C++ and Python, totaling 11k lines of
+code leveraging Detours [40] for memory image extraction and
+angr [41] to support binary analysis with specific applications to
+protocol identification, backward slicing, and iSSE. We also used
+the recently released AVClass2 [42], the current state-of-the-art in
+malware labeling tools, whose predecessor, AVClass [43], has long
+been relied upon in top-tier research [44]–[47].
+
+Before deploying C3PO on the full data set, we validate its accu-
+racy in identifying protocols and leverageable malware capabilities
+which enable covert and targeted C&C server monitoring. We leave
+the efficacy of infiltration vector analysis for our case studies (sec-
+tion 6) which demonstrate our ability to covertly infiltrate C&C
+servers. We evaluated C3PO using a ground truth dataset of 35
+manually reverse engineered Windows malware from 13 different
+families, covering all protocols in Table 2.
+
+4.1 Protocol Identification Evaluation
+Table 4 presents C3PO’s protocol identification evaluation. Columns
+1-2 list the malware families (categorized by protocols found in each)
+and the number of malware variants (𝑉 𝑎𝑟 ). Columns Low-level and
+High-level Identifiers present the ground truth (GT) findings, C3PO’s
+analysis results of protocol identifiers found, and the true positive
+(TP), false positive (FP), and false negative (FN) metrics for each,
+respectively. C3PO correctly (TP) identified 290 (121 𝐿𝐿 +169 𝐻𝐿)
+protocol identifiers. Our GT analysis confirmed 304 (135 𝐿𝐿 + 169
+𝐻𝐿) of them, revealing 13 FPs, 14 FNs, and an overall accuracy of
+over 94%.
+
+We then dug into the detection of protocols among all variants.
+As an example, we identified 4 of the 13 malware families use
+FTP employing both 𝐿𝐿 and 𝐻𝐿 identifiers. C3PO’s analysis of the
+Softcnapp, Ragebot, Blackhole, and Rbot malware reported no FTP
+FPs and FNs.
+
+Upon close inspection, we found that FPs occur when C3PO
+incorrectly identifies the use of a token (protocol command or key-
+word). C3PO reported 2 extra IRC tokens in Ragebot due to custom
+C&C commands which also used the PASS keyword (also an IRC
+command). Similarly, C3PO reported FPs in 𝐿𝐿 implementations of
+MongoDB (2 false tokens), IRC (5 false tokens), and BitTorrent/uTP
+(6 false tokens) due to tokens appearing as substrings in other C&C
+communication. Although adding missed tokens to the protocol
+database reduces FNs, this is a case-by-case basis. Also, there is a
+tradeoff between FPs and FNs - allowing and ignoring substrings
+
+Table 4: Validating Protocol Identification. 𝑉 𝑎𝑟 represents malware vari-
+ants. GT represents the ground truth compared with C3PO’s results to
+identify the TP, FP, and FN metrics.
+
+Malware
+(by protocols)
+
+𝑉 𝑎𝑟
+
+Low-level Identifiers
+
+High-level Identifiers
+
+GT C3PO TP FP FN
+
+GT C3PO TP FP FN
+
+FTP/TFTP
+Softcnapp
+Ragebot
+Blackhole
+Rbot
+Subtotal
+
+WebDAV
+Equationdrug
+Subtotal
+BitTorrent/𝜇TP
+Sathurbot
+Icloader
+Subtotal
+
+MySQL
+Delf
+Subtotal
+
+MongoDB
+Cstealer
+Subtotal
+
+ODBC
+Zbot
+Subtotal
+PostgreSQL
+Alma
+Subtotal
+
+IRC
+Softcnapp
+Ragebot
+Rbot
+Slackbot
+Delf
+Subtotal
+
+MQTT
+Expiro
+Subtotal
+
+Total
+
+5
+2
+3
+2
+12
+
+2
+3
+
+2
+1
+3
+
+4
+4
+
+1
+1
+
+4
+4
+
+2
+2
+
+5
+1
+2
+4
+4
+16
+
+3
+3
+
+0
+2
+3
+2
+7
+
+54
+54
+
+18
+0
+18
+
+0
+0
+
+2
+2
+
+0
+0
+
+0
+0
+
+15
+6
+9
+12
+12
+54
+
+0
+0
+
+0
+2
+3
+2
+7
+
+42
+42
+
+24
+0
+24
+
+0
+0
+
+4
+4
+
+0
+0
+
+0
+0
+
+15
+8
+7
+12
+15
+57
+
+0
+0
+
+0
+2
+3
+2
+7
+
+42
+42
+
+18
+0
+18
+
+0
+0
+
+2
+2
+
+0
+0
+
+0
+0
+
+15
+6
+7
+12
+12
+52
+
+0
+0
+
+0
+0
+0
+0
+0
+
+0
+0
+
+6
+0
+6
+
+0
+0
+
+2
+2
+
+0
+0
+
+0
+0
+
+0
+2
+0
+0
+3
+5
+
+0
+0
+
+0
+0
+0
+0
+0
+
+12
+12
+
+0
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+
+0
+0
+2
+0
+0
+2
+
+0
+0
+
+15
+0
+0
+0
+15
+
+0
+0
+
+0
+21
+21
+
+24
+24
+
+5
+5
+
+60
+60
+
+5
+5
+
+0
+0
+0
+0
+0
+0
+
+15
+0
+0
+0
+15
+
+0
+0
+
+0
+21
+21
+
+24
+24
+
+5
+5
+
+60
+60
+
+5
+5
+
+0
+0
+0
+0
+0
+0
+
+15
+0
+0
+0
+15
+
+0
+0
+
+0
+21
+21
+
+24
+24

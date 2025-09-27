@@ -1,0 +1,3 @@
+ACM, 2014. [6] J. Crussell, C. Gibler, and H. Chen. Attack of the
+clones: Detecting cloned applications on android
+markets. In ESORICS’12.

@@ -1,0 +1,3 @@
+2005. SWIFT: Software
+implemented fault tolerance. In Proceedings of the International Symposium on Code Generation
+and Optimization. IEEE, Los Alamitos, CA. RUWASE, O. AND LAM, M. S.

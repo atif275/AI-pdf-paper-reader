@@ -1,0 +1,275 @@
+# Installs
+
+# Apps
+
+# SQLi
+
+# XSS
+
+# XXE
+
+1B
+500M
+100M
+50M
+10M
+5M
+1M
+
+5
+11
+116
+131
+1,049
+1,047
+2,621
+
+0
+0
+0
+4
+25
+54
+132
+
+0
+0
+3
+10
+85
+89
+316
+
+0
+0
+1
+5
+15
+9
+17
+
+Table 7: The number of 0-day vulnerabilities found per in-
+stall category.
+
+Table 8 shows the AS layer implementation language and
+associated vulnerabilities. AS implemented in PHP have the
+most 0-days instances (284) affecting 108 different back-
+
+Language
+
+# Backends
+
+# 0-Days
+
+PHP
+ASP.NET
+PERL
+JS
+JSP
+Unknown
+
+108
+13
+4
+4
+2
+72
+
+284
+33
+9
+8
+5
+316
+
+Table 8: The number of identiﬁed languages associated with
+0-day vulnerable backends.
+
+ends, followed by ASP.NET with 33 0-day instances affect-
+ing 13 different backends. We note that this trend does
+not mean causation. PHP is the most popular language
+used for web application development [39], hence it is ex-
+pected to represent more vulnerabilities by being more pop-
+ular. Furthermore, we found 9 0-day instances in PERL, 8 in
+JavaScript (NodeJS), 5 in JSP, and the rest of the 316 could
+not be determined.
+
+Communication (CS).
+All mobile apps rely on the
+HTTP/HTTPS protocol for communication with their back-
+ends. The binary analysis phase extracted a total of 17, 725
+request messages from the 4, 740 mobile apps. The request
+messages are split into HTTP (8, 118) request messages and
+HTTPS (9, 607) request messages. There are 446 mobile
+apps that only use HTTP communication and another set of
+147 mobile apps that only use HTTPS communication. The
+remaining set of 4,147 apps mix between HTTP and HTTPS
+communication.
+
+Despite using HTTPS, over 20% of the backends (1,012)
+have issues with TLS/SSL conﬁguration (e.g., insecure ses-
+sion renegotiation and resumption) or unpatched software
+versions (e.g., SSL version 2 and 3). These ﬂaws can be ex-
+ploited by an attacker to carry out a MITM attack by down-
+grading the protocol negotiation using the POODLE [40] at-
+tack. Additionally, the OpenSSH Bypass vulnerability ex-
+poses the backend to compromise via SSH credential guess-
+ing or secret key leak. The mobile apps using these vulnera-
+ble backends do not use the SSH service and to remediate one
+can turn off, patch, or block the incoming internet trafﬁc to it.
+Those backends which only use HTTP expose users to
+eavesdropping and MITM attacks because it does not of-
+fer integrity or conﬁdentiality. We manually inspected the
+request messages sent from 3,253 apps that use HTTP and
+found personally identiﬁable information (PII) such as name,
+gender, birth year, user ID, password, username, and country.
+Additionally, we found device information like MAC, IMEI,
+SDK version, make/model, SSID, Wiﬁ signal, cell signal,
+screen resolution, carrier, root access, IP Address, and co-
+ordinate location. Combining this information, a network
+attacker can identify individuals and attribute behavior pro-
+ﬁles to them. Furthermore, 6 apps we investigated perform a
+password reset over HTTP. Interestingly, the Apple iOS App
+Store enforces strict use of HTTPS through their App Trans-
+
+USENIX Association
+
+28th USENIX Security Symposium    559
+
+In general, an attacker has a larger attack surface for
+apps that have many backends. Figure 2 shows a CDF of
+backends per mobile app. We can see that the majority of
+the 5,000 apps studied have between one and 25 different
+backends and in the worst case they have up to 203 different
+backends. We also observe that these backends reside in
+diverse networks as shown in Figure 3, which means the
+infrastructure set up for the backends will be different
+affecting the impact of the vulnerability.
+
+Figure 4: The ﬁgure shows the distribution of all mobile
+backends and vulnerable backends across the world.
+
+Finally,
+
+the geographical distribution of the backends,
+shown in Figure 4, affect the impact on mobile apps. Many
+mobile apps deploy multiple backends that are geographi-
+cally distributed to provide faster content for different user
+segments.
+In some cases, the different backends may not
+be fully synchronized in terms of the latest software patches
+for OS, SS, AS, and CS layers, which results in a vulnerable
+backend affecting only a segment of users for a particular
+mobile app. Directly quantifying the impact of each vulner-
+ability is an involved task and depends on many variables
+such as the severity of the vulnerability, the mobile app to
+backend usage, the adversary capability, and other nuance
+factors (number of backends per app, network distribution,
+and geographical distribution). We plan to perform a com-
+prehensive analysis to understand this impact as future work.
+
+5.4 Vulnerability Disclosure, Bug Bounties,
+
+And In The Wild Threats
+
+During our disclosure process, we identiﬁed two mobile
+platform vendors that have a bounty program, namely
+Unity3D [42] and Simpli.ﬁ [43]. In addition, the top third-
+party platform providers, Google, Facebook, Crashlytics,
+and Flurry, all participate in or run their own bug bounty
+programs. Similarly, the cloud providers either run their
+own program or use a third-party bug bounty program like
+Bugcrowd [44] or Bounty Factory [45]. We submitted our
+vulnerability disclosures through their bounty management
+program (e.g., HackerOne [46]) and received conﬁrmation
+of the bugs.
+
+Figure 2: The ﬁgure shows the CDF of the number of back-
+ends per mobile app.
+
+port Security [41] model. We recommend that the Android
+platform adopt the same restriction.
+
+5.3
+
+Impact on Mobile Application Users
+
+The overall impact for each vulnerability varies based on the
+severity, the mobile app to backend usage, and the adversary
+capability/visibility. Although it is important to understand
+the impact of each vulnerability, it is not trivial to quantify
+the impact of each vulnerable backend on mobile apps. For
+N-day vulnerabilities, an attacker can perform an internet-
+wide scan to identify and attempt to compromise these
+backends. Even once identiﬁed, these N-days span many
+different components (OS, SS, and CS) that have varying
+impacts on the backend from basic information disclosure
+to a full system compromise. For 0-day vulnerabilities the
+attack impact varies based on the exploit type (SQLi, XSS, or
+XXE) and how the backend infrastructure is set up. More-
+over, how the mobile app uses the backend directly impacts
+the severity of the vulnerability. For example, if a mobile
+app uses app slicing [3] or downloads additional libraries
+from the mobile backend, an attacker who compromises the
+backend can modify the content and attain code execution
+on the mobile device.
+
+Figure 3: The ﬁgure shows the distribution of backends
+across internet networks.
+
+560    28th USENIX Security Symposium
+
+USENIX Association
+
+0255075100125150175200Number of Backends Per Mobile App0.00.20.40.60.81.0amazonakamaigooglecloudflareKR telmicrosoftfastlyovhleasewebdig-ocnadobeyahoohetznerlinodelg corpJP telyandexlevel 3softlayercdnetsOrganization (Network)102103Count (Log Scale)USKRJPDEIECNRUFRNLSGCATRGBHKINTWTHESPLCZBRCountry Code100101102103Count (Log Scale)Vulnerable BackendsAll BackendsFor smaller third-party and ﬁrst-party developers, they did
+not have a formal way to contact them to report vulnerabil-
+ities. We followed a tiered approach in our notiﬁcation by
+ﬁrst notifying the app developer directly using the contact
+information in the Play Store. Our second attempt to report
+the vulnerability is by contacting the domain owner using the
+WHOIS information and following the mitigation strategy.
+Our third attempt to report the vulnerability is by contacting
+Google directly through their issue tracker portal. For parties
+that did not conﬁrm or respond to our multiple attempts, we
+reported the vulnerabilities to US-CERT [47].
+
+Component
+
+# IP Scanners
+
+Operating System (OS)
+Services (SS)
+Application (AS)
+
+341,521
+445,908
+206,533
+
+Table 9: Number of IPs observed scanning the internet for
+vulnerabilities reported by Greynoise.io [35] over a period
+of a year (Sept 2017 to Sept 2018).
+
+The N-day vulnerabilities we found are discoverable
+and easy to exploit due to the availability of fast internet
+scanners like ZMap [48] and MASSCAN [49]. We argue
+that it is a matter of time until these vulnerabilities are found
+and exploited. Table 9 shows the number of active scans
+detected on the internet through Greynoise [35] honeypots
+over a period of one year (Sept 2017 to Sept 2018). There
+are 341,521 unique IPs scanning for OS related vulnerabil-
+ities, 445,908 unique IPs scanning for SS vulnerabilities,
+and 206,533 unique IPs scanning for AS vulnerabilities.
+Many of these scans target N-day vulnerabilities, while
+scans for 0-day vulnerabilities cannot be accounted for.
+Nonetheless, past events demonstrate that attackers are
+prone to scan for and exploit 0-day vulnerable web apps like
+Wordpress [50], Drupel [51], and PHPMyAdmin [52] when
+publicly disclosed. Furthermore, a recent report [53] also
+pointed out that the number of vulnerabilities in web apps
+increased in 2018 and that support for PHP version 5.x and
+7.x will end in 2019, which means we can anticipate more
+unpatched and exposed backends in the future.
+
+6 Case Studies
+
+6.1 Case Study 1: Vulnerable Web App

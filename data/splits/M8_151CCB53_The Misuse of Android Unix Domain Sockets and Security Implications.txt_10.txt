@@ -1,0 +1,18 @@
+7. RELATED WORK
+
+As the community continues to explore and understand
+Android and its ecosystem, novel attacks and innovative
+ways of uncovering vulnerabilities are being developed. Many of the existing works in Android security leverage
+static and/or dynamic analysis of Android apps and frame-
+work. By comparing our work with that of others we distin-
+guish and demonstrate how our work contributes to Android
+security research. Android IPC and framework vulnerabilities. The
+Android IPC mechanisms, e.g., Binder, Messenger, and In-
+tents, have been thoroughly studied [17, 27, 20, 14, 31, 22]. These works aim to exploit the IPC mechanisms in order
+to disclose sensitive information such as SMS messages, call
+history, and GPS data [30]. For example, Chin et. al. [17]
+examined Android application interaction and identiﬁed se-
+curity risks in app components. They presented ComDroid
+to detect app communication vulnerabilities. There also ex-
+ist works focusing on detecting implemention ﬂaws of the
+Android framework. Aafer et.

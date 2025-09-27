@@ -1,0 +1,5 @@
+DeMott. Understanding how fuzzing relates to a vulnerability like
+Heartbleed. http://labs.bromium.com/2014/05/14/understanding-how-f
+uzzing-relates-to-a-vulnerability-like-heartbleed/. [13]
+
+[14] C.

@@ -1,0 +1,5 @@
+[5] S. Subashini and v. Kavitha, “A survey on security issues
+in service delivery models of cloud computing,” Journal of
+Network and Computer Applications, 2011. [6] C. H¨ofer and G. Karagiannis, “Cloud computing services:
+Taxonomy and comparison,” Journal of Internet Services
+and Applications, 2011. [7] L.

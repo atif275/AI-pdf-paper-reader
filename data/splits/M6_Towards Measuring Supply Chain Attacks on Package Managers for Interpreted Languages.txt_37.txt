@@ -1,0 +1,2 @@
+[Online]. Available: https://www.npmjs.com/advisories/1086. [64] Bertus, Detecting cyber attacks in the python package index (pypi), Oct. 2018. [Online]. Available: https://medium.com/@bertusk/detecting-
+cyber-attacks-in-the-python-package-index-pypi-61ab2b585c67. P.

@@ -1,0 +1,4 @@
+Lam. Tracking down software bugs using
+automatic anomaly detection. In Proceedings of the 24th
+International Conference on Software Engineering (ICSE),
+pages 291–301, 2002. [18] Hex-Rays. IDA. https://www.hex-rays.com/products/ida/index.shtml. [19] N. Jalbert and W.

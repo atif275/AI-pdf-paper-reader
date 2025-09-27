@@ -1,0 +1,15 @@
+Adve. Using
+
+likely invariants for automated software fault localization. In
+Proceedings of the 18th International Conference on
+Architectural Support for Programming Languages and
+Operating Systems (ASPLOS), pages 139–152, 2013. 830
+
+[36] A. Schroter, N. Bettenburg, and R. Premraj. Do stack trace
+
+[45] Wikipedia. Core dump. help developer ﬁx bugs? In Proceedings of the Seventh IEEE
+Working Conference on Mining Software Repositories
+(MSR), 2010. [37] M. Sridharan, S. J. Fink, and R. Bodik. Thin slicing. In
+
+Proceedings of the 28th ACM Conference on Programming
+Language Design and Implementation (PLDI), 2007. [38] R.

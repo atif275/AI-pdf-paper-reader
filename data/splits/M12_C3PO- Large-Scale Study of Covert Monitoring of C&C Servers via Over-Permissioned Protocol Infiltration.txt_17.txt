@@ -1,0 +1,4 @@
+395–411. X. Ugarte-Pedrero, D. Balzarotti, I. Santos, and P. G. Bringas, “SoK: Deep Packer
+Inspection: A Longitudinal Study of the Complexity of Run-time Packers,” in
+Proceedings of the 36th IEEE Symposium on Security and Privacy (S&P), San Jose,
+CA, May 2015, pp. 659–673.

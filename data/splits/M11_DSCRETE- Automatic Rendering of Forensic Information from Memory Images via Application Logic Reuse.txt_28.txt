@@ -1,0 +1,4 @@
+J., AND HAZEL-
+WOOD, K. Pin: building customized program analysis tools with
+In ACM SIGPLAN Notices (2005),
+dynamic instrumentation. vol.

@@ -1,0 +1,211 @@
+Composition Rules. Our composition rules take advan-
+tage of the intersection and union types to merge multiple
+subtype relation constraints (regarding a certain type vari-
+able) into a single constraint. These rules are applied for
+different type variables that refer to the same memory loca-
+tion according to DVSA.
+
+Suppose, we have two constraints α <: Q ∧ β :> T and
+α <: U ∧ β :> V , both satisﬁable with the current working
+set. The disjunctive constraints are
+
+(α <: Q ∧ β :> T ) ∨ (α <: U ∧ β :> V ) =
+
+(α <: Q ∨ α <: U ) ∧ (β :> T ∧ β :> V )
+
+(2)
+
+If Eq.2 holds for α and β , the more conservative condition
+α <: Q ∪ U and β :> T ∩ V also holds. Thus, the above
+disjunctive constraints can be conservatively merged into
+conjunctive constraints: (α <: Q ∪ U ) ∧ (β :> T ∩ V ).
+
+6.3.5 Collection and interpretation of results
+After solving all the constraints (C = ∅), each working set
+is a solution. Since our type system has richer types than C,
+we generalize the solution.
+
+13
+
+(a) Precision
+
+(b) Conservativeness rate
+Figure 10. Summary of precision (left) and conservativeness (right)
+
+Type interval.
+In the working set, the upper bound and
+lower bound provide the range of the inferred type for the
+variable. We call the interval from the lower bound to the
+upper bound of a variable α as a “type interval,” denoted by
+[B↓(α), B↑(α)].
+
+Structural equality in results. The real types in C source
+codes has struct and arrays for structural types. However,
+pointers are also used interchangeably with them. Thus, the
+three types are not distinguishable because their behavior is
+the same in binary programs. In our type system, we assume
+they are in structural equivalence as follows:
+
+ptr(α) ≡ {0 (cid:55)→ α} ≡ α[](array)
+
+When we compare two structural equivalent types. We con-
+vert the type into a record type {0 (cid:55)→ α}, which is the most
+general form.
+
+Collection and generalization. We convert each work-
+ing set into a ﬁnal solution. First, if a type variable, Tα,
+is remained in B↑ and B↓, we replace it as B↑(Tα) in B↑
+and B↓(Tα) in B↓, respectively. We also generalize record
+types. If B↑ of record types has ﬁelds of (cid:62), we remove the
+ﬁelds. If all the ﬁelds in B↑ are of the same type, {li : T ∀i},
+we convert it to more general structure form, {0 : T }, ac-
+cording to the structural equivalence. Second, for each term
+t, we ﬁnd a matching type variable Tt and a type interval
+If S= has a mapping for Tt, we use
+of [B↓(α), B↓(α)].
+the equivalent type variable of Tt in S= instead of Tt. At
+last, we collect the result for memory and group them by
+its address. Since we are based on the SSA form, we may
+have more than one variable for each memory address and
+it means the memory location is reused by various data of
+different type. Thus, we combine members for the same
+address as a union type of them. Through this collection
+process, each variable has a ﬁnal type interval.
+
+7
+
+Implementation
+
+TIE is primarily implemented in 29k of OCaml code,
+most of which is generic binary analysis code such as a
+data-ﬂow framework, building CFG’s, etc. Our static anal-
+ysis component uses a linear sweep disassembler written
+in C build on top of libopcodes (more advanced disas-
+sembly such as dealing with obfuscated code is left outside
+the scope of this paper, but such routines can be plugged
+into our infrastructure). We base our dynamic analysis on
+PIN [13], and currently there are about 1.4k lines of C++
+code to create the instruction trace. The variable recovery
+and type inference are approximately 3.6 and 2.1K lines of
+OCaml, respectively.
+
+8 Evaluation
+
+8.1 Evaluation Setup
+
+We have
+
+evaluated TIE on 87 programs
+
+from
+coreutils (v8.4). We compiled the programs with de-
+bug support but only use the information for measuring type
+inference accuracy. The type information was extracted us-
+ing libdwarf. TIE’s inter-procedural analysis used func-
+tion prototypes for libc, as extracted from the appropriate
+header ﬁles. All experiments are performed on 32-bit x86
+binaries in Linux.
+
+We measure the accuracy of TIE against
+
+the RE-
+WARDS [12] code given to use by the authors for the dy-
+namic analysis setting, and against Hex-rays decompiler
+(v1.2) in IDA Pro [2] for static analysis setting.
+
+TIE outputs an upper and lower bound on the inferred
+type. We use this to measure the conservativeness of TIE.
+For precision, we translate the bound output by TIE into a
+single C type by translating the lower bound unless it is ⊥.
+If the lower bound is ⊥, we output the upper bound. We
+found this heuristic to provide the most accurate results.
+
+14
+
+ 1 1.5 2 2.5 3 0 10 20 30 40 50 60 70 80Type interval lengthNumber of programsTIE w/ inter-procedural analysisTIE w/o inter-procedural analysis-0.4-0.2 0 0.2 0.4 0 10 20 30 40 50 60 70 80Position of real types within type intervalNumber of programsTIE w/ inter-procedural analysisTIE w/o inter-procedural analysis(a) Conservativeness for structural types.
+
+(b) Distance for structural types.
+
+Figure 11. Conservativeness and distance for structural types
+
+Caveats. Hex-rays and REWARDS have an inherently
+less informative type system than ours since they are re-
+stricted to only C types. For example, REWARDS guesses
+that a register holds an uint32 t with no additional
+information for 32-bit registers, while Hex-rays guesses
+int32 t in the same situation. Our reg32 t reﬂects in
+the same situation that we do not know whether the register
+is a signed number, unsigned number or pointer.
+
+Thus, we must either convert their types to ours, or vice-
+versa. We’ve experimented with both. In order to provide
+the most conservative setting for REWARDS and Hex-rays,
+we translated each type output as τ by them as the range
+[⊥, τ ].
+
+8.2 Static analysis
+
+However,
+
+Figure 10 shows the overall results for TIE. Figure 10(a)
+shows the type intervals with and without inter-procedural
+analysis are roughly correlated.
+the inter-
+procedural analysis has shorter type intervals because it has
+more chance to reﬁne types. Figure 10(b) represents the
+position of real types within the type interval normalized
+as [−0.5, 0.5]. As the position is closer to the bottom, the
+real types are closer to the lower bound in type lattice. As
+shown in Figure 10(b), for the both cases, the real types are
+closer to the lower bound, which is the most speciﬁc type
+in the type interval. However, the inter-procedural analy-
+sis has the real types closer to the middle of type interval.
+Thus, Figure 10 tells the inter-procedural analysis provides
+tighter type interval from the real types at center.
+
+Figure 12 shows the per-program breakdown on conser-
+vativeness and precision for TIE and Hex-rays on the test
+suite. In the intra-procedural case our inferred type is 28%
+more precise than Hex-rays, and with inter-procedural anal-
+ysis we are 38% better. While Hex-rays algorithm is pro-
+prietary, it appears that in many cases Hex-rays seems to
+
+be guessing types, e.g., any local variable moved to eax is
+a signed integer. TIE, on the other hand, is a signiﬁcantly
+more principled approach.
+
+We investigated manually cases where TIE inferred an
+incorrect bound. We found that one of the leading causes
+was typing errors in the original program. For instance,
+in the function decimal ascii add of getlimits, a
+variable of signed inter stores the return value of strlen,
+but the type signature for strlen is unsigned.
+
+Structures. Structure are challenging to infer because we
+must identify the base pointer, that ﬁelds are being accessed,
+the number of ﬁelds, and the type for each one. Figure 11
+breaks out the conservativeness and precision for only struc-
+tural types. TIE’s accuracy is conservative 90% on struc-
+tural types, while Hex-rays is less than 45%. TIE’s preci-
+sion of about 1.5 away from the original C type, which is
+about 200% better than Hex-rays. We conclude that TIE
+identiﬁes structural types signiﬁcant more conservatively
+and precisely than Hex-rays.
+
+8.3 Dynamic analysis
+
+Table 2 shows the result of TIE and REWARDS with
+dynamic analysis. The coverage column measures how
+many variables are typed. As expected, a dynamic ap-
+proach only infers a few variables since only a single path
+is executed. Unlike TIE, REWARDS guesses a variable
+has type uintn t when no type information is available,
+which reduced overall precision since REWARDS would
+mis-classify signed integers, pointers, etc. as unsigned inte-
+gers. We modiﬁed REWARDS to more conservatively use
+type regn t to get a best case scenario for REWARDS
+(called REWARDS-c in the table). However, in all cases
+TIE is more precise (i.e., has a lower distance to the true
+type) and is more conservative than REWARDS.
+
+15

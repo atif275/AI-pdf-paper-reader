@@ -1,0 +1,4 @@
+Backes, S. Bugiel, and E. Derr, “Reliable third-party
+library detection in android and its security applications,”
+in Proceedings of the 23rd ACM Conference on Computer
+and Communications Security (CCS), Vienna, Austria, Oct. 2016.

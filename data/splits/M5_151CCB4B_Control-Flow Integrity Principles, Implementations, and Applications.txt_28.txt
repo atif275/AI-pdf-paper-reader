@@ -1,0 +1,66 @@
+1, Article 4, Pubication date: October 2009. 4:24
+
+•
+
+M. Abadi et al. but not sufﬁcient. It is also crucial to guard the stack against corruption that
+may result from program execution. One possible strategy for implementing a protected shadow call stack em-
+ploys CFI and SMAC. Speciﬁcally, the shadow call stack may be maintained in
+a memory region whose addresses start with a speciﬁc preﬁx (e.g., 10h) and pro-
+tected by SMAC checks such as those of Section 5.3. Static veriﬁcation can then
+ensure that only SMAC instrumentation code at call and return instructions
+can modify this memory region and only by correctly pushing and popping the
+correct values. In this section, we focus on an alternative implementation strategy. The
+resulting implementation is even simpler and more efﬁcient than one that
+employs SMAC. It leverages the CFI guarantees and standard x86 hardware
+support. Speciﬁcally, we maintain the shadow call stack in an isolated x86
+segment.2 With CFI, static veriﬁcation can ensure that a particular segment
+register, or segment selector, is used properly by the instrumentation code for
+call and return instructions, and that only this instrumentation code accesses
+the corresponding segment. Without CFI, on the other hand, it is extremely
+difﬁcult to trust the use of segments in an x86 machine-code sequence of non-
+trivial size. For instance, the opcodes for loading an improper segment selector
+might be found within basic blocks in system library code or even within the
+opcodes of a long, multibyte instruction; without CFI, an attacker might be able
+to direct execution to those places. Figure 10 shows how we use segments in our instrumentation. The segment
+register gs always points to the memory segment that holds the shadow call
+stack and that has been created to be isolated and disjoint from other acces-
+sible memory segments. On Windows, gs is unused in application code; there-
+fore, without limitation, CFI veriﬁcation can statically preclude its use outside
+this instrumentation code. As shown in the ﬁgure, the instrumentation code
+maintains (in memory location gs:[0h]) an offset into this segment that al-
+ways points to the top of the stack. The use of the protected shadow call stack
+implies that each return goes to the correct destination, so no ID-checks are
+required on returns in this instrumentation code. The isolated memory segment for the shadow call stack can be created by
+user-mode application code, as long as this activity happens before all other
+code executes, and only this code loads new selectors into segment registers. For each thread of execution, this initial code can truncate the existing code and
+data segments and specify that the new, isolated segment lies within the freed-
+up address region. CFI can guarantee that the machine code for this set-up
+activity will remain inaccessible once it has executed. 2The x86 architecture allows multiple segments to exist simultaneously within an application. A
+segment is a speciﬁed region of memory, named using an ordinal selector. A segment is adopted
+by loading its ordinal into a segment register; there are six such registers, of which some are
+rarely, if ever, used in modern application code. All memory accesses are performed relative to a
+segment speciﬁed by a segment register; the instructions determine which segment register is to be
+used, either implicitly or explicitly. On most popular operating systems, user-level code can specify
+memory regions for its own local segments, which are then context-switched with the application. ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:25
+
+Fig. 10. Instrumentation of x86 call and ret, with CFI and a protected shadow call stack. Fig. 11. Execution overhead of inlined CFI enforcement with a protected shadow call stack on
+SPEC2000 benchmarks. Alternatively, the isolated memory segment might be created by the oper-
+ating system. Support from the operating system could provide other beneﬁts,
+such as reduced resource consumption by fast detection of overﬂows in the
+shadow call stack (e.g., using “guard pages”) and dynamic increases in the seg-
+ment size. We do not assume this support from the operating system, as it is
+not standard at present. We depend only on current Windows features. We have implemented a protected shadow call stack for Windows on the x86
+architecture, relying on segments and CFI, as outlined previously. Figure 11
+shows detailed performance measurements for the SPEC benchmarks. We ob-
+served only a modest performance overhead for our CFI-protected shadow call
+stack instrumentation: on average 21%, with 5% for gzip and 11% for gcc. The
+overhead includes that of CFI enforcement without the unnecessary ID-checks
+on returns. These measurements are consistent with the overhead reported
+in the literature for unprotected shadow call stacks (whose integrity could be
+subverted by attackers) [Prasad and Chiueh 2003]. In contrast, the overhead
+
+ACM Transactions on Information and System Security, Vol. 13, No.

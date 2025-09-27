@@ -1,0 +1,12 @@
+We use an algorithm that propagates information
+forward as it scans over the equations in the trace. At each step,
+all control ﬂow dependencies, direct and indirect, are collected as
+described above and associated with that equation. Later, if that
+equation is used in a target address calculation, the complete list of
+dependencies is known and can be scanned for conditional depen-
+dencies. The algorithm is presented in Figure 8. Input: List of Equations : EqnList
+Output: List of simpliﬁed expressions : SimpEqnList
+
+Figure 5: Example of code using indirection to hide control de-
+pendencies. To resolve this issue, we must account for any number of lay-
+ers of indirection.

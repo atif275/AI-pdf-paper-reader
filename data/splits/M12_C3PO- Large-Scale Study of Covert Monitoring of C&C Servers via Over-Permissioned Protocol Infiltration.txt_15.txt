@@ -1,0 +1,17 @@
+605–620. B. Stone-Gross, M. Cova, L. Cavallaro, B. Gilbert, M. Szydlowski, R. Kemmerer,
+C. Kruegel, and G. Vigna, “Your Botnet is my Botnet: Analysis of a Botnet
+Takeover,” in Proceedings of the 16th ACM Conference on Computer and Com-
+munications Security (CCS), Chicago, Illinois, Nov. 2009, pp. 635–647. Trickbot botnet survives takedown attempt, but microsoft sets new legal precedent,
+[Accessed: 2020-12-10]. [Online]. Available: https://www.zdnet.com/article/
+trickbot-botnet-survives-takedown-attempt-but-microsoft-sets-new-legal-
+precedent/. An update on disruption of trickbot, [Accessed: 2020-12-10]. [Online]. Available:
+https://blogs.microsoft.com/on-the-issues/2020/10/20/trickbot-ransomware-
+disruption-update. Kelihos/hlux botnet returns with new techniques, [Accessed: 2020-12-10]. [On-
+line]. Available: https://securelist.com/kelihoshlux-botnet-returns-with-new-
+techniques/32021/. I. Arghire, Trickbot botnet survives takedown attempt, [Accessed: 2020-12-10]. [Online]. Available: https://www.securityweek.com/trickbot-botnet-survives-
+takedown-attempt. S. Banescu and A. Pretschner, “A Tutorial on Software Obfuscation,” vol. 108,
+Elsevier, 2018, pp. 283–353. Carbanak APT: The Great Bank Robbery, https://media.kasperskycontenthub. com/wp- content/uploads/sites/43/2018/03/08064518/Carbanak_APT_eng. pdf, [Accessed: 2020-04-16]. A. Mandal, Thick Client Application Security, http : / / www . infosecwriters . com/Papers/AMandal_Thick_Client_Application_Security.pdf, [Accessed:
+2020-04-18]. O. Alrawi, C. Zuo, R. Duan, R. P. Kasturi, Z. Lin, and B. Saltaformaggio, “The
+Betrayal at Cloud City: An Empirical Analysis of Cloud-based Mobile Backends,”
+in Proceedings of the 28th USENIX Security Symposium (Security), Santa Clara,
+CA, Aug. 2019, pp.

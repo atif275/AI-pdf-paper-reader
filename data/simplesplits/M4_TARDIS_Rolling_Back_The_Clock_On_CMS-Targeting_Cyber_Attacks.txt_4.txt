@@ -1,0 +1,318 @@
+temporal
+
+2) Code Metrics: Since we are interested in the
+investigation of
+targeting CMSs,
+server-side attacks
+TARDIS analyzes the spatial elements containing code.
+These collected metrics are recorded for each snapshot ψi
+and appended to the spatial metric set M.
+Script Directive Outlier Analysis. Most of the
+server-side source code is either part of the CMS core,
+associated plugins, or website-owner developed code. As
+they are meant to be maintained by developers,
+it is
+unusual to ﬁnd source code ﬁles among the spatial
+elements with script directives
+(parsable instruction
+sequences) that are thousands of characters long. Hence,
+we observed that
+injecting exceptionally long and
+complex lines of obscure code in the spatial elements is a
+strong hint that can be leveraged to identify attack
+behaviors. Our study found that attackers use this tactic
+to limit
+injected code, delaying
+the readability of
+immediate reverse engineering attempts.
+
+Figure 3 shows the directive length distribution for all
+spatial elements containing server-side code for W682886’s
+2 May 2018 snapshot. The x-axis presents the spatial
+element index j, and the longest directive length for each
+of these code ﬁles is plotted along the y-axis. In benign
+elements (green dot) none of the directives were more
+than 500 characters long, whereas most attacker-injected
+elements (red star) in this snapshot contained directives
+longer than 1500 characters. There was a mix of benign
+and malicious elements with maximum directive length
+between 500 and 1500 characters, which becomes the
+suspicious range (purple diamond).
+
+Despite
+
+in spatial
+elements are suspicious, ﬁnding a threshold for directive
+
+long directives
+
+learning that
+
+TABLE III: Rules to Model Compromised CMS Events as Multi-Stage Attack Phases.
+
+Attack Label L
+
+Severity Attack Modeling Rule
+
+Establish Foothold Medium
+
+ExtM is(elj (ψi))∨[(elj /∈V)∧[HEntrp(elj (ψi))∨Hide(elj (ψi))]]
+
+Obfuscated Code Injection
+
+Malware Dropped
+
+Code Generation Capability
+
+Defense Evasion
+
+Escalate Privileges
+
+High
+
+High
+
+Low
+
+High
+
+High
+
+[(size(elj (ψi))>size(elj(ψi−1)))∨(M axL(elj (ψi))>M axL(elj(ψi−1)))]∧Obf us(elj (ψi))
+
+(elj /∈Vi−1)∧[Obf us(elj (ψi))∨LongLine(elj (ψi))∨EvDc(elj (ψi))]
+
+CodeGen(elj (ψi))
+
+Hide(elj (ψi))∧[Obf us(elj (ψi))∨EvDc(elj (ψi))∨HEntrp(elj (ψi))∨ExtM is(elj (ψi))]
+
+Exec(elj (ψi))∧¬Exec(elj(ψi−1))
+
+Maintain Presence Medium
+
+(Sev(elj (ψi))==High)∧(Sev(elj(ψi−1))==High)
+
+Attack Cleanup Medium
+
+(Sev(elj(ψi−1))==High)∧[(Sev(elj (ψi))==N one)∨(Sev(elj (ψi))==Low)∨((elj (ψi)) /∈Vi)]
+
+temporal snapshot ψi, TARDIS appends a code metric
+EvDc(elj(ψi)) to Mi
+indicating unsafe or suspicious
+code, compressed to avoid more conventional detectors.
+Code Generation Capability. We observed that
+almost every server-side spatial element contributing to
+the multi-stage CMS-targeting attack contained code
+generation
+of
+create_function. Although several developers use this
+as part of certain CMS plugins,
+is very rarely
+employed in ordinary server-side code development.
+TARDIS scouts for such code generation capabilities
+and appends a code metric CodeGen(elj(ψi)) to the
+spatial metric set Mi upon ﬁnding an element elj ∈ Vi
+satisfying the constraints.
+
+capabilities
+
+such
+
+use
+
+the
+
+as
+
+it
+
+to
+snapshots
+
+C. Temporal Correlation and Forensic Recovery
+Based on the collected spatial metrics
+
+for each
+snapshot, TARDIS now attempts
+temporally
+correlate these metrics across
+to identify
+suspicious activities that evolve within the website. Here,
+TARDIS is programmed to track developments over a
+sliding n − day time window (e.g. n = 20 means track
+developments in the spatial metrics by comparing them
+across 20 days). In this stage, TARDIS temporally
+correlates the spatial metric set Mi at any temporal
+snapshot ψi with the spatial metrics Mx from all
+previous temporal snapshots within the sliding window
+(i − n < x ≤ i) to capture the persistent adversary
+relationship and extract the timeline of events.
+
+Patterns in the metrics M, assigned as a function of
+spatial elements, are indicative of long-lived multi-stage
+attack behaviors which can be detected. We construct
+rules to encode these behaviors based on the Boolean
+composition of the spatial metrics. These rules are
+designed to be agnostic to the individual metrics and are
+based on the invariants of the phases that long-lived
+multi-stage attacks go through. Table III shows the
+representative set of rules applied as part of the current
+implementation. Further, the temporal correlation of
+events encapsulating the patterns in spatial metrics is
+implemented by considering two consecutive temporal
+snapshots at a time. In particular, the 2-tuple (cid:4)Mi−1, Mi(cid:5)
+is passed to TARDIS’s temporal correlation phase (as
+
+shown in Figure 2) where it is queried against the attack
+models from Table III. An attack label set Li and a
+severity are assigned to each temporal snapshot, thus
+incrementally building the attack timeline. The assigned
+severity of the attack labels tells the investigator which
+of the labels are more critical than the others.
+
+The rules presented in Table III capture the overall
+intuition behind our insights. For example, our running
+example W682886 has two cases of obfuscated code
+injection: (1) Suspicious obfuscated code injected into an
+existing unobfuscated element. (2) Additional obfuscated
+code appended to an already obfuscated element. Based
+on this observation,
+if an obfuscated spatial element
+elj (ψi) ∈ Vi
+increases in size (i.e. obfuscated attack
+progression), or if a script directive outlier is ﬂagged in
+elj (ψi) but not elj (ψi−1)
+(i.e. obfuscated code is
+injected into an existing unobfuscated element), and the
+code metric Obf us (elj (ψi)) ∈ Mi, then an attack label
+“Obfuscated Code Injection” is appended to the set Li at
+snapshot ψi. For W682886, we see this label assigned on
+21 April, 7 June, and 13 June 2018.
+
+three
+
+there
+
+spatial
+
+can be
+
+example,
+
+Note that multiple spatial elements elj (ψi) ∈ Vi can
+give rise to multiple labels for each temporal snapshot.
+For
+elements
+associated with Obf us (elj (ψi)) ∈ Mi (i.e. 3 ﬁles with
+obfuscated code in them), and four other spatial elements
+associated with ExtM is (elj (ψi)) ∈ Mi (i.e. four shell
+scripts disguised as gifs). In this case, both event labels
+Obfuscated Code Injection and Privilege Escalation are
+appended to the set Li, and the highest severity of the
+union of this set Li is assigned to the temporal snapshot
+ψi. It is also possible that multiple labels get assigned to
+a temporal snapshot due to one spatial element, i.e. an
+adversary can move a benign ﬁle to a hidden directory
+and inject it with suspicious obfuscated code. In this
+case, both Defense Evasion and Obfuscated Code
+Injection labels get appended to the set Li, and follow
+the highest severity assignment as described earlier.
+
+D. Compromise Window Recovery
+
+With the attack labels in hand, TARDIS proceeds to
+extract the compromise window by parsing consecutive
+pairs of the 3-tuple of spatial elements, spatial metrics,
+
+3
+
+4
+
+5
+
+11
+
+12
+
+13
+
+19
+
+20
+
+21
+
+Algorithm 1: Compromise Window Detection
+Input: V = [V0, V1, ..., VN −1], M = [M0, M1, ..., MN −1],
+
+L = [L0, L1, ..., LN −1],
+N = N umber of temporal snapshots
+Output: SuspiciousRanks = [ψx0 , ψx1 , ..., ψxN −1 ],
+CompromiseW indow = [ψx0 , ψx1 , ..., ψxk ]
+// Calculate frequency of each attribute value
+
+1 for ∀ψi ∈ Ψ do
+2
+
+Dif f Attri ← Vi − Vi−1, for each elj ∈ Vi
+Dif f Attri ← Mi − Mi−1, for each mj ∈ Mi
+// Verify label sequence
+if i! = 0 and Li comes after Li−1 then
+
+CorrectLabeli = T rue
+
+end
+
+6
+7 end
+8 AttrF req = Frequency of each attribute daj ∈ Dif f Attr
+
+// Calculate AVF scores
+
+9 for ∀Dif f Attri ∈ Dif f Attr do
+10
+
+score ← 0;
+for daj ∈ Dif f Attri do
+
+// Score for snapshot ψi
+score ← score + AttrF req[daj ]
+
+end
+AV F scores ← score/size(Dif f Attri)
+
+14
+15 end
+16 SuspiciousRanks ← return (sort ψi in order of minimum
+
+AV F scores)
+
+17 for ∀ψi ∈ Ψ do
+18
+
+if CorrectLabeli == T rue then
+
+while AV F Scores outside CompromiseW indow <
+
+AV F Scores inside CompromiseW indow do
+
+CompromiseW indow ← compute (range between
+ﬁrst and last ψi with veriﬁed Li )
+
+end
+
+end
+
+22
+23 end
+24 return SuspiciousRanks, CompromiseW indow
+
+the
+
+(i.e.
+
+labels
+
+attack
+
+assigned

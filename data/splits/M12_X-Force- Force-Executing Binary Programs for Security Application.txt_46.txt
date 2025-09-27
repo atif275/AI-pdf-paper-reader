@@ -1,0 +1,11 @@
+Kirda. Panorama: capturing system-wide infor-
+mation ﬂow for malware detection and analysis. In
+Proceedings of the 14th ACM conference on Com-
+puter and communications security (CCS), 2007. [51] X. Zhang, N. Gupta, and R. Gupta. Locating faults
+In Pro-
+through automated predicate switching. ceedings of ACM/IEEE International Conference
+on Software Engineering (ICSE), 2006. 844  23rd USENIX Security Symposium 
+
+USENIX Association
+
+

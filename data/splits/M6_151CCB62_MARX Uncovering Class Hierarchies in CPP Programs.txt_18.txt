@@ -1,0 +1,105 @@
+A detailed discussion is given in Section VII. Second, FileZilla makes heavy use of the wxWidgets library
+(i.e., the shared objects with libwx preﬁx in Table I). Some
+underestimated hierarchies are connected via vtables from
+these shared objects. Despite Marx’s inter-modular data ﬂow
+ability, it was not able to ﬁnd a connection between all classes
+of the underestimated hierarchy with the external ones. A
+manual investigation revealed that not all classes (despite their
+connection to an external class according to RTTI) execute a
+library function that overwrites the vtblptr—presumably due
+to compiler optimizations. B. Virtual Callsite Targets
+
+With static analysis, it is hard to determine the target func-
+tion of an indirect call. As noted earlier, for binaries compiled
+from C++ code, virtual functions are mostly implemented
+using indirect call instructions. To assist a reverse engineer,
+our static analysis hence attempts to resolve the target set of a
+vcall as accurately as possible. To evaluate the correctness of
+
+10
+
+TABLE II. RESULTS OF THE VIRTUAL CALLSITE RESOLUTION. # GT AND # analysis GIVE THE NUMBER OF VIRTUAL CALLSITES IN THE GROUND TRUTH
+
+AND THE FRAMEWORK’S RESULTS, RESPECTIVELY. # correct GIVES THE NUMBER OF VIRTUAL CALLSITES IDENTIFIED CORRECTLY. identiﬁed GIVES THE
+VALUE IN PERCENT OF HOW MANY VIRTUAL CALLSITES OF THE GROUND TRUTH ARE IDENTIFIED. # resolved GIVES THE NUMBER OF RESOLVED VIRTUAL
+CALLSITE TARGETS FOR THE NON-CONSERVATIVE AND CONSERVATIVE MODE (THE LATTER IN PARENTHESES). # matching GIVES THE NUMBER OF
+RESOLVED TARGETS WHICH MATCH COMPLETELY WITH THE GROUND TRUTH. # overestimated AND # underestimated GIVE THE NUMBER OF TARGET SETS
+THAT ARE OVERESTIMATED AND UNDERESTIMATED, RESPECTIVELY. # not existing GIVES THE NUMBER OF VIRTUAL CALLLSITES RESOLVED THAT DO NOT
+EXIST IN THE GROUND TRUTH. Program
+
+VboxManage
+MySQL Server
+MongoDB
+Node.js
+FileZilla
+
+# GT
+(cid:55)
+(cid:55)
+14357
+4925
+2779
+
+Finding Virtual Callsites
+# analysis
+(cid:55)
+(cid:55)
+13369
+5591
+2544
+
+# correct
+(cid:55)
+(cid:55)
+12607
+4879
+2495
+
+identiﬁed
+(cid:55)
+(cid:55)
+87.8%
+99.0%
+89.7%
+
+Resolving Virtual Callsites
+
+# resolved
+(cid:55)
+(cid:55)
+736 (589)
+798 (754)
+226 (210)
+
+# matching
+(cid:55)
+(cid:55)
+159 (91)
+166 (142)
+3 (3)
+
+# overestimated
+(cid:55)
+(cid:55)
+550 (471)
+629 (611)
+56 (48)
+
+# underestimated
+(cid:55)
+(cid:55)
+27 (27)
+1 (0)
+167 (159)
+
+# not existing
+(cid:55)
+(cid:55)
+0 (0)
+2 (1)
+0 (0)
+
+the analysis, we utilize the VTV (Virtual Table Veriﬁcation)
+GCC pass [26] to generate the ground truth. VTV collects
+class information at compile time and emits code that veriﬁes
+each virtual call before (potentially) executing it.

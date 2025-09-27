@@ -1,0 +1,6 @@
+[26] D. Jang, Z. Tatlock, and S. Lerner, “Safedispatch: Securing c++ virtual
+calls from memory corruption attacks.” in Network and Distributed
+System Security Symposium (NDSS), 2014. J. Jelinek, “FORTIFY SOURCE,” https://gcc.gnu.org/ml/gcc-patches/
+2004-09/msg02055.html, 2004. [27]
+
+[28] W.

@@ -1,0 +1,2 @@
+of ACM PLDI, 2014. [17] E. Chin, A. P. Felt, K. Greenwood, and D. Wagner. Analyzing inter-application communication in
+Android. In Proc. of ACM MobiSys, 2011. [18] W. Cui, J. Kannan, and H. J.

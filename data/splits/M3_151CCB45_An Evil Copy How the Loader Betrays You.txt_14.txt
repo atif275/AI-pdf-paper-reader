@@ -1,0 +1,4 @@
+Sadeghi, and
+T. Holz, “Counterfeit object-oriented programming: On the difﬁculty
+of preventing code reuse attacks in C++ applications,” in 2015 IEEE
+Symposium on Security and Privacy (Oakland). IEEE, 2015, pp.

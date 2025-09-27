@@ -1,0 +1,100 @@
+. $15.00
+DOI: http://dx.doi.org/10.1145/2884781.2884844
+
+crash reporting services that automatically collect crashes from mil-
+lions of customers and ﬁle bug reports based on them. Such ser-
+vices are critical for software providers because they allow them
+to quickly identify bugs with high customer impact, to ﬁle bugs
+against the right software developers, and to validate their ﬁxes. Recently, Apple added crash reporting for apps in the iOS and Mac
+App Stores to help app developers pinpoint top issues experienced
+by their users [5]. Crash reporting is not only being relied upon
+by traditional desktop platforms, but also by more recent mobile
+platforms. One of the most critical tasks in a crash reporting service is triag-
+ing software crashes, i.e., grouping crashes that were likely caused
+by the same bug. Large services may receive millions of crash re-
+ports every day. It is not possible to have developers inspect more
+than a small fraction of them. Good triaging can cluster together
+a potentially large number of crash reports belonging to the same
+software bug and thus reduce the number of crash reports that have
+to be inspected. It can also help prioritize the most critical bugs by
+user impact (i.e., those bugs for which the largest numbers of crash
+reports arrive) and ﬁle them against the right software developers. Precise crash triaging is a hard problem. A single bug may man-
+ifest itself in a variety of ways and give rise to large numbers of
+dissimilar-looking crash reports. This difﬁculty is exacerbated by
+the limited information contained in a crash report. A typical report
+(or core dump or memory dump [45]) contains at most the con-
+text of the crash thread (stack and processor registers) and a subset
+of the machine’s memory contents at the moment of the crash. A
+variety of constraints ranging from minimizing overhead on cus-
+tomer machines to protecting customer privacy prevent software
+providers from including richer information in their reports. In par-
+ticular, there is no information about the program execution leading
+up to the crash. The sheer volume faced by large-scale crash report-
+ing services adds a further problem because there is usually a time
+budget for analyzing a crash. Given these challenges, crash reporting services have been lim-
+ited to triaging crashes by using stack traces in a “syntactic” way. Ubuntu [40] groups crashes by using a crash signature computed
+based on the top ﬁve functions on the stack of the crash thread (we
+will refer to it as “the stack” in the rest of this paper unless speci-
+ﬁed otherwise). Microsoft’s Windows Error Reporting (WER) ser-
+vice [15] uses a tool called !analyze (bang analyze [23]) to group
+crashes based on a blamed function identiﬁed on the stack. !analyze
+picks the top function as the blamed function by default, but uses a
+large whitelist of functions and modules and additional heuristics to
+pick a different function down the stack. Such triaging approaches
+do not consider the “semantics” of functions, that is, how they con-
+tribute to the crash. This signiﬁcantly limits their triaging accuracy
+
+820
+
+   
+and the overall effectiveness of crash reporting services. In this paper, we present RETracer, the ﬁrst system to triage
+software crashes based on program semantics reconstructed from
+a memory dump. RETracer was designed to meet the requirements
+of large-scale crash reporting services. Conceptually, RETracer
+mimics developers which usually debug crashes by reversely an-
+alyzing the code and the stack to ﬁnd out how a bad value such
+as a corrupted pointer was passed. RETracer automates this de-
+bugging process by realizing binary-level backward taint analysis
+based only on memory dumps. Backward taint analysis begins with tainted data items (e.g., a
+corrupted pointer) at the end of an execution and analyzes instruc-
+tions reversely to propagate taint backwards and determine where
+the tainted data originated at an earlier time. It is straightforward to
+perform this analysis on a recorded execution trace [14, 8, 9]. How-
+ever, recording execution traces is not an option for crash triaging
+services because it imposes signiﬁcant tracing overhead during nor-
+mal execution [8]. Backward taint analysis without an execution trace is challeng-
+ing. The machine state at an earlier time cannot be recovered com-
+pletely since most instructions are information destroying. For ex-
+ample, after executing XOR EAX, EAX, the original value of register
+EAX is lost. With an incomplete machine state, backward taint prop-
+agation may have to stop prematurely when the address of a tainted
+memory location cannot be recovered. RETracer is the ﬁrst system to successfully perform binary-level
+backward taint analysis without an execution trace for crash triag-
+ing. To recover memory addresses, it combines concrete reverse
+execution and static forward analysis to track register values. Given a backward data ﬂow graph inferred from the backward
+taint analysis, it is not obvious how to ﬁnd the blamed function. We design an intuitive algorithm to solve this problem. RETracer
+blames the function where the bad memory address was derived for
+the ﬁrst time. The intuition behind it is that the function that was
+the ﬁrst one to obtain a bad value should be the one to ensure the
+value’s correctness. We have developed RETracer into a working system for triaging
+crashes of x86 and x86-64 native code, and compared it with !an-
+alyze, the existing crash triaging tool used by WER. We manually
+analyzed crashes of 140 bugs ﬁxed in Microsoft Windows 8 and
+Ofﬁce 2013. RETracer correctly identiﬁed the blamed function for
+all but 22 bugs, while !analyze failed for 73 bugs. RETracer thus
+reduces the number of triage errors by two thirds. We evaluated
+RETracer on 3,000 randomly selected crashes and found that its
+median, average, and maximum run time is 1.1, 5.8, and 44.8 sec-
+onds. RETracer has been deployed as the main crash triaging sys-
+tem on WER. A study of the deployment data shows that RETracer
+is being used to analyze about half of the reported x86 and x86-64
+crashes in Microsoft’s software. In summary, we make the following contributions:
+
+• We have designed a new approach to triaging crashes that
+performs backward taint analysis without requiring execu-
+tion traces and identiﬁes blamed functions based on back-
+ward data ﬂow graphs (Section 3). • We have implemented RETracer for triaging crashes of x86
+
+and x86-64 native code (Section 4). • We have compared RETracer with !analyze, the existing crash
+triaging tool used by WER, on 140 ﬁxed bugs and studied
+RETracer’s deployment on WER. (Section 5).

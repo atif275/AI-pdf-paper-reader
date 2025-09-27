@@ -1,0 +1,192 @@
+Unary and binary operations are more involved. For ex-
+ample, consider 32-bit addition “e1 +32 e2” (e.g., the add
+instruction in x86), which is a function that takes two argu-
+ments τe1 and τe2 and returns a value of type τ . Our type
+constraints consider three cases, as indicated by the three
+parts of the disjunction:
+
+1. Addition is being used to add two numbers, and thus
+the result is a number. In this case we add the con-
+straint that the operand types τe1 and τe2 must be at
+least a num32 t, and the result τ must be at least
+num32 t. We express this constraint as: τe1 <:
+Tγ ∧ τe2 <: Tγ ∧ τ :> Tγ ∧ Tγ <: num32 t
+
+2. Addition is being used to add a pointer of type τα to a
+number of type num32 t. The resulting type is τβ be-
+cause there is no guarantee that after adding a number
+to a pointer it points to something of the same type. We
+express this constraint as: τe1 <: ptr(Tα) ∧ τe2 <:
+
+10
+
+num32 t ∧ τ :> ptr(Tβ)
+
+3. Addition is being used to add an integer of type
+num32 t to a pointer of type τα. This case is sym-
+metric to the above.
+
+Unary negation (−n), bitwise complementing (∼n),
+arithmetic operations on variables other than 32-bits, and
+signed operations allow us to be much more speciﬁc in the
+constraints generated. For example, unary negation and
+signed comparison allow us to infer that the types of the
+operands are at least of signed type. Note that the subtype
+relation is covariant for the result type τ and contravari-
+ant for the operand types since binary and unary operations
+are functions with speciﬁc types, e.g., −n : intn t →
+intn t.
+
+Typing Memory Operations. Recall we model memory
+as an array of elements indexed by an address. We denote
+by [i] the DVSA value of i. The typing rules for load
+and store should propagate types so that if we store a
+value of type α at address [i1], and then subsequently load
+a value from [i2], then the resulting type is α when [i1] =
+[i2]. We ﬁrst describe how the typing rules express this idea,
+and then discuss how equality between symbolic values is
+calculated.
+
+The load rule states that when we are given an index
+i into memory m, then i) we can treat the type of i like a
+pointer to the type of values at m.[i], and ii) the returned
+type τ is the same as the type of values stored at m.[i], and
+iii) since the load was t bytes, the resulting type must be a
+subtype of t (i.e., τ <: reg32 t for a 32-bit load). The
+store operation is symmetric: if we are storing a value v of
+type τv at [i], then the memory cell at [i] has type τv.
+
+We introduce equality constraints between memory
+dereferences when the DVSA SI’s overlap. For example,
+if we store to address j and load from address i, and the
+DVSA SI’s say that j and i are the same address range, we
+add a type constraint between the referenced memory cells.
+This is imprecise and possibly un-conservative, e.g., if j’s
+address range is from [0, 100] and i’s address range is [2, 4],
+then the load from i may completely, partially or not at all
+overlap. As we show in our evaluation our conservativeness
+in practice is typically above 90% even with such issues.
+
+Inter-procedural constraint generation. As a pre-
+processing step, we create a context F of type signatures
+for known functions such as those in libc. When a call to a
+function f is issued, we ﬁrst search the function description
+for the function f in F . If we ﬁnd a function description
+(τmf → τv f → τr f ) for the function from F , we match it
+caller’s type variables for arguments and return value. The
+function #update(τ mem) uses information about calling
+conventions to match up offsets correctly. For example, in
+the standard call of 32-bit x86 architecture, #update up-
+dates {li (cid:55)→ Ti} to {li + esp − ebp + 4 (cid:55)→ Ti}.
+
+struct bar {
+
+char *name;
+int size;
+
+};
+struct bar m;
+struct bar *p = &m;
+p->size = 10;
+
+Figure 8. Access to structural data (source
+code and stack)
+
+TIE also handles calls to functions without known pa-
+rameter types, e.g., when one local procedure calls another
+local procedure. During pre-processing TIE adds all func-
+tion names to F . When a call is made to a function, TIE
+matches up the callers arguments with the number of pa-
+rameters inferred for the callee during DVSA. TIE then adds
+the appropriate equality constraints, e.g., the type of the ﬁrst
+passed argument must be the same as the ﬁrst parameter.
+This process is dependent on calling conventions and plat-
+form. For example, in the standard call of 32-bit x86 ar-
+chitecture, we follow the memory access with the address
+above ebp, such as ebp + 4 or ebp + 8, to ﬁnd the num-
+ber and variables for the arguments, and the last value of
+eax will be the return value. Supporting additional calling
+conventions is straight-forward, e.g., adding fastcall would
+entail adding constraints that the ﬁrst two arguments are
+passed in ecx and edx.
+
+Constraints for structural data. To infer the type of
+structural data, we restate the rules in Figure 7. Binary
+programs access the structural data in two ways: 1) access
+via pointers, where binary programs calculate the address
+of ﬁelds by arithmetic operations on the base pointer, and
+2) direct access, where the structural data reside in the stack
+as multiple variables, and the ﬁelds are accessed directly.
+Unfortunately, directly accessing structure ﬁelds is indis-
+tinguishable from accessing local variables on the stack.
+Therefore, we use the access via pointers as a hint that re-
+veals the presence of structural data.
+
+Figure 8 gives the intuition of constraint generation for
+structural data. A variable m of a two-ﬁeld structure bar
+is located on the stack and a pointer p points to m. When
+the second ﬁeld size is accessed through p, its address
+is calculated by applying an add operation with pointer p.
+Thus, we can tell that p points to structural data, which has
+at least one ﬁeld at offset 4.
+
+To handle constraints for such hints, we redeﬁne the rules
+for e1 +32 e2. If a pointer is used in addition with a constant
+value, we infer it as a pointer to structural data as follows.
+
+(τe1 <: Tγ ∧ τe2 <: Tγ ∧ τ :> Tγ ∧ Tγ <: num32 t)
+∨(τe1 <: ptr({0 : Tα, [e2] : Tβ}) ∧ τe2 <: num32 t ∧ τ :> ptr(Tβ))
+∨(τe1 <: num32 t ∧ τe2 <: ptr({0 : Tα, [e1] : Tβ}) ∧ τ :> ptr(Tβ)),
+
+11
+
+pname : Tαsize : Tβpoints+4{0 : Tα, 4 : Tβ} Ptr {0 : Tα, 4 : Tβ} mwhere [e1] and [e2] are the value of e1 and e2, respectively.
+For example, the constraint generated for p is (we show the
+2nd disjunctive constraint) · · · ∨ (τp <: ptr({0 : Tα, 4 :
+Tβ}) ∧ τ4 <: num32 t ∧ τ :> ptr(Tβ)) ∨ · · · .
+
+6.3 Constraint Solving
+
+The ﬁnal step in TIE is solving the generated type con-
+straints. In this section we present our constraint solving al-
+gorithm, that takes in a list of type constraints C and returns
+a map from type variables to the inferred type interval. We
+use a uniﬁcation algorithm extended to support subtypes.
+During the constraint solving process, we keep a working
+set that contains the current state of our algorithm. The
+working set consists of the following:
+
+• C: the list of type constraints that remain to be pro-
+
+cessed by our algorithm.
+
+• S<:: a set containing all the inferred subtype relations.
+• S=: a map from bound type variables to types.
+• B↑: a map from type variables to the upper bound of
+
+the inferred type.
+
+• B↓: a map from type variables to the lower bound of
+
+the inferred type.
+
+The ﬁnal solution returns the pair (cid:104)B↑, B↓(cid:105). During each
+step of constraint solving, we remove and process a single
+element from the constraint worklist C. Our algorithm ter-
+minates when the constraint list is empty (C = ∅). The
+initial constraint list contains the constraints from the con-
+straint generation process (described in § 6.2) while all other
+contexts (S<:, S=, B↑, B↓) are initialized to empty (∅).
+
+In sections § 6.3.3-§ 6.3.4 we describe how we solve each
+constraint type shown in Figure 5. We solve each constraint
+in the following order: equality, subtype relation, conjunc-
+tive and disjunctive constraints.
+
+6.3.1 Equality constraints (Tα = Tβ)
+
+Equality constraints are solved through uniﬁcation. Uniﬁca-
+tion is essentially a substitution process, where given S = T
+we replace all occurrences of S with T in our worklist C.
+Algorithm 1 shows how the working set is updated for every
+equality constraint.

@@ -1,0 +1,3 @@
+F. Wang and Y. Shoshitaishvili, “Angr-the next generation of binary
+analysis,” in Cybersecurity Development (SecDev), 2017 IEEE, IEEE,
+2017, pp. 8–9.

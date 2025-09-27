@@ -1,0 +1,196 @@
+5/25
+7/32
+13/60
+2/2
+2/2
+3/7
+
+5/25
+4/20
+3/7
+2/2
+2/2
+2/5
+
+Table 4: Results for crypto API analysis of ad libs showing
+candidate and verified libs/versions in our library set.
+
+iterations in password-based encryption (PBE). Table 4 sum-
+marizes our ﬁndings. The middle column shows the number
+of candidate libraries and versions. The last column shows
+the veriﬁed violations after manually checking the bytecode
+of each candidate. Out of all available ad libraries, 10 libs
+violate at least one of those properties. Several libs violate
+multiple properties, e.g., Adrally (R1,R2,R4,R5,R6), Lead-
+bolt (R2,R3,R6), domob (R1+R2) and AppFlood (R4+R5).
+In 12 of the 18 veriﬁed libs (66%), all versions of those li-
+braries were aﬀected and in 14 cases even the latest available
+version in our data set was still aﬀected. All of the “ﬁxed”
+libraries removed the aﬀected code segment, but not one
+actually implemented a proper ﬁx for previously vulnerable
+code. The only library (Leadbolt SDK) that modiﬁed aﬀected
+code, replaced an empty initialization vector (R2) in versions
+5.x with constant IV in version 6.0. We used LibScout to
+detect the aﬀected application packages in our data set. In
+total 2,667 app versions of 296 distinct apps with a cumu-
+lative install-base of 3.7bn were aﬀected by those ad libs
+with veriﬁed crypto misuse. In summary, improper usage of
+cryptography APIs is very common among the widespread ad
+libs and thus future work should investigate to which extent
+prior results [9] must be attributed to the library developers
+instead of app developers.
+
+Second, we study dynamic code loading behavior of ad
+libs. We follow the approach described in [28] and test
+whether code loading is performed via package contexts,
+Runtime.exec, or the DexClassLoader. Only 9 out of 39 ad
+libs use any form of dynamic code loading. In fact, only the
+HeyZap lib does code loading via the package context, but it
+only exposes this functionality to app developers. Only six
+libraries (33 versions) make use of Runtime.exec to execute
+logcat or some shell operations for modifying access rights
+of ﬁles. Only one version of the ChartBoost SDK contains
+a suspicious call to check for the presence of the superuser
+binary. The DexClassLoader technique is only used by the
+last two Admob versions and one version of Tencent. Both
+libs load a supplemental jar/dex ﬁle. Hence, in summary,
+dynamic code loading is not widespread in ad libs in our
+data set and is rather attributed to other principals (e.g.,
+app developer or other libraries).
+
+8. DISCUSSION
+
+In Section 7 we studied security vulnerabilities in third-
+party libraries and, using LibScout, we were the ﬁrst to show
+to which extent these problems actually aﬀect the current set
+of top apps on Google Play. Parts of our analyses re-applied
+prior approaches [9, 28] and our results show that third-party
+libraries are a contributing factor to those original results,
+which reported only per-app results or could only exclude
+a small set of libs from their results based on unobfuscated
+
+Figure 10: Daily releases of packages with a vulnerable
+or patched Dropbox library between 04/2014 and 07/2016
+
+that Facebook released a ﬁxed version only 36 days after the
+vulnerable version (see Figure 9).
+
+Dropbox data stealing.
+
+For the vulnerability of Dropbox SDK versions 1.5.4 and
+1.6.1, we found in our sample set 360 aﬀected packages from
+23 distinct apps, when only considering exact library matches.
+For 11 aﬀected apps our data set contains information on
+their downloads, which accumulate to 11M. For 301 packages
+we have the release dates available, which allow us to inves-
+tigate their time-to-ﬁx and vulnerability windows. Figure 10
+depicts the daily releases of patched/vulnerable apps with
+the Dropbox SDK and from our data set we derive an average
+time-to-ﬁx of 59 ± 110 days and an average vulnerability win-
+dow of 196 ± 127 days, where the latter one can be explained
+by the very delayed release of the patched SDK v1.6.2. Of
+the 23 aﬀected apps in our data set, 9 did not release a ﬁxed
+version and their vulnerable versions are still the most recent
+ones on Play.
+
+7.3 Analysis of security-related APIs
+
+Prior studies [9, 28] have shown that misuse of cryptog-
+raphy APIs is widespread among Android apps and that
+dynamic code loading by apps can be exploited to hijack
+apps. However, the original studies reported their results
+on a per-app basis and did not consider the extent to which
+third-party libraries contribute to this problem. Thus, we
+were interested in how prevalent such misuse is among third-
+party libraries and how helpful techniques like LibScout
+could be to augment such studies with better accountability.
+We focus our analysis of security-related APIs on advertising
+libraries since they are the most popular and widespread
+type of libraries. For both analyses, we used WALA to create
+a set of candidate libraries by scanning the bytecode of the
+315 ad samples of 39 distinct ad libs (see Table 2) for the rel-
+evant API calls. Since the number of samples is suitable for
+manual review, we refrained from re-implementing the origi-
+nal analysis methods and manually veriﬁed whether security
+properties were violated or not in our candidate libraries.
+
+For the crypto API usage, we performed the same six
+checks as in prior work (R1-R6 in Table 4). This in-
+cludes checks for constant encryption keys (R3), salts/seeds
+(R4+R6), and initialization vectors (IV, R2), as well as checks
+for the discouraged usage of ECB mode and low number of
+
+0246Packages with patched/removed Dropbox SDK0246Released packages / dayPackages with vulnerable Dropbox SDK (released after patched SDK version)Jan2014Jan2015Jan2016JulJulJulJul0246Patched SDK v1.6.2 released (12/05/2014)Vulnerable SDK v1.5.4 released (03/26/2013)Vulnerable SDK v1.6.1 released (03/13/2014)Packages with vulnerable Dropbox SDK (released before patched SDK version)365library package names. Thus, we argue that a lightweight
+approach for third-party library detection, like LibScout,
+which is resilient against common obfuscation techniques,
+can greatly enhance static analysis approaches (e.g., [12, 45,
+21, 2, 42, 13, 28, 25, 11]) by allowing them to attribute their
+results to the correct principals (app or library developers).
+Moreover, our results show that app developers adapt new
+library versions only very slowly, even when the currently
+used version contains severe security or privacy vulnerabili-
+ties. This work does not attempt to uncover the exact reasons
+for this slow adaption, but its results surely warrant further
+investigation of those root causes and the development of
+new ways to motivate or support app developers in adapting
+library updates. Potential alleys for this future work could
+be the distribution channel of libraries (e.g., central library
+repositories like Maven, integration into IDEs, on-device li-
+brary services), compatibility of public APIs of libs, or better
+communication of library updates to developers (e.g., we
+noticed that in many cases there is no CVE entry for library
+vulnerabilities and even lib providers do not report/warn
+about such incidents in an adequate manner).
+
+Current limitations and future work.
+
+The design choice to extract proﬁles from the original li-
+braries comes with the inherent limitation of completeness.
+Therefore, complementary techniques such as WuKong [40] or
+Libradar [22] can be useful to detect potential libraries that
+are not in LibScout’s database. Currently, our approach
+does not detect code-only changes in libraries, however, we
+can limit the number of candidate versions to a small set.
+To pinpoint the exact version whenever the proﬁles are ambi-
+gious (see Section 6.1), we are experimenting with secondary,
+code-based proﬁles that are generated from dex bytecode
+operation types (e.g.
+invoke or move) after compiling the
+library jars to dex bytecode. These secondary proﬁles are
+still resilient to identiﬁer renaming, but could be inﬂuenced
+by code-based obfuscation such as API hiding.
+
+Although being robust against a larger number of obfus-
+cation techniques than related work, more extreme forms
+like ﬂattening the package hierarchy would still defeat our
+static approach (and any related approach). In this case the
+structure of the hierarchy is modiﬁed and the boundaries
+between app and library code become blurred. Since such
+techniques introduce severe side-eﬀects, they are rarely used
+in practice. Another open problem is the manual or auto-
+matic dead-code elimination of library code. The complete
+library code is no longer statically included but only a (small)
+subset thereof. Our partial matching algorithm covers this
+problem up to the point where only so little library code
+is left in the app that the similarity score drops below a
+certainty threshold. In general, this is a hard problem that
+can not be completely solved with static analyses techniques.
+Instead, only solutions in which dependencies have to be
+declared explicitly would remedy this problem.
+
+A few libraries, e.g., the Baidu SDK that recently had
+a severe vulnerability [35], are provided as native library.
+Such libraries could be detected based on the hashes of their
+shared object ﬁles included in the app packages. Providing a
+database for native libraries would complement our approach.
+Lastly, our repository contains only the top apps on Google
+Play. Thus, the results of our study might shift when we also
+consider the “long tail” of apps. We deliberately decided for
+this approach, since those top apps account for the bulk of all
+
+downloads and the largest user-base on Play. Another tech-
+nical reason is that building complete app version histories
+is also a highly time-consuming task (in our experience, one
+Google account can query one app version per 2–5 seconds).
+
+9. CONCLUSION

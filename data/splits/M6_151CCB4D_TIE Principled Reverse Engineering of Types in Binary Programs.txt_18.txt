@@ -1,0 +1,69 @@
+We’ve experimented with both. In order to provide
+the most conservative setting for REWARDS and Hex-rays,
+we translated each type output as τ by them as the range
+[⊥, τ ]. 8.2 Static analysis
+
+However,
+
+Figure 10 shows the overall results for TIE. Figure 10(a)
+shows the type intervals with and without inter-procedural
+analysis are roughly correlated. the inter-
+procedural analysis has shorter type intervals because it has
+more chance to reﬁne types. Figure 10(b) represents the
+position of real types within the type interval normalized
+as [−0.5, 0.5]. As the position is closer to the bottom, the
+real types are closer to the lower bound in type lattice. As
+shown in Figure 10(b), for the both cases, the real types are
+closer to the lower bound, which is the most speciﬁc type
+in the type interval. However, the inter-procedural analy-
+sis has the real types closer to the middle of type interval. Thus, Figure 10 tells the inter-procedural analysis provides
+tighter type interval from the real types at center. Figure 12 shows the per-program breakdown on conser-
+vativeness and precision for TIE and Hex-rays on the test
+suite. In the intra-procedural case our inferred type is 28%
+more precise than Hex-rays, and with inter-procedural anal-
+ysis we are 38% better. While Hex-rays algorithm is pro-
+prietary, it appears that in many cases Hex-rays seems to
+
+be guessing types, e.g., any local variable moved to eax is
+a signed integer. TIE, on the other hand, is a signiﬁcantly
+more principled approach. We investigated manually cases where TIE inferred an
+incorrect bound. We found that one of the leading causes
+was typing errors in the original program. For instance,
+in the function decimal ascii add of getlimits, a
+variable of signed inter stores the return value of strlen,
+but the type signature for strlen is unsigned. Structures. Structure are challenging to infer because we
+must identify the base pointer, that ﬁelds are being accessed,
+the number of ﬁelds, and the type for each one. Figure 11
+breaks out the conservativeness and precision for only struc-
+tural types. TIE’s accuracy is conservative 90% on struc-
+tural types, while Hex-rays is less than 45%. TIE’s preci-
+sion of about 1.5 away from the original C type, which is
+about 200% better than Hex-rays. We conclude that TIE
+identiﬁes structural types signiﬁcant more conservatively
+and precisely than Hex-rays. 8.3 Dynamic analysis
+
+Table 2 shows the result of TIE and REWARDS with
+dynamic analysis. The coverage column measures how
+many variables are typed. As expected, a dynamic ap-
+proach only infers a few variables since only a single path
+is executed. Unlike TIE, REWARDS guesses a variable
+has type uintn t when no type information is available,
+which reduced overall precision since REWARDS would
+mis-classify signed integers, pointers, etc. as unsigned inte-
+gers. We modiﬁed REWARDS to more conservatively use
+type regn t to get a best case scenario for REWARDS
+(called REWARDS-c in the table). However, in all cases
+TIE is more precise (i.e., has a lower distance to the true
+type) and is more conservative than REWARDS. 15
+
+ 0 0.2 0.4 0.6 0.8 1 0 10 20 30 40 50 60 70 80Cumulative average rate of consevative typesNumber of programsHex-raysTIE w/ inter-procedural analysisTIE w/o inter-procedural analysis 0 0.5 1 1.5 2 2.5 3 0 10 20 30 40 50 60 70 80Cumulative average distanceNumber of programsHex-raysTIE w/o inter-procedural analysisTIE w/ inter-procedural analysisFigure 12. Overall results summary for precision measured by distance of inferred type to real type
+16
+(left) and conservativeness (right). 0 0.5 1 1.5 2 2.5 3base64basenamecatchconchgrpchmodchownchrootcksumcommcpcsplitcutdatedddfdircolorsdirnameduechoenvexpandexprfactorfalsefmtfoldgetlimitsgroupshostididjoinkilllinklnlognamelsmd5summkdirmknodmktempmvnicenlnohupodpastepathchkpinkyprprintenvprintfptxpwdreadlinkrmrmdirrunconseqsetuidgidshredshufsleepsortsplitstatstdbufsttysusumteetesttimeouttouchtrtruetruncatetsortttyunameunexpanduniqunlinkuptimeuserswhoamiyesAverage distanceHex-raysTIE w/o inter-procedural constraints generationTIE w/ inter-procedural constraints generation 0 0.2 0.4 0.6 0.8 1base64basenamecatchconchgrpchmodchownchrootcksumcommcpcsplitcutdatedddfdircolorsdirnameduechoenvexpandexprfactorfalsefmtfoldgetlimitsgroupshostididjoinkilllinklnlognamelsmd5summkdirmknodmktempmvnicenlnohupodpastepathchkpinkyprprintenvprintfptxpwdreadlinkrmrmdirrunconseqsetuidgidshredshufsleepsortsplitstatstdbufsttysusumteetesttimeouttouchtrtruetruncatetsortttyunameunexpanduniqunlinkuptimeuserswhoamiyesRate of consevative typesHex-raysTIE w/o inter-procedural constratins generationTIE w/ inter-procedural constraints generationTIE (dynamic)
+
+REWARDS
+
+REWARDS-c
+
+TIE (static w/ 100% coverage)
+
+Program Coverage Conserv. Distance Conserv.

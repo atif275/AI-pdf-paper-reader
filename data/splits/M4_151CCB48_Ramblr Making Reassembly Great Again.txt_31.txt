@@ -1,0 +1,4 @@
+[24] M. Wang, H. Yin, A. V. Bhaskar, P. Su, and D. Feng, “Binary Code
+Continent: Finer-Grained Control Flow Integrity for Stripped Binaries,”
+in Proceedings of 2015 Annual Computer Security Applications Con-
+ference (ACSAC ’15), 2015, pp. 331–340.

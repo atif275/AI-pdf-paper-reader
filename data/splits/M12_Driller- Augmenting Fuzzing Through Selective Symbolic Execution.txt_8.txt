@@ -1,0 +1,94 @@
+Node “A” is the entry point. Node “B” contains a magic number check that requires the symbolic execution component
+to resolve. Node “C” contains another magic number check. B
+
+D5
+
+C
+
+D6
+
+D5
+
+Compartment 1
+
+Compartment 2
+
+Compartment 3
+
+Compartment 4
+
+Fig. 11. The sequence of compartments through which execution ﬂows for a trace of the crashing input for CGC application 2b03cf01. Driller’s ability to “break
+into” the fourth compartment (represented by the black nodes) was critical for generating the crashing input. The generated, derandomized crashing input was
+“A\x00\x00\x00\x00\x00\x00\x00\x9c6\x00\x00\x18\x04\x00\x00\x18’\x00\x00A\x00\x00\x00\x00\x00\x00\x00\x9c6\x00\x00\x19\x04\x00
+\x00\x14\x00\x00\x00A\x00\xf8\xff\xff\xec\x00d\x96X\x0c\x00\x06\x08\x00\x00\x10\x00\x00\x00A\x00\x00\x00\x00\x00\x00\xfb\x96X
+\x0c\x00\x02\x08\x00\x00\x18’\x00\x00A\x00\xebA\x00\x00d\x96X\x0c\x00\x06”. The full exploit speciﬁcation, conforming to the DARPA CGC
+exploit speciﬁcation format and accounting for randomness, is available in Appendix A. 13
+
+1 i n t 8 t g e t n e w b r e a k e r b y m o d e l
+
+( CIRCUIT MODELS T m o d e l
+b r e a k e r s p a c e , u i n t 8 t b r e a k e r
+
+t *
+s p a c e i d x ) {
+
+i d
+i d , b r e a k e r
+
+r e s = SUCCESS ;
+
+i n t 8 t
+s w i t c h ( m o d e l
+
+i d ) {
+c a s e FIFTEEN AMP :
+
+c r e a t e b r e a k e r ( 1 5 ,
+
+b r e a k e r s p a c e , b r e a k e r
+
+s p a c e i d x ) ;
+
+break ;
+
+c a s e TWENTY AMP:
+
+c r e a t e b r e a k e r ( 2 0 ,
+
+b r e a k e r s p a c e , b r e a k e r
+
+s p a c e i d x ) ;
+
+break ;
+d e f a u l t :
+
+i n v a l i d m o d e l
+
+/ /
+r e s = −1;
+
+i d
+
+}
+r e t u r n r e s ;
+
+2
+3
+4
+5
+
+6
+7
+8
+
+9
+10
+11
+12
+13
+14
+15 }
+
+and a quarter hours. We present the ampliﬁcation in basic block coverage that
+each concolic execution invocation produces in this binary,
+plotted over time, in Figure 9.

@@ -1,0 +1,198 @@
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:16
+
+•
+
+M. Abadi et al.
+
+Fig. 4. Our CFI implementation of a call through a function pointer.
+
+Fig. 5. Our CFI implementation of a function return.
+
+an inﬁnite loop of the ID-check opcode bytes 3E . . . D0 is possible. (We do not
+regard such loops as a serious failure of CFI, since an attacker that controls all
+of memory invariably has many ways of causing inﬁnite loops.) In order to avoid
+a time-of-check-to-time-of-use race condition [Bishop and Dilger 1996], source
+instructions where the destination address resides in data memory (such as
+ret) are changed to a jmp to an address in a register. Without this precaution,
+a destination address would be subject to corruption between the time of a suc-
+cessful ID-check and that of the corresponding computed control-ﬂow transfer,
+so control may ﬂow to a destination address other than the one that has been
+checked. If an ID-check fails, our implementation immediately aborts execution
+by using a Windows mechanism for reporting security violations.
+
+Our CFI instrumentation is crafted to allow low enforcement overheads for
+most programs. Because the IDs and ID-checks have the same locality proper-
+ties as executing code, they are not penalized by high memory latency. (They
+may, however, increase pressure on caches, especially when instruction and
+data caches are separate.) On the x86, the ID-check instrumentation can make
+use of the standard calling conventions for further performance gain: In almost
+all cases, the eax and ecx registers can be used directly at function calls and re-
+turns, respectively, and the x86 ﬂags do not have to be saved. During our exper-
+iments, we discovered only about a dozen functions—mostly handwritten code
+in standard libraries—where state (such as the x86 ﬂags) needs to be preserved.
+All CFI optimization, like the that described previously, must be done care-
+fully, since it can lead to a change in program semantics or to invalid CFI instru-
+mentation. Fortunately, the use of a ﬁnal veriﬁcation phase can ensure that the
+CFI guarantees will hold during execution, despite any errors in optimizations.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:17
+
+Fig. 6. Execution overhead of inlined CFI enforcement on SPEC2000 benchmarks.
+
+4.2 Measurements
+
+We measured the overhead of our inlined CFI enforcement on some of the com-
+mon SPEC computation benchmarks [Standard Performance Evaluation Cor-
+poration 2000]. We performed all the experiments in this article on Windows
+XP SP2 in “Safe Mode” (where most daemons and kernel modules are disabled).
+Our hardware was a Pentium 4 x86 processor at 1.8GHz with 512MB of RAM.
+The target programs were compiled with Microsoft Visual C++ 7.1 using full
+optimizations. For SPEC, the inputs were the complete reference datasets and
+the output was validated as the correct result. We report the average of three
+runs; measurement variance was negligible, with standard deviation of less
+than one percent.
+
+The CFG construction and CFI instrumentation of each binary took about 10
+seconds, with the size of the binary increasing by an average 8%. Figure 6 gives
+the normalized overhead of CFI enforcement, shown as an increase in the run-
+ning time of each CFI-instrumented benchmark relative to the running time of
+the original benchmark binaries. On average, the benchmarks took 16% longer
+to execute, with the measured overhead ranging from 0 to 45%. This overhead
+results from a number of factors, including increased cache pressure; the over-
+head is not simply correlated with the frequency of executed computed control-
+ﬂow transfers in these benchmarks (see Hennessy and Patterson [2006]).
+
+As shown in Figure 6, our prototype inlined CFI enforcement hardly affects
+the performance of some programs, but it can cause a substantial slowdown
+of other programs. Overall, the measured performance overhead seems tol-
+erable, even though we have not yet explored most of the optimizations pos-
+sible in x86 CFI instrumentation. Because of CFI veriﬁcation, such further
+optimization should reduce overhead without making CFI enforcement less
+trustworthy.
+
+Moreover, the performance overhead of CFI enforcement is competitive
+with—or even better than—the cost of most comparable techniques that aim
+to mitigate security vulnerabilities (e.g., Cowan et al. [2003], Kiriansky et al.
+[2002], and Ruwase and Lam [2004]). For instance, the overhead of Program
+Shepherding is more than 100% for the benchmark program crafty on Win-
+dows; the corresponding CFI enforcement overhead is 45%, and this is our
+highest measured overhead. Similarly, the overhead of Program Shepherding
+is more than 660% for gcc on Windows, and can be brought down to 35% only
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:18
+
+•
+
+M. Abadi et al.
+
+by exposing the security mechanism itself to attack; the corresponding CFI
+enforcement overhead is under 10%.
+
+Note that the SPEC benchmarks focus on CPU-intensive programs with in-
+teger arithmetic. CFI will cause relatively less overhead for I/O-driven server
+workloads. For example, one might expect to see an even smaller performance
+impact on FTP than on SPEC (as in Xu et al. [2002]).
+
+4.3 Security-Related Experiments
+
+It is difﬁcult to quantify the security beneﬁts of any given mitigation technology:
+the effects of unexploited vulnerabilities cannot be predicted, and real-world
+attacks—which tend to depend on particular system details—can be thwarted,
+without any security beneﬁts, by trivial changes to those details.
+
+Even so, in order to assess the effectiveness of CFI, we examined by hand
+some well-known security exploits (such as those of the Blaster and Slammer
+worms) as well as several recently reported vulnerabilities (such as the Win-
+dows ASN.1 and GDI+ JPEG ﬂaws). CFI would not have prevented Nimda and
+some similar exploits that rely on the incorrect parsing of input strings, such
+as URLs, to cause the improper launch of the cmd.exe shell or some other dan-
+gerous executable (see also Chen et al. [2005]). On the other hand, CFI would
+have prevented all the other exploits that we studied because, in one way or
+another, they all endeavored to deviate from the expected control ﬂow. Many ex-
+ploits performed a “jump-to-libc” control transfer from a program point where
+this jump was not expected. Often this invalid control transfer was attempted
+through heap overﬂows or some form of pointer subterfuge (of the kind recently
+described by Pincus and Baker [2004]).
+
+Pointer subterfuge relies on modiﬁcations to data memory and can possibly
+result in arbitrary further modiﬁcations to data memory. Hence, thwarting
+pointer subterfuge calls for techniques that—like ours—afford protection even
+when attackers are in full control of data memory.
+
+As a concrete example, let us consider the published attack on the GDI+
+JPEG ﬂaw in Windows [Florio 2004]. This attack starts by causing a memory
+corruption, overwriting a global variable that holds a C++ object pointer. When
+this pointer is later used for calling a virtual destructor, the attacker has the
+possibility of executing code of their choice. A CFI ID-check at this callsite can
+prevent this exploit, for instance by restricting valid destinations to the C++
+virtual destructor methods of the GDI+ library.
+
+As another concrete example that illustrates the beneﬁts of CFI, we discuss
+the following C function, which is intended to return the median value of an
+array of integers:
+
+int median( int* data, int len, void* cmp )
+{
+
+// must have 0 < len <= MAX_LEN
+
+int tmp[MAX_LEN];
+
+memcpy( tmp, data, len*sizeof(int) );
+qsort( tmp, len, sizeof(int), cmp );
+return tmp[len/2];
+
+}
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity
+
+•
+
+4:19
+
+Fig. 7. Fragments of machine-code for the median example.
+
+This code is vulnerable and can be exploited by an attacker that controls the in-
+puts even on systems that use deployed mitigation techniques such as stack ca-
+naries and support for nonexecutable data. Speciﬁcally, we have constructed ac-
+tual exploits for this vulnerability that work even on Windows XP SP2 with x86
+hardware NXD support and with the Windows analogue of StackGuard [Cowan
+et al. 1998]. One exploit is based on a traditional stack-based buffer overﬂow;
+others work via C++ vtables and the heap. CFI enforcement thwarts all these
+exploits.
+
+Figure 7 shows the original, vulnerable machine code relevant to the stack-
+based exploit. This exploit is enabled when a buffer overﬂow overwrites the
+comparison-function pointer cmp before it is passed to qsort. The exploit is
+triggered when qsort tries to call the corrupted argument cmp, thereby trans-
+ferring control to an instruction sequence found in the middle of an existing
+function (labeled X in Figure 7). Executing this instruction sequence sets the
+stack pointer esp to the address of data chosen by the attacker and uses that
+data in a computed control-ﬂow transfer (a return). The exploit subsequently
+proceeds through the unwinding of the stack, which holds return addresses and
+other data chosen by the attacker. As each stack frame is popped, the return
+instruction transfers control to the start of a particular, existing library func-
+tion. This sequence of library-code invocations creates a new, writable page of
+executable memory, writes code of the attacker’s choice to that page, and trans-
+fers control to that code. As a result, the attacker gains full control over the
+system.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:20
+
+•
+
+M. Abadi et al.

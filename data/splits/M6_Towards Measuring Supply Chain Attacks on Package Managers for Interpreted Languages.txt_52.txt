@@ -1,0 +1,8 @@
+S. Platform, Node security platform command-line tool, May
+2018. [Online]. Available: https://github.com/nodesecurity/nsp. S. Taute, A javascript malware analysis tool, Jan. 2015. [Online]. Available: https://github.com/svent/jsdetox. [84]
+
+[83]
+
+[85] A. Madan, S. Muppidi, N. Patel, and A. Buecker, “Securely adopting
+mobile technology innovations for your enterprise using ibm security
+solutions,” Redguide for Business Leaders, IBM Corp, pp. 1–42, 2013.

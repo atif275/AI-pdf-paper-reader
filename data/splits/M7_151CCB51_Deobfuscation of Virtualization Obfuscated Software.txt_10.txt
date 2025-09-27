@@ -1,0 +1,40 @@
+. /*I10*/ mov [address], index1
+/*I11*/ mov [address + 4], index2
+/*I12*/ mov esi, address
+/*I13*/
+cmp ebx, ecx
+/*I14*/
+pushf
+/*I15*/
+pop ebx
+/*I16*/
+and ebx, 0x1
+/*I17*/ mul ebx, 0x4
+/*I18*/
+add esi, ebx
+/*I19*/ mov eax, [esi]
+/*I20*/
+
+jump [eax*4 + 0x10000]
+(a)
+
+. . . ValueAt(address)10 = index1
+ValueAt(address + 4)11 = index2
+esi12 = address
+eﬂags13 = Flag(ebx4 cmp ecx3)
+esp14 = esp9 - 4
+ValueAt(M1000)14 = eﬂags13
+ebx15 = ValueAt(M1000)14
+esp15 = esp14 + 4
+ebx16 = ebx15 & 0x1
+ebx17 = ebx16 * 0x4
+esi18 = esi12 + ebx17
+eax19 = ValueAt(esi18)
+target20 = eax19 * 4 + 0x10000
+
+(b)
+
+the “Flag” operation, then we know that the target address is in-
+directly conditionally dependent. Any memory access simpliﬁed
+expression that does not show any conditional dependence can be
+discarded because it is irrelevant.

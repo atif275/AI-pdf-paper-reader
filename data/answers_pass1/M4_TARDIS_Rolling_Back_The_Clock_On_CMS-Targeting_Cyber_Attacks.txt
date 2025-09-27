@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper focuses on the problem of CMS-targeting cyber attacks, particularly the ineffectiveness of the 'backup and restore' security model used by website hosting industries, which fails to detect and handle long-lived, multi-stage attacks effectively.",
+  "2": "The paper proposes TARDIS, an automated provenance inference technique that investigates and remediates CMS-targeting attacks using only the nightly backups collected by website hosting companies. TARDIS measures the attack landscape, reconstructs attack timelines, and identifies compromise windows from these backups.",
+  "3": "The authors evaluated their work by applying TARDIS to over 300,000 unique production websites' nightly backups, in collaboration with an industry partner, CodeGuard. They discovered 20,591 attacks, including undetected and ongoing attacks, by analyzing the evolution of attack patterns and the effectiveness of the backup and restore scheme.",
+  "4": "Future research opportunities could include enhancing TARDIS to detect and mitigate attacks in real-time, expanding its capabilities to handle more diverse and sophisticated attack vectors, and exploring its application in different contexts or for other types of data-driven platforms beyond CMS."
+}
+```

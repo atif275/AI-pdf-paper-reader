@@ -1,0 +1,3 @@
+Kruegel, and G. Vigna,
+“(State of) The Art of War: Offensive Techniques in Binary Analysis,”
+in Proceedings of the IEEE Security and Privacy, 2016, pp. 138–157.

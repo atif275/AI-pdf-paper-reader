@@ -1,0 +1,7 @@
+Mesa, R. Vieira, M. Viana, V. H. Durelli, E. Cirilo,
+M. Kalinowski, and C. Lucena, “Understanding
+vulnerabilities in plugin-based web systems: An exploratory
+study of wordpress,” in 22nd International Systems and
+Software Product Line Conference, 2018. [80]
+
+I.

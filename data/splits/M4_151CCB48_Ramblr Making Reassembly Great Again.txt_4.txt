@@ -1,0 +1,97 @@
+However, it is necessary to detect these cases to be able to opt
+out of reassembling. Uroboros has no functionality to handle
+these cases, leading to broken data references in the resulting
+
+/* Assume the array is stored at 0x80609e8 */
+uint64_t state[16] = {0};
+
+void sprng(uint64_t seed)
+{
+
+uint64_t state_64 = seed;
+for (int i = 0; i < 16; i++)
+{
+
+state_64 ˆ= state_64 >> 27;
+state_64 ˆ= state_64 >> 13;
+state_64 ˆ= state_64 >> 46;
+state[i] = state_64 * 1865811235122147685;
+
+}
+
+}
+
+(a) An implementation of xorshift PRNG. mov
+
+mov
+mov
+
+eax, ebx
+
+esi, -0x80
+eax, ebx
+
+.text
+... ; initial value of i is -0x80
+804a2e4
+804a300
+... ; beginning of the loop
+804a300
+... ; state[i] = state_64 * 1865811235122147685
+804a32d
+804a333
+804a335
+804a33b
+; write results to the state array
+; note that 0x8060a68 - 0x80 = 0x80609e8
+804a33d
+804a343
+804a349
+804a34c
+
+ebp, ecx, 0x19071d96
+ebp, edx
+edx, ebx, 0xd81ecd35
+edx, ebp
+
+dword ptr [esi+0x8060a68], eax
+dword ptr [esi+0x8060a6c], edx
+esi, 8
+0x804a300 ; loop end
+
+imul
+add
+imul
+add
+
+mov
+mov
+add
+jnz
+
+.bss
+... 80609e8
+
+uint64_t state[16];
+
+(b) An extract of the compiled PRNG in Clang with -O1. Listing 4: An example where the base pointer appear to point
+outside of any memory region due to compiler optimization. mov
+sub
+
+80480bb
+80480c1
+; parameter to the function
+80480c7
+80480ce
+
+mov
+call
+
+dword ptr [esp], 0xDEADBEEF
+ecx
+
+ecx, OFFSET FLAT: encrypted_func_ptr
+ecx, OFFSET FLAT: encryption_key
+
+Listing 5: An example of pointer decryption before using the
+pointer as a jump target. binaries.

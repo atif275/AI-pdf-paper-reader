@@ -1,0 +1,4 @@
+Zheng. Artdroid: Simple and easy
+to use library to intercept virtual-method calls under the
+android art runtime. In Proceedings of the Workshop on
+Innovations in Mobile Privacy and Security, 2016.

@@ -1,0 +1,256 @@
+13, 14, 16
+
+16, 20
+
+18
+
+31, 32, 34
+
+Figure 3. An example of TIE
+
+the function and ﬁnd there is a call to a well known function
+strlen. The function description that strlen has an
+argument of type pointer to char (ptr(int8 t) in TIE) and
+a return value of type unsigned integer (uint32 t in TIE)
+is stored in the function context.
+
+TIE then generates constraints for the statements. The
+constraints are built upon how the variables are used, e.g., if
+a variable is used in signed division it must be signed. Table
+Figure 3 (c) shows a simpliﬁed excerpt of the constraints re-
+lated to variables only (Detailed constraints generation rules
+are explained in §6.2.). According to the constraints, buf
+is of the same type as the variable at -44, which is used as
+an argument in the call to strlen. Thus, from the func-
+tion description of strlen, we infer the variable at 4 is
+of ptr(int8 t), which is equivalent to char * in C. Like-
+wise, *out is inferred as uint32 t. However, the address
+*out is unknown because it is passed through the pointer
+out, thus its address is M8, which means it is contents from
+the address 8 (second argument). If a variable is used as a
+pointer, we also provide the constraint to show the pointer-
+value relation. Line 18 shows out is the pointer of *out,
+ptr(uint32 t). To infer c, TIE uses the merged infor-
+mation from multiple paths. In the two branches of the ﬁrst
+if of foo, only the true branch gives a hint for inferring c,
+where the type of *out is revealed as uint32 t. Since c
+
+is the result of a subtraction with *out, TIE generates the
+constraint (5). Through the transitivity of the subtype rela-
+tion, τeax6 <: γ <: τeax7, TIE infers the type of c. Figure 3
+(d) shows the inferred types.
+
+4 Lifting Binary Code
+
+4.1 Binary Analysis Platform (BAP)
+
+The input provided to TIE is a binary to either perform
+static or dynamic analysis. We have developed a single bi-
+nary analysis platform, called BAP, to raise binary code in
+either case to a single analysis language. Our design is mo-
+tivated by the observation that the main difference between
+the two is that in the dynamic analysis scenario we only
+analyze the straight-line assembly code produced by a sin-
+gle execution, while in the static analysis case we analyze
+the assembly code produced by a disassembler. This obser-
+vation prompted us to design a single back-end for faith-
+ful analysis of assembly code fed by static and dynamic-
+speciﬁc front-ends.
+
+In the static analysis scenario, BAP disassembles the bi-
+nary to produce a stream of assembly instructions. BAP
+currently implements a linear sweep disassembly. How-
+ever, other disassembles are possible, e.g., Kruegel et al.
+
+5
+
+program
+
+stmt
+
+exp
+
+label kind
+
+cast kind
+
+var
+♦b
+♦u
+memory
+
+argument
+
+τ
+
+τmem
+
+τ reg
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+(label stmt*)* (i.e., functions)
+
+var := exp | goto exp | if exp then goto exp else goto exp | return
+
+| halt exp | assert exp | label label kind | call exp with argument ret var | special string
+exp ♦b exp | ♦u exp | var | lab string | integer | load(exp, exp, exp, τreg) | store(exp, exp, exp,exp,τreg )
+| cast(cast kind,τreg,exp) | Φ(var∗)
+integer | string
+
+unsigned | signed | high | low
+
+(string, idv, τ )
+
+::= +, −, ∗, /, /s, ...
+
+::= − (unary minus), ∼ (bit-wise not)
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+{ integer → integer, integer → integer, . . . } (:τmem)
+(var)+
+
+τreg | τmem
+mem t(τreg)
+reg1 t | reg8 t | reg16 t | reg32 t | reg64 t
+
+Figure 4. The Binary Intermediate Language. Note commas separate operators.
+
+have shown that even obfuscated programs can accurately
+be disassembled [11]. BAP raises the stream of instructions
+up to its intermediate language, called BIL. All subsequent
+analysis is performed on BIL.
+
+In the dynamic analysis scenario, a user ﬁrst executes
+the program within an emulation framework to produce an
+instruction trace. Within BAP there are currently two op-
+tions. First, we provide a PIN-based implementation that
+works on user-land programs. Second, BAP interfaces with
+TEMU [3], a whole-system emulator which can produce an
+instruction stream for the entire OS and application stack.
+In either case the stream of executed instructions are trans-
+lated into BIL, on which all subsequent analysis is per-
+formed.
+
+4.2 Binary Intermediate Language (BIL)
+
+BIL serves as the ﬁrst step to reverse engineering by as-
+signing all variables a low-level type. In addition, by rais-
+ing to BIL we can focus subsequent analysis on a small,
+well-speciﬁed language instead of dealing with the hun-
+dreds of assembly instructions that often have intricate and
+non-intuitive semantics. Lifting allows us to focus getting
+the semantics right at only one point instead of throughout
+all analysis.
+
+The BIL language is shown in Figure 4. Each term in
+a BIL statement has an initial low-level type for which we
+use as a basis for high-level type reconstruction. Here we
+provide an overview; the formal semantics are given else-
+where [1]. The base types τreg in BIL IL are regi t where
+i ∈ {1, 8, 16, 32, 64} for i-bit registers (i.e., n-bit vectors).
+Memories are given type mem t(τreg), where τreg determines
+the type for memory addresses, e.g., τreg32 t has 32-bit mem-
+
+ory addresses. Memory is modeled as an array: you give
+BIL an unsigned integer, it returns a value.
+
+Our type inference engine infers most constraints by an-
+alyzing how variables are used in expressions, e.g., the
+signed division “a/Sb” allows us to conclude both a and
+b are signed numbers. Expressions in BIL are similar to
+those found in most languages. BIL has binary operations
+♦b (note “&” and “|” are bit-wise), unary operations ♦u,
+constants, and casting. Casting is used when indexing reg-
+isters under different addressing modes. For example, the
+lower 8 bits of eax in x86 are known as al. When lifting
+x86 instructions, we use casting to project out the lower-bits
+of the corresponding eax register variable to an al register
+variable when al is accessed. Thus, BIL makes explicit the
+relationship between register addressing modes, e.g., al is
+the lower 8 bits of eax.
+
+Memory operations are representative as either load
+and store operations in BIL. While the syntax may seem
+complicated, the notation simply conveys what, where, and
+how many bytes we are storing or loading. The semantics
+of load(e1, e2, e3, τreg) is to load from the memory spec-
+iﬁed by e1 at address e2. In C, this would loosely be writ-
+ten e1[e2] (which as we will see helps us infer that e2 is a
+pointer).1 Finally, τreg tells us how many bytes to load. In
+C, if e1 is of type τ , then e1[e2] loads sizeof(τ ) bytes.
+τreg similarly tells us how many bytes to load from mem-
+ory. The semantics of store(e1, e2, e3, e4, τreg) are simi-
+lar where e1 is the memory, the dereferenced address is e2,
+
+1The parameter e3 tells us the endianness to use when loading bytes
+from memory.
+In BIL, we use 0 for little endian and 1 for big endian
+(since 0 is “smaller” than 1). We include the endianess so that BAP can be
+retargetted to different endian architectures, e.g., ARM memory operations
+can specify the endianness as a parameter.
+
+6
+
+and the value written in e3. store syntactically returns a
+new memory name indicating that an update has happened,
+which is used extensively when we translate BIL to single
+static assignment (SSA) form (§5.1).
+Statements and Programs. A program in BIL is a label
+followed by a sequence of statements. For example, in the
+static case the label is the beginning of the function and
+the statements are the lifted assembly. Every function im-
+plicitly takes as arguments the current set of registers and
+the current state of memory, each of which may be typed.
+BIL statements are straight-forward:
+there are statements
+for assignments, jumps, conditional jumps, and labels. In
+addition, we include special statements to identify in-
+vocation points for externally deﬁned procedures and func-
+tions, e.g., int 0x80 is translated to special. The id of
+a special indexes the kind of special, e.g., what system
+call, which is used in subsequent analysis. As we will see,
+if we know the types of a system call, we can use that infor-
+mation to infer high-level types.
+
+5 Variable Recovery
+
+5.1 Static Single Assignment (SSA)
+
+High-level languages typically allow an arbitrary num-
+ber of variables, each of which must be assigned to a ﬁxed
+number of registers (e.g., the 6 general purpose registers
+on x86). Further, stack slots may be reused for different
+variables of different types, thus we may need to deconﬂict
+when multiple variables are given to a single stack slot. 2
+
+TIE’s ﬁrst step in variable recovery is to deconﬂict dif-
+ferent uses of the same register and memory cells by trans-
+forming the BIL program into single static assignment form
+(SSA). SSA on registers is performed by giving each new
+register assignment a unique name. For example, each time
+eax is assigned a value we will invent a new instance name
+eax1, eax2, etc. Note SSA deconﬂicts multiple writes to
+the same register; it does not recover the original variable
+names as that information is lost during compilation.
+
+While SSA on scalar

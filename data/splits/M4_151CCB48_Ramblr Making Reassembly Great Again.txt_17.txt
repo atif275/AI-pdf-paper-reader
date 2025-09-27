@@ -1,0 +1,3 @@
+D. Keromytis, “Retroﬁtting Security in COTS Software with Bi-
+nary Rewriting,” IFIP Advances in Information and Communication
+Technology, vol. 354, pp.

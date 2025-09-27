@@ -1,0 +1,7 @@
+2001. For-
+matGuard: Automatic protection from print format string vulnerabilities. In Proceedings of the
+USENIX Security Symposium. USENIX, Berkeley, CA. COWAN, C., BEATTIE, S., JOHANSEN, J., AND WAGLE, P. 2003. PointGuard: Protecting pointers from
+buffer overﬂow vulnerabilities. In Proceedings of the USENIX Security Symposium. USENIX,
+Berkeley, CA, 91–104. COWAN, C., PU, C., MAIER, D., WALPOLE, J., BAKKE, P., BEATTIE, S., GRIER, A., WAGLE, P., ZHANG, Q., AND
+HINTON, H. 1998. StackGuard: Automatic adaptive detection and prevention of buffer-overﬂow
+attacks. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 63–78. CRANDALL, J. R. AND CHONG, F. T.

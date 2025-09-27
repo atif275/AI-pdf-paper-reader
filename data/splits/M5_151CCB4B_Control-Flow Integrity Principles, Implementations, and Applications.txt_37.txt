@@ -1,0 +1,50 @@
+1, Article 4, Pubication date: October 2009. Control-Flow Integrity
+
+•
+
+4:31
+
+of general registers may be read from memory, but those of distinguished
+registers are not. On the other hand, for simplicity, an attack step need not
+be restricted to computable functions. The relation →, deﬁned in the following text, is the union of →n and →a. Thus,
+this relation represents a computation step in general, either a normal state
+transition or one caused by an attacker. (cid:3)
+
+S →n S
+(cid:3)
+S → S
+
+(cid:3)
+
+S →a S
+(cid:3)
+S → S
+
+In security, it is important to identify and to support assumptions, as men-
+tioned in Section 3.3. Our deﬁnitions embody several assumptions, which we
+discuss next. (1) The deﬁnition of →n implies NXD (i.e., that data cannot be executed as
+code). Similarly, the deﬁnitions of →n and →a imply NWC (i.e., that code
+memory cannot be modiﬁed at runtime). As indicated in Section 3.3, NXD
+and NWC are often reasonable assumptions. (2) The deﬁnition of →a allows for the possibility that the attacker is in control
+of data memory. As indicated in the introduction, this aspect of the model
+of the attacker is conservative but unfortunately close to reality. (3) The deﬁnition of →a implies that the attacker cannot modify the distin-
+guished registers r0, r1, and r2. Our proofs require only a weaker assump-
+tion, namely that the attacker cannot modify r0, r1, and r2 during the exe-
+cution of CFI enforcement code. Section 3.3 argues the practicality of such
+assumptions on registers. (4) The machine model and the deﬁnition of →n exclude the possibility that a
+jump would land in the middle of an instruction. In practice, many archi-
+tectures (RISC architectures, in particular) exclude this possibility, and our
+x86 CFI implementation prevents it. For simplicity, we do not address this
+feature in the formal analysis. 6.2.4 A More Permissive Semantics of Programs under Attack. Assump-
+tions NXD and NWC do not hold in some settings, for example, on architectures
+without memory-protection facilities. We should, therefore, consider an alter-
+native to the program semantics of Section 6.2.3. For brevity, and since there
+is no risk of ambiguity, we reuse the symbols →n, →a, and →. The resulting relaxed deﬁnition of normal execution steps is shown in
+Figure 15. These normal steps can arbitrarily violate NXD and NWC, possi-
+bly under the indirect inﬂuence of an attacker. On the other hand, the rules
+for attack steps and general steps remain those of Section 6.2.3. In particu-
+lar, we still require that an attack step cannot directly alter code memory, the
+distinguished registers, or the program counter. We believe that these restric-
+tions often hold in practice. Moreover, they are necessary: Without them, an
+attacker could trivially create new code (outside the original CFG) and trigger
+its execution. ACM Transactions on Information and System Security, Vol.

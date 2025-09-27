@@ -1,0 +1,9 @@
+[13] W. Cui, M. Peinado, K. Chen, H. J. Wang, and
+L. Irun-Briz. Tupni: Automatic reverse engineering
+of input formats. In Proceedings of the 15th ACM
+Conference on Computer and Communications Se-
+curity (CCS), 2008. [14] Z. Deng, X. Zhang, and D. Xu. Bistro: Bi-
+nary component extraction and embedding for soft-
+ware security applications. In 18th European Sym-
+posium on Research in Computer Security (ES-
+ORICS), 2013. [15] A. Dinaburg, P. Royal, M. Sharif, and W.

@@ -1,0 +1,12 @@
+[42] C. Miller, D. Blazakis, D. DaiZovi, S. Esser, V. Iozzo,
+
+and R.-P. Weinmann. iOS Hacker’s Handbook. John
+Wiley & Sons, 2012. [43] S. Rueda, D. H. King, and T. Jaeger. Verifying
+
+Compliance of Trusted Programs. In Proceedings of
+the USENIX Security Symposium, 2008. [44] A. Sasturkar, P. Yang, S. D. Stoller, and
+
+C. Ramakrishnan. Policy analysis for administrative
+role based access control. In Computer Security
+Foundations Workshop, 2006. 19th IEEE, pages
+13–pp. IEEE, 2006. [45] A. Voida, R. E. Grinter, N. Ducheneaut, W. K. Edwards, and M. W.

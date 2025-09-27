@@ -1,0 +1,3 @@
+P. Tschacher, “Typosquatting in programming language package
+managers,” Bachelor’s thesis, Universität Hamburg, Fachbereich Infor-
+matik, Jun. 2016.

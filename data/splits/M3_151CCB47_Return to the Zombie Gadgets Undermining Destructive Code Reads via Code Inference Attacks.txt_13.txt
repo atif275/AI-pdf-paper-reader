@@ -1,0 +1,7 @@
+[11] K. Braden, S. Crane, L. Davi, M. Franz, P. Larsen,
+C. Liebchen, and A.-R. Sadeghi, “Leakage-resilient lay-
+out randomization for mobile devices,” in Symposium on
+Network and Distributed System Security, 2016. [12] S. Brookes, R. Denz, M. Osterloh, and S. Taylor, “Ex-
+oshim: Preventing memory disclosure using execute-
+only kernel code,” in International Conference on Cyber
+Warfare and Security, 2016, p. To appear.

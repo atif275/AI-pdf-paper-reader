@@ -1,0 +1,4 @@
+Ferguson, n. aes-CbC + elephant 
+
+diffuser: a disk encryption algorithm 
+for Windows Vista, (august 2006). 9.

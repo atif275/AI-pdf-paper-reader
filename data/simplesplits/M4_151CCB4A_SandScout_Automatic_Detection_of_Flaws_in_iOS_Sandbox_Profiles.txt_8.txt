@@ -1,0 +1,181 @@
+Another limitation of SandBlaster is its dependence on
+leaked ﬁrmware keys for decrypting iOS ﬁrmware. Firmware
+keys for an iOS version are usually published [6] by reverse
+engineers a few weeks after the ﬁrmware version is released.
+Note that ﬁrmware keys are more readily available than jail-
+breaks. At the time of writing, the latest public jailbreak
+is for iOS 9.1, but the latest released ﬁrmware keys are for
+iOS 9.3.1.
+Policy Modeling: Our SBPL to Prolog compiler makes
+four assumptions. First,
+it assumes the SBPL proﬁle is
+written correctly. With additional engineering, our compiler
+could detect errors in SBPL, but we saw this as unnecessary
+for SandScout. Second, we assume the version information
+will appear on the ﬁrst line, and the default decision on the
+second line. Third, we assume that the ﬁlters and metaﬁl-
+ters we have encountered already are the only ones we need
+to compile. A new ﬁlter or metaﬁlter may not match the
+expressions in our grammar, and the implementation would
+need to be updated. Fourth, we assume that require-not
+metaﬁlters will not contain other metaﬁlters. SandBlaster
+helps us control for this, and we can remove this assumption
+through additional engineering.
+Policy Analysis: Our Prolog queries are limited to ﬁle ac-
+cess. Reverse engineering the other operations controlled by
+
+the sandbox is left as future work. We do not claim that
+our queries have comprehensively detected all ﬂaws in ﬁle
+access. However, we believe that we have identiﬁed a suﬃ-
+cient number of vulnerabilities to demonstrate SandScout’s
+utility.
+
+Our queries do not consider overlaps between regular ex-
+pressions and regular expressions or regular expressions and
+subpaths. We speculate that this can be accomplish by pro-
+viding Prolog with a ﬁnite list of literal ﬁle paths. Prolog
+could then determine if any of the ﬁle paths satisfy both reg-
+ular expressions or the regular expression and the subpath.
+Attack Veriﬁcation: We used a jailbroken iPhone 5s run-
+ning iOS 9.0.2 for our attack veriﬁcation. We chose to use a
+jailbroken device because it gave us more control and aware-
+ness of the ﬁle system. We chose to analyze the container
+proﬁles from iOS 9.0.2 because this was the latest version of
+iOS that we had running on a jailbroken device. However, it
+is possible that artifacts of the jailbreak aﬀected our tests.
+In two cases, we encountered false negatives and were able to
+perform actions that our decompiled proﬁle suggested would
+be denied. To address this concern we conﬁrmed that each of
+our 7 attack classes worked on a non-jailbroken iPod Touch
+6 running iOS 9.3.1.
+
+Finally, it is possible that we may have missed attack op-
+portunities during attack veriﬁcation. For example, some of
+the ﬁles we had read access to seemed to contain obfuscated
+data. With more analysis these may be found to contain
+sensitive information.
+
+7. RELATED WORK
+
+The initial
+
+iOS security research in academic venues
+focused on privacy threats in third-party applications.
+PiOS [29] uses static taint analysis to detect privacy leaks.
+Han et al.
+[35] compare iOS and Android applications,
+ﬁnding iOS applications access signiﬁcantly more privacy-
+sensitive APIs than Android applications.
+
+More recent iOS application security research has fo-
+cused on the potential for malware. Wang et al. [48] pro-
+posed Jekyll attacks, which consider a malicious developer
+that hides vulnerabilities within an application. The work
+demonstrates a fundamental limitation in Apple’s vetting
+process. The concepts behind Jekyll apps were indepen-
+dently discovered by Han et al. [33] and further enhanced
+by Bucicoiu et al. [22]. Jekyll apps leverage the ability to
+call APIs in private frameworks. Wang et al. [47] created
+proof of concept attacks for infecting iOS devices with ma-
+licious applications via exploiting the iTunes synching pro-
+cess.
+iRiS [28] uses a combination of static and dynamic
+analysis to detect indirect invocation of APIs in private
+frameworks and has detected an ad library that abuses pri-
+vate frameworks. Xing et al. [52] demonstrate a new at-
+tack vector for iOS malware by exploiting cross-application
+interfaces. Finally, Kurtz et al. [40] studied ways for iOS
+applications to ﬁngerprint devices. In the process of their
+analysis, they identiﬁed ﬂaws in the iOS sandbox; however,
+they give no detail on how the ﬂaws were discovered.
+
+There have been several eﬀorts to improve iOS security.
+Davi et al. [26] propose MoCFI to add control-ﬂow integrity
+to iOS applications. If applied, MoCFI would signiﬁcantly
+mitigate Jekyll apps. MoCFI was extended by Werthmann
+et al. [50] to enforce ﬁne-grained access control rules. Their
+PSiOS tool instruments each function call to validate the
+
+713function to be called along with the provided parameters.
+Unfortunately, PSiOS and MoCFI cause unacceptably high
+performance overhead and require jailbreaks or signiﬁcant
+changes to iOS for them to be implemented. To address
+these issues, XiOS [22] deploys static binary instrumentation
+to insert a reference monitor into existing iOS applications.
+This reference monitor aims at hiding crucial runtime ad-
+dresses populated by the dynamic loader. While XiOS pre-
+vents the exploits used in existing Jekyll-related attacks, the
+reference monitor resides in the same address space as the
+malicious application. Therefore, an adversary can poten-
+tially compromise the reference monitor or launch runtime
+attacks to bypass the XiOS policy checks.
+
+Much of the public knowledge about the Apple’s sandbox-
+ing mechanism is due to the work of non-academic reverse
+engineers. Blazakis was ﬁrst in describing the internals of
+the Apple sandbox [21], and has released a set of tools to
+aid sandboxing analysis. However, signiﬁcant changes to the
+iOS sandbox in iOS 7 prevent his tool from functioning prop-
+erly on iOS 7 or later. The container sandboxing proﬁle for
+iOS 4 has been largely studied by Zovi [25]. He also shared
+a simpliﬁed representation of the iOS 4 container proﬁle.
+Iozzo [38] gave a presentation on Apple’s sandbox in which
+he suggests potentially vulnerable areas where researchers
+might ﬁnd attacks. His slides include graph visualizations
+of some sandbox proﬁles for OS X. Kydyraliev [41] and the
+iOS Hacker’s Handbook [42] describe the internal mecha-
+nisms of Apple’s dynamic capabilities called sandbox exten-
+sions. An unoﬃcial documentation of the Apple sandbox
+language has been given in a public whitepaper [32]. How-
+ever, this guide is signiﬁcantly outdated and now it only
+covers a minority of the sandboxing operations available for
+iOS. Esser [31] updated Blazakis’s tools to create a sand-
+box extractor and pseudo-decompiler which converts builtin
+iOS sandbox proﬁles into an intermediate graph representa-
+tion. Our own sandbox decompiler uses functionality from
+the tools of Blazakis and Esser, but ours is the ﬁrst tool to
+fully decompile sandboxes for iOS 7, 8, and 9.
+
+We are the ﬁrst to systematically analyze sandbox pro-
+ﬁles for iOS. Watson [49] provided a brief overview of iOS
+access control, but his work did not analyze speciﬁc poli-
+cies. Policy analysis itself is a broad area of research. Here,
+we highlight several works using logic-based programming
+in Prolog. PALMS [36] models SELinux policy in Prolog to
+study information ﬂow properties of its MLS enforcement.
+Similarly, PIDSI [43] uses Prolog to verify ﬂow properties
+of SELinux policy governing trusted programs. Note that
+the iOS SBPL and SELinux policy languages are semanti-
+cally diﬀerent. SBPL assumes one subject, whereas SELinux
+includes many subjects (domains). Therefore, many proper-
+ties modeled in Prolog (e.g., Trusted Computing Base iden-
+tiﬁcation) for SELinux do not directly apply to SBPL. Chen
+et al. [24] used Prolog to model SELinux and AppArmor
+policies in order to evaluate the protection quality of the
+policies with respect to various attack scenarios.
+In con-
+trast, we seek to automatically identify misconﬁgurations
+that violate the security requirements of stakeholders. An
+early version of Kirin [30] uses Prolog to deﬁne policy invari-
+ants over Android permissions assigned to third-party appli-
+cations to detect dangerous functionality. Our SandScout
+queries are conceptually similar, but SBPL is signiﬁcantly
+more complex than Android’s permission model, including
+system calls and regular expressions.
+
+8. CONCLUSIONS
+
+This paper presented the ﬁrst systematic study of the iOS
+container sandbox proﬁle, which conﬁnes third-party appli-
+cations. Our SandScout framework automatically extracts
+and decompiles binary sandbox proﬁles into human read-
+able SBPL. SandScout then translates the SBPL policies
+into Prolog facts. By modeling sandbox policy as a logic-
+based program, we are able to construct queries to test secu-
+rity properties. We construct three ﬁle-based queries for the
+container sandbox proﬁle and use them to analyze iOS 9.0.2.
+We then use an assisted veriﬁcation tool to further reﬁne the
+set of potential policy vulnerabilities. In studying the query
+results, we identify seven classes of exploitable vulnerabili-
+ties. Each of these vulnerabilities was also conﬁrmed on a
+non-jailbroken iOS 9.3.1 device.

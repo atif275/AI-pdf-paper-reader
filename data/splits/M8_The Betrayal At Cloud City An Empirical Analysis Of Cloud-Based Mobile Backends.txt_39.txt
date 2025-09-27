@@ -1,0 +1,9 @@
+A. Halderman,
+“Analysis of the https certiﬁcate ecosystem,” in Proceedings
+of the 13th Internet Measurement Conference (IMC), 2013. [68] Codenomicon and Google, The Heartbleed Bug, https://
+
+heartbleed.com/, 2017. 566    28th USENIX Security Symposium
+
+USENIX Association
+
+

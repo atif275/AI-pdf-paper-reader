@@ -1,0 +1,450 @@
+Veriﬁcation
+is performed by checking the object’s vtable against a set of
+allowed vtables. In essence, this performs a check against a
+speciﬁc class hierarchy. For our ground truth, we extract said
+information and try to match it to the vcall it guards. As test
+cases, we evaluated the applications used in Section VI-A. Unfortunately, we were unable to compile the applications
+MySQL Server and VBoxManage with VTV. More speciﬁcally,
+the compiler crashed during the compilation of MySQL Server
+and for VBoxManage we were not able to pass the conﬁgure
+script. Table II shows the results of the vcall target resolution. Remember that non-conservative mode did not require validity
+of the thisptr, but only a dependency on the vtblptr when
+calculating the target address. As evident from the table, non-
+conservative mode is able to resolve more vcalls during the
+analysis. Furthermore, the false positive rate did not increase
+signiﬁcantly. For the application Node.js, only 2 vcalls were wrongly
+detected in non-conservative mode, whereas only 1 was not
+found in conservative mode. In turn,
+the non-conservative
+mode ﬁnds 43 vcalls more compared to conservative mode. All in all, for Node.js, the analysis was able to identify 4,879
+vcalls correctly, which are 99.0% of all virtual callsites. The worst results were achieved for FileZilla. The analysis
+was only able to resolve 3 vcalls correctly and most of the re-
+maining resolved vcalls were underestimated. This results from
+the relatively poor results during class hierarchy reconstruction
+in comparison to the other applications. Due to missing and
+underestimated hierarchies, Marx underestimates the targets
+of most of the resolved vcalls. However, 2,495 vcalls were
+identiﬁed correctly, which are 89.7% of all virtual callsites. Overall, Marx is able to support an analyst by providing
+him with potential target addresses for vcalls. Depending on
+the precision of the class hierarchy reconstruction, the set of
+target addresses might be underestimated. However, most of
+the target sets are overestimated such that the analyst does not
+miss branches during the analysis. On average, 90.5% of all
+virtual callsites were identiﬁed by Marx during the analysis. While the results of the call target resolution are helpful for
+a reverse engineer, more comprehensive target sets can be
+obtained by combining our static approach with a dynamic
+proﬁling phase (such as in Section V-A). C. VTable Protection
+
+We focus the performance evaluation of our vtable protec-
+tion implementation on two popular Linux C++ servers and
+the seven C++ applications found in SPEC. Speciﬁcally, we
+evaluated our binary vtable protection with a cross-platform
+runtime environment for server-side web applications (Node.js
+5.10.1, statically compiled with Google’s v8 JavaScript engine)
+and a database server (MySQL 5.7.11). To benchmark Node.js,
+we conﬁgured the Apache benchmark [1] to issue 250,000
+requests with 10 concurrent connections and 10 requests per
+connection for the default page. To benchmark MySQL, we
+conﬁgured the Sysbench OLTP benchmark [4] to issue 10,000
+transactions using a read-write workload. We evaluated our vtable protection instrumentation using
+the analysis results from Marx. To determine the impact
+on runtime performance, we measured the time to complete
+the execution of the benchmarks and compared against the
+baseline—i.e., the original version of the benchmark with no
+binary instrumentation applied. Table III details our results. As shown in the table, it is evident, considering the massive
+number of executed virtual calls, that our vtable protection
+performs surprisingly well—10.8% runtime overhead across
+all
+the tested applications (geometric mean). Interestingly,
+there seems to be no direct correlation between the number
+of executed virtual calls and the resulting overhead. SPEC
+binaries astar and povray, for example, both execute over
+4.5 billion virtual calls—all resolved using Marx’s analysis
+results—but yield fairly different runtime overheads: 3% for
+astar, vs 10% for povray, a delta that might be caused
+by CPU caching behavior. We believe that these results are
+encouraging: they demonstrate that enforcing vtable protection
+(or CFI) over likely (rather than precise) invariants by using a
+slow path for second-stage veriﬁcation is feasible in practice. D. Type-safe Object Reuse
+
+To evaluate our type-safe object reuse application, imple-
+mented on top of Marx, we ran experiments on the same set of
+applications described in Section VI-C. Table IV presents our
+results. The ﬁrst two columns contain the number of unique
+new (including new[]) callsites and types found by Marx’s
+analysis. Next, we present the number of unique types caught
+by our library, followed by the number of times malloc, new
+and new[] were called (either typed or untyped) during the
+benchmark. Finally, we show the overhead from our library. We observe a slight speedup for astar, povray and soplex. As can be observed from Table IV, the latter two are not heavy
+
+11
+
+TABLE III. EVALUATION RESULTS FOR OUR BINARY VTABLE PROTECTION IMPLEMENTATION. FOR EACH BINARY, THE TABLE SHOWS (I) Binary
+
+Instrumentation DETAILS, DEPICTING THE NUMBER OF INSTRUMENTED vcalls, WRITTEN labels AND moved FUNCTIONS; (II) Runtime Statistics, LISTING THE
+NUMBER OF vcalls executed AT RUNTIME, THE NUMBER OF VCALLS FOR WHICH A MATCHING TYPE WAS FOUND AT THE TARGET FUNCTION (fastpath), THE
+NUMBER OF TIMES THE slowpath WAS ENTERED, AND THE NUMBER OF unique PATHS THAT REQUIRE JIT VERIFICATION; AND (III) Normalized Runtime,
+LISTING OUR VTABLE PROTECTION RUNTIME OVERHEAD WITHOUT VERIFICATION (hashing only) AND WITH A SYNTHETIC VERIFICATION TIMEOUT OF
+10MS PER UNIQUE PATH (+veriﬁcation). Program
+
+MySQL
+Node.js
+
+astar
+dealII
+namd
+omnetpp
+povray
+soplex
+xalancbmk
+
+geomean
+
+Binary Instrumentation
+# labels
+
+# moved
+
+# vcalls
+
+# vcalls executed
+
+Runtime Statistics
+# fastpath
+
+# slowpath
+
+Normalized Runtime
+
+# unique
+
+hashing only
+
++veriﬁcation
+
+10,864
+5,905
+
+1
+1,434
+2
+706
+109
+497
+9,303
+
+342
+
+8,421
+5,917
+
+1
+1,428
+3
+725
+111
+498
+9,340
+
+28,971
+26,751
+
+96
+7,217
+102
+1,949
+1,622
+873
+12,808
+
+106,330,186
+31,491,929
+
+105,035,488
+31,491,918
+
+1,294,698
+11
+
+4,595,981,552
+96,751,718
+2,016
+2,061,547,468
+4,704,273,295
+1,772,890
+8,306,798,756
+
+4,595,981,552
+96,751,718
+2,016
+2,061,206,142
+4,704,273,295
+1,155,673
+8,306,260,183
+
+0
+0
+0
+341,326
+0
+617,217
+538,573
+
+350
+
+2,318
+
+91,018,910
+
+86,672,172
+
+0
+
+9
+6
+
+–
+–
+–
+361
+–
+661
+111
+
+67
+
+1.145
+1.263
+
+1.031
+1.012
+0.999
+1.067
+1.103
+1.016
+1.264
+
+1.096
+
+1.155
+1.265
+
+1.031
+1.012
+0.999
+1.083
+1.103
+1.086
+1.272
+
+1.108
+
+TABLE IV. EVALUATION RESULTS FOR OUR TYPE-SAFE OBJECT REUSE IMPLEMENTATION. FOR EACH BINARY, THE TABLE SHOWS (I) Marx Statistics,
+
+DEPICTING THE NUMBER OF EXTRACTED N E W CALLS AND THE NUMBER OF DIFFERENT T Y P E S; (II) Runtime Statistics, LISTING THE NUMBER OF USED
+T Y P E S, CALLS TO M A L L O C, N E W, AND THE N E W-ARRAY OPERATOR DURING EXECUTION, AND (III) Normalized Runtime. Program
+
+MySQL
+Node.js
+
+astar
+dealII
+namd
+omnetpp
+povray
+soplex
+xalancbmk
+
+geomean
+
+Marx Statistics
+# new
+# types
+
+# types
+
+Runtime Statistics
+# new
+
+# malloc
+
+1,017
+4,675
+
+11
+1,632
+584
+717
+54
+20
+2,051
+
+350
+
+47
+38
+
+0
+11
+2
+9
+7
+6
+167
+
+6
+
+16
+14
+
+0
+5
+1
+1
+6
+2
+46
+
+2
+
+2,705,675
+7,685,562
+
+82,225
+12,228,927
+
+1,008,577
+48
+2
+45,950,697
+2,414,075
+3,718
+6,854
+
+108,037
+144,642,689
+2
+0
+83
+3
+135,148,541
+
+# new[]
+
+13
+9,093,605
+
+8
+6,616,448
+1,320
+221,218,929
+176
+4
+158
+
+56,309
+
+6,032
+
+3,888
+
+Normalized Runtime
+overhead
+
+1.009
+1.022
+
+0.999
+1.016
+0.999
+1.028
+0.995
+0.997
+1.046
+
+1.012
+
+users of the new and new[] operators, and although astar
+performs many calls to new, we detected no types during its
+execution. This is caused by the fact that astar does not rely
+on many C++ features [16]: Marx recovered one vtable which
+is never written into a heap object in the program. Thus, the
+new operator is never used with a type. Our results for the real-world applications Node.js and
+MySQL are much more realistic compared to the SPEC bench-
+marks: our type-safe object reuse implementation captures a
+signiﬁcant fraction of the C++ types as reconstructed by Marx. Although both applications heavily depend on C++ objects, the
+overhead imposed by the type-safe object reuse application
+is low. For example, in Node.js, we recorded more than 21
+million new objects, while its normalized runtime is 2.2%. We
+think that these results are encouraging: type-safe object reuse
+provides signiﬁcant security invariants, while our experiments
+report a performance overhead of less than 5% (geometric
+mean). VII. DISCUSSION
+
+In the following, we discuss the effects of compiler opti-
+mizations on our analysis and review several ways to optimize
+our prototype implementation. binary level. Inherently, Marx is dependent on vtables (and
+references to them) emitted by the compiler. Especially for
+abstract base classes, however, such relations may not be
+revealed by certain vtable usage patterns; the information is
+simply missing from the binary and we cannot recover this
+information. This increases the observable gap between the
+formal class hierarchy as set up by the programmer and the
+results obtained by Marx, based on artifacts found in the
+(optimized) binary itself. Such a case was encountered during the evaluation of
+FileZilla. A compiler optimization removed vtables of ab-
+stract classes from the binary which were the base classes
+of complete hierarchies. As a result, the overwrite analysis
+failed to join the smaller hierarchies. Since the vtables did
+not have other characteristics that allows our approach to ﬁnd
+a connection (e. g., via heuristics discussed previously), the
+reconstructed hierarchies were either not complete or not found
+at all. Hence, the quality of our results depends on the size of
+the gap between the formal and the actual class hierarchy as
+encoded in the binary. Other than this, we did not encounter any application-
+
+speciﬁc idiom that affect the accuracy of our results. A. Compiler Optimizations and Lost Information
+
+B. Improving Analysis Contexts
+
+Even though all of our evaluation results are encouraging,
+we note that the biggest limitations of our approach are due
+to compiler optimizations and a loss of information on the
+
+Since our static analysis approach focuses on real-world
+applications, we had to weigh up precision against performance
+to be able to scale to complex binaries. Hence, we introduced
+
+12
+
+limiting factors such as the call depth restriction and char-
+acteristics that we deem as interesting in a basic block. One
+problem that may arise with these restrictions is that we may
+miss important information during our analysis. Consider, for
+example, a function fimp which yields valuable information for
+our analysis, but is called from a ﬁxed callsite. In the following,
+we call such a function an important function. When our static
+analysis processes the function’s caller and the basic block
+that calls fimp is not considered interesting, it is highly likely
+that no path is generated which ends up in fimp. Hence, our
+analysis misses context that would be provided by the function
+and its results loose precision. A na¨ıve approach to tackle this problem is to consider
+all call instructions as interesting during the path generation
+(i. e., follow every call). This, however, does not scale to real-
+world applications due to the path explosion problem. A better
+solution is to mark those basic blocks with call instructions as
+interesting that eventually reach important functions. In other
+words, we recognize importance of functions as a transitive
+function which, in turn, impacts the importance of its callers. However, Marx analyzes the functions on a on-demand
+basis and does not know if the target of a call instruction
+is important for the analysis process (i. e., it only takes infor-
+mation local to the current function into account). In order to
+add global information about the importance of a function into
+Marx’ decision process, we propose to add a preliminary pre-
+processing step. In essence, we build a static call graph which
+allows to propagate information about important basic blocks
+up to its callers. During path generation, this can affect the
+decision whether or not to follow an (otherwise uninteresting)
+call. Additionally, this call graph can be enriched at analysis
+time to include target sets resolved at a vcall. Further, it allows
+to dynamically adjust the call depth.

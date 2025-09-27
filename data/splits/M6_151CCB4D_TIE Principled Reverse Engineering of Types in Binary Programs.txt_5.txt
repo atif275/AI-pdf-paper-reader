@@ -1,0 +1,105 @@
+The
+constraints are built upon how the variables are used, e.g., if
+a variable is used in signed division it must be signed. Table
+Figure 3 (c) shows a simpliﬁed excerpt of the constraints re-
+lated to variables only (Detailed constraints generation rules
+are explained in §6.2.). According to the constraints, buf
+is of the same type as the variable at -44, which is used as
+an argument in the call to strlen. Thus, from the func-
+tion description of strlen, we infer the variable at 4 is
+of ptr(int8 t), which is equivalent to char * in C. Like-
+wise, *out is inferred as uint32 t. However, the address
+*out is unknown because it is passed through the pointer
+out, thus its address is M8, which means it is contents from
+the address 8 (second argument). If a variable is used as a
+pointer, we also provide the constraint to show the pointer-
+value relation. Line 18 shows out is the pointer of *out,
+ptr(uint32 t). To infer c, TIE uses the merged infor-
+mation from multiple paths. In the two branches of the ﬁrst
+if of foo, only the true branch gives a hint for inferring c,
+where the type of *out is revealed as uint32 t. Since c
+
+is the result of a subtraction with *out, TIE generates the
+constraint (5). Through the transitivity of the subtype rela-
+tion, τeax6 <: γ <: τeax7, TIE infers the type of c. Figure 3
+(d) shows the inferred types. 4 Lifting Binary Code
+
+4.1 Binary Analysis Platform (BAP)
+
+The input provided to TIE is a binary to either perform
+static or dynamic analysis. We have developed a single bi-
+nary analysis platform, called BAP, to raise binary code in
+either case to a single analysis language. Our design is mo-
+tivated by the observation that the main difference between
+the two is that in the dynamic analysis scenario we only
+analyze the straight-line assembly code produced by a sin-
+gle execution, while in the static analysis case we analyze
+the assembly code produced by a disassembler. This obser-
+vation prompted us to design a single back-end for faith-
+ful analysis of assembly code fed by static and dynamic-
+speciﬁc front-ends. In the static analysis scenario, BAP disassembles the bi-
+nary to produce a stream of assembly instructions. BAP
+currently implements a linear sweep disassembly. How-
+ever, other disassembles are possible, e.g., Kruegel et al. 5
+
+program
+
+stmt
+
+exp
+
+label kind
+
+cast kind
+
+var
+♦b
+♦u
+memory
+
+argument
+
+τ
+
+τmem
+
+τ reg
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+(label stmt*)* (i.e., functions)
+
+var := exp | goto exp | if exp then goto exp else goto exp | return
+
+| halt exp | assert exp | label label kind | call exp with argument ret var | special string
+exp ♦b exp | ♦u exp | var | lab string | integer | load(exp, exp, exp, τreg) | store(exp, exp, exp,exp,τreg )
+| cast(cast kind,τreg,exp) | Φ(var∗)
+integer | string
+
+unsigned | signed | high | low
+
+(string, idv, τ )
+
+::= +, −, ∗, /, /s, ... ::= − (unary minus), ∼ (bit-wise not)
+
+::=
+
+::=
+
+::=
+
+::=
+
+::=
+
+{ integer → integer, integer → integer, .

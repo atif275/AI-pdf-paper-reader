@@ -1,0 +1,8 @@
+[20] I. Evans, F. Long, U. Otgonbaatar, H. Shrobe, M. Rinard,
+H. Okhravi, and S. Sidiroglou-Douskos, “Control jujutsu:
+On the weaknesses of ﬁne-grained control ﬂow integrity,”
+in ACM Conference on Computer and Communications
+Security, 2015, pp. 901–913. [21] J. Gionta, W. Enck, and P. Ning, “Hidem: Protecting the
+contents of userspace memory in the face of disclosure
+vulnerabilities,” in ACM Conference on Data and Appli-
+cation Security and Privacy, 2015, pp. 325–336.

@@ -1,0 +1,6 @@
+2003. Transparent runtime randomization for security. In
+Proceedings of the Symposium on Reliable and Distributed Systems. IEEE, Los Alamitos, CA. XU, J., KALBARCZYK, Z., PATEL, S., AND IYER, R. 2002. Architecture support for defending against
+buffer overﬂow attacks. In Proceedings of the 2002 Workshop on Evaluating and Architecting
+System Dependability (EASY’02). ACM, New York. Received January 2006; revised February 2007; accepted June 2007
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009. 

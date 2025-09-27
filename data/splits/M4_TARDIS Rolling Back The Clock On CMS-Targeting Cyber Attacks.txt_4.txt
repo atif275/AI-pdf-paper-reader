@@ -1,0 +1,1285 @@
+We observed that
+almost every server-side spatial element contributing to
+the multi-stage CMS-targeting attack contained code
+generation
+of
+create_function. Although several developers use this
+as part of certain CMS plugins,
+is very rarely
+employed in ordinary server-side code development. TARDIS scouts for such code generation capabilities
+and appends a code metric CodeGen(elj(ψi)) to the
+spatial metric set Mi upon ﬁnding an element elj ∈ Vi
+satisfying the constraints. capabilities
+
+such
+
+use
+
+the
+
+as
+
+it
+
+to
+snapshots
+
+C. Temporal Correlation and Forensic Recovery
+Based on the collected spatial metrics
+
+for each
+snapshot, TARDIS now attempts
+temporally
+correlate these metrics across
+to identify
+suspicious activities that evolve within the website. Here,
+TARDIS is programmed to track developments over a
+sliding n − day time window (e.g. n = 20 means track
+developments in the spatial metrics by comparing them
+across 20 days). In this stage, TARDIS temporally
+correlates the spatial metric set Mi at any temporal
+snapshot ψi with the spatial metrics Mx from all
+previous temporal snapshots within the sliding window
+(i − n < x ≤ i) to capture the persistent adversary
+relationship and extract the timeline of events. Patterns in the metrics M, assigned as a function of
+spatial elements, are indicative of long-lived multi-stage
+attack behaviors which can be detected. We construct
+rules to encode these behaviors based on the Boolean
+composition of the spatial metrics. These rules are
+designed to be agnostic to the individual metrics and are
+based on the invariants of the phases that long-lived
+multi-stage attacks go through. Table III shows the
+representative set of rules applied as part of the current
+implementation. Further, the temporal correlation of
+events encapsulating the patterns in spatial metrics is
+implemented by considering two consecutive temporal
+snapshots at a time. In particular, the 2-tuple (cid:4)Mi−1, Mi(cid:5)
+is passed to TARDIS’s temporal correlation phase (as
+
+shown in Figure 2) where it is queried against the attack
+models from Table III. An attack label set Li and a
+severity are assigned to each temporal snapshot, thus
+incrementally building the attack timeline. The assigned
+severity of the attack labels tells the investigator which
+of the labels are more critical than the others. The rules presented in Table III capture the overall
+intuition behind our insights. For example, our running
+example W682886 has two cases of obfuscated code
+injection: (1) Suspicious obfuscated code injected into an
+existing unobfuscated element. (2) Additional obfuscated
+code appended to an already obfuscated element. Based
+on this observation,
+if an obfuscated spatial element
+elj (ψi) ∈ Vi
+increases in size (i.e. obfuscated attack
+progression), or if a script directive outlier is ﬂagged in
+elj (ψi) but not elj (ψi−1)
+(i.e. obfuscated code is
+injected into an existing unobfuscated element), and the
+code metric Obf us (elj (ψi)) ∈ Mi, then an attack label
+“Obfuscated Code Injection” is appended to the set Li at
+snapshot ψi. For W682886, we see this label assigned on
+21 April, 7 June, and 13 June 2018. three
+
+there
+
+spatial
+
+can be
+
+example,
+
+Note that multiple spatial elements elj (ψi) ∈ Vi can
+give rise to multiple labels for each temporal snapshot. For
+elements
+associated with Obf us (elj (ψi)) ∈ Mi (i.e. 3 ﬁles with
+obfuscated code in them), and four other spatial elements
+associated with ExtM is (elj (ψi)) ∈ Mi (i.e. four shell
+scripts disguised as gifs). In this case, both event labels
+Obfuscated Code Injection and Privilege Escalation are
+appended to the set Li, and the highest severity of the
+union of this set Li is assigned to the temporal snapshot
+ψi. It is also possible that multiple labels get assigned to
+a temporal snapshot due to one spatial element, i.e. an
+adversary can move a benign ﬁle to a hidden directory
+and inject it with suspicious obfuscated code. In this
+case, both Defense Evasion and Obfuscated Code
+Injection labels get appended to the set Li, and follow
+the highest severity assignment as described earlier. D. Compromise Window Recovery
+
+With the attack labels in hand, TARDIS proceeds to
+extract the compromise window by parsing consecutive
+pairs of the 3-tuple of spatial elements, spatial metrics,
+
+3
+
+4
+
+5
+
+11
+
+12
+
+13
+
+19
+
+20
+
+21
+
+Algorithm 1: Compromise Window Detection
+Input: V = [V0, V1, ..., VN −1], M = [M0, M1, ..., MN −1],
+
+L = [L0, L1, ..., LN −1],
+N = N umber of temporal snapshots
+Output: SuspiciousRanks = [ψx0 , ψx1 , ..., ψxN −1 ],
+CompromiseW indow = [ψx0 , ψx1 , ..., ψxk ]
+// Calculate frequency of each attribute value
+
+1 for ∀ψi ∈ Ψ do
+2
+
+Dif f Attri ← Vi − Vi−1, for each elj ∈ Vi
+Dif f Attri ← Mi − Mi−1, for each mj ∈ Mi
+// Verify label sequence
+if i! = 0 and Li comes after Li−1 then
+
+CorrectLabeli = T rue
+
+end
+
+6
+7 end
+8 AttrF req = Frequency of each attribute daj ∈ Dif f Attr
+
+// Calculate AVF scores
+
+9 for ∀Dif f Attri ∈ Dif f Attr do
+10
+
+score ← 0;
+for daj ∈ Dif f Attri do
+
+// Score for snapshot ψi
+score ← score + AttrF req[daj ]
+
+end
+AV F scores ← score/size(Dif f Attri)
+
+14
+15 end
+16 SuspiciousRanks ← return (sort ψi in order of minimum
+
+AV F scores)
+
+17 for ∀ψi ∈ Ψ do
+18
+
+if CorrectLabeli == T rue then
+
+while AV F Scores outside CompromiseW indow <
+
+AV F Scores inside CompromiseW indow do
+
+CompromiseW indow ← compute (range between
+ﬁrst and last ψi with veriﬁed Li )
+
+end
+
+end
+
+22
+23 end
+24 return SuspiciousRanks, CompromiseW indow
+
+the
+
+(i.e. labels
+
+attack
+
+assigned
+
+(cid:4)V, M, L(cid:5)i). and
+Algorithm 1 presents the pseudocode for this procedure. Lines 1-3 in Algorithm 1 describe how it takes the
+3-tuple (cid:4)V, M, L(cid:5) as input, computes the diﬀerential
+spatial metrics Dif f Attri for each snapshot at ψi from
+consecutive pairs of (cid:4)V, M(cid:5)i−1,(cid:4)V, M(cid:5)i (e.g. recall the
+diﬀerential ﬁle type information shown in Table I). it
+
+it
+
+As
+
+shown in Lines 8-16 in Algorithm 1,
+
+then
+computes the attribute value frequencies (AVF) using
+the AVF algorithm [29] on the diﬀerential spatial metrics
+Dif f Attri and processes
+to rank the temporal
+snapshots ψi in order of suspicious activities. The AVF
+algorithm performs well on categorical data with
+multiple attributes, the diﬀerential spatial metrics in our
+case [29]. In a typical AVF application, the number of
+anomalies to be detected are pre-programmed. Here,
+instead of choosing the number of anomalies to be
+detected, TARDIS uses the AVF algorithm to rank the
+temporal snapshots in the compromise window in the
+order of most suspicious to least suspicious. Before TARDIS outputs the ﬁnal attack labels for the
+it passes the label set L
+entire temporal sequence,
+through logical sequence veriﬁcation of the associated
+labels (Lines 4-6 in Algorithm 1) and assesses their order
+of appearance. For example, when the only labels
+assigned are ‘code generation capability’ and ‘attack
+
+cleanup’, it has been observed that these behaviors arise
+from benign elements populated by the web developer
+and mean no harm. In such cases, the labels are retained
+but their severities are reduced to ‘None’. If the label
+‘maintain presence’ is seen on a snapshot prior to any
+other event label such as ‘establish foothold’ or ‘malware
+dropped’ or any other high severity modeling rule, since
+we know that this event sequence is intuitively not
+feasible, TARDIS has been programmed (again via
+Boolean composition of the previous label rules) to ﬁlter
+out sequences that do not make logical sense. Notice that TARDIS’s compromise window is only
+inﬂuenced by the order of 2 out of the 8 labels, i.e. attack
+cleanup and maintain presence. TARDIS considers all
+combinations of the other labels as the beginning of a
+compromise window. This makes TARDIS robust
+against attackers who might try to deploy out-of-order
+payloads to confound TARDIS. Once the logical sequence of the assigned labels is
+veriﬁed and the temporal snapshots are ranked in the
+order of suspicious activities, TARDIS then identiﬁes
+the compromise window — the period between the ﬁrst
+and the last temporal snapshot comprising of suspicious
+activities with assigned and veriﬁed labels L. Also, the
+window is chosen such that the AVF score for every
+temporal snapshot outside the compromise window is
+higher than the score for every temporal snapshot within
+the compromise window (lines 17 - 21 Algorithm 1). This
+is the period when maximum suspicious activities take
+place in the website and help the investigator narrow
+down the analysis to a smaller window. We ﬁnd that
+these intuitive temporally correlated spatial metrics and
+the attack models both align well with the design and
+work well in practice, as we show in §IV and §V. - 30 June 2018,
+
+For our website under investigation W682886, from 1
+April
+the compromise window is
+identiﬁed from 21 April - 16 June 2018. By applying the
+AVF algorithm, TARDIS outputs
+following
+temporal snapshots for this website ranked in order of
+most
+follows:
+<- Most suspicious...............Least suspicious ->
+5 June, 13 June, 8 June, 14 June,21 April,..,29 June
+This aligns with our earlier visual
+inspection of the
+diﬀerential ﬁle type metrics presented in Table I. suspicious
+
+suspicious
+
+least
+
+the
+
+as
+
+to
+
+Note than these attack models are scalable irrespective
+of the underlying CMS,
+i.e. when a new tactic is
+identiﬁed, the TARDIS framework is designed to be
+highly modularized and can be easily updated to capture
+the essence of the new tactic and the attack label
+associated with it. Essentially, applying the attack
+modeling rules to spatial metrics and incrementally
+sliding along each temporal snapshot enables TARDIS
+to assign appropriate labels L along the compromise
+window, thus providing a timeline of the events as part
+of the long-lived multi-stage attack investigation. IV. Validating our Intuition
+
+as
+
+had
+
+This
+
+identiﬁed
+
+CodeGuard
+
+research began with the key insight
+
+that
+CMS-targeting cyber attacks exhibit the “low and slow”
+characteristics indicative of multi-stage attacks. Based on
+this, we designed TARDIS to recover the compromise
+window and reconstruct the attack timeline. We now
+perform several micro-benchmarks with a ground truth
+set of websites to validate this intuition. Data Set and Ground Truth. Our preliminary study
+in §II looked at the nightly backups of 70 CMS websites
+which
+recently
+compromised. We manually investigated these websites
+and labeled the observed attack models. We will use
+these 70 websites again here as ground truth. To these 70
+websites, we added the full history of nightly backups
+from 93 additional CMS websites, selected randomly
+from our collaborator’s data. Again, we performed a
+manual investigation of these 93 new websites to obtain
+ground truth (discussed below). This yielded a total of
+163 websites, each of which represents backups collected
+nightly during a 13-month period between April 2018
+and May 2019. In order
+
+to validate TARDIS’s performance, we
+manually investigated the 163 websites to obtain ground
+truth. We ﬁrst installed a clean version of the CMS
+locally and removed any ﬁle which had not been
+modiﬁed for each snapshot. We then searched all the
+code ﬁles
+for malware payloads and conﬁrmed our
+ﬁndings with CodeGuard engineers. If our investigation
+found an attack, we labeled the snapshot when the
+attack ﬁrst appeared. If the attack was cleaned up via a
+rollback, we labeled the corresponding snapshot. We then
+annotated the expected attack labels for every snapshot
+within that compromise window. From our 163 websites,
+80 were found to be compromised. We note that this is
+biased
+of which were
+known-compromised) but still provides a varied test suite
+of benign and malicious cases. original
+
+(all
+
+the
+
+by
+
+70
+
+We identiﬁed the CMS platform used by each website
+using WhatCMS [30] and CMS Garden [31]. The CMS
+market share distribution in this dataset is shown in
+Table IV. The distribution is roughly similar to the
+real-world distribution of CMS-based websites, e.g., a
+majority of websites are built on WordPress with Drupal
+and Joomla a close second and third. A. Identiﬁcation of Attack Models
+
+We then drilled down into the websites identiﬁed as
+compromised. To validate TARDIS’s attack timeline
+reconstruction capability, we ﬁrst ran each website’s
+sequence of backups through TARDIS and recorded
+what attack labels were assigned to each nightly
+snapshot. Note that TARDIS did not have nor need
+access to our ground truth for investigating the website
+backups, and it relied only on the temporal correlation of
+spatial metrics and attack models for timeline extraction. TABLE IV: Distribution of Compromises
+Evaluation Dataset of 163 Websites. in the
+
+# of
+
+CMS
+
+websites1 #GT2
+47
+15
+10
+2
+0
+3
+1
+0
+2
+80
+
+WordPress
+Drupal
+Joomla
+PivotX
+Prestastop
+TYPO3 CMS
+Bourbon
+Contao
+Contenido
+Total
+1: Total number of websites evaluated for each CMS. 2: Total number of compromised websites (Groud Truth)
+3: Total number of websites ﬂagged as compromised by TARDIS. 4: True Positive, 5: False Positive, 6: False Negative. TARDIS 3
+#TP4 #FP5 #FN6
+1
+1
+0
+0
+0
+1
+0
+0
+0
+3
+
+92
+23
+17
+9
+2
+8
+4
+3
+5
+163
+
+47
+15
+10
+2
+0
+3
+1
+0
+2
+80
+
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+We then compared the TARDIS output attack labels
+with our manually derived ground truth. Table V presents the micro-benchmark results for the
+163 websites. The CMS platform is listed in Column 1. For each CMS platform, the subsequent pairs of columns
+show the number of websites which TARDIS marked as
+containing each attack label (denoted by #) and the
+number of those labels which were false positive cases
+(denoted by #FP), i.e. our derived ground truth for that
+website does not contain that attack label. For example,
+Row 3 of Table V shows TARDIS labeled obfuscated
+code injection in 8 Joomla-based websites and 1 of them
+is an FP. Note also that any attack labels detected in
+known clean websites were marked as FPs. From Table V, we make several observations: Taken
+individually, TARDIS’s attack models detect the attack
+labels within compromised websites with high accuracy. The labels escalate privileges and establish foothold were
+identiﬁed with zero FPs, as seen in Table V. Also,
+obfuscated code injection, maintain presence, malware
+dropped, and attack cleanup labels saw low FP counts of
+1, 1, 3, and 4, respectively, highlighting TARDIS’s
+attack model detection accuracy. sequence of
+
+Most importantly, when all of these attack models are
+considered together within a single website, TARDIS is
+able to prune individual false positives. TARDIS veriﬁes
+the logical
+the recorded attack labels,
+computes the compromise window, and then tags the
+website as compromised or not, as discussed §III-C. This
+procedure pruned 38 of
+in the code
+generation capability label, all 4 FPs in attack cleanup,
+all 3 FPs in malware dropped, 8 of the 9 FPs in defense
+evasion, and the only FP in obfuscated code injection,
+eﬀectively removing 94.7% of the FPs listed in Table V. the 39 FPs
+
+in all attacks. Another observation is that the attack tactics vary
+greatly across CMS platforms, but a few labels are
+present
+the maintain
+presence, malware dropping, and defense evasion labels
+are seen in all compromised CMSs. This is conﬁrmed by
+our ground truth investigation. This may seem intuitive,
+but it conﬁrms our premonition that CMS-targeting
+
+In particular,
+
+TABLE V: Evaluation of the Multi-Stage Attack Phase Models. CMS
+
+WordPress
+Drupal
+Joomla
+PivotX
+Prestastop
+TYPO3 CMS
+Bourbon
+Contao
+Contenido
+
+Attack
+Cleanup
+
+Malware
+Dropped
+
+Maintain
+Presence
+
+Establish
+Foothold
+
+Code Gen. Capability
+
+Escalate
+Obf. Code
+Injection
+Privileges
+# #FP # #FP # #FP # #FP # #FP # #FP # #FP # #FP
+17
+6
+8
+1
+0
+0
+0
+0
+2
+
+21
+9
+2
+0
+0
+1
+0
+0
+1
+
+46
+13
+7
+1
+0
+3
+1
+0
+2
+
+71
+18
+13
+2
+1
+3
+1
+1
+5
+
+39
+15
+8
+2
+0
+2
+1
+0
+1
+
+42
+12
+10
+2
+0
+2
+1
+0
+2
+
+24
+4
+4
+0
+1
+1
+1
+1
+3
+
+Defense
+Evasion
+
+6
+2
+1
+0
+0
+0
+0
+0
+0
+
+4
+0
+0
+0
+0
+0
+0
+0
+0
+
+1
+0
+0
+0
+0
+0
+0
+0
+0
+
+2
+0
+1
+0
+0
+0
+0
+0
+0
+
+0
+0
+1
+0
+0
+0
+0
+0
+0
+
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+0
+0
+0
+0
+0
+0
+0
+0
+0
+
+2
+0
+0
+0
+0
+0
+0
+0
+0
+
+4
+5
+2
+0
+0
+0
+0
+0
+1
+
+attacks overwhelmingly exhibit
+attack behaviors. long-lived multi-stage
+
+Notice that TARDIS recorded 115 out of the 163
+websites with code generation capabilities (a common
+tactic used in multi-stage attacks). However, from the
+in
+Column #FP for code generation capability label
+Table V, we ﬁnd that in 39 of the websites, these labels
+were FPs. This can be attributed to the open-source
+nature of the CMSs and the varied coding practices
+other
+followed
+signiﬁcantly higher FP (9 out of 71 websites) is defense
+evasion; these are due to the presence of obfuscation used
+to prevent visibility into paid CMS plugins that appear
+like multi-stage attack behaviors at ﬁrst glance. developers. The
+
+by CMS
+
+plugin
+
+B. Multi-Stage Attack Timeline
+
+Based on our previous runs of TARDIS, we recorded
+the compromise window which was reported or “Not
+Compromised” for each website. We evaluate TARDIS’s
+correctness by comparing these with our manually
+recorded compromise labels for the 163 websites. The
+results are presented in Table IV. Table IV shows the CMS platform and its distribution
+in Columns 1 and 2, respectively. Column 3 (#GT)
+presents
+the ground truth number of compromised
+websites in this dataset derived by manual investigation. Columns 4 through 6 show the number of websites for
+which TARDIS output a compromise window. Column 4
+(#TP) presents the number of websites for which the
+TARDIS compromise window output matched the
+ground truth, and Column 5 (#FP) presents the number
+of false positives produced by TARDIS. Here, FP is
+essentially a “false alarm”, meaning that TARDIS
+produced a compromise window, but the website was
+known to not be compromised (via our ground truth). Column 6 (#FN) presents the number of websites that
+are compromised and not identiﬁed by TARDIS. Overall, TARDIS found a total of 83 websites infected
+with multi-stage attacks. Interestingly, more than 50% of
+these attacks targeted WordPress CMS, as seen in
+Table IV. In addition to the 70 known-compromised
+websites from §II, TARDIS found the 10 additional
+attacks in the added set of 93 websites. TARDIS
+
+reported an attack timeline that matched our ground
+these 80 compromised websites. Manual
+truth for
+veriﬁcation conﬁrmed the correctness of this result. To
+the best of our knowledge, we did not ﬁnd any websites
+that contained an attack that was missed by TARDIS,
+thus showing a zero FN count. Notice that TARDIS produced 3 FPs, i.e. Column 4
+from Table IV shows 3 websites (one from WordPress,
+Drupal, and TYPO3 CMS). Our manual
+investigation
+revealed that all 3 websites contained user-developed
+security plugins with obfuscated code, similar to the
+tactic used by attackers, which caused TARDIS to
+output a compromise window for these websites. Note
+that there are several publicly available security plugins
+that contain obfuscated code (Sucuri, Wordfence, etc.),
+but TARDIS can handle
+such well-known benign
+obfuscation cases by checking if it belongs to a CMS
+security plugin with licensing information. V. Deploying TARDIS in the Wild
+
+the attack labels
+
+After validating that TARDIS’s analysis accurately
+captures
+in CMS-based website
+backups, we worked with CodeGuard to deploy TARDIS
+on a signiﬁcant portion of their data set. We leveraged
+this access to nightly backups from 306, 830 unique
+websites (spanning from March 2014 to May 2019) to
+empirically measure the health of CMS-based websites in
+the real world. In this section, we document our ﬁndings
+from using TARDIS to understand the threat landscape
+with respect to CMS-based websites. We are also in the
+process of working with CodeGaurd to inform the
+website owners of our ﬁndings and remediate the
+identiﬁed attacks. Experimental Setup. We used a ﬂeet of Amazon Web
+Services
+r5.2xlarge
+instances with 8 virtual CPUs and 64 GB of RAM. These instances are supervised by the AWS Batch job
+scheduling engine to run TARDIS on hundreds of
+website backups in parallel. (AWS) Elastic Compute
+
+(EC2)
+
+We used several tools to assist in the investigation:
+Our CMS classiﬁcation is built on top of WhatCMS [30]
+and CMS Garden [31]. TARDIS is written in Python
+(2500 lines of code) and leverages zxcvbn [27] for entropy
+
+TABLE VI: Overall Distribution of Compromised Websites and Average File Counts per CMS. CMS
+
+WordPress
+Drupal
+Joomla
+PivotX
+Prestashop
+TYPO3 CMS
+Contenido
+Contao
+
+Number of
+Websites
+295,774
+1,340
+4,115
+509
+464
+81
+4,543
+4
+
+# Comp. Websites
+19,260
+215
+563
+27
+86
+4
+436
+0
+
+Total Avg. Files Count
+10,981.9
+17,760.0
+20,950.0
+28,739.7
+28,665.3
+31,044.5
+16,709.8
+7,634.0
+
+Only Comp. CMS
+19,072.7
+22,288.7
+32,391.5
+42,075.9
+43,032.4
+71,984.0
+25,851.5
+NA
+
+Only Benign
+CMS
+10,418.4
+16,894.5
+19,136.5
+27992.7
+25,396.6
+28,917.8
+15,739.3
+7,634.0
+
+estimation
+in
+Pandas [32] for data analysis. injected
+
+the
+
+element
+
+names
+
+and
+
+A. The CMS Landscape
+
+Table VI presents the distribution of compromises in
+the 306, 830 websites. Columns 1 and 2 show the CMS
+platform and its distribution, respectively. Column 3
+shows the number of websites marked as compromised by
+TARDIS, i.e., the websites for which TARDIS outputs
+multi-stage attack labels and a compromise window. Columns 4 through 6 show the total average number of
+ﬁles (“spatial elements”) for each CMS, the average
+number of ﬁles in compromised websites, and the average
+number of ﬁles in only the benign websites, respectively. Table VI provides interesting insights into the attack
+landscape of CMSs. As seen in Column 2, the majority of
+the websites use WordPress as their underlying CMS. In
+this dataset, we see that 96% of the total websites use
+WordPress, higher than real-world trends [2]. This is due
+in
+to the high market
+share of WordPress users
+CodeGuard’s production set. From Column 2
+in
+Table VI, it is evident that, except for Contao, all CMSs
+in this dataset are victims of multi-stage attacks. In
+total, we found 20, 591 compromised websites. There
+were 19,260 WordPress websites alone infected with
+these attacks (6.5% of the total WordPress websites). Interestingly, more than 16% of Joomla, 13% of Drupal,
+18% of Prestashop, and 9% of Contenido websites were
+victims to multi-stage attacks. This goes to show that
+not only do these attacks target CMSs, but they target
+popular and the less popular CMSs alike. In this dataset,
+about 5% of PivotX and TYPO CMS3 websites were
+compromised by long-lived multi-stage attacks, showing
+that these CMSs might not be popular attack targets
+due to their smaller market share. As seen in Column 4 from Table VI, almost all CMSs
+contain tens of thousands of ﬁles on an average. However,
+an interesting metric is to compare the average number
+of ﬁles in compromised CMSs with those in benign CMSs. Upon comparing Columns 5 and 6, it becomes evident that
+invariably the attacks inject an extremely large number of
+ﬁles into the CMS (which we also observed during our
+manual investigation). As highlighted in Table VI, almost
+all the compromised websites see a 50% or more increase
+
+in ﬁles. The highest bloat in the number of ﬁles is seen for
+TYPO3 CMS with a 150% increase in the average number
+of ﬁles upon compromise. WordPress stands second, which
+sees an average increase of 80%. B. Evolution of Attacks
+
+20, 591 websites
+
+Table VII presents the distribution of attack models in
+that TARDIS identiﬁed as
+the
+compromised. Rows 1 through 8 present these outputs
+for all the attack labels assigned by TARDIS. Recall
+that the assignment of these labels is described in
+Table III. Columns 2 through 8 show the number of
+websites marked as compromised by TARDIS for each
+CMS. A reading from Row 4 of Table VII can be
+interpreted as follows: After running TARDIS on a total
+of 295,774 WordPress websites in our dataset, it found
+13,317 compromised websites with code generation
+capability. Lastly, Row 9 in Table VII presents the total
+number of compromises from each CMS for comparison. From Table VII, it is evident that the code generation
+capability is the most common tactic, seen in more 70%
+of all attacks, regardless of the underlying CMS. From
+Row 1 of this table, we see that it is not common to
+identify the establish foothold label in all CMSs, mainly
+due to the nature of our dataset. However, when
+identiﬁed,
+conﬁrms a
+multi-stage attack. It is also interesting to note that
+more than 20% of all such attacks attempt to clean up
+their
+traces after accomplishing the attack motive. However, not all multi-stage attacks actively hide their
+presence. As seen from Row 5 of Table VII, more than
+60% of compromised WordPress websites try to evade
+defenses by following the popular hidden ﬁle/directory or
+the disguised ﬁle approaches. Conversely, the popular
+defense evasion techniques are not widely seen in
+compromised websites belonging to other CMSs. This
+could be attributed to the less-technical nature of the
+website owner due to which the adversaries do not spend
+resources on active hiding during the attack. these attacks
+
+(8%) use
+obfuscation techniques to make it harder for the website
+owners to reverse engineer the injected code. Since the
+hosted websites cannot be taken down immediately upon
+detecting any traces of suspicious activity, by the time
+
+A signiﬁcant portion of
+
+is a robust metric
+
+that
+
+it
+
+TABLE VII: Attack Phase Distribution Across the 306, 830 Websites. Phases
+
+WordPress Drupal
+
+Joomla PivotX Prestashop
+
+TYPO3
+CMS
+
+Contenido Contao
+
+Establish Foothold
+Obf. Code Injection
+Malware Dropped
+Code Gen. Capability
+Defense Evasion
+Escalate Privileges
+Maintain Presence
+Attack Cleanup
+Total Number of
+Compromised Websites
+
+339
+1,629
+7,223
+13,317
+12,491
+12,078
+1,704
+3,795
+
+19,260
+
+3
+19
+141
+188
+79
+72
+27
+53
+
+215
+
+34
+29
+528
+510
+63
+55
+45
+123
+
+563
+
+0
+1
+11
+27
+0
+17
+1
+6
+
+27
+
+1
+0
+80
+86
+0
+6
+0
+6
+
+86
+
+0
+0
+0
+4
+0
+4
+0
+0
+
+4
+
+22
+39
+265
+420
+181
+176
+37
+84
+
+436
+
+0
+0
+0
+0
+0
+0
+0
+0
+
+0
+
+incident response can understand the obfuscated code,
+the adversary would have completed reconnaissance in
+the websites (as presented in Figure 4), achieved their
+goals, and moved towards attack cleanup. C. Compromise Window
+
+The most important ﬁnding from this dataset was the
+length of compromise in CMS-based websites. Once
+attacked, multi-stage attacks persist in the websites for
+long periods of time. Figure 4 shows the compromise
+window distribution from the TARDIS output for each
+of the compromised CMSs. Note that this is a truncated
+version of the box plot to improve readability. Not shown
+in this ﬁgure: More than 20% of attacks on WordPress
+websites persist between 300 to 1694 days. As seen from
+Figure 4, most attacks in WordPress websites persist for
+around 40 days, as is evident from the median of the
+the median
+box-plot
+length of the attacks is longer in Joomla and PivotX in
+the range of 75 to 85 days. In more than 4000 WordPress
+these attacks persist anywhere between 3
+websites,
+It is the multi-stage attacks
+months and 4.5 years. belonging to this quartile (top 25%) that pose the most
+signiﬁcant threat to website visitors: The dropped ﬁles
+simply lurk in the websites, many of which aim to
+exploit website visitors. for WordPress. In comparison,
+
+Among all CMSs, an average multi-stage attack
+for 3 months on an
+for websites that use more popular
+
+persists the longest in Joomla,
+average. Further,
+
+Fig. 4: Compromise window distribution in CMSs
+(truncated to 300 days). TABLE VIII: Eﬀectiveness of the Current Industry Attack
+Mitigation Framework. CMS
+
+Infected
+Websites1
+19,260
+215
+563
+27
+86
+4
+436
+0
+20,591
+
+AV
+Alerts2 Rollbacks3 Reinfects4
+17
+4
+7
+0
+0
+0
+1
+0
+29
+
+WordPress
+Drupal
+Joomla
+PivotX
+Pretashop
+TYPO3
+Contenido
+Contao
+Total
+1: # of websites compromised for each CMS, 2: # of websites
+with AV alerts, 3: # of websites with attempted rollbacks,
+4: # of websites with reinfections after the rollbacks. 52
+9
+28
+0
+0
+0
+2
+0
+91
+
+7
+4
+7
+0
+0
+0
+1
+0
+19
+
+CMSs such as WordPress, Joomla, and Drupal, the
+attacks likely persist longer since the adversaries see a
+wider opportunity base and get a better return on the
+investment of
+less
+popular CMSs, TYPO3 CMS and Prestashop, are not
+only targeted less by persistent attacks, but those attacks
+also do not persist for as long. This can be attributed to
+the higher opportunity cost and lower
+for
+targeting an attack toward less popular CMSs. resources. Conversely,
+
+returns
+
+their
+
+the
+
+D. Existing Attack Mitigation Framework
+
+Recall,
+
+the current
+
+record the number
+
+industry standard is a naive
+“backup and restore” model
+in conjunction with an
+integrated AV. Once a compromise is detected by the
+AV, the website owners are prompted to rollback to a
+previous clean snapshot. We extracted the AV reports for
+the dataset of 306, 830 websites and instrumented
+TARDIS to
+of user-initiated
+rollbacks and reinfections post rollback. The results are
+presented in Table VIII. Note that TARDIS has no
+knowledge of the AV reports and relies only on its attack
+models for timeline reconstruction. Table VIII shows
+that AVs are ineﬀective in identifying almost all infected
+websites thus reaﬃrming our claim that AV signatures
+only catch well-known malware, and they fail to detect
+stealthy multi-stage attacks. Columns 1 and 2 present the CMS platforms and the
+from each CMS. compromised websites
+
+number of
+
+Column 3 shows the number of infected websites from
+each CMS that triggered AV alerts. Column 4 presents
+the number of websites with AV alerts that attempted to
+rollback to a previous version in order to mitigate the
+threat identiﬁed by the AV. Column 5 presents the
+that attempted rollbacks and
+number of websites
+remained infected or were reinfected. As expected, the
+distribution of the AV alerts and the rollbacks reﬂect the
+market share of the CMSs in CodeGuard’s production
+set, which we consider representative of CMSs at large. Rollbacks. As presented in Table VIII, we ﬁnd it
+extremely concerning that among the 20,591 websites
+identiﬁed as compromised with long-lived multi-stage
+attacks by TARDIS, only 91 websites see AV alerts. More so, because the website owners are alerted to
+rollback to a clean snapshot only when an AV alerts the
+website owner about a suspicious activity. This low
+less than 1% of the total
+number of AV alerts (i.e. number of compromises) is the reason why the “backup
+and restore” model is proving to be ineﬀective and these
+attacks persist for a signiﬁcant time period. to recover
+
+the website
+
+Among the 91 websites that trigger AV alerts, not all
+of them take action. As seen in Table VIII, only 29 of
+these 91 websites attempt a rollback to a pre-AV-alert
+snapshot
+from the attack. Moreover, AVs are infamous for generating false alerts
+causing threat alert fatigue [24] — another reason why
+true AV alerts are ignored, perhaps explaining why only
+29 of the 91 websites attempted rollbacks. Reinfections. As seen from Table VIII, of the 29
+websites that attempted rollbacks to recover from an
+attack, TARDIS found reinfections in more than 65% of
+these websites. We imagine this was quite confusing to
+the attacker to ﬁnd the website ﬁles rolled back but their
+original backdoors persisted. This conﬁrms the long-held
+belief that AVs are unreliable. Not only are they missing
+a vast majority of the attacks, but a strong dependence
+on AVs is making the existing “backup and restore”
+technique largely ineﬀective. These numbers reaﬃrm the
+motivation behind TARDIS’s design — the need for a
+systematic provenance inference technique in the space of
+nightly backups. We hand-veriﬁed the websites with
+rollbacks and found that our intuition was correct: In
+every case of reinfection, the rollback snapshot was inside
+the compromise window (identiﬁed by TARDIS) causing
+a reinfection. Of all the compromised websites, only 10
+websites managed to rollback outside of the compromise
+window, thus remediating the infections. This conﬁrms
+that TARDIS’s provenance inference is essential
+for
+compromised website investigation. Fig. 5: Time to process a CMS backup (seconds) versus
+total number of ﬁles in the CMS. timeline of events and event labels for the entire website
+with acceptable overhead. While this overhead scales
+with the number of ﬁles in the website (regardless of the
+size of these ﬁles), the increase is minimal as is seen from
+the gradual slope of the plot in Figure 5. The worst-case
+for TARDIS,
+i.e., the maximum time taken, was to
+process 1859 snapshots (an average of 100,000 spatial
+elements)
+is close to 3500s. As an oﬄine forensics
+technique, we consider this to be quite reasonable.

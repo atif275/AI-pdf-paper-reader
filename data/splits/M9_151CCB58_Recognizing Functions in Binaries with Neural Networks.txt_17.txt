@@ -1,0 +1,8 @@
+[2] BAO, T., BURKET, J., WOO, M., TURNER, R., AND BRUMLEY,
+D. Byteweight: Learning to recognize functions in binary code. In 23rd USENIX Security Symposium (USENIX Security 14) (San
+Diego, CA, Aug. 2014), USENIX Association, pp. 845–860. [3] BENGIO, Y., DUCHARME, R., VINCENT, P., AND JANVIN, C. A neural probabilistic language model. The Journal of Machine
+Learning Research 3 (2003), 1137–1155. [4] BERGSTRA, J., BREULEUX, O., BASTIEN, F., LAMBLIN,
+P., PASCANU, R., DESJARDINS, G., TURIAN, J., WARDE-
+FARLEY, D., AND BENGIO, Y. Theano: a CPU and GPU math
+expression compiler. In Proceedings of the Python for Scientiﬁc
+Computing Conference (SciPy) (June 2010).

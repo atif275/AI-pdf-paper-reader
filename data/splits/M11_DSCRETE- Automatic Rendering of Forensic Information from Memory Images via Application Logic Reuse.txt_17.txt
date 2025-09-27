@@ -1,0 +1,9 @@
+16th ACM Conference on Computer and Com-
+munications Security (2009). [6] CARRIER, B. D., AND GRAND, J. A hardware-based memory
+acquisition procedure for digital investigations. Digital Investi-
+gation 1 (2004), 50–60. 268  23rd USENIX Security Symposium 
+
+USENIX Association
+
+[23] SCHUSTER, A. Searching for processes and threads in microsoft
+windows memory dumps. Digital Investigation 3 (2006), 10–16.

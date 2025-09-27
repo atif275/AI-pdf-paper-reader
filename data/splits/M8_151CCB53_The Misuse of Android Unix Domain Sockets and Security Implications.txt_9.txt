@@ -1,0 +1,110 @@
+6. COUNTERMEASURE DISCUSSION
+
+As our study suggests, the misuse of Unix domain sock-
+ets on Android has resulted in severe vulnerabilities. We
+discuss possible countermeasures to minimize the problem
+from two aspects: (1) OS-level mitigations and (2) better
+approaches to implementing secure IPC that utilizes Unix
+domain sockets. 6.1 OS-level Solutions
+
+Changing the default namespace. For now, Unix do-
+main socket channels created by apps use the ABSTRACT
+namespace by default. Due to the lack of DAC, socket chan-
+nels based on ABSTRACT addresses are less secure than
+those based on FILESYSTEM addresses. Therefore, an in-
+tuitive mitigation is to change the default namespace from
+ABSTRACT to FILESYSTEM; or more radically, disable
+the use of ABSTRACT namespace. More ﬁne-grained SEAndroid polices and domain
+assignment. In the current SEAndroid model, all third-
+party apps, although having individual UIDs and GIDs, are
+assigned the same domain label, i.e., untrusted_app. Unix
+domain sockets accesses between third-party apps are not
+enforceable by SEAndroid because domain-level policies can-
+not tell one third-party app from another. Therefore, we need to assign diﬀerent domain labels to
+diﬀerent third-party apps so that more ﬁne-grained policies
+can be made to regulate Unix domain socket accesses. Nev-
+ertheless, this could introduce new problems: pre-deﬁned
+policies would not be able to cover apps, and making ﬁxed
+policies editable at runtime may open new attack vectors. Moreover, it would be untenable to deﬁne policies for every
+app; each user may install any number of apps. 6.2 Secure IPC on Unix Domain Sockets
+
+We demonstrate three scenarios where apps and system
+daemons require Unix domain sockets for IPC and discuss
+possible solutions to their security problems. A privileged system daemon exposes its function-
+ality to apps. A system daemon may need to provide
+diverse functionality to apps that have diﬀerent privileges. For example, the LG AT daemon may want to expose the
+capability of doing factory reset to only system apps, and
+allow apps with location permissions to get the user’s GPS
+coordinates. To achieve this, system daemons will have to
+
+89enforce app permissions themselves. Unfortunately, the lack
+of Android runtime context in system daemons precludes
+daemons from easily obtaining the app’s permission(s). Figure 6 demonstrates the proposed solution. The goal
+being to delegate peer authentication to the existing An-
+droid security model. Instead of letting apps and daemons
+communicate directly through a Unix domain socket, a sys-
+tem service acts as an intermediary between the two. This
+new system service runs as the system user with UID 1000,
+thus can be easily authenticated by the daemon. Apps talk
+to this system service through Android Binder and their per-
+missions are validated by the system service. In this way,
+daemon functionality is indirectly exposed to apps with the
+help of a system service. Binder
+
+System Service
+(Check app 
+permission)
+
+App
+
+Direct access denied
+
+Unix
+domain
+socket
+
+System Daemon
+(Check sys UID)
+
+Figure 6: A secure way to expose system daemon function-
+ality to apps. A system service is added between apps and
+the system daemon. An app consisting of both Java and native code
+performs cross-layer IPC. Apps having native executa-
+bles need an intra-application, cross-layer IPC. An app cre-
+ates a native process to run its executable, and uses Unix
+domain sockets to communicate with the native process from
+its non-native part. In this case, executables still have the
+same UID as their owner apps. Therefore, it is convenient
+to check UID on both client and server sides. §
+
+An app exposes interfaces to other apps. Android-
+speciﬁc IPCs such as Intents are expected to be used for
+inter-application communications. However, apps have to
+choose Unix domain sockets for cross-layer IPCs. We pro-
+pose a token-based mechanism inspired by Helium described
+4.3, as Figure 7 illustrates. The client app ﬁrst sends a
+in
+broadcast to the server app to request a communication to-
+ken. The server responds by asking the user to allow or deny
+the incoming request. If the user allows, the server app gen-
+erates a one-time token for that particular client and returns
+the token. After that, the client connects to the server with
+its token and a Unix domain socket connection will be es-
+tablished. Note that the token is not meaningful to anyone
+else. Even if it was stolen, the attacker would not be able
+to use it to talk to the server app. Request token
+
+Ask for user 
+decision
+Reply a token
+
+Unix domain socket
+
+Client
+App
+
+Server
+App
+
+Figure 7: Token-based secure Unix domain socket IPC. Dot-
+ted arrow lines stand for permission-protected broadcasts.

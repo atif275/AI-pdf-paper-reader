@@ -1,0 +1,249 @@
+Fig. 2: TARDIS Overview. Phase 1 constructs spatial element sets from the website backup. Phase 2 computes the
+structural and code metrics for each individual snapshot. Phase 3 temporally correlates the collected metrics and labels
+attack events. Phase 4 veriﬁes the assigned attack labels and extracts the compromise window.
+
+split spatial analysis to extract two types of metrics: (1)
+structural metrics and (2) code metrics.
+
+achieved by dropping malicious
+
+1) Structural Metrics: With the computed set of
+spatial elements V and the initial metrics M for each
+temporal snapshot, we turn to investigating this set V.
+Based on our observations from the preliminary study,
+we developed a suite of lightweight measurements that
+highlight the existence of suspicious elements.
+Hidden Files and Directories. Long-lived multi-stage
+attacks can be characterized by the attacker’s intent to
+modify the existing setup and laying low at the same
+time. During our preliminary study, we observed that
+this was
+and/or
+suspicious elements as a hidden ﬁle or by placing them in
+a hidden directory to evade ﬁrst order defenses.
+TARDIS employs pattern matching by ﬁltering the
+typically expected hidden elements (such as .htaccess)
+and appends a structural metric Hide(elj(ψi)) to Mi
+upon ﬁnding an element elj ∈ Vi in a hidden location,
+because websites did not often employ hidden ﬁles or
+directories.
+Extension Mismatch. We also observed that another
+common tactic used in CMS-targeting attacks was to
+disguise a server-side executable as something else. For
+example, we
+elements
+renamed deceptively as an icon ﬁle (e.g. favicon.ico) but
+containing PHP code to evade less technical CMS users.
+TARDIS uses the spatial element’s ﬁlename to extract
+its extension and then matches it against the inferred ﬁle
+format (e.g., via the ﬁle type’s magic number or other
+formatting that can identify the type of ﬁle). If TARDIS
+ﬁnds a discrepancy while matching the ﬁle type and the
+ﬁle extension for an element elj ∈ Vi, it appends the
+
+observed spatial
+
+commonly
+
+structural metric ExtM is(elj(ψi)) to Mi.
+
+is
+
+seen
+
+attacks
+
+in CMS-targeting
+
+Filename Entropy. Another indicator of suspicious
+long,
+activity
+incoherent, or randomly generated ﬁlenames. TARDIS
+measures the entropy of ﬁlenames for all spatial elements
+elj. A higher entropy indicates a more random ﬁlename
+that is less likely to be a human-generated benign
+ﬁlename. Entropy is measured by password strength
+calculation logic [27], which computes a ﬁlename’s
+“randomness” score by measuring its similarity to several
+dictionaries, spatial keyboard patterns (e.g., QWERTY,
+Dvorak), repetition of a single character, sequences of
+commonly used
+numbers or
+keywords
+the password
+strength output was analogous to higher entropy (more
+randomness) and thus a more suspicious ﬁlename.
+
+characters, and other
+(e.g., l33t). For TARDIS,
+
+Since it
+
+is not possible to identify an absolute
+threshold for high entropy in ﬁlenames, TARDIS
+compares the relative entropy of the spatial elements
+using the median absolute deviation (MAD [28]) test.
+Speciﬁcally, instead of computing an absolute threshold
+for ﬁlename entropy, which is diﬃcult to predict with
+certainty, TARDIS considers all the elements in a given
+temporal snapshot to ﬁrst ﬁnd the median entropy of all
+elements,
+followed by computing the median absolute
+deviations for each element and eventually checking if
+the median absolute deviation is greater than a relative
+threshold. When a relatively higher entropy is identiﬁed
+for an element elj ∈ Vi from a temporal snapshot ψi, the
+structural metric HEntrp(elj(ψi)) is appended to Mi.
+Permission Change. TARDIS uses temporal tracking
+of each spatial element to detect permission changes
+between snapshots. In particular, when the permissions
+
+TABLE II: Formal Deﬁnitions of the State of the CMS Deployment.
+
+Name
+
+Symbol
+
+Time Ψ = (ψ, ...)
+Space Θ = (θ, ...)
+Elements V = (el, ...)
+
+Description
+
+Deﬁnition
+Ψ = (Z, +)
+Θ = (Z, +)
+el = el (θ, ψ, ψ(cid:2)) Files under investigation within their life span.
+
+Time measured in terms of the snapshot versions.
+Space of elements that can be monitored.
+
+Spatial Metrics M = (m, ...) m = m (θ, ψ)
+
+Labels
+
+L = (lb, ...)
+
+lb = lb (ψ, θ)
+
+Measurements computed against a single night’s snapshot of the website
+backup attributes.
+An enumerable set of labels describing the events associated with the
+security of the elements.
+
+the elements
+
+length is not feasible due to varied coding styles and
+practices followed by diﬀerent developers. However, it is
+possible to decide if a spatial element is suspicious by
+relatively comparing all
+in any given
+temporal snapshot and performing outlier analysis. We
+leverage this observation to ﬁnd suspicious ﬁles with
+relatively long directives using the median absolute
+deviation (MAD) previously described in §III-B1. Upon
+detection of the suspiciously long directive lines in a
+spatial element elj ∈ Vi from a temporal snapshot ψi,
+TARDIS appends the code metric LongLine(elj(ψi)) to
+the spatial metric set Mi.
+Obfuscation Detection. We observe that server-side
+malware often uses a string that contains both UTF-8
+characters (i.e., wide characters) and traditional 8-bit
+characters. While the construction of such a string itself
+is not malicious, it is a commonly used tactic to avoid
+detectors that look for known malicious string/code
+snippets. For example, the malicious PHP ﬁle disguised
+as an icon ﬁle which we mentioned earlier is included
+from the root of the CMS using the following long
+UTF-8 (black) coupled with ASCII (red) path to the ﬁle:
+
+@include "\x2fmn\x74/s\x74or\x31-w\x632-\x64fw\x31/4\
+x3505\x327/\x77ww\x2ecv\x6dar\x61ci\x6eg.\x63om\
+x2fwe\x62/c\x6fnt\x65nt\x2fmo\x64ul\x65s/\x61gg\
+x72eg\x61to\x72/t\x65st\x73/f\x61vi\x63on\x5fbd\
+x33fd\x35.i\x63o";
+
+Array map obfuscation is another obfuscation scheme
+commonly used to evade defenses [26]. An array map is
+deﬁned to map each character to a diﬀerent character.
+This map is used to deobfuscate what appears to be a
+jumbled list of characters to a reverse engineer trying to
+make sense of
+this obfuscated spatial element. For
+example, in the following code snippet, lnhqvwxeon() is
+a function that takes a jumbled character string (in the
+variable $zvkgw) and uses the array map in $lyfuf to
+generate malicious code that gets executed as part of the
+PHP eval function:
+
+$lyfuf = Array(’1’=>’G’, ’0’=>’6’, ’3’=>’4’,
+
+’2’=>’L’, ’5’=>’1’, ’4’=>’W’, ’7’=>’y’, ... ,
+’y’=>’w’, ’x’=>’F’, ’z’=>’l’);
+
+eval(lnhqvwxeon($zvkgw,$lyfuf));
+
+the
+
+Upon spatial detection of obfuscation in an element
+elj ∈ Vi from a temporal snapshot ψi via regex pattern
+cases described above, TARDIS
+matching for
+appends a code metric Obf us(elj(ψi)) to Mi indicating
+the presence of obfuscation in the element elj.
+In server-side
+Suspicious Payload Evaluation.
+spatial elements, functions such as eval, base64_decode,
+and url_decode are
+commonly paired to execute
+previously identiﬁed obfuscated code. TARDIS identiﬁes
+and
+and
+base64_decode/url_decode
+pattern
+matching along each control ﬂow. Upon identifying this
+code unwrapping technique in an element elj ∈ Vi from a
+
+the
+pairing
+
+instances
+
+eval
+
+ﬂags
+
+via
+
+of
+
+Fig. 3: Outlier detection within the directive length
+distribution of all code elements in one snapshot.
+
+it
+
+change
+
+elements
+
+to executable,
+
+read-write, etc.)
+
+from non-executable
+of
+spatial
+raises
+(read-only,
+suspicion since it is unusual for a developer to start with
+a non-executable and provide execute privileges to it. An
+observation from our study was that multi-stage attacks
+package shell scripts in a text ﬁle and then change the
+permissions of the ﬁle to explore privilege escalation
+opportunities. Upon identifying an element elj ∈ Vi from
+snapshot ψi with permission change
+a
+equipping it with execute capabilities, TARDIS appends
+a structural metric Exec(elj(ψi)) to Mi.
+
+temporal

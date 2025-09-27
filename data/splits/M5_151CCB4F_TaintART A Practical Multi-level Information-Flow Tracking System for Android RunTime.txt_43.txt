@@ -1,0 +1,4 @@
+[33] Y. Jing, G.-J. Ahn, Z. Zhao, and H. Hu. Towards
+
+automated risk assessment and mitigation of mobile
+applications. TDSC, 2015. [34] D. Kirat, G. Vigna, and C.

@@ -1,0 +1,7 @@
+Weimer. Automated duplicate detection for
+bug tracking systems. In Proceedings of the 38th IEEE
+International Conference on Dependable Systems and
+Networks (DSN), pages 52–61, 2008. generation to ﬁnd integer bugs in x86 binary linux programs. In Proceedings of the 18th USENIX Security Symposium,
+pages 67–82, 2009. [28] Mozilla. Mozilla crash reporter. https://support.mozilla.org/
+en-US/kb/mozillacrashreporter?redirectlocale=en-US&
+redirectslug=Mozilla+Crash+Reporter. [29] E.

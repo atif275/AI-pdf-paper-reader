@@ -1,0 +1,571 @@
+. $15.00
+DOI: http://dx.doi.org/10.1145/2976749.2978403
+
+this migration is far more involved than it seems, as it in-
+duces several subtle diﬀerences in the resulting code. For
+example, the LP64 data model seemingly aﬀects a few in-
+teger types only, yet these changes unleash an avalanche
+of new type aliases (typedef) and signedness issues, which
+developers and even security experts are not aware of. As a
+result, 64-bit issues are rather the rule than the exception in
+migrated code and there exist several examples of vulnerabil-
+ities solely induced by migration, such as CVE-2005-1513 in
+qmail, CVE-2007-1884 in PHP, CVE-2013-0211 in libarchive
+and CVE-2014-9495 in libpng. In this paper, we provide the ﬁrst systematic study of these
+64-bit migration vulnerabilities. To this end, we analyze com-
+mon 64-bit data models for C/C++ and identify insecure
+programming patterns, when porting code from 32-bit archi-
+tectures. We determine two interdependent sources for such
+vulnerabilities: (a) the changed integer widths and (b) the
+very large address space that allows to allocate massive
+amounts of memory. For each of these sources, we analyze
+the underlying root causes and pinpoint necessary condi-
+tions for their occurrence, thereby providing insights into
+migration vulnerabilities as well as a reference for developers. Although there exists a large body of work on integer-based
+ﬂaws [e.g., 2, 6, 9, 24, 30, 34, 42, 43, 45], to the best of our
+knowledge, this is the ﬁrst study that investigates vulnera-
+bilities induced only by 64-bit migration. To assess the presence of migration ﬂaws in practice, we
+conduct an empirical analysis and search for 64-bit issues
+in the source code of 200 GitHub projects and all packages
+from Debian stable (“Jessie”) marked as Required, Important
+or Standard. We ﬁnd that integer truncations and signedness
+issues induced by 64-bit migration are abundant in both
+datasets. For example, the unsigned type size_t alone, which
+has a width of 64 bit under LP64, is truncated to 32-bit types
+in 78% of all Debian packages. Although the vast majority
+of these issues are not necessarily vulnerabilities, the sheer
+amount indicates that developers are unaware of the subtle
+changes resulting from migrating code to LP64. Finally, we exemplify the security risk of 64-bit migration
+by presenting case studies on vulnerabilities that have been
+discovered as part of our study. For each of the identiﬁed
+classes of 64-bit issues, we present a corresponding vulnera-
+bility in a high-quality software project, including Google’s
+Chromium, the GNU C Library, the Linux Kernel and the
+Boost C++ Libraries. Our analysis reveals that migration
+vulnerabilities are a widespread problem that is technically
+diﬃcult to solve and requires signiﬁcant attention during
+software development and auditing. 541Let us, as one example of a real vulnerability, consider the
+following simpliﬁed excerpt of a ﬂaw discovered during our
+study in zlib version 1.2.8 (see Section 5 for more details):
+
+1
+
+2
+
+3
+
+int len = attacker_controlled();
+char *buffer = malloc((unsigned) len);
+memcpy(buffer, src, len);
+
+This code is perfectly secure on all 32-bit platforms, as
+the variable len is implicitly cast to size_t in line 2 and 3
+when passed to malloc and memcpy. However, if the code is
+compiled using the LP64 data model, line 2 and 3 produce
+diﬀerent results, where a 64-bit sign extension is performed
+in line 3. An attacker controlling the variable len can thus
+overﬂow the buﬀer by providing a negative number. For
+instance, −1 is converted to 0x00000000ffffffff in line 2 and
+0xffffffffffffffff in line 3, resulting in a buﬀer overﬂow. In summary we make the following contributions:
+
+• 64-bit migration vulnerabilities. We systemati-
+cally study and deﬁne vulnerabilities induced by mi-
+grating C/C++ program code to 64-bit data models. • Empirical study. We present an extensive study that
+highlights the prevalence of 64-bit issues in mature,
+well-tested software such as Debian stable. • Practical case-studies. We discuss 64-bit vulnera-
+bilities, discovered by us based on this systemization, in
+high-quality software for all presented classes of ﬂaws. The rest of this paper is organized as follows: We review
+integer-related issues in Section 2 and systematically deﬁne
+64-bit migration vulnerabilities in Section 3. An empirical
+study and case studies on these vulnerabilities are then pre-
+sented in Section 4 and Section 5, respectively. We discuss
+countermeasures in Section 6 and related work in Section 7. Section 8 concludes the paper. 2. SECURITY OF INTEGER TYPES
+
+Many software vulnerabilities are rooted in subtleties of
+correctly processing integers, in particular, if these integers
+determine the size of memory buﬀers or locations in mem-
+ory. Leveraging these ﬂaws, an attacker can trigger buﬀer
+overﬂows, write to selected memory locations or even exe-
+cute arbitrary code. In this section we provide background
+information on the security of integers in C/C++ and focus
+on the eﬀect the data model has on the existence of vul-
+nerabilities. We begin by providing information on integers
+(Section 2.1), and continue to discuss the most prominent
+data models implementing them. Finally, we describe the
+resulting common classes of integer-related vulnerabilities
+(Section 2.3). 2.1
+
+Integer Types in C
+
+Conversions between integer types provide the basis for
+integer-related vulnerabilities, in particular, for those that
+result when porting code to 64-bit architectures. The C stan-
+dard deﬁnes ﬁve base types for these integers, namely, char,
+short, int, long, and long long [18, Sec. 6.2.5]. Each of these integer types exists in two variants: an un-
+signed type to store positive numbers and a corresponding
+signed type that can also hold negative numbers. Moreover,
+each type is associated with a unique natural number known
+
+as its conversion rank. While the C standard does not explic-
+itly deﬁne these ranks, it speciﬁes an ordering among them. Consequently, we deﬁne the following platform-independent
+properties for each integer type T :
+
+• Signedness. We denote the signedness of an integer
+type T by S(T ) ∈ {0, 1}, where S(T ) = 0 corresponds
+to unsigned and S(T ) = 1 to signed types. • Conversion rank. We denote the rank of an integer
+type T by R(T ) ∈ N, where R(char) < R(short) <
+R(int) < R(long) < R(long long). The conversion rank orders integers by size, but does not
+specify the exact number of bits occupied by the diﬀerent
+types. This gap is ﬁlled by the platform-dependent data
+model, which associates each type T with a concrete width
+W (T ) ∈ {1, 2, 4, 8}. Just like the rank, the width of the
+signed and unsigned versions of a basic data type are required
+to be equal. In combination with the integer’s signedness,
+the width of an integer speciﬁes the range I of numbers that
+it can represent:
+
+(cid:40)
+
+I(T ) =
+
+[0, 28·W (T ) − 1]
+[−28·W (T )−1, 28·W (T )−1 − 1] otherwise
+
+if S(T ) = 0
+
+Identifying sources of vulnerabilities as code is ported to
+a 64-bit data model ultimately requires the integer width
+to be taken into account. However, it should be noted that
+the width of a data type with lower rank must always be
+lower or equal to that of types with higher rank. That
+is, for any two types T1 and T2 with R(T1) < R(T1) holds
+W (T1) ≤ W (T2). This observation is of great value for
+systematically identifying problems when code is ported to
+64-bit platforms (Section 3). 2.2 Data Models
+
+A data model deﬁnes the width of integer types for a
+speciﬁc platform. Table 1 provides an overview of common
+data models used in the present and past [40], exemplary
+operating systems using them, as well as the number of bytes
+assigned to each type. For all models, the width of pointers
+and the size_t type correspond to the architectures’ register
+size, e.g., IP16 and LLP64 specify the size of pointers as
+2 byte and 8 byte, respectively. The motivation behind the diﬀerent deﬁnitions of basic
+integer types lies in preserving their relations as good as
+possible when migrating code between data models. Due
+to our focus on the transition from 32 bit to 64-bit, ILP32
+serves as a reference point in this paper, as it is used on
+most 32-bit architectures. That is, we assume that a given
+program works as intended for ILP32 and focus on diﬀerences
+when compiling the same program using a 64-bit data model. If we compare ILP32 to LLP64 and LP64, as used by
+64-bit Windows and most 64-bit Unix systems, respectively,
+we see that the type int is 32-bit wide for all three data
+models. While for ILP32 this means that int and pointers
+have the same width, on the 64-bit data models int is only
+half as wide as the pointer type. The same holds true for
+the type long on LLP64. As a consequence, on both 64-bit
+data models an int variable can no longer be used to address
+the full range of memory. While there also exist other 64-bit
+data models, such as ILP64 and SILP64, these are only used
+on few platforms and, moreover, use the same width for
+int, long and pointers, which renders migrating code less
+problematic. 542data model
+
+IP16
+
+IP16L32
+
+data type
+
+(PDP-11 Unix)
+
+LP32
+(Win16)
+
+ILP32
+(Win32, Linux)
+
+LLP64
+(Win64)
+
+LP64
+(Linux)
+
+ILP64
+(HAL)
+
+SILP64
+(UNICOS)
+
+pointer/size_t
+short
+int
+long
+long long
+
+2
+-
+2
+-
+-
+
+2
+2
+2
+4
+-
+
+4
+2
+2
+4
+8
+
+4
+2
+4
+4
+8
+
+8
+2
+4
+4
+8
+
+8
+2
+4
+8
+8
+
+8
+2
+8
+8
+8
+
+8
+8
+8
+8
+8
+
+Table 1: Widths of basic integer types in bytes for diﬀerent data models and operating systems [21, 27]. 2.3 Integer-Related Vulnerabilities
+
+Several vulnerabilities are rooted in subtle ﬂaws as inte-
+gers are processed to calculate the size of buﬀers, oﬀsets
+in memory, or amounts of memory to copy from one lo-
+cation to another [see 9, 20]. Three common sources for
+these integer-related vulnerabilities exist: truncations, under-
+ﬂows/overﬂows, and signedness issues [6]. In the following,
+we illustrate each of these ﬂaws by example where we assume
+an ILP32, LP64, or LLP64 data model. Moreover, we provide
+working deﬁnitions for each type of ﬂaw, which we make use
+of in the rest of the paper. 2.3.1 Integer Truncations
+
+For an arbitrary assignment x = e, where x is a variable
+of type (cid:104)x(cid:105), and e is an expression of type (cid:104)e(cid:105), a truncation
+occurs when W ((cid:104)x(cid:105)) < W ((cid:104)e(cid:105)), that is, the width of the
+target variable x is smaller than that of the expression e it
+is asked to store. Neither rank nor signedness of the integers
+tell us whether a truncation occurs. Instead, the existence
+of truncations is entirely dependent on the width of integers,
+and therefore, on the data model. However, we know that the
+width of (cid:104)x(cid:105) can only be smaller than that of (cid:104)e(cid:105), if the rank
+R((cid:104)x(cid:105)) is smaller than the rank R((cid:104)e(cid:105)) and therefore, we can
+focus on these cases when examining possible truncations. It
+is important to note that x may be an implicit variable not
+directly visible in the code, for instance, when e is directly
+assigned to a function parameter or used in a condition. 1
+
+2
+
+3
+
+4
+
+unsigned int x = attacker_controlled();
+unsigned short y = x;
+char *buffer = malloc(y);
+memcpy(buffer, src, x);
+
+Figure 1: Integer truncation → buﬀer overﬂow. Figure 1 shows an example of an integer truncation that
+leads to a buﬀer overﬂow. An attacker-controlled value
+is read and stored in the integer x of type unsigned int
+(line 1). Subsequently, x is assigned to the variable y of type
+unsigned short (line 2). Finally, a buﬀer of size y is allocated
+(line 3), and x bytes are copied into this buﬀer (line 4). The
+problem with this code is that for all three data models,
+integers of type int are wider than integers of type short,
+and therefore, the value of x is truncated before it is assigned
+to y by discarding leading bits until the width of y is met. In
+eﬀect, if the attacker chooses a suﬃciently large integer, e.g.,
+x = 0xffffffff, the amount of data copied into the buﬀer is
+larger than its allocated size 0x0000ffff. 2.3.2 Integer Overﬂows
+
+For an arbitrary expression e1 ◦ e2, an integer overﬂow
+or underﬂow occurs if the result obtained by evaluating the
+
+expression e1 ◦e2 does not fall into the range I((cid:104)e1 ◦ e2(cid:105)). The
+existence of overﬂows therefore depends on the arithmetic
+operation ◦ as well as all the results obtained by evaluating
+the sub-expressions e1 and e2. 1
+
+2
+
+3
+
+unsigned int x = attacker_controlled();
+char *buffer = malloc(x + CONST);
+memcpy(buffer, src, x);
+
+Figure 2: Integer overﬂow → buﬀer overﬂow. Figure 2 illustrates a buﬀer overﬂow that is triggered by
+an integer overﬂow. Similar to the previous example, the
+attacker controls a variable named x, which is of type un-
+signed int. A buﬀer of size x plus a constant is subsequently
+allocated, and x bytes are copied into the buﬀer. Unfortu-
+nately, the value obtained by adding a constant to x may
+be outside the range of the type unsigned int, for instance,
+0xffffffff + 0x100. In eﬀect, the addition wraps around,
+resulting in a buﬀer size smaller than x, 0x000000ff. A sub-
+sequent copy operation then writes 0xffffffff bytes into the
+too small buﬀer. 2.3.3
+
+Integer Signedness Issues
+
+Finally, for an arbitrary assignment x = e, a change in
+signedness only occurs when S((cid:104)x(cid:105)) (cid:54)= S((cid:104)e(cid:105)), that is, the
+signedness of the variable x and the expression e are diﬀerent
+and W ((cid:104)x(cid:105)) ≥ W ((cid:104)e(cid:105)). A change in signedness primarily
+depends on the signedness of the variables in e, but also on
+whether or not a signed target variable x is able to store all
+possible values of the unsigned version of the expression e. If the target type is narrower than that of the expression,
+we are dealing with a truncation. In case S((cid:104)e(cid:105)) = 1 and
+W ((cid:104)x(cid:105)) > W ((cid:104)e(cid:105)) additionally a sign-extension occurs, that
+is, the most signiﬁcant bit of the narrower type is propagated
+to ﬁll the larger width of the target variable. 1
+
+2
+
+3
+
+short x = attacker_controlled();
+char *buffer = malloc((unsigned short) x);
+memcpy(buffer, src, x);
+
+Figure 3: Sign-extension → buﬀer overﬂow. Figure 3 reconsiders the example given in the introduction,
+illustrating a buﬀer overﬂow that is caused by a change of
+signedness and a sign-extension due to upcasting to a larger
+unsigned type (unsigned short to size_t). The example is
+however modiﬁed to work on all three considered platforms. An attacker controlling the variable x of type short can
+overﬂow the buﬀer by providing a negative number, for
+instance -1, which is converted to 0x0000ffff in line 2 and
+due to a sign extension to 0xffffffff in line 3. 543source type
+
+int
+
+unsigned int
+
+long
+
+unsigned long
+
+ssize_t
+
+dest type
+
+int
+unsigned int
+long
+unsigned long
+ssize_t
+size_t/pointer
+long long
+
+4
+
+4 (→ 8)
+
+E
+
+E E
+
+E
+
+size_t/pointer
+4 → 8
+
+long long
+8
+
+Table 2: Assignments using basic types on ILP32 (left circle), LLP64 (middle circle) and LP64 (right circle):
+marks a truncation. a change in signedness, possibly with sign extension (E) and
+
+denotes no problem,
+
+(cid:35)
+
+(cid:32)
+
+In addition to this common type of vulnerabilities, we con-
+sider another integer ﬂaw that has received little attention so
+far: For a comparison e1 ∼ e2 of the two expressions e1 and
+e2 of type (cid:104)e1(cid:105) and (cid:104)e2(cid:105), an integer signedness issue occurs
+when the comparison is signed where it should be unsigned
+and an integer from the comparison is converted to an un-
+signed type after evaluating the expressions, or vice versa. Signedness issues of this kind depend on all properties of the
+compared types (cid:104)e1(cid:105) and (cid:104)e2(cid:105), that is, sign, rank, and width. 1
+
+2
+
+3
+
+4
+
+5
+
+int x = attacker_controlled();
+unsigned short BUF_SIZE = 10;
+if(x >= BUF_SIZE)
+
+return;
+memcpy(buffer, src, x);
+
+Figure 4: Signed comparison → buﬀer overﬂow. Figure 4 shows an example of an integer signedness issue
+when comparing variables of diﬀerent signedness resulting in
+a buﬀer overﬂow. In this example, the attacker-controlled
+variable x is of type int, and it is compared to a buﬀer size
+stored in a variable of type unsigned short to avoid buﬀer
+overﬂows. x bytes are subsequently copied into the buﬀer. Unfortunately, the comparison is signed, and therefore, if
+an attacker chooses a negative number for x, the check is
+by-passed, and the negative number is converted into the
+unsigned type size_t as it is passed to memcpy as a third
+argument. 3. 64-BIT MIGRATION VULNERABILITIES
+Integer-related ﬂaws have been studied in great detail in
+the past and several methods for analysis, detection and
+mitigation have been proposed [e.g., 6, 9, 30, 42, 45]. All of
+these approaches, however, consider defects directly created
+by the developer, such as incorrect type casts. By contrast,
+we focus on ﬂaws that are introduced by migrating code to
+a 64-bit data model and are non-existent on the originating
+data model. These defects are introduced indirectly and are
+hard to spot by the developer without anticipating a later
+migration. In the following, we characterize diﬀerent vulnerabilities
+that emerge when compiling code for a 64-bit data model
+that securely runs on 32-bit platforms. These vulnerabilities
+can be categorized by two generic sources of defects: changes
+in the width of integers (Section 3.1) and the larger address
+space available on 64-bit systems (Section 3.2). For a speciﬁc
+data model M , we denote the width of an integer type T by
+WM (T ) and the range by IM (T ). (cid:32)
+
+3.1 Effects of Integer Width Changes
+
+All types of integers available on 32-bit platforms also exist
+in 64-bit data models, however, their width may diﬀer (see
+Section 2.2). These changes introduce previously non-existent
+truncations and sign extensions in assignments. Surprisingly,
+the migration to 64 bit may even ﬂip the signedness of
+comparisons and render checks for buﬀer overﬂows ineﬀective. In the following, we discuss each of these problems in detail. 3.1.1 New Truncations
+
+As discussed in Section 2.3, a truncation occurs when an
+expression is assigned to a type narrower than that of the ex-
+pression itself. Table 2 provides an overview of integer issues
+caused by assignments, broken down by basic integer types. For each of the three prevalent data models, truncations are
+marked by a ﬁlled circle (
+). Particularly noteworthy are
+those assignments that behave diﬀerently between ILP32
+and LLP64 or LP64, such as conversions from size_t to un-
+signed int or long to int. In these cases, new truncations
+occur that are speciﬁc to the migration process from 32-bit
+to 64-bit data models. (cid:32)
+
+In addition to these simple truncation, the migration of
+the data model additionally introduces two vulnerability
+patterns related to the handling of pointers. Incorrect pointer diﬀerences. The length of a memory region
+can be determined by subtracting pointers, returning an inte-
+ger of type ptrdiff_t, which has the same width as a pointer. Unfortunately, it is common practice to store such diﬀerences
+in a variable of type int. This is unproblematic on all 32-bit
+platforms, since WILP32(int) = WILP32(ptrdiff_t), but fatal
+on LP64 and LLP64, where WM (int) < WM (ptrdiff_t) for
+M ∈ {LP64, LLP64}, which means that the diﬀerence is
+truncated to 32 bit and thus may cause loss of information. Figure 5 shows an exemplary vulnerability of this type. Compiling the code produces no warnings, yet on 64-bit plat-
+forms, line 5 introduces an integer truncation. The example
+shows a typical pattern for processing an input string str
+line-by-line and determining a line’s length by the diﬀerence
+of end and start pointers. If one input line exceeds 4 Gigabyte
+in length, the variable len only stores the truncated length
+as it is only 32 bit. For instance, if MAX_LINE_SIZE = 100 and
+eol - str = 0x1000000ff, len is truncated to 0x000000ff and
+ﬁnally triggers a buﬀer overﬂow in line 8. Unfortunately, vulnerabilities of this type are supported by
+the design of standard library functions, such as fgets, fseek
+and snprintf, which receive or return size information as
+type int and long. The common idiom of using variables of
+type int to iterate over buﬀers further adds to this problem
+(see Section 3.2.1). 544right operand
+
+int
+
+unsigned int
+
+long
+
+unsigned long
+
+ssize_t
+
+4
+
+4 (→ 8)
+
+left operand
+
+int
+unsigned int
+long
+unsigned long
+ssize_t
+size_t/pointer
+long long
+
+size_t/pointer
+4 → 8
+
+long long
+8
+
+Table 3: Comparisons using basic integer types on ILP32 (left circle), LLP64 (middle circle) and
+LP64 (right circle):
+
+an unsigned comparison. denotes a signed and
+
+1
+
+2
+
+3
+
+4
+
+5
+
+6
+
+7
+
+8
+
+char buf[MAX_LINE_SIZE];
+char *eol = strchr(str, ’\n’);
+*eol = ’\0’;
+
+unsigned int len = eol - str;
+if(len >= MAX_LINE_SIZE)
+
+return -1;
+
+strcpy(buf, str);
+
+Figure 5: Example of a 64-bit migration vulnerabil-
+ity caused by incorrect pointer diﬀerences. Casting pointers to integers.

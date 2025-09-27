@@ -1,0 +1,185 @@
+Reliable Third-Party Library Detection in Android and its
+Security Applications
+
+Michael Backes
+CISPA, Saarland University &
+MPI-SWS
+Saarland Informatics Campus
+
+Sven Bugiel
+CISPA, Saarland University
+Saarland Informatics Campus
+
+Erik Derr
+CISPA, Saarland University
+Saarland Informatics Campus
+
+Abstract
+Third-party libraries on Android have been shown to be se-
+curity and privacy hazards by adding security vulnerabilities
+to their host apps or by misusing inherited access rights.
+Correctly attributing improper app behavior either to app
+or library developer code or isolating library code from their
+host apps would be highly desirable to mitigate these prob-
+lems, but is impeded by the absence of a third-party library
+detection that is eﬀective and reliable in spite of obfuscated
+code. This paper proposes a library detection technique that
+is resilient against common code obfuscations and that is
+capable of pinpointing the exact library version used in apps.
+Libraries are detected with proﬁles from a comprehensive
+library database that we generated from the original library
+SDKs. We apply our technique to the top apps on Google
+Play and their complete histories to conduct a longitudinal
+study of library usage and evolution in apps. Our results
+particularly show that app developers only slowly adapt new
+library versions, exposing their end-users to large windows
+of vulnerability. For instance, we discovered that two long-
+known security vulnerabilities in popular libs are still present
+in the current top apps. Moreover, we ﬁnd that misuse of
+cryptographic APIs in advertising libs, which increases the
+host apps’ attack surface, aﬀects 296 top apps with a cu-
+mulative install base of 3.7bn devices according to Play. To
+the best of our knowledge, our work is ﬁrst to quantify the
+security impact of third-party libs on the Android ecosystem.
+
+1.
+
+INTRODUCTION
+
+Third-party libraries have become a ﬁxed part of mobile
+apps. Developers use them to, e.g., monetize their apps
+through advertisements, integrate their apps with online so-
+cial media, include single-sign-on services, or simply leverage
+utility and convenience libraries for their apps’ functionality.
+However, third-party libraries are a double edged sword:
+While they can provide convenience for the app developer
+and can greatly enhance their host apps’ features, they also
+have been shown to be a hazard to the end-users’ privacy
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full citation
+on the ﬁrst page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org.
+CCS ’16, October 24–28, 2016, Vienna, Austria
+© 2016 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ISBN 978-1-4503-4139-4/16/10. . . $15.00
+DOI: http://dx.doi.org/10.1145/2976749.2978333
+
+and security. A number of prior studies [10, 14, 4, 30, 34] has
+demonstrated that such libraries exhibit questionable privacy
+practices. For instance, they leak user-private information,
+exploit their host app’s privileges, or track users. Two re-
+cent incidents of such questionable practices were revealed
+in the popular SDKs of Taomike—China’s biggest mobile ad
+provider—and Baidu, that were found to be secretly spying
+on users and uploading their SMS to remote servers [37] and
+opening backdoors to the users’ devices [35], respectively. In
+addition to such privacy violations, third-party libs increase
+the attack surface of their host apps when they do not ad-
+here to security best practices and, hence, become a liability
+for the users’ security. In the recent past, even popular li-
+braries by reputable software companies, such as Facebook
+and Dropbox, were aﬀected by highly severe vulnerabilities.
+The found vulnerabilities could lead to the leakage of sensi-
+tive data to publicly readable data-sinks [26], code injection
+attacks [28, 39], account hijacking [36], or linking a victim’s
+device to an attacker-controlled Dropbox account [8].
+
+Given the high prevalence of third-party libraries in apps
+and consequently their high impact on the health of the en-
+tire smartphone ecosystem, it is of no surprise that dedicated
+research has investigated new mechanisms to sandbox or
+remove libs, with a strong focus on advertisement libs [31, 27,
+44, 30]. Yet, these proposals make one crucial assumption
+that currently limits them in their eﬀectiveness: they assume
+that libraries can be clearly identiﬁed, either through devel-
+oper input [27] or inspection of the app’s code [31, 44, 30].
+Reliably identifying libraries, however, forms a formidable
+and yet unsolved technical challenge. First, third-party li-
+braries are tightly integrated into their host app by statically
+linking them during the app’s build process into the app’s
+bytecode, thus blurring the boundaries between app and
+library code. Second, app developers commonly make use
+of bytecode obfuscation tools, such as ProGuard [16]. One
+side-eﬀect-free bytecode obfuscation technique is identiﬁer
+renaming. It turns identiﬁers into short, non-meaningful
+strings, i.e. a package name com.google is transformed into
+a.c. Naïve library detection approaches based on identiﬁer
+matching, like in [34, 14, 31, 44] or applied by third-party ad
+detector apps, fail even to this simple obfuscation technique.
+Another problem, caused by the inability to reliably detect
+third-party libraries within applications, is the lack of ac-
+countability for privacy and security violations. For instance,
+a wide range of security-related analyses studied apps for
+privacy and security issues and raised awareness for vari-
+ous problem areas, including privacy leaks [12, 2, 42, 13, 3],
+permission usage [43], dynamic code loading [28], SSL/TLS
+
+356(in-)security [25, 11], or (mis-)use of cryptographic APIs [9].
+However, without being able to distinguish app developer
+code from third-party library code, the reported results are
+on a per-app basis and do not distinguish whether bad or
+improper behavior originates from app or library developers.
+To increase eﬃciency of library sandboxing mechanisms
+and to be able to hold the correct principal (app or lib
+developer) accountable for security and privacy violations, a
+reliable and precise third-party library detection is required
+that is resilient against common obfuscation techniques.
+
+Our contributions.
+
+In this paper, we make two tangible contributions: First,
+we present an eﬃcient and reliable approach for detecting
+third-party libraries within Android apps (see Section 4). By
+analyzing the original library SDKs, we extract proﬁles that
+are resilient to common obfuscation techniques, such as iden-
+tiﬁer renaming and API hiding. To achieve these properties
+our approach is based on class hierarchy information only
+and is independent of the libraries’ code. Still, our proﬁles
+are ﬁne-grained enough to not only detect distinct libraries,
+but also the exact version used in an app. For the actual
+library detection, we devised a proﬁle matching algorithm
+that reports whether an exact copy of a given library version
+was matched. In the negative case, either because the correct
+version is missing in our database or dead-code elimination
+was applied to app code, a similarity score indicates the best
+matching proﬁle for the library code in the app.
+
+Second, we use our library detection technique in a lon-
+gitudinal study of third-party libraries included in the top
+apps on Google Play (see Section 6). In this study, we are
+interested in ﬁnding answers to security- and privacy-related
+questions about libraries, such as “How prevalent are third-
+party libraries in the top apps and how up-to-date are the
+library versions?”, “Do app developers update the libs included
+in their apps and how quickly do they update?”, or “How
+prevalent are vulnerabilities identiﬁed in prior research [28,
+9] in libraries and how many apps are aﬀected?” To answer
+these questions, we ﬁrst built a comprehensive repository of
+third-party libraries and applications (see Section 5). Our
+library set contains 164 libraries of diﬀerent categories (Ad-
+vertising, Cloud,..) and a total of 2,065 versions. We then
+collected and tracked the version histories for the top 50
+apps of each category on Play between Sep 2015 and July
+2016, accumulating to 96,995 packages from 3,590 apps. We
+complemented this database with meta-information, such
+as app and library release dates, which we collected from
+public sources or developer websites. Based on this data set,
+we show that app developers commonly neglect updates of
+third-party libraries. By analyzing the time-to-ﬁx of two
+recent security/privacy incidents of the Facebook and Drop-
+box SDKs [36, 8], we show that this developer negligence
+in updating libraries exposes end-users to large windows
+of opportunities for attacks (e.g., on average 190 days for
+51 apps with a vulnerable Facebook SDK in our data set).
+Lastly, we scan our library set for presence of API misuse
+vulnerabilities [28, 9] that would expose the libs’ host apps
+to cryptanalytic and code injection attacks and discover 18
+vulnerable libs (61 versions), which together aﬀect 296 apps
+with a cumulative install base of 3.7bn. Overall, our work
+constitutes the ﬁrst longitudinal security study of third-party
+libraries in the Android ecosystem. We provide the ﬁrst valu-
+able insights into the security-impact of libraries and as such

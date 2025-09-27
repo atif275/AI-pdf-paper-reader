@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper addresses the problem of monitoring botnets covertly and effectively without being detected by C&C orchestrators. It focuses on the challenge of gathering accurate data about botnets for effective disruption or takedown, which is often hindered by current monitoring techniques.",
+  "2": "The paper proposes a solution called C3PO, which utilizes over-permissioned protocols found in modern malware to infiltrate C&C servers covertly. This approach allows for the monitoring of botnet activities by exploiting the standardized protocols that grant excessive permissions and are commonly used by malware for command and control operations.",
+  "3": "The authors evaluated their work by implementing C3PO and conducting an empirical study on 200,000 malware samples collected since 2006. They identified a significant number of over-permissioned bots and C&C monitoring capabilities, demonstrating the prevalence and effectiveness of using over-permissioned protocols for covert C&C server monitoring.",
+  "4": "Future research opportunities could include developing methods to counteract malware that adapts to avoid detection through over-permissioned protocols, enhancing the scalability and efficiency of the C3PO pipeline, and extending the approach to cover more diverse and complex malware ecosystems. Additionally, exploring the integration of machine learning techniques to predict and identify new over-permissioned protocols used by emerging malware could be beneficial."
+}
+```

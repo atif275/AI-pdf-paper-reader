@@ -1,0 +1,3 @@
+[22] SABERI, ALIREZA FU, Y., AND LIN, Z. Hybrid-bridge: Efﬁ-
+ciently bridging the semantic gap in virtual machine introspec-
+tion via decoupled execution and training memoization. In Proc.

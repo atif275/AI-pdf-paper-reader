@@ -1,0 +1,435 @@
+5 Deploying YODA
+
+#Websites
+
+410,122
+
+102 days
+Min. Duration
+Avg. Duration
+406 days
+Max. Duration 3,259 days
+
+Min. #Plugins 1
+Avg. #Plugins 49
+Max. #Plugins 68
+
+Table 5: Dataset Summary.
+
+We deployed YODA on the full dataset of 410,122
+unique WordPress websites’ nightly backups (Table 5).
+This dataset provides a realistic view of the plugin
+ecosystem because over 37% of the world’s websites and
+over 63% of CMS-based websites run on WordPress [38].
+It also allows us to retroactively deploy YODA over 8
+years. The backups contain an average of 406
+day-snapshots per website. Many backups went all the
+way back to 2012, representing some of the earliest
+customers of CodeGuard. Each website had between
+1-68 plugins, with an average of 49 plugins per website.
+This high average shows that most website owners place
+unwarranted trust in plugins to keep their websites up
+and running.
+Experimental Setup. We used Amazon Web Services
+(AWS) Elastic Compute (EC2) r5.2xlarge instances with
+8 virtual CPUs and 64 GB of RAM to run YODA on
+the website backups. These instances were supervised by
+the AWS Batch job scheduling engine to deploy YODA
+on hundreds of backups in parallel.
+
+5.1 Malicious Behavior Evolution
+
+YODA found malicious plugin instances (#P) in 24,931
+of the 410,122 websites (#W), shown in Table 6. As
+expected, over 10K malicious plugin instances used the
+age-old web attack techniques: webshells and code
+obfuscation. The infection ratio (IR, the ratio of #P to
+#W) shows a measure of infection spread. Several
+malicious behaviors have IR >3, implying that multiple
+plugins within the same website contain these same
+malicious behaviors. Closer inspection revealed that
+these are due to plugin-to-plugin infection: a single
+malicious plugin on the webserver infects multiple
+benign plugins, replicating the behavior.
+
+Malicious
+Behavior
+
+#W #P IR1
+
+First
+Seen
+
+Temporal Evolution
+
+Marketplace
+
+Injected
+
+Nulled
+
+Infected
+
+(07-2012 - 07-2020)
+
+#W #P #W #P #W #P
+
+#W #P
+
+7,921 10,279 1.3
+Jul 2012
+Webshell
+6,752 10,064 1.5 Aug 2012
+Code Obf
+5,928 23,140 3.9
+Jul 2012
+Input Gating
+2,314 5,944 3.6 Mar 2014
+Downloader
+Spam Injection
+1,202 3,723 3.1 Oct 2016
+Lib Func Exists 2,233 3,576 1.6 Aug 2012
+1,358 1,714 1.3 Oct 2013
+Blackhat SEO
+Jul 2014
+Fake Plugin
+1,121 1,336 1.2
+929 1.5 Jan 2016
+636
+Func Reconst
+357 1,531 4.3 Dec 2015
+Insert User
+281 1,407 5.0 May 2016
+Post Injection
+915 1,354 1.5 May 2017
+Malvertising
+905 4.7 May 2019
+191
+SSO Backdoor
+Jul 2018
+4
+Cryptominer
+
+4 1.0
+
+Total2
+
+24,931 47,337 1.9
+
+Jul 2012
+
+10
+0
+0
+151
+
+12
+0
+0
+288
+1,166 3,452
+29
+86
+
+854
+409
+47
+19
+0
+0
+5
+5
+21
+8
+0 1,121 1,336
+54
+52
+3
+266
+266
+0
+266
+266
+0
+0
+0
+13
+0
+0
+2
+4
+4
+0
+
+994
+232
+160
+558 1,055 1,214
+50 3,445 7,821
+20 1,540 2,683
+0
+241
+650
+0
+13
+6
+1
+894 1,330
+91
+0
+
+0
+154
+534
+0
+12
+2
+1
+
+36
+0
+
+36
+
+7,117 9,943
+5,509 8,819
+5,588 20,684
+1,562 4,254
+271
+2,195 3,475
+857 1,421
+0
+0
+890
+579
+292 1,490
+315 1,415
+13
+879
+0
+
+13
+190
+0
+
+25
+86
+0
+3
+0
+0
+12
+2
+0
+
+1,345 3,685 1,201 2,814 5,244 8,525 18,034 40,533
+
+1: Infection Ratio (IR) is the ratio of #P to #W, shows a measure of infection spread.
+2: This is not the sum of the columns, but the total #websites and #plugins with malicious behaviors in our dataset.
+
+Table 6: Distribution and Temporal Evolution of the Malicious Behaviors Across all Websites in our Dataset.
+
+Dating back to 2012, we studied the evolution of
+these malicious behaviors. Since the absolute number of
+websites in our dataset increased over time, in Table 6
+Temporal Evolution, we plot the newly infected websites
+as a percentage of all malicious websites to remove
+dataset bias. While some attack behaviors were popular
+since late 2012, other behaviors such as spam injection
+(2016), malvertising (2017), and SSO backdoor (2019)
+were introduced recently. However, it is interesting to
+note that regardless of when they were ﬁrst introduced,
+all of these behaviors are still prevalent in present-day
+malicious plugins. A closer look at the absolute values
+of the newly introduced malicious behaviors reveals that
+the number of malicious plugins peaked in March 2020,
+which notably coincides with the COVID-19 outbreak.
+Thousands of malicious plugins originated from
+legitimate plugin marketplaces. Table 6’s Marketplace
+Columns
+show their distribution (i.e., number of
+websites #W and number of plugins #P with malicious
+behaviors). Row 2 shows that none of these plugins use
+code obfuscation techniques — despite being sold on
+legitimate marketplaces they brazenly hide in plain
+sight. Attackers (rightly) assume that an average
+website owner will not inspect the plugin code before
+installing it on their webserver. In fact, we found
+instances of well commented malicious code in 2,379 of
+the 3,452 plugins that performed spam injection
+originating from legitimate plugin marketplaces.
+Evidently, these plugins enabled illegal monetization via
+blackhat SEO, downloader, and spam injection in 86,
+288, and 3,452 plugin instances, respectively.
+
+Attackers exploited the scalable CMS infrastructure to
+inject malicious plugins into websites. Table 6’s Injected
+Columns show that the injected plugins aim to gain
+and maintain access to the webserver. They are injected
+without the website owners’ knowledge and over 80% of
+
+these plugins had fake plugin behaviors (1,336), webshells
+(994), or obfuscated code (558). Although cryptomining is
+gaining popularity, we only found 4 injected cryptominer
+plugins on 4 websites revealing its infancy in pervading
+the CMS landscape.
+
+We found 8,525 malicious nulled plugin instances in
+our dataset that exploit human vulnerabilities to
+rapidly spread malware. Table 6’s Nulled Columns show
+that over 91% (7,821 of 8,525) of these plugin instances
+used input gating (i.e., password-protecting the publicly
+accessible code) to thwart competing attackers from
+introducing malicious payloads. We also found that the
+plugins introduced after December 2018 primarily
+employed downloader, blackhat SEO, and malvertizing
+behaviors in 2,683, 650, and 1,330 plugin instances,
+respectively, to infect other benign plugins.
+
+It was concerning that over 40K plugin instances
+were infected post-deployment. Table 6’s Infected
+Columns show that these plugins portray a variety of
+malicious behaviors. Most attackers employ behaviors
+such as webshells, obfuscation, and downloaders in
+9,943, 8,819, and 4,254 plugin instances, respectively.
+Interestingly, over 50% (20,684 of 40,533) of these
+plugins employed input gating showing attackers’
+diligence in marking their conquered territories.
+
+5.2 Fueling the Malware Economy
+
+Next, we turned our attention to the economic drivers of
+these malicious plugins. Table 7 categorizes our results
+based on the origin of malicious behaviors, i.e., legitimate
+marketplaces, nulled marketplaces, and infected plugins.
+Table 7 begins with malicious plugins originating
+from legitimate plugin marketplaces. About 70% of
+these (2,597 of 3,685) were found on 5 of the 7 most
+popular marketplaces. Our dataset alone constituted
+over $41K in purchases of malicious plugins from
+
+Markeplace
+
+Malicious
+
+Downloads Range
+
+#P #U1 %M2 Min. Avg. Max.
+
+Cost
+
+Legitimate Marketplace
+62
+WP Themes
+69 0.25%
+WP Plugins
+0%
+Github
+WPMU DEV
+CodeCanyon
+ThemeForest
+EDD
+Subtotal
+
+-
+1.1% 7.7K 336K 3.6M
+-
+4 945K 25M
+-
+-
+-
+-
+0
+1.8% 54K 510K 524K $25.8K
+2
+$6.8K
+10
+40
+0.4%
+1
+73
+$8.9K
+22 0.37%
+9 20K 213K
+-
+-
+-
+$0
+0%
+- $41.5K
+-
+-
+165 0.38%
+
+523
+1,583
+0
+132
+164
+195
+0
+2,597
+
+0
+
+Nulled Plugins
+1,074
+WP Themes
+146
+WP Plugins
+0
+Github
+4
+WPMU DEV
+CodeCanyon 2,085
+ThemeForest 3,059
+39
+EDD
+6,407
+Subtotal
+
+0
+1
+
+59 1.08% 11K 203K 5.7M
+4K 37K
+43 0.16%
+65
+-
+0%
+-
+0.9% 572K 572K 572K
+1
+570
+3 12K 213K
+-
+-
+-
+-
+-
+-
+
+122 5.02%
+223 3.82%
+1.2%
+451 1.03%
+
+70
+
+3
+
+-
+
+-
+-
+-
+$2.3K
+$82.3K
+$142K
+$1.3K
+$228K
+
+9,776 1,864 34.2%
+8,049 6,520 23.8%
+1 0.01%
+9

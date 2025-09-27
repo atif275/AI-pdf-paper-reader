@@ -1,0 +1,180 @@
+710Table 3: Query Results for iOS 9.0.2
+
+Metrics
+Matched Facts
+False Negatives
+Exploitable Facts
+Exploitable Paths
+
+Query 1 Query 2 Query 3
+10
+0
+10
+9
+
+20
+1
+8
+4
+
+39
+1
+3
+2
+
+were then evaluated using our attack testing application on
+a jailbroken iPhone 5s running iOS 9.0.2. For each Prolog
+fact matched by a query, we conﬁrm that the ﬁle access op-
+eration indicated by the fact was actually allowed on iOS
+9.0.2. We also look for unique and signiﬁcant attacks that
+are possible because of these facts. Table 3 presents the
+results of our evaluation.
+
+In total, SandScout produced 1520 Prolog facts to repre-
+sent the container proﬁle from iOS 9.0.2. Prolog queries can
+provide a signiﬁcant reduction in the search space of rules
+an analyst must evaluate when searching for ﬂaws. For ex-
+ample, Query 1 only produces 10 matching facts.
+
+The False Negatives row represents facts that suggested
+more restrictions than we encountered in testing. To the
+best of our knowledge this occurred twice during our tests.
+First, we encountered a regular expression suggesting that
+we could write data to in a speciﬁc directory as long as the
+ﬁle names matched the expression. During testing on our
+jailbroken iOS 9.0.2 device, we found that we could cre-
+ate and write data to any ﬁle in the directory. Second,
+we were able to read the contents of the /private/var/-
+mobile/Library/Preferences directory when we should have
+only been allowed to read its metadata. Our non-jailbroken
+iOS 9.3.1 device was not able to perform these unusual ac-
+tions. Therefore, we speculate that these false negatives are
+due to imperfections in SandBlaster or artifacts of the jail-
+break process.
+
+Some ﬁle paths could not be used for attacks for reasons
+other than access control. Some allowed ﬁlepaths cannot be
+used to read user data because there is no ﬁle at the path
+we are allowed to read. If a third-party application has read
+access to a ﬁlepath (e.g., /var/userSecrets.txt), but such a
+ﬁle does not exist, then Apple may not consider the access to
+be dangerous. Many of the system ﬁles our test application
+was allowed to read did not contain interesting information.
+Finally, ﬁles in /dev do not function as normal ﬁles, and we
+do not consider them in our tests for Query 3. For example,
+having read and write access to /dev/null does not mean it
+can be used for collusion. Further investigation of attacks
+against /dev ﬁles is left as future work.
+
+The Exploitable Facts row shows the number of facts that
+led us to unique, signiﬁcant attacks. The Exploitable Paths
+row represents the number of unique ﬁle paths we were able
+to attack. For example, there may be multiple exploitable
+facts indicating access to the same ﬁle path, but we would
+consider all of these to be 1 exploitable ﬁle path. Matches
+to our queries that are not classiﬁed as Exploitable Facts
+should not be ignored. For example, ﬁles that did not exist
+in the ﬁle system during our testing might be created under
+conditions we are not aware of. It is also possible that some
+ﬁles are only present on devices with unique functionality,
+such as AppleTV devices or an iPad Pro.
+
+cess rules. Each of these attack classes has been disclosed to
+Apple and has been tested successfully on a non-jailbroken
+iPod Touch 6 running iOS 9.3.1 (latest version at the time
+of experiments).
+
+Many of the vulnerabilities discovered by SandScout can
+be addressed by modifying the sandbox proﬁle. Apple has
+included ﬁxes for most of the vulnerabilities in the upcoming
+release of iOS 10, which we did not yet have the opportu-
+nity to verify at the time of writing. However, some of the
+vulnerabilities required architectural changes, which are ac-
+tively being addressed. To protect against these attacks,
+Apple plans to monitor applications in the App Store for
+corresponding behaviors.
+
+5.2.1 Bypassing Privacy Settings
+
+The following is a Prolog fact that matches Query 1 be-
+cause the AddressBook extension is not a system capability.
+
+allow ( file - writeSTAR ,
+
+[ subpath ("/ Library / AddressBook /") ,
+
+extension (" AddressBook ")]).
+
+(e.g.,
+
+Full write access allows for the creation of a hard link
+to the AddressBook database, while an app has access to
+it. The hard link allows the application to maintain ac-
+cess to the AddressBook even after the user revokes access
+through Privacy Settings. Hard link based access is not
+limited to the app’s home directory. Malware can also
+place the hard link in a directory accessible to all third-
+party applications
+/private/var/mobile/Library/-
+Caches/com.apple.keyboards/). We found that /private/-
+var/mobile/Library/Caches/com.apple.keyboards/ could be
+used for collusion with Query 3. This allows colluding ap-
+plications to access the AddressBook regardless of the user’s
+Privacy Settings. We disclosed this attack to Apple and
+they partially resolved it through CVE-2015-7001 by adding
+a new sandbox operation, ﬁle-link, which governs the ability
+to create hard links. By using SandBlaster, we detected that
+the following rule was added to the container proﬁle in iOS
+9.1.
+
+( allow file-link
+( require-not
+( subpath
+
+" / Li br a ry /A dd r es sB o ok ") ) )
+
+This sandbox rule prevents us from creating hard links to
+ﬁles in the AddressBook’s directory. However, we have identi-
+ﬁed two methods to bypass this rule and perform the attack
+despite Apple’s patch. First, we can simply move the Ad-
+dressBook directory to a new location, make our hard links,
+and move the AddressBook directory back to its original loca-
+tion. This technique succeeds because we have file-write*
+access to the AddressBook subpath, and moving a ﬁle does not
+change the ﬁle’s inode. Second, our tests suggest that mali-
+cious hard links to the AddressBook are not removed when up-
+dating to newer versions of iOS. Therefore, devices attacked
+before iOS 9 would still be compromised after upgrading to
+later versions, because the new sandbox rule only prevents
+the creation of new hard links to the protected ﬁle paths.
+
+Due to the complexities of this attack, a policy-based so-
+lution was not suﬃcient. Apple indicated that they plan to
+move AddressBook access out of process to address the attack.
+
+5.2 Veriﬁed Attacks
+
+5.2.2 Privacy Leaks
+
+We have discovered seven classes of attacks that abuse
+misconﬁgurations in the container sandbox proﬁle’s ﬁle ac-
+
+The container sandbox proﬁle allows third-party applica-
+tions to read several system ﬁles that contain user data.
+
+711Some of these ﬁles contain sensitive data, and we consider
+the leakage of this data to be a breach of user privacy.
+The following are a subset of the Prolog facts that match
+Query 2.
+
+allow ( file - readSTAR ,
+
+[ subpath ("/ Media / iTunes_Control / iTunes /")]).
+
+allow ( file - readSTAR ,
+
+[ subpath ("/ Library / Caches / GeoServices /")]).
+
+allow ( file - read - metadata ,
+
+[ vnode - type ( directory )]).

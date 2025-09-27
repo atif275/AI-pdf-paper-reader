@@ -1,0 +1,166 @@
+Wesley, Reading, MA.
+
+APPLE COMPUTER. 2003. Prebinding Notes.
+
+http://developer.apple.com/releasenotes/DeveloperTools/Prebinding.html.
+
+ATKINSON, D. C. 2002. Call graph extraction in the presence of function pointers. In Proceedings
+of the 2nd International Conference on Software Engineering Research and Practice. ACM, New
+York.
+
+AVIJIT, K., GUPTA, P., AND GUPTA, D. 2004. TIED, LibsafePlus: Tools for runtime buffer overﬂow
+protection. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 45–
+56.
+
+BASU, S. AND UPPULURI, P. 2004. Proxy-annotated control ﬂow graphs: Deterministic context-
+sensitive monitoring for intrusion detection. In Proceedings of the International Conference on
+Distributed Computing and Internet Technology (ICDCIT’04). Springer, Berlin, 353–362.
+
+BAUER, L., LIGATTI, J., AND WALKER, D. 2005. Composing security policies with polymer. In Proceed-
+ings of the ACM Conference on Programming Language Design and Implementation (PLDI’05).
+ACM, New York, 305–314.
+
+BHATKAR, S., DUVARNEY, D. C., AND SEKAR, R. 2003. Address obfuscation: An efﬁcient approach to
+combat a broad range of memory error exploits. In Proceedings of the USENIX Security Sympo-
+sium. USENIX, Berkeley, CA, 105–120.
+
+BISHOP, M. AND DILGER, M. 1996. Checking for race conditions in ﬁle access. Comput. Syst. 9, 2,
+
+131–152.
+
+BRUMLEY, D. AND SONG, D. 2004. Privtrans: Automatically partitioning programs for privi-
+lege separation. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA,
+57–72.
+
+BUDIU, M., ERLINGSSON, ´U., AND ABADI, M. 2006. Architectural support for software-based pro-
+tection. In Proceedings of the 1st Workshop on Architectural and System Support for Improving
+Software Dependability (ASID’06). ACM, New York, 42–51.
+
+CHEN, S., XU, J., SEZER, E. C., GAURIAR, P., AND IYER, R. 2005. Non-control-data attacks are re-
+alistic threats. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA,
+177–192.
+
+CHIUEH, T. AND HSU, F. 2001. RAD: A compile-time solution to buffer overﬂow attacks. In Pro-
+ceedings of the 21st IEEE International Conference on Distributed Computing Systems. IEEE,
+Los Alamitos, CA, 409–419.
+
+COWAN, C., BARRINGER, M., BEATTIE, S., KROAH-HARTMAN, G., FRANTZEN, M., AND LOKIER, J. 2001. For-
+matGuard: Automatic protection from print format string vulnerabilities. In Proceedings of the
+USENIX Security Symposium. USENIX, Berkeley, CA.
+
+COWAN, C., BEATTIE, S., JOHANSEN, J., AND WAGLE, P. 2003. PointGuard: Protecting pointers from
+buffer overﬂow vulnerabilities. In Proceedings of the USENIX Security Symposium. USENIX,
+Berkeley, CA, 91–104.
+
+COWAN, C., PU, C., MAIER, D., WALPOLE, J., BAKKE, P., BEATTIE, S., GRIER, A., WAGLE, P., ZHANG, Q., AND
+HINTON, H. 1998. StackGuard: Automatic adaptive detection and prevention of buffer-overﬂow
+attacks. In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 63–78.
+CRANDALL, J. R. AND CHONG, F. T. 2004. Minos: Control data attack prevention orthogonal to
+memory model. In Proceedings of the International Symposium on Microarchitecture. ACM, New
+York.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+4:38
+
+•
+
+M. Abadi et al.
+
+ERLINGSSON, ´U., ABADI, M., VRABLE, M., BUDIU, M., AND NECULA, G. C. 2006. XFI: Software guards
+for system address spaces. In Proceedings of the 7th USENIX Symposium on Operating Systems
+Design and Implementation. USENIX, Berkeley, CA, 75–88.
+
+ERLINGSSON, ´U. AND SCHNEIDER, F. B. 1999. SASI enforcement of security policies: A retrospective.
+
+In Proceedings of the New Security Paradigms Workshop. IEEE, Los Alamitos, CA, 87–95.
+
+ERLINGSSON, ´U. AND SCHNEIDER, F. B. 2000.
+
+IRM enforcement of java stack inspection. In Proceed-
+
+ings of the IEEE Symposium on Security and Privacy. IEEE, Los Alamitos, CA, 246–255.
+
+EVANS, D. AND TWYMAN, A. 1999. Policy-directed code safety. In Proceedings of the IEEE Sympo-
+
+sium on Security and Privacy. IEEE, Los Alamitos, CA.
+
+FENG, H., KOLESNIKOV, O., FOGLA, P., LEE, W., AND GONG, W. 2003. Anomaly detection using call
+stack information. In Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los
+Alamitos, CA, 62–77.
+
+FENG, H. H., GIFFIN, J. T., HUANG, Y., JHA, S., LEE, W., AND MILLER, B. P. 2004. Formalizing sensitiv-
+ity in static analysis for intrusion detection. In Proceedings of the IEEE Symposium on Security
+and Privacy. IEEE, Los Alamitos, CA, 194–210.
+
+FLORIO, E. 2004. Gdiplus vuln - ms04-028 - crash test jpeg. full-disclosure at lists.netsys.com.
+
+Forum message.
+
+FORREST, S., HOFMEYR, S. A., SOMAYAJI, A., AND LONGSTAFF, T. A. 1996. A sense of self for Unix
+processes. In Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los Alamitos,
+CA, 120–128.
+
+FRANTZEN, M. AND SHUEY, M. 2001. StackGhost: Hardware facilitated stack protection. In Pro-
+
+ceedings of the USENIXSecurity Symposium. USENIX, Berkeley, CA, 55–66.
+
+GIFFIN, J. T., JHA, S., AND MILLER, B. P. 2002. Detecting manipulated remote call streams. In
+
+Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 61–79.
+
+GIFFIN, J. T., JHA, S., AND MILLER, B. P. 2004. Efﬁcient context-sensitive intrusion detection. In
+Proceedings of the Network and Distributed System Security Symposium (NDSS’04). ISOC, Re-
+ston, VA.
+
+GOPALAKRISHNA, R., SPAFFORD, E. H., AND VITEK, J. 2005. Efﬁcient intrusion detection using au-
+tomaton in-lining. In Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los
+Alamitos, CA, 18–31.
+
+GOVINDAVAJHALA, S. AND APPEL, A. W. 2003. Using memory errors to attack a virtual machine. In
+Proceedings of the IEEE Symposium on Security and Privacy. IEEE, Los Alamitos, CA, 154–165.
+HAMID, N., SHAO, Z., TRIFONOV, V., MONNIER, S., AND NI, Z. 2002. A Syntactic Approach to Founda-
+tional Proof-Carrying Code. Tech. rep. YALEU/DCS/TR-1224, Dept. of Computer Science, Yale
+University.
+
+HARDY, N. 1988. The confused deputy. ACM Oper. Syst. Rev. 22, 4, 36–38.
+HARRIS, L. C. AND MILLER, B. P. 2005. Practical analysis of stripped binary code. SIGARCH Com-
+
+put. Archit. News 33, 5, 63–68.
+
+HENNESSY, J. L. AND PATTERSON, D. A. 2006. Computer Architecture: A Quantitative Approach 4th
+
+Ed. Morgan Kaufmann Publishers, San Francisco, CA.
+
+KENNEDY, A. 2005. Securing the .NET programming model. APPSEM II Workshop.
+
+http://research.microsoft.com/˜akenn/sec/index.html.
+
+KIRIANSKY, V., BRUENING, D., AND AMARASINGHE, S. 2002. Secure execution via program shepherding.
+
+In Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 191–206.
+
+KIROVSKI, D. AND DRINIC, M. 2004. POPI: A novel platform for intrusion prevention. In Proceedings
+
+of the International Symposium on Microarchitecture. IEEE, Los Alamitos, CA.
+
+LAM, L. AND CHIUEH, T. 2004. Automatic extraction of accurate application-speciﬁc sandboxing
+policy. In Proceedings of the International Symposium on Recent Advances in Intrusion Detection
+(RAID’04). Springer, Berlin, 1–20.
+
+LAROCHELLE, D. AND EVANS, D. 2001. Statically detecting likely buffer overﬂow vulnerabilities. In
+
+Proceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 177–190.
+
+LARSON, E. AND AUSTIN, T. 2003. High coverage detection of input-related security faults. In Pro-
+
+ceedings of the USENIX Security Symposium. USENIX, Berkeley, CA, 121–136.
+
+MCCAMANT, S. AND MORRISETT, G. 2005. Efﬁcient, veriﬁable binary sandboxing for a CISC archi-
+
+tecture. Tech. rep. MIT-LCS-TR-988, MIT Laboratory for Computer Science.
+http://publications.csail.mit.edu/lcs/pubs/pdf/MIT-LCS-TR-988.pdf.
+
+ACM Transactions on Information and System Security, Vol. 13, No. 1, Article 4, Pubication date: October 2009.
+
+Control-Flow Integrity

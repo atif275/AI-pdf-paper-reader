@@ -1,0 +1,124 @@
+00_ttl_: "Control-flow integrity principles, implementations, and applications"
+03_ttl_: M5_151CCB4B_Control-Flow_Integrity_Principles,_Implementations,_and_Applications.txt
+05_ath_: Abadi, Mart{\'\i}n and Budiu, Mihai and Erlingsson, Ulfar and Ligatti, Jay
+1:
+  10_Q___: What problem is the paper focused on?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The paper focuses on the problem of software attacks that exploit machine-code
+    execution vulnerabilities, such as buffer overflows, to arbitrarily control program
+    behavior. It emphasizes the need for enforcing control-flow integrity (CFI) to
+    prevent these attacks.
+  70_Aref: The paper addresses the issue of software attacks exploiting machine-code
+    execution vulnerabilities, highlighting the importance of Control-Flow Integrity
+    (CFI) in preventing these attacks. It underscores CFI's role in maintaining program
+    behavior integrity and its effectiveness in supporting additional security policies.
+  80_expl: The excerpts from the paper clearly support the answer provided. They discuss
+    how software attacks exploit machine-code execution vulnerabilities and emphasize
+    the role of Control-Flow Integrity (CFI) in preventing such attacks by maintaining
+    the integrity of the program's control flow. The paper also mentions the practicality
+    of CFI enforcement and its foundational role in implementing further security
+    measures, aligning well with the provided answer.
+  90_excr:
+  - Current software attacks often build on exploits that subvert machine-code execution.
+    The enforcement of a basic safety property, control-flow integrity (CFI), can
+    prevent such attacks from arbitrarily controlling program behavior.
+  - CFI enforcement is simple and its guarantees can be established formally, even
+    with respect to powerful adversaries.
+  - CFI provides a useful foundation for enforcing further security policies, as we
+    demonstrate with efficient software implementations of a protected shadow call
+    stack and of access control for memory regions.
+2:
+  10_Q___: What solutions/techniques are proposed?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The paper proposes the enforcement of control-flow integrity (CFI) using
+    techniques like software rewriting to ensure that program execution adheres to
+    a predetermined control-flow graph (CFG). This enforcement is practical and compatible
+    with existing software, and it includes implementing protected shadow call stacks
+    and access control for memory regions.
+  70_Aref: The paper advocates for the implementation of Control-Flow Integrity (CFI)
+    through software rewriting to maintain adherence to a predefined control-flow
+    graph, ensuring compatibility with existing systems. It further extends CFI's
+    application by integrating additional security features such as protected shadow
+    call stacks and memory access control.
+  80_expl: The excerpts from the paper clearly support the answer provided. They outline
+    how CFI enforcement is both practical and compatible with existing software, achieved
+    through efficient software rewriting. Additionally, the text mentions the implementation
+    of further security measures like protected shadow call stacks and access control
+    for memory regions, which aligns with the techniques mentioned in the answer.
+  90_excr:
+  - CFI enforcement is simple and its guarantees can be established formally, even
+    with respect to powerful adversaries.
+  - 'Moreover, CFI enforcement is practical: It is compatible with existing software
+    and can be done efficiently using software rewriting in commodity systems.'
+  - Finally, CFI provides a useful foundation for enforcing further security policies,
+    as we demonstrate with efficient software implementations of a protected shadow
+    call stack and of access control for memory regions.
+3:
+  10_Q___: How did they evaluate their work?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: The authors evaluated their work by implementing CFI on the x86 architecture
+    and testing it with various experiments, including performance benchmarks on SPEC2000
+    and analysis of known security exploits. They demonstrated that CFI effectively
+    prevents many common attacks and incurs a reasonable performance overhead.
+  70_Aref: The authors evaluated their work by implementing Control-Flow Integrity
+    (CFI) on the x86 architecture and conducting a series of tests. These tests included
+    performance evaluations using the SPEC benchmark suite and security assessments
+    through the analysis of known exploits, demonstrating the effectiveness and efficiency
+    of CFI in preventing common attacks.
+  80_expl: The provided answer is supportable based on the excerpts from the paper.
+    The paper discusses the implementation of CFI on the x86 architecture, the use
+    of static binary analysis for deriving CFGs, and the application to existing user-level
+    programs. It also mentions testing the implementation on the SPEC benchmark suite
+    and analyzing known security exploits, which aligns with the description of various
+    experiments including performance benchmarks and security exploit analysis in
+    the answer.
+  90_excr:
+  - The article introduces CFI enforcement, presents a formal analysis and an implementation
+    for Windows on the x86 architecture, gives results from experiments, and suggests
+    applications.
+  - For our experiments, we focus on CFGs derived by a static binary analysis.
+  - This implementation applies to existing user-level programs on commodity systems,
+    and yields efficient code even on irregular architectures with variable-length
+    instruction encodings.
+  - Its performance on popular programs, including the SPEC benchmark suite, gives
+    evidence of its efficiency.
+  - We have examined many concrete attacks and found that CFI enforcement prevents
+    most of them.
+4:
+  10_Q___: What future research opportunities can you think of?
+  40_Asub: ''
+  50_Asup: true
+  60_A___: Future research opportunities could include exploring CFI implementations
+    on other hardware architectures, enhancing the efficiency and scalability of CFI
+    techniques, and integrating CFI with other security mechanisms to provide layered
+    defenses. Additionally, investigating automated tools for generating and optimizing
+    control-flow graphs could further improve the deployability and effectiveness
+    of CFI.
+  70_Aref: Future research opportunities in CFI include enhancing its integration
+    with other security mechanisms to establish layered defenses, and exploring its
+    application in developing automated tools for optimizing control-flow graphs.
+    Additionally, extending CFI to support more sophisticated security policies and
+    integrating it with memory access control mechanisms like SMAC could further enhance
+    its effectiveness and deployability.
+  80_expl: The excerpts from the paper support the answer by discussing various aspects
+    of future research opportunities in CFI. They mention the effectiveness of CFI
+    against a range of attacks, its use as a foundation for more sophisticated security
+    policies, its potential to serve as a basis for a generalized variant of SFI known
+    as SMAC, and the development of a protected user-level shadow call stack. These
+    points align well with the suggested future research opportunities in the original
+    answer.
+  90_excr:
+  - "CFI enforcement is effective against a wide range of common attacks, since abnormal\
+    \ control-flow modification is an essential step in many exploits\u2014 independently\
+    \ of whether buffer overflows and other vulnerabilities are being exploited."
+  - No matter how the CFG is defined or how permissive it is, CFI can be used as a
+    foundation for the enforcement of more sophisticated security policies, including
+    those that prevent higher-level attacks.
+  - Further, CFI can serve as the basis of a generalized, efficient variant of SFI
+    that we call Software Memory Access Control (SMAC), which is embodied in an inlined
+    reference monitor for access to memory regions.
+  - Building on CFI, we develop an implementation of a protected user-level shadow
+    call stack.

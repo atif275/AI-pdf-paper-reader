@@ -1,0 +1,1 @@
+Howard. Safe integer arithmetic in c. http://blogs.msdn.

@@ -1,0 +1,2 @@
+Drewry and T. Ormandy. Flayer: Exposing application internals. In Proceedings of the USENIX Workshop on Offensive Technologies
+(WOOT), 2007. [16] D.

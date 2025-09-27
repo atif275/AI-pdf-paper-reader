@@ -1,0 +1,5 @@
+[36] B. Hicks, S. Rueda, L. S. Clair, T. Jaeger, and
+
+P. McDaniel. A Logical Speciﬁcation and Analysis for
+SELinux MLS Policy. ACM Transaction on
+Information and System Security, 13(3), 2010.

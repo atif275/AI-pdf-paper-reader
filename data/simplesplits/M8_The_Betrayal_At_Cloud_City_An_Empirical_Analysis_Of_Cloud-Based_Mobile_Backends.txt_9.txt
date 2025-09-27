@@ -1,0 +1,228 @@
+[11] C. Zuo, Q. Zhao, and Z. Lin, “Authscope: Towards automatic
+discovery of vulnerable authorizations in online services,” in
+Proceedings of the 24th ACM Conference on Computer and
+Communications Security (CCS), Dallas, TX, Oct. 2017.
+
+[12] C. Zuo, Z. Lin, and Y. Zhang, “Why does your data leak?
+uncovering the data leakage in cloud from mobile apps,” in
+Proceedings of the 40th Symposium on Security and Privacy
+(Oakland), San Francisco, CA, May 2019.
+
+[13] National Institute of Standards and Technology, NATIONAL
+VULNERABILITY DATABASE, https://nvd.nist.gov,
+2019.
+
+[14] OWASP, OWASP Top 10 - 2017: The Ten Most Critical Web
+Application Security Risks, https : / / www . owasp . org /
+images/7/72/OWASP_Top_10- 2017_%28en%29.pdf.
+pdf, 2018.
+
+[15] Kony, Kony Fabric, https://www.kony.com/products/
+
+fabric/, 2018.
+
+[16] OutSystems, Build Mobile Apps, https://www.outsyste
+ms.com/platform/build-mobile-apps/, 2018.
+
+[17] Apache, Architectural overview of Apache Cordova plat-
+
+form, https://cordova.apache.org, 2018.
+
+[18] Backbase, Backbase Enterprise Integration Framework, ht
+tps://backbase.com/platform/integration/, 2018.
+
+[19] C. Zuo and Z. Lin, “Smartgen: Exposing server urls of mo-
+bile apps with selective symbolic execution,” in Proceed-
+ings of the 26th International World Wide Web Conference
+(WWW), 2017.
+
+564    28th USENIX Security Symposium
+
+USENIX Association
+
+[20] N. Galbreath, Categorization of IP Addresses, https : / /
+
+github.com/client9/ipcat, 2019.
+
+[21] M. Backes, S. Bugiel, and E. Derr, “Reliable third-party
+library detection in android and its security applications,”
+in Proceedings of the 23rd ACM Conference on Computer
+and Communications Security (CCS), Vienna, Austria, Oct.
+2016.
+
+[22] R. Duan, A. Bijlani, M. Xu, T. Kim, and W. Lee, “Identify-
+ing open-source license violation and 1-day security risk at
+large scale,” in Proceedings of the 24th ACM Conference on
+Computer and Communications Security (CCS), Dallas, TX,
+Oct. 2017.
+
+[23] MaxMind, About MaxMind, https://www.maxmind.com/
+
+en/company, 2018.
+
+[24] R. Beverly, “A robust classiﬁer for passive TCP/IP ﬁnger-
+printing,” in Workshop on Passive and Active Network Mea-
+surement, Springer, 2004.
+
+[25] E. Bodden, A framework for analyzing and transforming
+java and an- droid apps, https://sable.github.io/
+soot/, 2018.
+
+[26] S. Arzt, S. Rasthofer, C. Fritz, E. Bodden, A. Bartel, J. Klein,
+Y. Le Traon, D. Octeau, and P. McDaniel, “Flowdroid: Pre-
+cise context, ﬂow, ﬁeld, object-sensitive and lifecycle-aware
+taint analysis for android apps,” in Proceedings of the 2014
+ACM SIGPLAN Conference on Programming Language De-
+sign and Implementation (PLDI), Edinburgh, UK, Jun. 2014.
+
+[27] Y. Zheng, X. Zhang, and V. Ganesh, “Z3-str: A z3-based
+string solver for web application analysis,” in Proceed-
+ings of the 18th European Software Engineering Conference
+(ESEC) / 21st ACM SIGSOFT Symposium on the Founda-
+tions of Software Engineering (FSE), Saint Petersburg, Rus-
+sia, Aug. 2013.
+
+[28] X. Framework, Xposed Module Repository, https://rep
+o.xposed.info/module/de.robv.android.xposed.
+installer, 2018.
+
+[37] W. You, P. Zong, K. Chen, X. Wang, X. Liao, P. Bian, and
+B. Liang, “Semfuzz: Semantics-based automatic generation
+of proof-of-concept exploits,” in Proceedings of the 24th
+ACM Conference on Computer and Communications Secu-
+rity (CCS), Dallas, TX, Oct. 2017.
+
+[38] D. Goodin, Failure to patch two-month-old bug led to mas-
+sive Equifax breach, https : / / arstechnica . com /
+information - technology / 2017 / 09 / massive -
+equifax - breach - caused - by - failure - to - patch -
+two-month-old-bug/, 2018.
+
+[39] X. Li and Y. Xue, “A survey on server-side approaches to se-
+curing web applications,” ACM Computing Surveys (CSUR),
+2014.
+
+[40] B. M¨oller, T. Duong, and K. Kotowicz, “This poodle bites:
+
+Exploiting the ssl 3.0 fallback,” Security Advisory, 2014.
+
+[41] App Transport Security, https : / / forums . developer .
+
+apple.com/thread/6767, 2015.
+
+[42] Unity3D, Imagine, build and succeed with Unity, https :
+
+//unity3d.com, 2018.
+
+[43] Simpli.ﬁ, About Us, https://www.simpli.fi/about-
+
+us/, 2018.
+
+[44]
+
+bugcrowd, THE BUGCROWD DIFFERENCE, https : / /
+www . bugcrowd . com / who - we - are / the - bugcrowd -
+difference/, 2018.
+
+[45] B. Factory, CREATE MY BUG BOUNTY PROGRAM, http
+s://bountyfactory.io/en/mybugbounty.html, 2018.
+
+[46] HackerOne, About HackerOne, https://www.hackerone
+
+.com/about, 2018.
+
+[47] US-CERT, About Us, https://www.us-cert.gov/abou
+
+t-us, 2018.
+
+[48] Z. Durumeric, E. Wustrow, and J. A. Halderman, “Zmap:
+Fast internet-wide scanning and its security applications.,” in
+Proceedings of the 22th USENIX Security Symposium (Secu-
+rity), Washington, DC, Aug. 2013.
+
+[29] T. Cymru, IP TO ASN MAPPING, http : / / www . team -
+
+[49] R. D. Graham, MASSCAN, https://github.com/rober
+
+cymru.com/IP-ASN-mapping.html, 2018.
+
+tdavidgraham/masscan, 2018.
+
+[30] Alexa, Find Website Trafﬁc, Statistics, and Analytics, https
+
+://www.alexa.com/siteinfo, 2018.
+
+[31] DomainTools, About Us, https : / / www . domaintools .
+
+com/company/, 2018.
+
+[32] T. Security, Nessus Professional, https://www.tenable.
+
+com/products/nessus/nessus-professional, 2018.
+
+[33] S. Project, sqlmap: automatic SQL injection and database
+
+takeover tool, http://sqlmap.org, 2018.
+
+[34] Acunetix, Audit Your Web Security with Acunetix Vulner-
+ability Scanner, https : / / www . acunetix . com /
+vulnerability-scanner/, 2018.
+
+[35] Geynoise, About, https://greynoise.io/about/, 2018.
+
+[36] E. Nygren, R. K. Sitaraman, and J. Sun, “The akamai net-
+work: A platform for high-performance internet applica-
+tions,” in Proceedings of the ACM SIGOPS Operating Sys-
+tem Review, vol. 44, Jul. 2010.
+
+[50] M. Veenstra, Privilege Escalation Flaw In WP GDPR Com-
+pliance Plugin Exploited In The Wild, https : / / www .
+wordfence . com / blog / 2018 / 11 / privilege -
+escalation - flaw - in - wp - gdpr - compliance -
+plugin-exploited-in-the-wild/, 2018.
+
+[51]
+
+J. Mattsson, Drupal core - Highly critical - Remote Code
+Execution - SA-CORE-2018-002, https://www.drupal.
+org/sa-core-2018-002, 2018.
+
+[52] C. Point, Web servers PHPMyAdmin Misconﬁguration Code
+Injection, https : / / www . checkpoint . com / defense /
+advisories/public/2014/cpai-17-mar1.html, 2018.
+
+[53] N. Avital, The State of Web Application Vulnerabilities in
+2018, https://www.imperva.com/blog/the- state-
+of- web- application- vulnerabilities- in- 2018/,
+2019.
+
+[54] Appnext, The Appnext Discovery Platform, https://www.
+
+appnext.com/platform/, 2018.
+
+USENIX Association
+
+28th USENIX Security Symposium    565
+
+[69] D. Perez-Botero, J. Szefer, and R. B. Lee, “Characteriz-
+ing hypervisor vulnerabilities in cloud computing servers,”
+in Proceedings of the 20th ACM Conference on Computer
+and Communications Security (CCS), Berlin, Germany, Oct.
+2013.
+
+[70] E. Fernandes, J. Jung, and A. Prakash, “Security analysis of
+emerging smart home applications,” in Proceedings of the
+37th Symposium on Security and Privacy (Oakland), San
+Jose, CA, May 2016.
+
+[71] O. Alrawi, C. Lever, M. Antonakakis, and F. Monrose, “Sok:
+Security evaluation of home-based iot deployments,” in Pro-
+ceedings of the 40th Symposium on Security and Privacy
+(Oakland), San Francisco, CA, May 2019.
+
+[55] SecurityFTW - cs-suite, Cloud Security Suite - One stop tool
+for auditing the security posture of AWS/GCP/Azure infras-
+tructure. https : / / github . com / SecurityFTW / cs -
+suite, 2018.
+
+[56]

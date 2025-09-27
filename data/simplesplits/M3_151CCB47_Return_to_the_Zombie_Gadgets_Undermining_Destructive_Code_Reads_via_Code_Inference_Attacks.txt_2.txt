@@ -1,0 +1,204 @@
+As depicted in Figure 2, a just-in-time code reuse attack
+uses the initially disclosed code pointer to recursively map
+out as many code pages as possible in step (cid:182). As it does
+so, gadgets and system API pointers are identiﬁed, then a
+ROP payload is compiled on-the-spot, during the course of
+exploitation. The payload is returned to the adversary’s script
+and control ﬂow is hijacked to execute the payload in step (cid:183).
+The attack is fundamentally enabled by the adversary’s ability
+to repeatedly leverage a memory disclosure to leak actual code
+bytes, rather than only code pointers. In response, a number of
+works have emerged that attempt to mitigate just-in-time code
+reuse attacks by either (i) making code regions executable but
+non-readable—thus preventing code disclosure in step (cid:182), or
+
+Program Memory Executable	
+  Gadget	
+  A	
+  ret	
+  Gadget	
+  B	
+  ret	
+  Gadget	
+  C	
+  ret	
+  Gadget	
+  D	
+  ret	
+  Program Memory Executable	
+  	
+  Gadget	
+  C	
+  ret	
+  Gadget	
+  A	
+  ret	
+  Gadget	
+  D	
+  ret	
+  Gadget	
+  B	
+  ret	
+  Execution i Execution i + 1 0x65000000: 0x52000000: (ii) allowing code to be disclosed, but preventing the execution
+of that disclosed code in step (cid:183).
+
+Fig. 2.
+In a JIT-ROP attack, code is disclosed to generate a ROP payload
+on-the-ﬂy, and then program control ﬂow is redirected to execute the gadgets
+of the assembled payload.
+
+A. Preventing Code Disclosure
+
+The approaches that attempt to stop attack progression at
+step (cid:182) are, for the most part,
+instantiations of the long-
+standing idea of execute-only memory (XOM) [31] but ap-
+plied to contemporary OSes. Backes and N¨urnberger [3], for
+example, propose an approximation of XOM by eliminating
+all code-to-code pointer references—thus preventing the recur-
+sive code memory mapping step of just-in-time code reuse.
+To do so, a special translation table mediates all function
+calls. Unfortunately, such an approach requires heavy program
+instrumentation, and the necessary program transformations
+are only demonstrated to be achievable given source-level
+instrumentation. Additionally, Davi et al. [18] later showed
+that just-in-time payloads can still be constructed even in the
+absence of code-to-code pointers.
+
+Crane et al. [16, 17], Brookes et al. [12], and Braden
+et al. [11] approach the problem of execute-only memory by
+starting with the requirement of source-level access. Hence,
+the many challenges that arise due to computed jumps and
+the intermingling of code and data in commodity (stripped)
+binaries, are alleviated. Readactor [16], for example, relies on
+a modiﬁed compiler to ensure that all code and data is ap-
+propriately separated. Execute-only memory is then enforced
+by leveraging ﬁner-grained memory permission bits made
+available by extended page tables (EPT) in recent processors.
+Likewise, Brookes et al. [12] also leverage Intel’s EPT to
+provide an execute-only memory approach (called ExOShim),
+but their approach does not provide the strong guarantees of
+Crane et al. [16, 17].
+
+Gionta et al. [21] also approach execute-only memory with
+consideration for intermixed code and data. To do so, data
+embedded in code sections is ﬁrst identiﬁed via binary analysis
+(with symbol information), then split into separate code-only
+and data-only memory pages. At runtime, instruction fetches
+are directed to code-only pages, while reads are directed to
+data-only pages. Conditional page direction is implemented
+by loading split code and data translation look-aside buffers
+(TLBs) with different page addresses. One drawback of this
+
+approach is that all recent processors now make use of a
+uniﬁed second-level TLB, rendering this approach incompati-
+ble with modern hardware. Moreover, static code analysis on
+binaries is a difﬁcult problem, leaving no other choice but
+to rely on human intervention to separate code and data in
+closed-source software. Thus, the security guarantees imbued
+by that approach are only as reliable as the human in the loop.
+Unlike the aforementioned works that require source code
+[3, 16, 17], debug symbols, or human intervention [21], Backes
+et al. [4] take a different approach that
+is geared toward
+protection for commercial off-the-shelf (COTS) binaries. A
+software implementation of execute-only-memory is provided
+wherein all code regions are initially made inaccessible, which
+causes a kernel-mode memory fault when code is executed
+or read. A process is terminated if it attempts to read from
+a code section, but is made accessible for code execution.
+The accessible code page is again made inaccessible when
+a fault occurs on a different page. Unfortunately, rather than
+confronting the challenges of intermixed code and data head-
+on, the approach of Backes et al. [4] allows for a limited
+number of pages to be accessible at any point in time, and
+increments a counter for each ﬁrst instance of a code page read
+while decrementing on execution. An application is terminated
+if some undeﬁned threshold is reached, presumably indicating
+that too many reads of bytes of code have occurred. Given the
+lack of guidance on how an appropriate threshold can be set
+in practice, the security guarantees afforded by XnR remain
+unclear. Note that systems like XnR [4], which temporarily
+allow an attacker to non-destructively read signiﬁcant parts
+of code, can also be bypassed by simply gathering gadgets
+from those temporarily available pages in a JIT-ROP fashion
+by reading them directly.
+
+B. Preventing Disclosed Code Execution
+
+Heisenbyte [45] takes a radically different approach that
+instead focuses on the concept of destructive reads, whereby
+code is garbled after it is read. By taking advantage of exist-
+ing virtualization support (i.e., EPT) and focusing solely on
+thwarting the execution of disclosed code bytes, Heisenbyte’s
+use of destructive code reads sidesteps the many problems that
+arise due to incomplete disassembly in binaries, and thereby
+affords protection of complex close-sourced COTS binaries.
+Similarly, NEAR [48] implements a so-called no-execute-after-
+read memory primitive using EPT on x86 Windows and other
+hardware primitives on x86-64 and ARMv8 which, instead of
+randomly garbling code, substitutes ﬁxed invalid instruction(s),
+hence ensuring that subsequent execution always terminates
+the application. NEAR also demonstrates how valid data within
+code sections can be automatically and reliably relocated on-
+load, without the use of source code or debug symbols, which
+signiﬁcantly reduces average runtime overhead from 16.48%
+in Heisenbyte to 5.72% in NEAR.
+
+Both Tang et al. [45] and Werner et al. [48] provide an ex-
+cellent overview of how destructive reads can be implemented
+by leveraging EPT and conservatively relocating intermingled
+code and data during an ofﬂine analysis phase. When a
+
+JIT-ROP ScriptMap MemoryJIT CompileAdversary's ScriptDiscloseROP PayloadExecuteROP Payload➊➋Vulnerable Application(w/ ﬁne-grained randomization)protected application loads, a duplicate copy of its executable
+memory pages is maintained, and that copy is used in the
+event of a memory read operation. To detect read operations
+in an executable memory page, the page is originally marked
+as execute-only. For the purposes of this paper, the techniques
+used to separate code and data are not of particular importance,
+but interested readers are referred to Tang et al. [45][§4] for
+more details.
+
+Fig. 3. Overview of destructive reads.
+
+In our evaluations we use the NEAR implementation for the
+32-bit Microsoft Windows platform1. We emphasize, however,
+that the security implications outlined in this paper are equally
+applicable to both approaches. The high-level overview is
+shown in Figure 3. NEAR also leverages EPT for marking code
+pages as execute-only for the sole purpose of intercepting the
+disclosure of code. Similar to Heisenbyte, a kernel module is
+used to hook the system page fault handler, identify newly
+loaded code pages, and communicate with the hypervisor
+module to mark those pages as execute-only. The act of
+reading a byte of code results in an invalid opcode being
+written to that location in memory, which would generate an
+exception in the event that the previously disclosed code is
+later executed. Further, we reiterate that ﬁne-grained ASLR is
+a prerequisite for execute-only memory protections, as without
+randomization there is no need for an adversary to dynamically
+disclose code at runtime. To fulﬁll
+this requirement, we
+use the publicly available implementation of in-place code
+randomization [35].
+
+III. ASSUMPTIONS
+
+As noted earlier, unlike the recent body of work on pre-
+venting code disclosure attacks [3, 21, 16, 17, 18, 12], Tang
+et al. [45] suggest a new defensive model wherein preventing
+the execution of disclosed code is the ultimate goal. To
+be able to achieve this goal for commodity software (i.e.,
+without requiring access to source code), several important
+assumptions underscore the design of destructive code reads.
+Speciﬁcally, it is assumed that a suite of application defenses
+are in place that prevent all control-ﬂow hijacking attacks,
+with the exception of so-called just-in-time code reuse attacks
+(JIT-ROP) [42]. Destructive reads, therefore, are the proposed
+
+1The thin hypervisor implemented by Werner et al. [48] is available under
+
+an open source license at github.com/uncseclab
+
+solution to mitigating such attacks. Hence, in this paper, we
+also assume that the following mitigations are in place:

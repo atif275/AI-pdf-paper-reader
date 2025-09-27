@@ -1,0 +1,4 @@
+Zhou, Z. Wang, W. Zhou, and X. Jiang, “Hey, you, get
+oﬀ of my market: Detecting malicious apps in oﬃcial and
+alternative android markets.,” in Proc. 19th NDSS, San
+Diego, CA, Feb.

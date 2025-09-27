@@ -1,0 +1,42 @@
+. }
+
+· · ·
+
+, ( fn,1, fn,ln)
+
+Function boundary identiﬁcation: Given C, ﬁnd
+( f1,1, f1,l1)
+In other words, dis-
+{
+cover the location of the ﬁrst and last byte within
+each function. This task is more than a simple com-
+bination of function start and end identiﬁcation. If
+the starts and ends of functions have been identi-
+ﬁed separately, they need to be paired correctly so
+that each pair contains the start and end of the same
+function. General function identiﬁcation: Given C, ﬁnd
+( f1,1, f1,2,
+i.e.,
+{
+determine the number of functions in the ﬁle, and
+all of the bytes which make up each function. , ( fn,1, fn,2,
+
+, f1,l1)
+
+fn,ln)
+
+· · ·
+
+· · ·
+
+· · ·
+
+}
+
+;
+
+Function boundary identiﬁcation is a superset of func-
+tion start and end identiﬁcation, whereas general func-
+tion identiﬁcation is a superset of all other tasks. In this
+paper, we attempt the ﬁrst three problems, and leave the
+fourth to future work.

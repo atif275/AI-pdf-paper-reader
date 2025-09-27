@@ -1,0 +1,202 @@
+3) We develop two security applications for binaries
+based on class hierarchies exported by Marx: vtable
+protection and type-safe object reuse. Our applica-
+tions show it is possible to tolerate imprecise in-
+formation when building sound binary-level defense
+solutions by trading off on performance and security.
+
+II. TECHNICAL BACKGROUND
+
+Given that Marx is applied to C++ binaries for extracting
+the class hierarchy, some basic knowledge of C++ internals
+is required for understanding the mechanics of our analysis.
+Therefore, we discuss in this section some fundamental C++
+concepts and how they are implemented in modern compilers.
+
+A. Object-oriented Programming
+
+C++ is an object-oriented programming (OOP) language
+which compiles to native code. In OOP, classes are data types
+used to instantiate concrete objects. On the latter, one can
+call functions (also called member functions or methods) as
+deﬁned by the class an object was instantiated from. Apart
+from functions, classes can also deﬁne attributes and hence
+couple code (via functions) and data (via attributes) together.
+
+OOP allows classes to inherit functions and attributes from
+other classes. This deﬁnes a relation. The class providing
+functions and attributes to another class is commonly called
+the base class in that relation, whereas the class inheriting
+these is called the derived class. This concept leads to what is
+called a class hierarchy: Every class is related to either zero or
+multiple bases as well as zero or multiple derived classes. Class
+hierarchies can be depicted as a directed graph in which the
+inheritance relation is given by the direction (base or derived
+class). If a class inherits from multiple base classes, this is
+referred to as multiple inheritance; otherwise, it is called single
+inheritance.
+
+Classes may add several modiﬁers to their functions. One
+of the most important throughout this paper is the virtual
+modiﬁer. If this modiﬁer is used on a function, a derived
+class is free to override said function and provide its own
+implementation. This concept is called polymorphism, where
+a single function invocation may behave differently, depending
+on the context in which it is called. More concretely, the
+programmer can call a virtual function on either an object
+of the base or any derived classes. Depending on the type
+of the object, the appropriate implementation of the function
+is called. This, in turn, allows programmers to work on the
+most general class and vastly simplify their code. In cases
+where the compiler cannot determine statically on which object
+the function is to be invoked, the selection of the appropriate
+implementation is made at runtime. Furthermore, abstract
+
+2
+
+Fig. 1. Example hierarchy layout shown at a high-level in a) and b) shows its layout in native code. Class C inherits attributes and functions of both class A
+and B. Further, class C overrides funcA2 and funcB1 and provides its own implementation, C::funcA2 and C::funcB1.
+
+base classes represent an edge case: They provide several
+virtual functions, but no implementation on their own (pure
+virtual functions). This forces the deriving class to implement
+functions conforming to the declaration the base class provides.
+
+Figure 1 a) depicts an exemplary relation of three classes
+A, B, and C. Class C inherits the functions from classes A
+and B, i. e., one may call the functions funcA1, funcA2,
+funcB1, funcB2 on an object of class C, in addition to
+the functions class C provides itself. The same is true for the
+attributes; hence, class C allocates space for attributes varA,
+varB, and varC. Further, C overrides funcA2 and funcB1,
+i. e., it speciﬁes a more ﬁtting implementation for its class.
+
+In order to create an object of a speciﬁc class, the operator
+new can be used, amongst others. It allocates space for the
+object (whose size is mostly determined by its attributes) and
+calls a designated initialization function that initializes the
+object’s attributes with meaningful values. This function is
+called a constructor. Similarly, a destructor releases further
+resources the constructor requested previously, and is usually
+invoked through the operator delete.
+
+In the following, we explain how the aforementioned
+
+concepts are implemented on the binary level.
+
+B. Virtual Function Tables
+
+On the binary level, polymorphism is implemented with
+the help of what is called a virtual function table (vtable for
+short). It contains the addresses of all virtual functions a class
+provides. Each object of such a class contains a pointer to the
+corresponding vtable. In the following, we refer to this pointer
+as vtblptr.
+
+In the Itanium C++ ABI [3], two metadata ﬁelds in the
+vtable are speciﬁed: Runtime Type Identiﬁcation (RTTI) and
+Offset-to-Top. The RTTI ﬁeld holds a pointer to a data structure
+in which metadata about the class resides, i. e., the name of
+the class and its base classes. Even though this information
+is useful for type reconstruction,
+it may not be available
+in compiled binaries. It only has to be included if, e. g.,
+dynamic_cast or type_info is used, which requires
+precise type information at runtime. The Offset-to-Top ﬁeld
+holds an offset that is required when implementing multiple
+inheritance. To this end, it is used to adjust an object pointer,
+as discussed in a later section.
+
+C. Virtual Function Dispatch
+
+As opposed to regular functions (which are implemented
+using direct calls), virtual function calls require a speciﬁc type
+of callsite (virtual callsite, or vcall). They handle the selection
+of the proper virtual function depending on the object on which
+the function is invoked using the object’s vtable.
+
+Consider a virtual callsite invoking funcA2 on an object
+of either class A or C. Independent of the class the object
+at the callsite is instantiated from, in this case, one merely
+has to call whatever function is referenced at offset 0x08 in
+the object’s vtable. As seen in Figure 1 b), this offset either
+points to A::funcA2 or C::funcA2 and always calls the
+correct implementation for the given object. Note that this
+offset has to be the same across all related vtables. In this case,
+this constraint applies for vtable A and C, as classes A and
+C are the only candidates when invoking function funcA2.
+This mechanism effectively implements polymorphism at the
+binary level. In the following, we will refer to the pointer to
+the current object as thisptr.
+
+The compiler emits code that directly implements this
+mechanism. At each vcall, the thisptr to the object is also set as
+an implicit argument (meaning the argument is not speciﬁcally
+set in the source code). Depending on the calling convention,
+the thisptr is either stored in a speciﬁc register or on the stack.
+In the Itanium C++ ABI on x86-64, a vcall always has the
+following structure:
+
+mov RDI, thisptr
+call [vtblptr + x]
+
+The thisptr is stored in the RDI register as the ﬁrst
+argument and the vtblptr is used to select the correct virtual
+table. The value x denotes the offset into the selected vtable
+in order to branch to the correct function. Note that it may be
+zero or omitted if the ﬁrst function of the vtable is targeted.
+
+D. Multiple Inheritance
+
+In addition to single inheritance, C++ supports multiple
+inheritance. This allows a class to have multiple base classes
+from which it inherits functions and attributes. In the example
+given in Figure 1, class C uses multiple inheritance and derives
+from class A and B.
+
+Considering the way virtual calls are dispatched, it becomes
+apparent that vtables are inherited as well. Given that the
+
+3
+
+dispatching mechanism targets certain offsets in the vtable,
+the order of the functions must be preserved throughout the
+hierarchy. Conceptually, for multiple base classes, multiple
+vtables have to be inherited.
+
+In the given example, class C has a copy of the vtable of
+class A with a modiﬁed entry (pointer to function C::funcA2
+instead of A::funcA2) and appends pointers to its own
+implementations of virtual functions to it. Further, a modiﬁed
+copy of the vtable of class B is added as a sub-vtable
+of class C. In this sub-vtable, only the function entries of
+overridden virtual functions have changed. These entries have
+been replaced by a pointer to special functions called thunks.
+If a class derives from only one base class, both vtables can
+be merged without conﬂicts – the current class simply uses
+higher offsets when accessing its part of the vtable. In case
+of multiple inheritance, however, sub-vtables have to be used.
+When accessing an object of class C as an instance of class
+B, the thisptr has to be increased by 0x10. Hence, the layout
+matches the one expected by vcalls of class B. Thunks are
+used to call back into virtual functions belonging to class C.
+
+In the given example, funcB1 was overwritten by class
+C. At the position of the entry of funcB1 in the sub-vtable,
+the pointer to the thunk, thunk to C::funcB1, has been
+written. When executing this thunk, the thisptr is modiﬁed to
+point to the beginning of the object C and invokes funcB1 of
+class C. This ensures that the function uses the correct offsets
+into the object, i. e., the thisptr points to the start of object C.
+
+The Offset-to-Top ﬁeld of the sub-vtables holds the value
+that has to be added to the thisptr to reach the beginning
+of the object. In our example, the Offset-to-Top holds the
+value -0x10. When the sub-vtable of object C is used, the
+thisptr points to offset 0x10 of the object (the vtblptr of
+the sub-vtable). When adding the value of the Offset-to-Top
+ﬁeld, the thisptr points to the beginning of object C. More
+details on multiple inheritance can be found in the C++ ABI
+documentation [3].
+
+E. Object Creation and Destruction

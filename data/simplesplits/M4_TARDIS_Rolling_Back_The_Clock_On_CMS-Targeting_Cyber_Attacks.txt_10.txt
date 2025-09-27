@@ -1,0 +1,179 @@
+[25] New Research from Advanced Threat Analytics, https://w
+ww.prnewswire.com/news-releases/new-research-from-
+advanced - threat - analytics - finds - mssp - incident - respo
+nders - overwhelmed - by - false - positive - security - alerts -
+300596828.html, [Accessed: 2019-01-20].
+
+[26] D. Canali and D. Balzarotti, “Behind the scenes of
+online attacks: An analysis of exploitation behaviors on
+the web,” in Proc. 20th NDSS, San Diego, CA, Feb.
+2013.
+zxcvbn: Low-Budget Password Strength Estimation, https:
+//github.com/dropbox/zxcvbn, [Accessed: 2019-05-28].
+[28] D. C. Howell, “Median absolute deviation,” Wiley
+
+[27]
+
+StatsRef: statistics reference online, 2014.
+
+[29] A. Koufakou, E. G. Ortiz, M. Georgiopoulos,
+G. C. Anagnostopoulos, and K. M. Reynolds, “A
+scalable and eﬃcient outlier detection strategy for
+categorical
+IEEE International
+Conference on Tools with Artiﬁcial Intelligence (ICTAI
+2007), IEEE, vol. 2, 2007, pp. 210–217.
+
+data,”
+
+19th
+
+in
+
+[30] What CMS Is This Site Using? https://whatcms.org/,
+
+[Accessed: 2019-06-26].
+
+[31] CMS-Garden CMSScanner, https://github.com/CMS-
+
+Garden/cmsscanner, [Accessed: 2019-06-12].
+
+[32] Pandas: Flexible and powerful data analysis and
+manipulation
+Python,
+library
+https : / / github . com / pandas - dev / pandas, [Accessed:
+2019-05-28].
+
+for
+
+[33] Drupal: CVE-2018-7600: Remote Code Execution - SA-
+CORE-2018-002, https://www.rapid7.com/db/vulnerab
+ilities/drupal-cve-2018-7600, [Accessed: 2019-06-26].
+[34] O. Starov, J. Dahse, S. S. Ahmad, T. Holz, and
+N. Nikiforakis, “No honor among thieves: A large-scale
+analysis of malicious web shells,” in Proc. 25th WWW,
+2016.
+
+[35] O. Catakoglu, M. Balduzzi,
+
+and D. Balzarotti,
+“Automatic extraction of indicators of compromise for
+web applications,” in Proc. 25th WWW, 2016.
+
+[36] D. Canali, D. Balzarotti, and A. Francillon, “The role
+of web hosting providers in detecting compromised
+websites,” in Proc. 22nd WWW, Rio de Janeiro, Brazil,
+May 2013.
+
+[37] B. Stock, G. Pellegrino, C. Rossow, M. Johns, and M.
+Backes, “Hey, you have a problem: On the feasibility of
+large-scale web vulnerability notiﬁcation,” in Proc. 25th
+USENIX Sec., Austin, TX, Aug. 2016.
+
+[38] S. T. King and P. M. Chen, “Backtracking intrusions,”
+in Proc. 19th ACM Symposium on Operating Systems
+Principles (SOSP), Bolton Landing, NY, Oct. 2003.
+[39] K.-K. Muniswamy-Reddy, U. Braun, D. A. Holland, P.
+Macko, D. L. MacLean, D. W. Margo, M. I. Seltzer, and
+R. Smogor, “Layering in provenance systems.,” in Proc.
+2009 USENIX Annual Technical Conference (ATC), San
+Diego, CA, Jun. 2009.
+
+[40] S. Arshad, A. Kharraz, and W. Robertson, “Identifying
+extension-based ad injection via ﬁne-grained web
+content provenance,” in Proc. 19th RAID, Evry, France,
+Sep. 2016.
+
+[41] K. Thomas, E. Bursztein, C. Grier, G. Ho, N. Jagpal,
+A. Kapravelos, D. McCoy, A. Nappa, V. Paxson,
+P. Pearce, N. Provos, and M. Abu Rajab, “Ad injection
+at
+advertisement
+modiﬁcations,” in Proc. 36th IEEE S&P, San Jose, CA,
+May 2015.
+
+Assessing
+
+deceptive
+
+scale:
+
+[42] X. Xing, W. Meng, B. Lee, U. Weinsberg, A. Sheth,
+R. Perdisci, and W. Lee, “Understanding malvertising
+through ad-injecting browser extensions,” in Proc. 24th
+WWW, 2015.
+
+[43] A. Kharraz, W. Robertson, and E. Kirda, “Surveylance:
+Automatically detecting online survey scams,” in Proc.
+39th IEEE S&P, San Francisco, CA, May 2018.
+J. W. Clark and D. McCoy, “There are no free ipads:
+An analysis of survey scams as a business.,” in Proc. 6th
+USENIX LEET, Washington, D.C., United States, Aug.
+2013.
+
+[44]
+
+[45] W. Melicher, A. Das, M. Sharif, L. Bauer, and L. Jia,
+“Riding out domsday: Toward detecting and preventing
+dom cross-site scripting,” in Proc. 2018 NDSS, San Diego,
+CA, Feb. 2018.
+
+[46] B. Stock, S. Lekies, T. Mueller, P. Spiegel, and M. Johns,
+“Precise client-side protection against dom-based cross-
+site scripting.,” in Proc. 2014 NDSS, San Diego, CA, Feb.
+2014.
+
+[47] G. Wassermann and Z. Su, “Static detection of
+in Proc. 30th
+scripting vulnerabilities,”
+on Software Engineering
+
+cross-site
+International Conference
+(ICSE), Leipzig, Germany, May 2008.
+
+[48] M. Backes, K. Rieck, M. Skoruppa, B. Stock, and
+F. Yamaguchi, “Eﬃcient and ﬂexible discovery of php
+European
+application
+Symposium on Security and Privacy (EuroS&P), IEEE,
+Paris, France, Apr. 2017.
+
+vulnerabilities,”
+
+Proc.
+
+in
+
+[49] D. R. Sahu and D. S. Tomar, “DNS pharming through
+PHP injection: Attack scenario and investigation,” IJ
+Computer Network and Information Security, vol. 4,
+pp. 21–28, 2015.
+
+[50] V. Yerram and G. V. R. Reddy, “A solution to php code
+injection attacks and web vulnerabilities,” 2014.
+[51] Z. S. Alwan and M. F. Younis, “Detection and prevention
+of sql injection attack: A survey,” International Journal
+of Computer Science and Mobile Computing, vol. 6, no. 8,
+pp. 5–17, 2017.
+
+[52] N. Singh, M. Dayal, R. Raw, and S. Kumar, “Sql
+injection: Types, methodology, attack queries and
+prevention,” in Proc. 3rdComputing for Sustainable
+Global Development (INDIACom), IEEE, New Delhi,
+India, Mar. 2016.
+
+[53] A. Pramod, A. Ghosh, A. Mohan, M. Shrivastava, and
+R. Shettar, “Sqli detection system for a safer web
+
+application,” in Proc. 2015IEEE International Advance
+Computing Conference, IEEE, Bangalore, India, Jun.
+2015.
+
+[54] H. F. G. Robledo, “Types of hosts on a remote ﬁle
+inclusion (rﬁ) botnet,” in Proc. Electronics, Robotics
+and Automotive Mechanics Conference, Jun. 2008.
+[55] O. Katz, “Detecting remote ﬁle inclusion attacks,” White
+
+Paper. Breach Security Inc., May, 2009.

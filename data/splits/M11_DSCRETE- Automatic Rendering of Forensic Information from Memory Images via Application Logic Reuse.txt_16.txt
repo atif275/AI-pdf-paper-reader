@@ -1,0 +1,6 @@
+M., MCCAMANT, S., AND
+SONG, D. Binary code extraction and interface identiﬁcation
+for security applications. In Proc. 17th Annual Network and Dis-
+tributed System Security Symposium (2010). [5] CARBONE, M., CUI, W., LU, L., LEE, W., PEINADO, M., AND
+JIANG, X. Mapping kernel objects to enable systematic integrity
+checking. In Proc.

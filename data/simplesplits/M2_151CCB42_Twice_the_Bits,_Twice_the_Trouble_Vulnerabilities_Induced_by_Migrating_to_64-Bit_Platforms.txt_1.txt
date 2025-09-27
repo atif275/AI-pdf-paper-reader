@@ -1,0 +1,204 @@
+Twice the Bits, Twice the Trouble:
+Vulnerabilities Induced by Migrating to 64-Bit Platforms
+
+Christian Wressnegger, Fabian Yamaguchi, Alwin Maier, and Konrad Rieck
+
+Institute of System Security
+TU Braunschweig
+
+Abstract
+Subtle ﬂaws in integer computations are a prime source for
+exploitable vulnerabilities in system code. Unfortunately,
+even code shown to be secure on one platform can be vul-
+nerable on another, making the migration of code a notable
+security challenge. In this paper, we provide the ﬁrst study
+on how code that works as expected on 32-bit platforms can
+become vulnerable on 64-bit platforms. To this end, we sys-
+tematically review the eﬀects of data model changes between
+platforms. We ﬁnd that the larger width of integer types
+and the increased amount of addressable memory introduce
+previously non-existent vulnerabilities that often lie dormant
+in program code. We empirically evaluate the prevalence
+of these ﬂaws on the source code of Debian stable (“Jessie”)
+and 200 popular open-source projects hosted on GitHub.
+Moreover, we discuss 64-bit migration vulnerabilities that
+have been discovered as part of our study, including vulnera-
+bilities in Chromium, the Boost C++ Libraries, libarchive,
+the Linux Kernel, and zlib.
+
+Keywords
+Software security; Data models; Integer-based vulnerabilities
+
+1.
+
+INTRODUCTION
+
+64-bit CPU architectures have become the main platform
+for server and desktop systems. While 64-bit computing has
+been used in research systems for almost four decades, it
+took until 2003 for the underlying architectures to reach the
+mass market. Since then, all major operating systems have
+been ported to support 64-bit architectures, including Linux,
+Windows and OS X. Software running on these systems
+beneﬁts from a huge address space that enables operating
+with Gigabytes of memory and provides the basis for memory-
+demanding computations.
+
+The migration of software from one to another platform
+may seem like a straight-forward task and, after over 10
+years, one might expect that technical obstacles introduced
+by 64-bit data models have long been resolved. However,
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for proﬁt or commercial advantage and that copies bear this notice and the full citation
+on the ﬁrst page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior speciﬁc permission
+and/or a fee. Request permissions from permissions@acm.org.
+CCS’16, October 24 - 28, 2016, Vienna, Austria
+c(cid:13) 2016 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ISBN 978-1-4503-4139-4/16/10. . . $15.00
+DOI: http://dx.doi.org/10.1145/2976749.2978403
+
+this migration is far more involved than it seems, as it in-
+duces several subtle diﬀerences in the resulting code. For
+example, the LP64 data model seemingly aﬀects a few in-
+teger types only, yet these changes unleash an avalanche
+of new type aliases (typedef) and signedness issues, which
+developers and even security experts are not aware of. As a
+result, 64-bit issues are rather the rule than the exception in
+migrated code and there exist several examples of vulnerabil-
+ities solely induced by migration, such as CVE-2005-1513 in
+qmail, CVE-2007-1884 in PHP, CVE-2013-0211 in libarchive
+and CVE-2014-9495 in libpng.
+
+In this paper, we provide the ﬁrst systematic study of these
+64-bit migration vulnerabilities. To this end, we analyze com-
+mon 64-bit data models for C/C++ and identify insecure
+programming patterns, when porting code from 32-bit archi-
+tectures. We determine two interdependent sources for such
+vulnerabilities: (a) the changed integer widths and (b) the
+very large address space that allows to allocate massive
+amounts of memory. For each of these sources, we analyze
+the underlying root causes and pinpoint necessary condi-
+tions for their occurrence, thereby providing insights into
+migration vulnerabilities as well as a reference for developers.
+Although there exists a large body of work on integer-based
+ﬂaws [e.g., 2, 6, 9, 24, 30, 34, 42, 43, 45], to the best of our
+knowledge, this is the ﬁrst study that investigates vulnera-
+bilities induced only by 64-bit migration.
+
+To assess the presence of migration ﬂaws in practice, we
+conduct an empirical analysis and search for 64-bit issues
+in the source code of 200 GitHub projects and all packages
+from Debian stable (“Jessie”) marked as Required, Important
+or Standard. We ﬁnd that integer truncations and signedness
+issues induced by 64-bit migration are abundant in both
+datasets. For example, the unsigned type size_t alone, which
+has a width of 64 bit under LP64, is truncated to 32-bit types
+in 78% of all Debian packages. Although the vast majority
+of these issues are not necessarily vulnerabilities, the sheer
+amount indicates that developers are unaware of the subtle
+changes resulting from migrating code to LP64.
+
+Finally, we exemplify the security risk of 64-bit migration
+by presenting case studies on vulnerabilities that have been
+discovered as part of our study. For each of the identiﬁed
+classes of 64-bit issues, we present a corresponding vulnera-
+bility in a high-quality software project, including Google’s
+Chromium, the GNU C Library, the Linux Kernel and the
+Boost C++ Libraries. Our analysis reveals that migration
+vulnerabilities are a widespread problem that is technically
+diﬃcult to solve and requires signiﬁcant attention during
+software development and auditing.
+
+541Let us, as one example of a real vulnerability, consider the
+following simpliﬁed excerpt of a ﬂaw discovered during our
+study in zlib version 1.2.8 (see Section 5 for more details):
+
+1
+
+2
+
+3
+
+int len = attacker_controlled();
+char *buffer = malloc((unsigned) len);
+memcpy(buffer, src, len);
+
+This code is perfectly secure on all 32-bit platforms, as
+the variable len is implicitly cast to size_t in line 2 and 3
+when passed to malloc and memcpy. However, if the code is
+compiled using the LP64 data model, line 2 and 3 produce
+diﬀerent results, where a 64-bit sign extension is performed
+in line 3. An attacker controlling the variable len can thus
+overﬂow the buﬀer by providing a negative number. For
+instance, −1 is converted to 0x00000000ffffffff in line 2 and
+0xffffffffffffffff in line 3, resulting in a buﬀer overﬂow.
+
+In summary we make the following contributions:
+
+• 64-bit migration vulnerabilities. We systemati-
+cally study and deﬁne vulnerabilities induced by mi-
+grating C/C++ program code to 64-bit data models.
+
+• Empirical study. We present an extensive study that
+highlights the prevalence of 64-bit issues in mature,
+well-tested software such as Debian stable.
+
+• Practical case-studies. We discuss 64-bit vulnera-
+bilities, discovered by us based on this systemization, in
+high-quality software for all presented classes of ﬂaws.
+
+The rest of this paper is organized as follows: We review
+integer-related issues in Section 2 and systematically deﬁne
+64-bit migration vulnerabilities in Section 3. An empirical
+study and case studies on these vulnerabilities are then pre-
+sented in Section 4 and Section 5, respectively. We discuss
+countermeasures in Section 6 and related work in Section 7.
+Section 8 concludes the paper.
+
+2. SECURITY OF INTEGER TYPES
+
+Many software vulnerabilities are rooted in subtleties of
+correctly processing integers, in particular, if these integers
+determine the size of memory buﬀers or locations in mem-
+ory. Leveraging these ﬂaws, an attacker can trigger buﬀer
+overﬂows, write to selected memory locations or even exe-
+cute arbitrary code. In this section we provide background
+information on the security of integers in C/C++ and focus
+on the eﬀect the data model has on the existence of vul-
+nerabilities. We begin by providing information on integers
+(Section 2.1), and continue to discuss the most prominent
+data models implementing them. Finally, we describe the
+resulting common classes of integer-related vulnerabilities
+(Section 2.3).
+
+2.1
+
+Integer Types in C
+
+Conversions between integer types provide the basis for
+integer-related vulnerabilities, in particular, for those that
+result when porting code to 64-bit architectures. The C stan-
+dard deﬁnes ﬁve base types for these integers, namely, char,
+short, int, long, and long long [18, Sec. 6.2.5].
+
+Each of these integer types exists in two variants: an un-
+signed type to store positive numbers and a corresponding
+signed type that can also hold negative numbers. Moreover,
+each type is associated with a unique natural number known
+
+as its conversion rank. While the C standard does not explic-
+itly deﬁne these ranks, it speciﬁes an ordering among them.
+Consequently, we deﬁne the following platform-independent
+properties for each integer type T :
+
+• Signedness. We denote the signedness of an integer
+type T by S(T ) ∈ {0, 1}, where S(T ) = 0 corresponds
+to unsigned and S(T ) = 1 to signed types.
+
+• Conversion rank. We denote the rank of an integer
+type T by R(T ) ∈ N, where R(char) < R(short) <
+R(int) < R(long) < R(long long).

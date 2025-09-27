@@ -1,0 +1,3 @@
+REFERENCES
+[1] 411-spyware.com. Win64cert.dll. http://www.411-spyware.com/ﬁle-win64cert-dll. [2] Adobe Systems Inc. Adobe crash reporter. https://helpx.adobe.com/creative-suite/kb/
+changing-settings-crash-reporter.html. [3] H.

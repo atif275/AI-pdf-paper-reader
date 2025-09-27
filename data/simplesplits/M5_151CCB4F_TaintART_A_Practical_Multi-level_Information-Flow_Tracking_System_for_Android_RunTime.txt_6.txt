@@ -1,0 +1,263 @@
+6.3 Compatibility Evaluation
+
+We also evaluate the compatibility of TaintART using
+Android Compatibility Test Suite (CTS) in 6.0_r5 version.
+We execute the standard CTS plan which contains 131 test
+package in total. We select several system, runtime and se-
+curity test packages and illustrate some partial results (due
+to page limit) in Table 7. Both TaintART and original
+devices failed on the same 186 cases among 100317 cases.
+These failed cases are relevant and mainly caused by envi-
+ronmental setups such SD card or SIM card. There are three
+
+02040608001,0002,0003,000336.067403.064IndexofBuilt-inAppsCompilationTime(milliseconds)OriginalTaintART00.20.40.60.811.21.4·107I:5,028,730,II:5,159,454,III:2379,IV:1,906,759,V:747,014,VI:61,898,VII:132,760I:4,988,969,II:2,747,897,III:2379,IV:1,909,696V:904,164,VI:61,693,VII:130,33813,038,99410,745,136TaintARTCompilerOriginalCompilerNumberofInstructions(ARM)I.MemoryaccessinstructionsII.DataprocessinginstructionsIII.MultiplyinstructionsIV.Branch/controlinstructionsV.BarrelshifterinstructionsVI.VFPinstructionsVII.OtherinstructionsSieveLoopLogicStringFloatMethodOverall025,00050,00075,000100,000125,000150,00049,826.5101,470.4124,526.225,328.238,948.339,657.853,926.749,084.156,800.2110,183.426,303.835,675.734,255.846,306.9BenchmarkItemofCaffeineMark3.0CaffeineMark3.0ScoreOptimizingCompilerBackendQuickCompilerBackendInterpreterOnlyTaintARTDalvikVM(4.4)051015202505,00010,00015,00020,00025,000ElapsedTimeofLaunchingCaffeineMark(seconds)MemoryUsageofCaffeineMark(kB)ART(OptimizingBackend)TaintART339Table 6: IPC Throughput Benchmark (10,000 pairs
+of messages).
+
+Macrobenchmark Name
+
+Original TaintART Overhead
+
+Execution Time
+
+Memory (client)
+
+2987 ms
+
+3117 ms
+
+51 572 kB
+
+53 170 kB
+
+Memory (server)
+
+38 812 kB
+
+39 689 kB
+
+4.35 %
+
+3.10 %
+
+2.26 %
+
+Table 7: Android Compatibility Test Suite (CTS)
+results. The preﬁxes on test package names were
+removed for simple representations.
+
+Test Package
+
+# of Tests
+
+Tests Failed
+
+Android TaintART
+
+app
+
+content
+
+bionic
+
+libcore
+
+database
+
+location
+
+os
+
+telephony
+
+util
+
+security
+
+others
+
+266
+
+619
+
+1274
+
+23 371
+
+264
+
+99
+
+409
+
+67
+
+206
+
+103
+
+100 317
+
+Total (131 packages)
+
+126 995
+
+6
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+6
+
+0
+
+0
+
+6
+
+0
+
+0
+
+0
+
+0
+
+0
+
+0
+
+6
+
+0
+
+3
+
+156
+
+186
+
+159
+
+189
+
+more failed cases introduced by TaintART in security test
+package. The reason is that TaintART needs root privilege
+to deploy on stock devices. In summary, TaintART cus-
+tomizes the Android runtime and compiler, but maintains
+similar compatibility level when compare with the original
+Android environment.
+
+7. DISCUSSION
+
+Limitations Here, we discuss some limitations of Taint-
+ART (and we like to state that other dynamic taint analysis
+systems have the same limitations). Firstly, TaintART can-
+not eﬀectively track implicit data ﬂows. This means that
+attackers can ﬁnd ways [29, 45] to exchange data without
+the track of TaintART. Because of the limitation of taint
+analysis methodology, we cannot exhaustively monitor all
+implicit leakage. Our goal is to track common explicit data
+ﬂows for privacy leakage analysis and increase the bar for
+malware writers. Secondly, malware can utilize some anti-
+analysis techniques [40] to detect host devices. For example,
+malware can infer the running system by inspecting the size
+of compilation binary ﬁle. Thirdly, for malware analysis,
+analysts need to manually trigger the behaviors. However,
+researchers [54] have proposed various methodologies to gen-
+erate input for dynamic analysis.
+
+TaintART on Other Architectures Because most mo-
+bile devices are based on the ARM architecture (99 % ac-
+cording to [7]), our TaintART prototype is implemented on
+an 32-bit ARM-based device. For the ARM64 (AArch64) ar-
+chitecture, it provides 31 general-purpose registers. We can
+utilize three of them (i.e., X25, X26, and X27) for taint tags
+
+(tracking 24 registers for data storage in Android). In this
+case, we can obtain eight bits for each tag to store more se-
+mantics. In addition, AArch64 also has a set of instructions
+(e.g., UBFX) for moving and copying bits among registers.
+This will make propagation logic much easier and faster.
+Moreover, due to availability of registers, performance over-
+head will be comparable with (even better than) 32-bit ar-
+chitecture. In addition, the latest Android version supports
+other architectures including x86-64. To support other ar-
+chitectures, we plan to port the ARM code generator of
+TaintART compiler to other code generators so as to uti-
+lize architecture-speciﬁc features. This is our future work.
+
+8. RELATED WORK
+
+With the rapid growth of mobile users, hackers and
+researchers investigated many severe vulnerabilities and pro-
+posed mitigation solutions [20, 28, 47, 66, 64, 18, 56, 13, 65,
+44, 32, 48, 60, 6, 49, 4] in current mobile ecosystem. To un-
+derstand the hidden malicious behaviors of malware such as
+stealing private and sensitive information, researchers pro-
+posed app analysis methodologies via dynamic and static
+perspective. Based on these methodologies, some runtime
+policy enforcement systems are proposed to prevent mali-
+cious events or privacy leakage.
+
+Dynamic Analysis System There are many systems
+which dynamically monitor runtime information in diﬀer-
+ent layers of the system. DroidScope [59], BareCloud [34]
+and CopperDroid [51] introspect Dalvik VM to capture dy-
+namic information for reconstructing malware behaviors.
+VetDroid [61] analyzes permission usages to ﬁnd informa-
+tion leaks and identiﬁes subtle vulnerabilities of apps. Poe-
+plau et al. [41] systematically analyze malicious dynamic
+code loading by a customized Dalvik VM. Similar to virtual
+machine introspection technique, to reduce privacy leakage
+across apps (unregulated aggregation), LinkDroid [21] an-
+alyzes app links across diﬀerent apps dynamically. Note
+that these systems are proposed for monitoring malicious
+behaviors, they cannot track information-ﬂow which can ac-
+curately detect privacy leakage. Minemu [8] is a general dy-
+namic taint analysis system based on an optimized emulator
+with JIT compilation. Similar with Minemu, TaintDroid [19]
+is the most relevant information-ﬂow tracking system for An-
+droid. Based on TaintDroid, NDroid [42] can further track
+information ﬂows through JNI by customizing Android emu-
+lators (QEMU). As we discussed in previous sections, Taint-
+Droid is based on legacy runtime and cannot be ported to
+current environments, which makes it impossible to analyze
+apps developed for the latest Android systems.
+
+Static Analysis System Many systems utilize disassem-
+bled code and try to precisely model runtime behavior and
+use program analysis technique to resolve information ﬂows.
+Lu et al. [37] proposes CHEX framework to detect com-
+ponent hijacking by computing data ﬂows using Wala[22].
+AndroidLeaks [23] detects potential privacy leaks on a large
+scale. FlowDroid [2] can preform more precise context, ﬂow,
+ﬁeld, object-sensitive and lifecycle-aware analysis. Com-
+Droid [14], AmanDroid [53], R-Droid [3], IccTA [35] and
+HornDroid [10] try to improve the static analyzer to de-
+tect implicit data ﬂows across components among Android
+apps. Based on call graph, EdgeMiner [11] can automati-
+cally generate API summaries to detect implict control ﬂow
+
+340transitions through the Android framework. DroidSafe [27]
+models runtime using an accurate analysis stubs technique
+so as to capture missing semantic events such as life-cycle
+events and callback context in the static code. AAPL [36]
+can detect privacy leaks by combining multiple special static
+analysis techniques and purify results by employing a novel
+peer voting technique. AppAudit [57] combines static and
+dynamic analysis to reduce the over-estimating problem in-
+troduced by static taint analysis. RiskMon [33] can assess
+apps’ risk by adopting machine leaning algorithm. Note that
+these systems can analyze large number of apps in an of-
+ﬂine manner, but without executing apps, the static analysis
+technique cannot track the realtime data ﬂows and privacy
+leakage.

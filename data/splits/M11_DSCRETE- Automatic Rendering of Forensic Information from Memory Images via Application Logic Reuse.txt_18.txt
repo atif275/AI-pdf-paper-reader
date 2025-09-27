@@ -1,0 +1,3 @@
+[24] SLOWINSKA, A., STANCESCU, T., AND BOS, H. Howard: A
+dynamic excavator for reverse engineering data structures. In
+Proc.

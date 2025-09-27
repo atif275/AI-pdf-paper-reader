@@ -1,0 +1,7 @@
+Holz. Psios: bring your own privacy & security to
+ios devices. In Proceedings of the 8th ACM SIGSAC
+symposium on Information, computer and
+communications security, pages 13–24. ACM, 2013. [51] C. Xiao. Yispecter. http://researchcenter.paloaltonetworks.com/2015/10/
+yispecter-ﬁrst-ios-malware-attacks-non-jailbroken-ios-
+devices-by-abusing-private-apis/. Accessed:
+2015-10-21.

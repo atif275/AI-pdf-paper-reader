@@ -1,0 +1,4 @@
+Bauer, and L. Jia,
+“Riding out domsday: Toward detecting and preventing
+dom cross-site scripting,” in Proc. 2018 NDSS, San Diego,
+CA, Feb.

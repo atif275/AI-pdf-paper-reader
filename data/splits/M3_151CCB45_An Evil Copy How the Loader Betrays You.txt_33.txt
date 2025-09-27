@@ -1,0 +1,3 @@
+[21] X. Ge, N. Talele, M. Payer, and T. Jaeger, “Fine-grained control-ﬂow
+integrity for kernel software,” in IEEE European Symposium on Security
+and Privacy (EuroSP). IEEE, 2016. [22] X. Ge, H.

@@ -1,0 +1,57 @@
+. /*I10*/ mov eax, index
+/*I11*/
+cmp ebx, ecx
+/*I12*/
+pushf
+/*I13*/
+pop ebx
+/*I14*/
+and ebx, 0x1
+/*I15*/
+add eax, ebx
+/*I16*/
+jump [eax*4 + 0x10000]
+(a)
+
+. . . eax10 = index
+eﬂags11 = Flag(ebx4 cmp ecx3)
+esp12 = esp9 - 4
+ValueAt(M1000)12 = eﬂags11
+ebx13 = ValueAt(M1000)12
+ebx14 = ebx13 & 0x1
+eax15 = eax10 + ebx14
+target16 = eax15 * 4 + 0x10000
+
+(b)
+
+Figure 3: Identifying control dependencies with no branch in-
+structions. To handle this case, we recognize the control ﬂow statement is
+an indirect jump and depends on the target address calculation. We
+generate an equation for the target address calculation as seen in
+Figure 3(b), and simplify it as described before. The result is given
+in Figure 4, and shows that the target address depends on the re-
+sult of the “Flag” operation. Thus, the indirect jump is acting as a
+conditional control ﬂow statement. target16 = index + (Flag(ebx4 cmp ecx3) & 0x1)
+
+Figure 4: Result of target address simpliﬁcation from Figure 3. Finally, we examine a case inspired by the conditional control
+ﬂow implementation that is used in VMProtect. We begin with
+the example in Figure 3, and add the use of indirection. In the
+code snippet of Figure 5(a), two index values are stored to adjacent
+locations in memory. The same trick is then used to conditionally
+load either the address of the ﬁrst index or the address of the second
+index into the esi register. Finally, the value stored at the location in
+esi is loaded into the eax register, and the indirect jump calculates
+the address in the table to use. For this example, let’s assume that it was index1 that was used
+in the calculation of the target address, and that the value of ad-
+dress was 5000. When we simplify our equation for target20, we
+will substitute “ValueAt(esi18)” for “eax19.” By our assumption,
+we know that esi18 holds the value 5000, so we substitute the value
+at memory location 5000 which is index1 from instruction I10. Our
+simpliﬁed expression for the target is then “target20 = index1 * 4
++ 0x10000.” From this result, it appears that this jump is not im-
+plementing conditional control ﬂow. However, this is wrong. We
+know from our analysis of the code that the result of the compare
+instruction determines whether index1 or index2 is used to index
+into the table. The problem is that the conditional element has been
+hidden by a layer of indirection. When we calculate an expression
+for the target address, we are only using direct dependencies. 278.

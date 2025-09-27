@@ -1,0 +1,141 @@
+00_ttl_: 'C3PO: large-scale study of covert monitoring of C&C servers via over-permissioned
+  protocol infiltration'
+03_ttl_: M12_C3PO-_Large-Scale_Study_of_Covert_Monitoring_of_C&C_Servers_via_Over-Permissioned_Protocol_Infiltration.txt
+05_ath_: Fuller, Jonathan and Kasturi, Ranjita Pai and Sikder, Amit and Xu, Haichuan
+  and Arik, Berat and Verma, Vivek and Asdar, Ehsan and Saltaformaggio, Brendan
+1:
+  10_Q___: What problem is the paper focused on?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The paper develops techniques that use protocols for monitoring servers.
+    This method aims to collect data for disruptions and takedowns without detection
+    by orchestrators.
+  60_A___: The paper addresses the problem of monitoring botnets covertly and effectively
+    without being detected by C&C orchestrators. It focuses on the challenge of gathering
+    accurate data about botnets for effective disruption or takedown, which is often
+    hindered by current monitoring techniques.
+  70_Aref: The paper focuses on improving botnet monitoring by developing techniques
+    that utilize over-permissioned protocols for covert and effective monitoring of
+    C&C servers. This approach aims to gather accurate data for botnet disruptions
+    and takedowns without detection by C&C orchestrators.
+  80_expl: The excerpts clearly support the answer provided. They emphasize the challenges
+    with current botnet monitoring techniques, which are prone to detection and may
+    gather inaccurate data. The paper discusses the development and implementation
+    of new techniques that utilize over-permissioned protocols to enable covert monitoring
+    of C&C servers, directly addressing the problem of effective and undetectable
+    botnet monitoring.
+  90_excr:
+  - Current techniques to monitor botnets towards disruption or takedown are likely
+    to result in inaccurate data gathered about the botnet or be detected by C&C orchestrators.
+  - Seeking a covert and scalable solution, we look to an evolving pattern in modern
+    malware that integrates standardized over-permissioned protocols, exposing privileged
+    access to C&C servers.
+  - We implement techniques to detect and exploit these protocols from over-permissioned
+    bots toward covert C&C server monitoring.
+  - Our findings suggest the over-permissioned protocol weakness provides a scalable
+    approach to covertly monitor C&C servers, which is a fundamental enabler of botnet
+    disruptions and takedowns.
+2:
+  10_Q___: What solutions/techniques are proposed?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The paper presents C3PO, a method to infiltrate and monitor C&C servers
+    by exploiting protocols used in malware for command and control. C3PO identifies
+    these protocols, uses them for infiltration, and monitors botnet activities, enhancing
+    incident response.
+  60_A___: The paper proposes a solution called C3PO, which utilizes over-permissioned
+    protocols found in modern malware to infiltrate C&C servers covertly. This approach
+    allows for the monitoring of botnet activities by exploiting the standardized
+    protocols that grant excessive permissions and are commonly used by malware for
+    command and control operations.
+  70_Aref: The paper introduces C3PO, a solution designed to covertly infiltrate and
+    monitor C&C servers by exploiting over-permissioned protocols commonly used in
+    malware for command and control operations. C3PO identifies these protocols, uses
+    them as infiltration vectors, and enables monitoring of botnet activities, effectively
+    enhancing incident response capabilities.
+  80_expl: The supplied answer is supportable based on the excerpts from the paper.
+    The excerpts clearly describe the C3PO solution, which focuses on exploiting over-permissioned
+    protocols to covertly monitor C&C servers. The solution involves identifying over-permissioned
+    protocols, using them as infiltration vectors, and leveraging the resultant access
+    to monitor botnet activities, aligning well with the details provided in the answer.
+  90_excr:
+  - We implement techniques to detect and exploit these protocols from over-permissioned
+    bots toward covert C&C server monitoring.
+  - This paper presents C3PO, a pipeline that enables our study and empowers incident
+    responders to automatically identify over-permissioned protocols, infiltration
+    vectors to spoof bot-to-C&C communication, and C&C monitoring capabilities that
+    guide covert monitoring post infiltration.
+  - "C3PO analyzes a malware memory image to identify (1) over-permissioned protocols,\
+    \ (2) infiltration vectors (i.e., authentication information to spoof bot-to-C&C\
+    \ communication), and (3) C&C monitoring capabilities (i.e., capabilities in the\
+    \ end-host bot that reveal the C&C server\u2019s composition and content to guide\
+    \ covert monitoring post infiltration)."
+3:
+  10_Q___: How did they evaluate their work?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: The authors implemented the C3PO pipeline and studied 200,000 malware
+    samples. Their results showed instances of over-permissioned bots and C&C monitoring,
+    confirming C3PO's effectiveness in monitoring C&C servers.
+  60_A___: The authors evaluated their work by implementing C3PO and conducting an
+    empirical study on 200,000 malware samples collected since 2006. They identified
+    a significant number of over-permissioned bots and C&C monitoring capabilities,
+    demonstrating the prevalence and effectiveness of using over-permissioned protocols
+    for covert C&C server monitoring.
+  70_Aref: The authors evaluated their work by implementing the C3PO pipeline and
+    conducting an empirical study on 200,000 malware samples. Their findings revealed
+    significant instances of over-permissioned bots and C&C monitoring capabilities,
+    validating the effectiveness of C3PO in covert monitoring of C&C servers.
+  80_expl: The supplied answer is supportable based on the excerpts found in the paper.
+    The excerpts confirm that the authors implemented C3PO and conducted an empirical
+    study on a large dataset of malware, identifying significant numbers of over-permissioned
+    bots and C&C monitoring capabilities. This aligns with the answer's description
+    of the study's methodology and findings, demonstrating the prevalence and effectiveness
+    of using over-permissioned protocols for covert C&C server monitoring.
+  90_excr:
+  - Our empirical study of 200k malware captured since 2006 revealed 62,202 over-permissioned
+    bots (nearly 1 in 3) and 443,905 C&C monitoring capabilities, with a steady increase
+    of over-permissioned protocol use over the last 15 years.
+  - We implement techniques to detect and exploit these protocols from over-permissioned
+    bots toward covert C&C server monitoring.
+  - This paper presents C3PO, a pipeline that enables our study and empowers incident
+    responders to automatically identify over-permissioned protocols, infiltration
+    vectors to spoof bot-to-C&C communication, and C&C monitoring capabilities that
+    guide covert monitoring post infiltration.
+4:
+  10_Q___: What future research opportunities can you think of?
+  40_Asub: ''
+  50_Asup: true
+  55_A_STL: Future research includes scaling and refining malware monitoring systems
+    such as C3PO, crafting countermeasures for malware exploiting protocols, and merging
+    predictive machine learning to address threats in malware environments.
+  60_A___: Future research opportunities could include developing methods to counteract
+    malware that adapts to avoid detection through over-permissioned protocols, enhancing
+    the scalability and efficiency of the C3PO pipeline, and extending the approach
+    to cover more diverse and complex malware ecosystems. Additionally, exploring
+    the integration of machine learning techniques to predict and identify new over-permissioned
+    protocols used by emerging malware could be beneficial.
+  70_Aref: Future research opportunities include enhancing the scalability and efficiency
+    of malware monitoring pipelines like C3PO, developing adaptive countermeasures
+    against malware using over-permissioned protocols, and integrating predictive
+    machine learning techniques to identify and mitigate emerging threats in complex
+    malware ecosystems.
+  80_expl: The supplied answer is supportable based on the excerpts from the paper.
+    The paper discusses the use of over-permissioned protocols in malware, the development
+    of the C3PO pipeline to study and exploit these protocols for covert C&C server
+    monitoring, and the necessity for scalable and reproducible studies to monitor
+    and counteract evolving malware threats. These points align well with the suggested
+    future research opportunities in the answer, such as enhancing scalability, integrating
+    machine learning, and developing methods to counteract adaptive malware.
+  90_excr:
+  - Our empirical study of 200k malware captured since 2006 revealed 62,202 over-permissioned
+    bots (nearly 1 in 3) and 443,905 C&C monitoring capabilities, with a steady increase
+    of over-permissioned protocol use over the last 15 years.
+  - This paper presents C3PO, a pipeline that enables our study and empowers incident
+    responders to automatically identify over-permissioned protocols, infiltration
+    vectors to spoof bot-to-C&C communication, and C&C monitoring capabilities that
+    guide covert monitoring post infiltration.
+  - The study must expose over-permissioned protocols, how they are being used, and
+    the associated levels of access and recoverable data on the C&C server.
+  - Finally, an automated pipeline must be made available to enable the authorities
+    to take action on these common malware weaknesses in future botnet outbreaks.

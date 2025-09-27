@@ -1,0 +1,14 @@
+10. REFERENCES
+[1] AceDeceiver: First iOS Trojan Exploiting Apple DRM
+
+Design Flaws to Infect Any iOS Device. http://researchcenter.paloaltonetworks.com/2016/03/
+acedeceiver-ﬁrst-ios-trojan-exploiting-apple-drm-
+design-ﬂaws-to-infect-any-ios-device/. Accessed:
+2016-05-05. [2] Antid0te 2.0 - aslr in ios. http:
+
+//conference.hackinthebox.org/hitbsecconf2011ams/
+materials/D1T1%20-%20Stefan%20Esser%20-
+%20Antid0te%202.0%20-%20ASLR%20in%20iOS.pdf. Accessed: 2016-02-15. [3] The apple sandbox. https:
+
+//media.blackhat.com/bh-dc-11/Blazakis/BlackHat
+DC 2011 Blazakis Apple%20Sandbox-Slides.pdf. Accessed: 2016-02-15.

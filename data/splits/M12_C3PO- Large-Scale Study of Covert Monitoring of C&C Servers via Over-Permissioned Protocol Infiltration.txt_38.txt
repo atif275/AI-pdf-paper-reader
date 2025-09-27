@@ -1,0 +1,4 @@
+317–329. Z. Lin, X. Jiang, D. Xu, and X. Zhang, “Automatic Protocol Format Reverse
+Engineering through Context-Aware Monitored Execution,” in Proceedings of
+the 15th Annual Network and Distributed System Security Symposium (NDSS),
+vol. 8, San Diego, CA, Feb.

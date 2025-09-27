@@ -1,0 +1,2 @@
+[63] N. Inc., All versions of fast-requests contain obfuscated malware that
+uploads discord user tokens to a remote server, Sep. 2019.

@@ -1,0 +1,3 @@
+Kruegel. Barecloud: bare-metal analysis-
+based evasive malware detection. In 23rd USENIX Security Symposium
+(USENIX Security 14), pages 287–301, 2014. [40] M. Lindorfer, C. Kolbitsch, and P. M.

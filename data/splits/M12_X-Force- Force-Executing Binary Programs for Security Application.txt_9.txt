@@ -1,0 +1,119 @@
+As a result, when pointer
+p is later passed to table put(), it points to a valid data
+structure. (cid:31)
+
+Algorithm 1 Path Exploration Algorithm
+
+Output:
+
+Deﬁnition
+
+Ex - the set of executions (each denoted by a se-
+quence of switched predicates) achieving a cer-
+tain given goal (e.g. maximum coverage)
+
+switches:
+the set of switched predicates in a
+forced execution, denoted by a sequence of in-
+tegers. For example, 1
+5 means that the 1st,
+3
+3rd, and 5th predicates are switched
+WL : P (Int) - a set of forced executions, each
+denoted by a sequence of switched predicates
+preds : Predicate
+boolean - the sequence of
+executed predicates with their branch outcomes
+
+×
+
+·
+
+·
+
+}
+
+nil
+
+1: WL
+← {
+2: Ex
+nil
+←
+3: while WL do
+switches
+4:
+Ex
+Ex
+5:
+Execute the program and switch branch outcomes ac-
+6:
+
+WL.pop()
+switches
+
+←
+∪
+
+←
+
+cording to switches, update ﬁtness functionF
+
+7:
+8:
+9:
+10:
+
+11:
+
+the sequence of executed predicates
+
+the last integer in switches
+
+remove the ﬁrst t elements in preds
+
+←
+
+preds
+t
+←
+preds
+←
+for each (p, b)
+
+preds do
+∈
+if eval(F , p, b) then
+
+12:
+
+WL
+
+update ﬁtness functionF
+WL
+t
+13:
+end if
+14:
+t
+15:
+←
+end for
+16:
+17: end while
+
+switches
+
+t + 1
+
+←
+
+∪
+
+·
+
+In the early stage of the project, we tried a much sim-
+pler strategy that is to terminate a forced execution when
+an exception is observed. However, we observed that
+since we do not provide any real inputs, exceptions are
+very common.

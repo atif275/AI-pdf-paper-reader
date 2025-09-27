@@ -1,0 +1,4 @@
+257–272. J. Caballero, H. Yin, Z. Liang, and D. Song, “Polyglot: Automatic Extraction
+of Protocol Message Format Using Dynamic Binary Analysis,” in Proceedings
+of the 14th ACM Conference on Computer and Communications Security (CCS),
+Alexandria, VA, Nov. 2007, pp.

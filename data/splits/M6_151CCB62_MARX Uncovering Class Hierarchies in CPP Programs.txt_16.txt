@@ -1,0 +1,171 @@
+V. APPLICATIONS
+
+Beyond applications in the area of reverse engineering, the
+results of the reconstructed class hierarchies can also be used
+to signiﬁcantly improve defenses that mitigate attacks against
+C++ applications. In this section, we present two protection
+approaches build on top of the analysis results provided by
+Marx: vtable protection and type-safe object reuse. In practice,
+a C++ application can be analyzed by Marx before deployment
+and then set up with the wanted protection. A. VTable Protection for Binaries
+
+it
+
+VTable protection and, more generally, Control-Flow In-
+tegrity (CFI) [7] is a promising way to stop advanced code-
+reuse attacks. In its ideal form,
+limits an attacker by
+enforcing that each indirect branch can only target valid—
+as intended by the programmer—code paths. Unfortunately,
+practical CFI implementations suffer from precision loss when
+determining the set of valid targets for each branch [11], [19],
+[23]. Naturally, this also goes for CFI implementations that
+only protect virtual callsites [15]. Since it is even harder to
+recover class hierarchies of an application without access to
+its source code, current state-of-the-art binary-level defenses
+rely on weak characteristics to narrow down the set of call
+targets [23]. Examples include looking only at argument count
+information [28], enforcing that the vtblptr has to point to
+read-only memory [13], or allowing all existing vtables at a
+vcall [21]. Despite drastically reducing the set of valid targets,
+
+these approaches may still
+attackers to launch devastating attacks [11], [19], [23]. leave enough wiggle room for
+
+With the reconstructed class hierarchies, we can extend
+existing binary-level CFI solutions with a vtable protection. Our goal is to increase CFI guarantees for C++ applications
+by expanding state-of-the-art defenses with a mechanism to
+enforce correct class hierarchies for indirect branches. On
+that account, we extract the index into the vtable for each
+identiﬁed vcall that is used to determine the function entry
+(as explained in Section II-C). With the help of the class
+hierarchy, we are then able to generate a function type for
+all virtual functions at this position in the class hierarchy. In our example shown in Figure 1, functions A::funcA1,
+B::funcB1, and thunk to C::funcB1 would get the
+same function type. Obviously, targeting A::funcA1 is not
+allowed at vcalls that are used to branch to B::funcB1
+and thunk to C::funcB1, indicating an overestimation
+of our approach. However, the achieved precision of the call
+target set is a vast improvement in comparison to existing
+binary-only vtable protection approaches and it remains to be
+shown that this small overestimation can be exploited by an
+adversary [29]. Ideally, the vtable protection would merely insert a label
+check before each vcall that veriﬁes whether the target is
+of the same function type as the virtual callsite. Since our
+static analysis is in certain cases not able to precisely assign
+a hierarchy to each vcall, however, we apply two additional
+techniques:
+
+•
+
+•
+
+Dynamic Analysis. To increase coverage, we run the
+binary in a controlled environment with trusted input
+(e. g., by running unit tests). During dynamic analysis,
+we inspect whether (i) executed indirect calls exhibit
+characteristics of a vcall, (ii) hierarchies used at the
+same vcall are merged together, and (iii) detected
+vcalls are in fact vcalls. Slow Path. Since our analysis may still miss key
+information about callsites (e.g., class hierarchy re-
+lations, leading to false positives), our extension can
+enter a slow path when a function type check failed
+(treating the failure as an anomaly rather than breaking
+the program). This slow path can be used to further
+investigate the branch and to decide if it is allowed or
+not. Moreover, as we are only interested in protecting C++
+semantics, our static analysis ﬁlters callsites that are deﬁnitely
+not vcalls. We implemented a binary-only vtable protection on Linux
+for x86-64, using a similar binary run-time instrumentation
+model as proposed by Van der Veen et al. [28]: we use
+Dyninst [10] to move all functions to a protected shadow code
+region and prepend them with a two-byte function type value,
+as obtained from our static analysis. Next, we instrument each
+vcall with a short sequence of instructions. These instructions
+check whether the target’s function type matches that of the
+vcall. If not, it enters our slow path, which we implemented
+by using the PathArmor open source CFI framework [27]. Note that we did not
+implement our own user-space JIT
+veriﬁer, but rather let the kernel module sleep for 10 ms
+
+8
+
+whenever a new path is found. This is to carefully mimic
+the behavior of the original PathArmor’s implementation with
+an over-approximation of the average values (Table 3 from
+the PathArmor paper [27]). We also remark that we adopted
+PathArmor’s context-sensitive CFI approach to demonstrate
+the feasibility of our protection strategy similar to other
+efforts [20], but our system can incorporate any other solution
+to operate heavyweight security checks on the slow path. B. Type-safe Object Reuse
+
+Typically a process reuses freed memory for new alloca-
+tions blindly. Attackers can abuse this mechanism by exploit-
+ing use-after-free vulnerabilities, where a malicious object is
+carefully placed in memory that was previously occupied and
+(dangling) pointers still point to it. Type-safe memory alloca-
+tors such as Cling [8] aim at reducing this risk by preventing
+memory chunks of different types from being allocated in the
+same location. Essentially, type-safe memory (and in our case
+object) reuse maintains pools (i. e., memory regions) that are
+used for allocating only a particular type of object. Newly
+allocated objects are placed only in their own typed pool, and
+objects with different types cannot share a common memory
+location in the lifetime of the process. Assuming the class
+hierarchy of a C++ program is known, types can be deﬁned
+based on class relations. As a result, we can reduce the attack
+surface by forcing pointers of similar typed objects to overlap. Unlike Cling [8], we focus only on type-safe C++ object reuse,
+with object types derived from the recovered class hierarchy. On the other hand, Cling is C++ agnostic in principle and
+the class hierarchy as reconstructed by Marx can signiﬁcantly
+improve it in handling C++ allocations. The beneﬁt is to reduce
+the number of typed pools (and memory usage) and also avoid
+expensive instrumentation to derive the run-time type (Cling
+relies on callstack hashes rather than ofﬂine type information). To demonstrate this concept, we built a type-safe object
+reuse system based on the class hierarchy exported by Marx. Our system consists of two parts: an allocator with type-
+safe object reuse support and a library to instrument object
+allocations. The allocator enhances tcmalloc with functions
+that leverage type information to place new objects in type-
+based pools. Speciﬁcally, in tcmalloc, pools are subdivided in align-
+ment pools. For performance reasons, tcmalloc keeps track
+of thread-local pools and one central pool. When a thread-
+local pool reaches a predeﬁned limit of free pages, it transfers
+some of the free pages to the central pool. Merging pools can
+be an issue for typed allocations since different types can end
+up in the same pool. Notice that new typed allocations must
+be aligned with past ones. When the allocation size does not
+divide the page size, it is possible that an object overlaps two
+pages. If this is the case and at least one of the two pages
+with the overlapping object are given back to the central pool,
+we can not guarantee that following allocations are correctly
+aligned. Therefore, we do not give any memory back from
+typed pools if the alignment size class does not divide the size
+of a page. Finally, our type-safe object reuse application contains a
+shared library that instruments all allocations at runtime. The
+shared library is preloaded with the protected binary to trigger
+
+type-based allocations when virtual objects are instantiated and
+to resolve the actual allocation type based on the available class
+hierarchy. The type resolution works as follows. We start by
+preprocessing the analysis of Marx to construct triples of the
+form (location, size, type). Here, location is
+the address of the call-site of new, size the size given to new,
+and type is a unique identiﬁer. Moreover, the type identiﬁer
+(or type tag) is generated by assigning a distinct value to each
+unique class hierarchy found by Marx. At runtime, we load the
+ﬁle containing these triples and store them in a hashtable. This
+hashtable uses the tuple (location, size) as key and
+the type as value. The shared library overrides the new and
+new[] operators, so we can infer the type information before
+dispatching to our typed allocation function in tcmalloc. Note that some allocations may be missed. We stress here that
+our intention is to showcase a prototype based on the exported
+class hierarchy and not a mature defense. In a real setting, the
+binary should be rewritten [10] by adding the resolution code
+to all callsites that construct virtual objects—eliminating the
+need for any run-time type inference instrumentation. For each occurring allocation, the size of the allocation is
+used as the key and the location is computed using the return
+address. With this information, the type tag is retrieved from
+the hashtable and passed to the modiﬁed allocator function,
+which maintains a pool per allocated type. When no type exists
+for the particular location and size combination, a value of zero
+is returned. The allocator uses this value to choose a fast path,
+where no typed memory pools are used.

@@ -1,0 +1,9 @@
+2019. Zamiri-Gourabi,
+
+[55] O. Starov, J. Dahse, S. S. Ahmad, T. Holz, and N. Nikiforakis,
+“No honor among thieves: A large-scale analysis of malicious
+web shells,” in Proc. 25th WWW, 2016. [56] O. Catakoglu, M. Balduzzi, and D. Balzarotti, “Automatic
+extraction of indicators of compromise for web applications,”
+in Proc. 25th WWW, 2016. [57] D. Canali and D. Balzarotti, “Behind the scenes of online
+attacks: An analysis of exploitation behaviors on the web,”
+in Proc. 20th NDSS, San Diego, CA, Feb.

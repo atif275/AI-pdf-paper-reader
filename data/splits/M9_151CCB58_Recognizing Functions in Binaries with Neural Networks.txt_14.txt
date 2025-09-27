@@ -1,0 +1,90 @@
+All percentages are F1
+scores. Function start identiﬁcation
+
+Function end identiﬁcation
+
+ELF x86 ELF x86-64
+
+PE x86
+
+PE x86-64 ELF x86 ELF x86-64
+
+PE x86
+
+PE x86-64
+
+Separate
+h = 8, l = 1
+h = 8, l = 2
+h = 16, l = 1
+Shared
+h = 8, l = 1
+h = 8, l = 2
+h = 16, l = 1
+
+98.88%
+99.03%
+99.24%
+
+97.79%
+98.60%
+98.29%
+
+96.07%
+97.69%
+98.13%
+
+95.28%
+96.67%
+97.41%
+
+98.04%
+98.00%
+98.33%
+
+97.30%
+97.96%
+98.42%
+
+99.42%
+99.43%
+99.50%
+
+99.23%
+99.45%
+99.47%
+
+95.93%
+97.71%
+98.09%
+
+95.86%
+97.41%
+97.20%
+
+92.94%
+94.49%
+95.74%
+
+91.94%
+94.92%
+95.51%
+
+97.98%
+98.30%
+98.56%
+
+97.08%
+97.58%
+98.32%
+
+99.25%
+99.19%
+99.24%
+
+98.90%
+99.12%
+99.38%
+
+Table 6: Comparison of bidirectional RNNs on the function start and end identiﬁcation problems. Separate means two
+models were trained separately for predicting starts and ends; shared means one model does both.

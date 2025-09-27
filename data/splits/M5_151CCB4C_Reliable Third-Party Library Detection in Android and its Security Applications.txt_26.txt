@@ -1,0 +1,6 @@
+Wagner. AdDroid: Privilege separation for applications and
+advertisers in Android. In ASIACCS’12. ACM, 2012. [28] S. Poeplau, Y. Fratantonio, A. Bianchi, C. Kruegel,
+and G. Vigna. Execute This! Analyzing Unsafe and
+Malicious Dynamic Code Loading in Android
+Applications. In NDSS’14, San Diego, CA, 2014. [29] PreEmptive Solutions. Dasho java obfuscator. http://www.preemptive.com/products/dasho. [30] J. Seo, D. Kim, D. Cho, T. Kim, and I. Shin. FlexDroid: Enforcing In-App Privilege Separation in
+Android. In NDSS’16, 2016.

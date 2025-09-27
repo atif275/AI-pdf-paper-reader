@@ -1,0 +1,343 @@
+Fuzzing. When Driller is invoked,
+
+it begins by launching
+its fuzzing engine. The fuzzing engine explores the
+ﬁrst compartment of the application until it reaches the
+ﬁrst complex check on speciﬁc input. At this point, the
+fuzzing engine gets “stuck” and is unable to identify
+inputs to search new paths in the program.
+
+its
+
+invokes
+
+concolic
+
+Concolic execution. When the fuzzing engine gets stuck,
+Driller
+execution
+selective
+component. This component analyzes the application,
+pre-constraining the user input with the unique inputs
+discovered by the prior fuzzing step to prevent a path
+explosion. After tracing the inputs discovered by the
+fuzzer,
+the concolic execution component utilizes its
+constraint-solving engine to identify inputs that would
+force execution down previously unexplored paths. If
+the fuzzing engine covered the previous compartments
+before getting stuck,
+these paths represent execution
+ﬂows into new compartments.
+
+Repeat. Once the concolic execution component
+
+identiﬁes
+new inputs,
+they are passed back to the fuzzing
+component, which continues mutation on these inputs to
+fuzz the new compartments. Driller continues to cycle
+between fuzzing and concolic execution until a crashing
+input is discovered for the application.
+
+A. Example
+
+To elucidate the concept behind Driller, we provide an
+example in Listing 1. In this example, the application parses a
+conﬁguration ﬁle, containing a magic number, received over an
+input stream. If the received data contains syntax errors or an
+incorrect magic number, the program exits. Otherwise, control
+ﬂow switches based on input between a number of new com-
+partments, some of which contain memory corruption ﬂaws.
+
+Driller begins its operation by invoking its fuzzing engine
+and fuzzing the ﬁrst compartment of the application. These
+fuzzed nodes are shown shaded in a control-ﬂow graph of
+
+After this, Driller enters its fuzzing stage again, fuzzing
+the second compartment (the initialization code and the check
+against keys in the conﬁguration ﬁle). The coverage of the
+second fuzzing stage is shown in Figure 3. As shown, the
+fuzzer cannot ﬁnd any arms of the key switch besides the
+default. When this second fuzzing invocation gets stuck,
+Driller leverages its concolic execution engine to discover
+the “crashstring” and “set_option” inputs, shown in
+Figure 4. The former leads directly to the bug in the binary.
+
+It is important to note that while neither symbolic execution
+nor fuzzing by themselves could ﬁnd this bug, Driller can.
+There are several areas in this example where Driller’s hybrid
+approach is needed. The parsing routines and initialization
+code have a great amount of complicated control ﬂow rea-
+soning about highly stateful data, which would lead to path
+explosion, slowing down symbolic execution to the point
+of uselessness. Additionally, and as noted before, the magic
+number check foils traditional fuzzing approaches by requiring
+highly speciﬁc input, too small to be reasonably found within
+its search space. Other common programming techniques that
+hinder fuzzing approaches include the use of hash functions to
+validate input. For this reason, a composition of concolic exe-
+cution and fuzzing has the potential of achieving better results.
+
+c o n f i g t * c o n f i g = r e a d c o n f i g ( ) ;
+i f
+
+( c o n f i g == NULL) {
+
+p u t s ( ” C o n f i g u r a t i o n s y n t a x e r r o r ” ) ;
+r e t u r n 1 ;
+
+( c o n f i g −>magic ! = MAGIC NUMBER) {
+
+p u t s ( ” Bad magic number ” ) ;
+r e t u r n 2 ;
+
+}
+i n i t i a l i z e ( c o n f i g ) ;
+
+char * d i r e c t i v e = c o n f i g −>d i r e c t i v e s [ 0 ] ;
+( ! s t r c m p ( d i r e c t i v e , ” c r a s h s t r i n g ” ) ) {
+i f
+
+p r o g r a m b u g ( ) ;
+
+( ! s t r c m p ( d i r e c t i v e , ” s e t o p t i o n ” ) ) {
+
+s e t o p t i o n ( c o n f i g −>d i r e c t i v e s [ 1 ] ) ;
+
+}
+i f
+
+1 i n t main ( v o i d ) {
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25 }
+
+}
+e l s e {
+
+d e f a u l t ( ) ;
+
+r e t u r n 0 ;
+
+}
+e l s e
+
+i f
+
+}
+
+Listing 1. An example requiring fuzzing and concolic execution to
+work together.
+
+IV. FUZZING
+
+Fuzzing is a technique that executes an application with a
+wide set of inputs, checking if these inputs cause the applica-
+tion to crash. To retain speed of execution, fuzzers are mini-
+mally invasive – they perform minimal instrumentation on the
+underlying application and mostly monitor it from the outside.
+
+4
+
+read conﬁg
+
+read conﬁg
+
+read conﬁg
+
+read conﬁg
+
+syntax error
+
+check magic
+
+syntax error
+
+check magic
+
+syntax error
+
+check magic
+
+syntax error
+
+check magic
+
+bad magic
+
+initialize
+
+bad magic
+
+initialize
+
+bad magic
+
+initialize
+
+bad magic
+
+initialize
+
+bug
+
+others
+
+default
+
+exit
+
+bug
+
+others
+
+default
+
+bug
+
+others
+
+default
+
+bug
+
+others
+
+default
+
+exit
+
+exit
+
+exit
+
+Fig. 1.
+found by the fuzzer.
+
+The nodes initially
+
+Fig. 2.
+The nodes found by
+the ﬁrst invocation of concolic
+execution.
+
+Fig. 3.
+The nodes found by
+the fuzzer, supplemented with
+the result of the ﬁrst Driller
+run.
+
+Fig. 4.
+The nodes found
+by the second invocation of
+concolic execution.
+
+Recent years have seen many improvements to fuzzing
+engines. In this section, we will detail improvements that are
+relevant to Driller’s performance.
+
+To implement Driller, we leveraged a popular off-the-shelf
+fuzzer, American Fuzzy Lop (AFL) [31]. Our improvements
+mostly deal with integrating the fuzzer with our concolic
+execution engine. No changes to the logic of AFL were made.
+AFL relies on instrumentation to make informed decisions on
+which paths are interesting. This instrumentation can be either
+introduced at compile-time or via a modiﬁed QEMU [2], we
+opted for a QEMU-backend to remove reliance on source
+code availability. While we discuss important features of
+Driller’s fuzzer-component, AFL, in this section, we do not
+claim credit for their invention or implementation.
+
+A. Fuzzer Features
+
+A modern fuzzer implements many features to better
+identify crashing inputs. In this section, we will
+list and
+describe the most important AFL features, mentioning how
+they are used by Driller.
+
+Genetic fuzzing. AFL carries out input generation through a
+genetic algorithm, mutating inputs according to genetics-
+inspired rules (transcription, insertion, etc.) and ranking
+them by a ﬁtness function. For AFL, the ﬁtness function
+is based on unique code coverage – that is, triggering an
+execution path that is different than the paths triggered
+by other inputs.
+
+State transition tracking. AFL tracks the union of control
+ﬂow transitions that it has seen from its inputs, as tuples
+of the source and destination basic blocks. Inputs are pri-
+oritized for “breeding” in the genetic algorithm based on
+their discovery of new control ﬂow transitions, meaning
+that inputs that cause the application to execute in a dif-
+ferent way get priority in the generation of future inputs.
+is a complicated
+problem for
+fuzzing engines and concolic execution
+engines alike. To help reduce the size of the path space
+for loops, the following heuristic is performed. When
+AFL detects that a path contains iterations of a loop, a
+secondary calculation is triggered to determine whether
+that path should be eligible for breeding. AFL determines
+the number of loop iterations that were executed and
+
+Loop “bucketization”. Handling loops
+
+compares it against previous inputs that caused a path to
+go through the same loop. These paths are all placed into
+“buckets” by the logarithm of their loop iteration count
+(i.e., 1, 2, 4, 8, and so on). One path from each bucket
+is considered for breeding in the genetic algorithm. This
+way, only log(N ) paths must be considered for each
+loop as opposed to the naive approach of N paths.
+Derandomization. Program randomization interferes with
+a genetic fuzzer’s evaluation of inputs – an input that
+produces interesting paths under a given random seed
+might not do so under another. We pre-set AFL’s QEMU
+backend to a speciﬁc random seed to ensure consistent
+execution. Later, when a crashing input is discovered,
+we use our concolic execution engine to recover any
+“challenge-response” behavior or vulnerabilities
+that
+rely on leaking randomness. For example, a “challenge-
+response” process in a binary echoes random data to
+the user and expects the same data echoed back to it.
+Without removing randomization, the fuzzing component
+would likely fail this check every time and explore very
+few paths. If the randomness is instead constant,
+the
+program accepts the same input each time, leaving the
+fuzzer (or the concolic execution component) free to
+ﬁnd this one value and subsequently explore further.
+After a crash is found, the randomness can instead be
+modeled symbolically, as described in section V-D4, and
+the crashing input can be patched accordingly.
+
+These features allow AFL to rapidly discover unique
+paths through an application, performing the brunt of the path
+discovery work within a given compartment of the application.
+However, the limitations of fuzzing are well-known.
+
+B. Fuzzer Limitations

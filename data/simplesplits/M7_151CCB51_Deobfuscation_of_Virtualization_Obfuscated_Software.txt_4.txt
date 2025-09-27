@@ -1,0 +1,139 @@
+Input: List of Equations : EqnList
+Output: List of simpliﬁed expressions : SimpEqnList
+
+Figure 5: Example of code using indirection to hide control de-
+pendencies.
+
+To resolve this issue, we must account for any number of lay-
+ers of indirection. We could analyze the code, as we did here, and
+recognizing that it was address 5000 that was used, and not 5004.
+However, this requires understanding how the code works at each
+step, and will quickly become more difﬁcult as code complexity
+increases.
+Instead, we add new equations to our set that deﬁne
+where the calculation of memory addresses come from. We in-
+troduce a new variable for each memory access, named with the
+preﬁx “LOC” followed by the actual address that was accessed.
+Then a new equation is added that sets the value of that new vari-
+able according to how the calculation was done. Each variable is
+labeled with the order number as before to guarantee that they are
+unique. Figure 6 shows the addition of the memory location equa-
+tion (marked *) for the memory access of instruction I19 in Figure
+5. In practice, we would add similar equations for all memory ac-
+cesses. These are omitted here for the sake of clarity.
+
+Deps = ∅
+SimpEqnList = ∅
+for each equation in EqnList:
+if IsConditional(equation)
+then
+
+Deps = Deps ∪ equation
+
+endif
+MemAccesses = GetMemoryAccessesForEqn(equation)
+for each memAcc in MemAccesses:
+Deps = Deps ∪ memAcc→deps
+
+endfor
+ExprList = SimpEqnList ∪ equation
+for each term in equation:
+
+replacement = FindReplacement(EqnList, term)
+if replacement != ∅
+then
+
+ReplaceTerm(term, replacement)
+Deps = Deps ∪ replacement→deps
+
+endif
+equation→deps = Deps
+
+endfor
+
+endfor
+return SimpEqnList
+
+. . .
+ValueAt(5000)10 = index1
+ValueAt(5004)11 = index2
+esi12 = 5000
+eﬂags13 = Flag(ebx4 cmp ecx3)
+esp14 = esp9 - 4
+ValueAt(M1000)14 = eﬂags13
+ebx15 = ValueAt(M1000)14
+esp15 = esp14 + 4
+ebx16 = ebx15 & 0x1
+ebx17 = ebx16 * 0x4
+esi18 = esi12 + ebx17
+(*) LOC_500019 = esi18
+
+eax19 = ValueAt(LOC_500019)
+target20 = eax19 * 4 + 0x10000
+
+Figure 6: Equations augmented to handle indirection.
+
+Now, for each memory access that is used to calculate the tar-
+get address, we can start a new simpliﬁed expression for the ad-
+dress calculation. If this calculation shows some dependency on
+
+Figure 8: Pseudocode of simpliﬁed expression and conditional
+dependency identiﬁcation
+
+2.4 Relevant Call-Return Control Flow
+
+Functions are important mechanisms for code structuring, and
+are often the basic building blocks of a program during the design
+phase. Identifying functions during reverse-engineering and deob-
+fuscation, then, would be a useful step towards program compre-
+hension. In the case of unobfuscated, compiler generated code, this
+can often be a very straightforward task. For example, x86 compat-
+ible compilers such as gcc will typically use a standard preamble
+for functions that saves the base pointer, then points the base pointer
+to the top of the stack. Knowing this information, one can search
+through the code for these instructions and subsequently identify
+the beginning of many functions in the code. However, this tech-
+nique is only a convention, and in the case where the code is to be
+purposefully obfuscated, it need not be followed. This section dis-
+cusses the behavior of function calls and returns in various forms of
+
+279obfuscation, their essential properties, and explains the technique
+we propose for identifying them.
+
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:4)(cid:5)(cid:6)(cid:6)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)
+(cid:1)(cid:8)(cid:8)(cid:8)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:9)(cid:10)(cid:9)(cid:1)(cid:11)(cid:5)(cid:12)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:13)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:14)(cid:10)(cid:15)(cid:1)(cid:11)(cid:5)(cid:12)(cid:16)(cid:1)(cid:17)(cid:5)(cid:18)(cid:4)(cid:3)(cid:19)
+
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:9)(cid:20)(cid:21)(cid:22)(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)
+(cid:1)(cid:2)(cid:3)(cid:3)(cid:13)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:23)(cid:11)(cid:24)
+(cid:1)(cid:8)(cid:8)(cid:8)
+(cid:1)(cid:7)(cid:3)(cid:3)(cid:3)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:1)(cid:14)(cid:10)(cid:15)(cid:1)(cid:11)(cid:5)(cid:12)(cid:16)(cid:1)(cid:17)(cid:5)(cid:18)(cid:4)(cid:3)(cid:19)
+
+(cid:1)
+
+(cid:1)(cid:2)(cid:3)(cid:1)
+
+(cid:1)
+
+(cid:1)(cid:4)(cid:3)(cid:5)
+
+Figure 9: examples of indirect jump
+
+2.4.1 Behavior of Function Calls and Returns
+
+In general, compiler generated, unobfuscated code uses the as-
+sembly instructions call and ret for function calls and returns, re-
+spectively. However, knowing how these instructions work allows
+one to use them for other purposes. For example, the call instruc-
+tion pushes the address of the next instruction onto the stack, then
+jumps to its target address. The code in Figure 9(a) uses the call to
+jump to code at another location, then discards the return address,
+effectively implementing an indirect jump. A similar technique is
+often used in position independent code (PIC-code) by using a call
+instruction with a target address offset of 0. The effect is that the
+address of the next instruction is pushed onto the stack. As another
+example, the ret statement pops an address off the stack, then jumps
+to it. The code in Figure 9(b) pushes a hard-coded value onto the
+stack then executes a ret. The effect, as before, is equivalent to that
+of an indirect jump.

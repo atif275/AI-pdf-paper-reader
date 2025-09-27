@@ -1,0 +1,9 @@
+Le Traon. Effective inter-component communication mapping in
+android: An essential step towards holistic security analysis. In Presented
+as part of the 22nd USENIX Security Symposium (USENIX Security 13),
+pages 543–558, 2013. [45] T. Petsas, G. Voyatzis, E. Athanasopoulos, M. Polychronakis, and
+S. Ioannidis. Rage against the virtual machine: hindering dynamic
+analysis of android malware. In Proceedings of the Seventh European
+Workshop on System Security, page 5. ACM, 2014. [46] Z. Qu, V. Rastogi, X. Zhang, Y. Chen, T. Zhu, and Z. Chen. Autocog:
+Measuring the description-to-permission ﬁdelity in android applications. In Proceedings of the 2014 ACM SIGSAC Conference on Computer and
+Communications Security, pages 1354–1365.

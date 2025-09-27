@@ -1,0 +1,4 @@
+Aiken. Apposcopy: Semantics-based
+detection of android malware through static analysis. In Proceedings of
+the 22nd ACM SIGSOFT International Symposium on Foundations of
+Software Engineering, pages 576–587.

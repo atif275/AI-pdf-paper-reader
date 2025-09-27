@@ -1,0 +1,8 @@
+Kim, W. N. Sumner, K. Kim,
+B. Saltaformaggio, X. Zhang, and D. Xu, “LDX:
+Causality inference by lightweight dual execution,” in
+on
+Proc. Architectural Support for Programming Languages and
+Operating Systems (ASPLOS), Atlanta, GA, Apr. 2016. [7] K. H. Lee, X. Zhang, and D. Xu, “High accuracy attack
+provenance via binary-based execution partition,” in
+Proc. 20th NDSS, San Diego, CA, Feb.

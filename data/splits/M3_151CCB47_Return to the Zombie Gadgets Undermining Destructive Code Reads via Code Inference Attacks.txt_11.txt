@@ -1,0 +1,6 @@
+[8] D. Bigelow, T. Hobson, R. Rudd, W. Streilein, and
+H. Okhravi, “Timely rerandomization for mitigating
+memory disclosures,” in ACM Conference on Computer
+and Communications Security, 2015, pp. 268–279. [9] D. Blazakis, “Interpreter exploitation,” in USENIX Work-
+
+shop on Offensive Technologies, 2010, pp. 1–9.

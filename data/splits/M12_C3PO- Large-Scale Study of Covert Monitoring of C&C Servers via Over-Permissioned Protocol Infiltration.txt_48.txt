@@ -1,0 +1,3 @@
+694. E. Stinson and J. C. Mitchell, “Characterizing Bots’ Remote Control Behavior,”
+in Proceedings of the Conference on Detection of Intrusions and Malware, and
+Vulnerability Assessment (DIMVA), Lucerne, CH, Jul. 2007, pp.

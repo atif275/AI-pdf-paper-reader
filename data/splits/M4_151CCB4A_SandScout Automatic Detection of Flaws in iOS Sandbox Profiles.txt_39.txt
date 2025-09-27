@@ -1,0 +1,8 @@
+Azab. Easeandroid:
+Automatic policy analysis and reﬁnement for security
+enhanced android via large-scale semi-supervised
+learning. In 24th USENIX Security Symposium
+(USENIX Security 15), pages 351–366, 2015. [47] T. Wang, Y. Jang, Y. Chen, S. Chung, B. Lau, and
+W. Lee. On the feasibility of large-scale infections of
+ios devices. In 23rd USENIX Security Symposium
+(USENIX Security 14), pages 79–93, 2014. [48] T. Wang, K. Lu, L. Lu, S. Chung, and W.

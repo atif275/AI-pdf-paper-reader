@@ -1,0 +1,5 @@
+Murphy. Who should ﬁx this
+
+bug? In Proceedings of the 28th International Conference on
+Software Engineering (ICSE), pages 361–370, 2006. [5] Apple Inc. Crash logs in xcode 6.3 beta 2. https://developer.apple.com/news/?id=02232015d. [6] Apple Inc. Technical note TN2123: CrashReporter. https://developer.apple.com/library/mac/technotes/tn2004/
+tn2123.html. [7] S.

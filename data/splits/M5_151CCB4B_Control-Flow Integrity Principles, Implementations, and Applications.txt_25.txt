@@ -1,0 +1,48 @@
+Abadi et al. by exposing the security mechanism itself to attack; the corresponding CFI
+enforcement overhead is under 10%. Note that the SPEC benchmarks focus on CPU-intensive programs with in-
+teger arithmetic. CFI will cause relatively less overhead for I/O-driven server
+workloads. For example, one might expect to see an even smaller performance
+impact on FTP than on SPEC (as in Xu et al. [2002]). 4.3 Security-Related Experiments
+
+It is difﬁcult to quantify the security beneﬁts of any given mitigation technology:
+the effects of unexploited vulnerabilities cannot be predicted, and real-world
+attacks—which tend to depend on particular system details—can be thwarted,
+without any security beneﬁts, by trivial changes to those details. Even so, in order to assess the effectiveness of CFI, we examined by hand
+some well-known security exploits (such as those of the Blaster and Slammer
+worms) as well as several recently reported vulnerabilities (such as the Win-
+dows ASN.1 and GDI+ JPEG ﬂaws). CFI would not have prevented Nimda and
+some similar exploits that rely on the incorrect parsing of input strings, such
+as URLs, to cause the improper launch of the cmd.exe shell or some other dan-
+gerous executable (see also Chen et al. [2005]). On the other hand, CFI would
+have prevented all the other exploits that we studied because, in one way or
+another, they all endeavored to deviate from the expected control ﬂow. Many ex-
+ploits performed a “jump-to-libc” control transfer from a program point where
+this jump was not expected. Often this invalid control transfer was attempted
+through heap overﬂows or some form of pointer subterfuge (of the kind recently
+described by Pincus and Baker [2004]). Pointer subterfuge relies on modiﬁcations to data memory and can possibly
+result in arbitrary further modiﬁcations to data memory. Hence, thwarting
+pointer subterfuge calls for techniques that—like ours—afford protection even
+when attackers are in full control of data memory. As a concrete example, let us consider the published attack on the GDI+
+JPEG ﬂaw in Windows [Florio 2004]. This attack starts by causing a memory
+corruption, overwriting a global variable that holds a C++ object pointer. When
+this pointer is later used for calling a virtual destructor, the attacker has the
+possibility of executing code of their choice. A CFI ID-check at this callsite can
+prevent this exploit, for instance by restricting valid destinations to the C++
+virtual destructor methods of the GDI+ library. As another concrete example that illustrates the beneﬁts of CFI, we discuss
+the following C function, which is intended to return the median value of an
+array of integers:
+
+int median( int* data, int len, void* cmp )
+{
+
+// must have 0 < len <= MAX_LEN
+
+int tmp[MAX_LEN];
+
+memcpy( tmp, data, len*sizeof(int) );
+qsort( tmp, len, sizeof(int), cmp );
+return tmp[len/2];
+
+}
+
+ACM Transactions on Information and System Security, Vol. 13, No.

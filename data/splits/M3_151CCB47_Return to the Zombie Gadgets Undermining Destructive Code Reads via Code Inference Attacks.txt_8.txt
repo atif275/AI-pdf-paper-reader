@@ -1,0 +1,3 @@
+R. Gross,
+“Cain: Silently breaking ASLR in the cloud,” in USENIX
+Workshop on Offensive Technologies, 2015. [6] E.

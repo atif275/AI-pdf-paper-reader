@@ -1,0 +1,28 @@
+[90]
+
+[91]
+
+[92]
+
+X. Deng and J. Mirkovic, “Malware Analysis Through High-level Behavior,” in
+Proceedings of the 11th USENIX Workshop on Cyber Security Experimentation
+and Test (CSET), Baltimore, MD, Aug. 2018.
+U. Bayer, I. Habibi, D. Balzarotti, E. Kirda, and C. Kruegel, “A View on Current
+Malware Behaviors,” in Proceedings of the 2nd USENIX Workshop on Large-Scale
+Exploits and Emergent Threats (LEET), Boston, MA, Apr. 2009.
+C. Kolbitsch, T. Holz, C. Kruegel, and E. Kirda, “Inspector Gadget: Automated
+Extraction of Proprietary Gadgets from Malware Binaries,” in Proceedings of
+the 31th IEEE Symposium on Security and Privacy (S&P), Oakland, CA, May
+2010, pp. 29–44.
+
+[93] M. Antonakakis, R. Perdisci, Y. Nadji, N. Vasiloglou, S. Abu-Nimeh, W. Lee, and
+D. Dagon, “From Throw-away Traffic to Bots: Detecting the Rise of DGA-based
+Malware,” in Proceedings of the 21st USENIX Security Symposium (Security),
+Bellevue, WA, Aug. 2012, pp. 491–506.
+Donot team leverages new modular malware framework in south asia, https:
+/ / www . netscout . com / blog / asert / donot - team - leverages - new - modular -
+malware-framework-south-asia, [Accessed: 2020-08-22].
+
+[94]
+
+Session 12B: Analyzing Crashes and Incidents CCS ’21, November 15–19, 2021, Virtual Event, Republic of Korea3365

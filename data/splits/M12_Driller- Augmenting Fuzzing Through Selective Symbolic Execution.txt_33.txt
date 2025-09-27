@@ -1,0 +1,4 @@
+Bos. The
+BORG: Nanoprobing binaries for buffer overreads. In Proceedings of
+the ACM Conference on Data and Application Security and Privacy
+(CODASPY). ACM, 2015. [26] B. S.

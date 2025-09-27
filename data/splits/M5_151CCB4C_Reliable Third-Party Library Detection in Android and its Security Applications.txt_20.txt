@@ -1,0 +1,3 @@
+ACM, 2012. [22] Z. Ma, H. Wang, Y. Guo, and X. Chen. Libradar: Fast
+and accurate detection of third-party libraries in
+android apps. In ICSE’16.

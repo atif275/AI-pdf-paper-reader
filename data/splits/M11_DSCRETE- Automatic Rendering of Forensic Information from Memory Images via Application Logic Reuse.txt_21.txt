@@ -1,0 +1,2 @@
+G. Forensic triage for mobile phones with dec0de. In Proc. USENIX
+Security Symposium (2011). [28] WONG, W.

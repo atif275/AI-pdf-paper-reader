@@ -1,0 +1,124 @@
+Experiment Setup
+
+Environment. We use 20 local workstations running Ubuntu
+16.04 with 64GB memory and 8 x 3.60GHz Intel Xeon CPUs
+to download and analyze all packages and their versions from
+the PyPI, Npm and RubyGems. We use network-attached
+storage (NAS) server with 60TB disk space to provide shared
+
+8
+
+TABLE IV: Breakdown of over one million analyzed packages
+in registries and their statistics. # of Packages
+# of Package Versions
+# of Package Maintainers†
+# of Reported Malware
+# of New Malware
+
+PyPI
+186,785
+809,258
+67,552
+67
+7
+
+Npm
+997,561
+4,388,368
+284,009
+230
+41
+
+RubyGems
+151,783
+629,116
+51,505
+15
+291
+
+† The number of package maintainers may not match the number of
+users in registries as not all users publish packages. (a) Distribution of the number of
+versions and downloads per pack-
+age in each registry. (b) Distribution of dependency
+count for top 10K downloaded
+packages in each registry. Fig. 6: Statistical comparison of metadata analysis among
+registries. D-deps: Direct dependencies, I-deps: Indirect de-
+pendencies. storage to all the workstations. We use the NAS server to
+mirror packages and their metadata from registries and store
+analysis results. The registry mirrors allow us to obtain copies
+of malware even if they are taken down. Tools and Data Sets. For metadata analysis, we collect
+auxiliary information for packages and their versions from
+official registry APIs. For static analysis, we rely on open
+source projects for AST parsing [42]–[45] and dataflow analy-
+sis [46]–[48], [54]. To perform modularized analysis, we build
+a dependency tree for each registry and schedule analysis of
+packages in dependency trees using Airflow [55], which is
+capable of scheduling directed acyclic graphs (DAGs) of tasks. For dynamic analysis, we rely on Docker [49] for sandboxing
+and Sysdig [50] for a deep system-level
+tracing. We use
+Celery [56] to schedule analyses of packages. To understand
+the volume of supply chain attack victims in the wild, we
+collaborate with a major Internet Service Provider (ISP) to
+check relevant DNS queries against their passive DNS data. B. Package Statistics
+
+We use the vetting pipeline to process over one million
+packages as presented in Table IV, which breaks down to
+186K from PyPI, 997K from Npm and 151K from RubyGems
+respectively. We describe the insights from analysis. Metadata Analysis. For all the packages in registries, we
+present the distribution of the number of versions and down-
+loads per package in Figure 6a. The distribution of the number
+of versions shows that 80% of packages have less than 7 to
+9 versions and different registries have similar distribution,
+implying a similar release pattern across registries. In com-
+parison, the distribution of the number of downloads varies
+among registries, with 20% of RubyGems and PyPI packages
+
+9
+
+(a) Percentage of the top 10K
+downloaded packages using sus-
+picious APIs in each registry. (b) Number of packages exhibit-
+ing unexpected dynamic behav-
+iors in each registry. Fig. 7: Statistical comparison of static and dynamic analysis
+among registries. being downloaded more than 13,835 times and 678 times
+respectively, indicating that packages distributed on RubyGems
+are more frequently downloaded and reused. We also present the distribution of dependency count for
+the top 10K downloaded packages in Figure 6b, including
+both direct and indirect dependencies. 80% of these packages
+have 2 or fewer direct dependencies, which inflates to 20 or
+fewer indirect dependencies, implying the need for PMs to
+ensure quality of reused OSS and the trust for RMs to vet
+packages for maliciousness. The maximum number of indirect
+dependencies in Figure 6b reaches more than 1K, implying a
+significant amplification when frequently reused packages get
+compromised. This indicates that PyPI and RubyGems face
+similar risks of Npm as highlighted by previous research [8],
+such as single points of failure and threats of unmaintained
+packages. Static Analysis. We present
+the percentage of top 10K
+downloaded packages using suspicious APIs in Figure 7a. Contrary to the intuition that code generation APIs such as
+eval are dangerous and rarely used, Figure 7a shows that
+7% of PyPI packages and 10% of RubyGems packages use
+code generation APIs. Such code generation APIs are not only
+frequently used in supply chain attacks, but also can lead to
+code injection vulnerabilities if their inputs are not properly
+sanitized. Dynamic Analysis. We dynamically analyzed all packages in
+registries by sandboxing them in Docker containers [49] and
+tracing their behaviors with Sysdig [50]. Figure 7b shows the
+number of packages exhibiting unexpected dynamic behaviors
+in each registry according to the initial heuristics in §III-B4. The figure reveals that Npm and PyPI have more packages
+with unexpected network activities (i.e. IPs and DNS queries)
+than RubyGems. It
+to note that unexpected
+behaviors during the installation phase are amplified by de-
+pendent packages, resulting in a seemingly large number of
+flagged packages in Figure 7b. Such redundancy is removed
+subsequently by checking with the dependency tree. is important
+
+C. Supply Chain Attack Details
+
+We systematically summarize the 651 malware following
+the framework and terminologies proposed in §III-A. While
+presenting, we use Overall to refer to malware reported overall,
+Community for ones reported by the community and Authors
+for ones reported by the authors. 100101102103104Number of versions0.00.20.40.60.81.0CDF101103105107109Number of downloadsPyPI versionsNpm versionsRubyGems versionsPyPI downloadsNpm downloadsRubyGems downloads100101102103Number of dependencies for packages0.00.20.40.60.81.0CDFPyPI D-depsPyPI I-depsNpm D-depsNpm I-depsRubyGems D-depsRubyGems I-depsPyPINpmRubyGemsRegistries051015202530Percentage of PackagesCode GenerationNetworkFileProcessPyPINpmRubyGemsRegistries0246Number of packages×104IPsDNS queriesFilesProcesses(a) Attack vectors. (b) Malicious behaviors.

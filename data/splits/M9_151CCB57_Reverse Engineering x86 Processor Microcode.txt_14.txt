@@ -1,0 +1,7 @@
+J. On the Impor-
+tance of Checking Cryptographic Protocols for Faults (Extended
+Abstract). In EUROCRYPT (1997), pp. 37–51. [14] BRUMLEY, D., AND BONEH, D. Remote timing attacks are
+
+practical. In USENIX Security Symposium (2003). [15] CHEN, D. D., AND AHN, G.-J. Security Analysis of x86 Proces-
+sor Microcode. [Online]. Available: https://www.dcddcc.com/
+docs/2014 paper microcode.pdf, 2014. [16] CORLISS, M.

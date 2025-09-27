@@ -1,0 +1,4 @@
+Frantzen,
+and J. Lokier, “Formatguard: Automatic protection from printf format
+string vulnerabilities.” in USENIX Security Symposium (USENIX Secu-
+rity), vol. 91.

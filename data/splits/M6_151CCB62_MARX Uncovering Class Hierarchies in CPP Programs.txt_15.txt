@@ -1,0 +1,22 @@
+C. Virtual Callsite Identiﬁcation
+
+Even though the information collected in these steps is
+already helpful for an analyst, we further reﬁne the result and
+try to distinguish vcalls from other indirect call constructs and
+only resolve target sets for the former. To detect a vcall, Marx
+searches for the virtual function dispatch structure described
+in Section II-C. As this structure applies to both vcalls and
+other types of indirect calls (e. g., function pointers), we
+implemented two modes to resolve the targets: conservative
+and non-conservative mode. In conservative mode, an indirect call is only identiﬁed
+as vcall if the thisptr holds a known object and a vtable is
+involved when computing the target address. This ensures that
+the analysis has an exact state for the thisptr. In non-conservative mode, an indirect call is considered to
+be a vcall simply if the vtable is involved in the computation of
+the target address, i. e., we drop the requirement that the thisptr
+has to be valid. Due to missing context during the analysis
+(i. e., call depth is depleted), memory locations might not be
+identiﬁed as objects and therefore the thisptr check can fail. The non-conservative mode allows the analysis to resolve more
+vcalls since requirements are relaxed. However, overestimation
+can lead to a higher false positive rate. The difference between
+both modes is further evaluated in Section VI-B.

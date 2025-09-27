@@ -1,0 +1,161 @@
+ple that features multi-staged, condition-guarded and
+environment-speciﬁc payload. In the ﬁrst stage, the mal-
+ware extracts a DLL which it carries as its resource,
+packs the DLL in memory using a proprietary algorithm
+and writes the packed DLL to the disk. In the second
+stage, the packed DLL is loaded, unpacks itself in mem-
+ory and executes the main payload. There is a previous report [26] in which the analysts
+used both static and dynamic analyses to analyze this
+sample. To perform static analysis using IDA Pro, they
+manually extract and unpack the DLL. This requires re-
+verse engineering the unpacking algorithm, which could
+be both time consuming and difﬁcult. Our system avoids
+such trouble by concretely executing the unpacking rou-
+tine which performs the unpacking for us. Compared
+with their dynamic analysis, it takes X-Force about 5
+hours to ﬁnish 800 executions to explore all paths in both
+the ﬁrst and second stages of the malware. After that,
+the traces are transformed into a ﬂow graph containing
+378 functions. Our system is able to discover a set of
+malicious behaviors that are NOT mentioned in the pre-
+vious report. As shown in Fig. 5, each highlighted func-
+tion call in the graph corresponds to a previously unre-
+vealed malicious behavior. Each behavior is identiﬁed
+using the library calls made in the corresponding func-
+tion. For example, as shown in Fig. 6, the library calls
+and the parameters in the function at 0x10009b50 show
+that it recursively enumerates and deletes ﬁles and direc-
+tories starting from the root directory, which indicates its
+behavior is to delete all ﬁles on the disk. In Fig. 5 we can see that the common dominator of all
+these function calls (highlighted in red color) determines
+if the value of eax register is larger than 0x196. With taint
+analysis in X-Force, we ﬁnd that the value of the eax reg-
+ister is related to an input which is a buffer in a previous
+recv library function call. This indicates it represents the
+command ID sent by the C&C server, which leads to the
+execution of different malicious behaviors. Hence, we
+suspect that the previous analysts missed some behav-
+iors because the C&C server only sent part of the pos-
+sible commands at the time they ran the malware. We
+also ﬁnd that the buffer in the recv function call is trans-
+lated to the command ID using a private decryption algo-
+rithm, so it would be infeasible for symbolic analysis to
+solve the constraints and construct a valid input. We also
+want to point out that at the time we perform the analysis,
+the C&C server of this malware is already inactive; we
+would not be able to discover these malicious behaviors,
+had we not used X-Force. Win32/PWSteal.F. Before trying X-Force on this sam-
+ple, we ﬁrst try static analysis using IDA-Pro. Surpris-
+ingly, this sample does not import any suspicious library
+function; not even a function that could perform I/O
+(e.g. read/write ﬁle, registry or network socket). The
+LoadLibrary() and GetProcAddress() functions are
+not imported either, which means the common approach
+of dynamically loading libraries is not used. The strings
+in the executable do not contain any DLL name or li-
+brary function name either. This indicates the sample
+is equipped with advanced API obfuscation technique to
+thwart static analysis. Since static analysis is infeasible, we submit the sam-
+ple to the Anubis malware analysis platform for dynamic
+analysis. The result shows the malware does read some
+registry entries and ﬁles, however, none of them seems
+malicious. Hence, we feed the sample to our system
+in hopes of revealing its real intent. X-Force achieves
+full coverage after exploring 30 paths and generates a
+graph with 15 functions. By traversing the graph, we
+ﬁnd that this malware aims at stealing the password that
+is stored by IE and Firefox in the victim’s machine. It
+enumerates the registry entry that stores the encrypted
+auto-complete password for IE and calls library func-
+tions such as CryptUnprotectData() to decrypt the
+stored password. This is very similar to the attack men-
+tioned in [1]. Regarding Firefox, it ﬁrst gets the user
+name from profiles.ini under the Firefox applica-
+tion data directory, and then steals the password that is
+stored in the signons*.txt under the directory of the
+user name. The password is then uploaded to a remote
+FTP server using the ﬁle name [Computer Name].[IP
+Address].txt. Clearly, this sample ﬁnds the entry ad-
+dresses of these library functions at runtime using some
+obfuscation techniques. X-Force allows us to identify the
+
+USENIX Association  
+
+23rd USENIX Security Symposium  839
+
+malicious behavior without spending unnecessary time
+on reverse-engineering the API obfuscation. Moreover, the ﬂow graph also reveals the reason why
+Anubis missed the malicious behavior: the malware per-
+forms environment checks to make sure the targets ex-
+ist before trying to attack. For example, in the function
+where the malware steals password from IE, it will try
+to open the registry entry that contains the auto-complete
+password; if such entry does not exist or is empty, the
+malware will cease its operation and return from that
+function. Also, before it tries to steal password stored by
+Firefox, it will ﬁrst try querying the installation directory
+of Firefox from registry to make sure the target program
+exists in the system. Such “prerequisites“ are unlikely
+to be fulﬁlled in automated analysis systems as they are
+unpredictable. However, by force-executing through dif-
+ferent paths, X-Force is able to get through these checks
+to reveal the real intent of the malware. TYPE_1 func1(TYPE_2 arg1, TYPE_3 arg2) {
+
+TYPE_4 var1;
+var1 = strlen (arg1);
+if (arg2 >= var1)
+return 0;
+return arg1[arg2];
+
+1 
+2 
+3 
+4 
+}
+
+Figure 7: REWARDS example. 5.3 Type Reverse Engineering
+Researchers have proposed techniques to reverse engi-
+neer variable and data structure types for stripped bi-
+naries [30, 39, 25]. The reverse engineered types can
+be used in forensic analysis and vulnerability detection. There are two common approaches. REWARDS [30]
+and HOWARD [39] leverage dynamic analysis. They
+can produce highly precise results but incompleteness
+is a prominent limitation – they cannot reverse engineer
+types of variables if such variables are not covered by ex-
+ecutions. TIE [25] leverages static analysis and abstract
+interpretation such that it provides good coverage. How-
+ever, it is challenging to apply the technique to large and
+complex binaries due to the cost of analysis. 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 8: Type reverse engineering coverage results. One advantage of X-Force is that the forced execu-
+tions are essentially concrete executions such that exist-
+ing dynamic analyses could be easily ported to X-Force
+
+to beneﬁt from the good coverage. Therefore in the third
+case study, we port the implementation of REWARDS to
+X-Force. Given a binary executable and a few test in-
+puts, REWARDS executes it while monitoring dataﬂow
+during execution. When execution reaches system or
+library calls, the types of the parameters of these calls
+are known. Such execution points are called type sinks. Through the dynamic dataﬂow during execution, such
+types could be propagated to variables that (transitively)
+contributed to the parameters in the past and to variables
+that are (transitively) dependent on these parameters. Consider the example in Fig.

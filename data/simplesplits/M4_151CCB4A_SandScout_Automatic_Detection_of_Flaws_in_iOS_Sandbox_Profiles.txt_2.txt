@@ -1,0 +1,182 @@
+and executable at the same time. ASLR mitigates code-
+reuse attacks by randomizing code and data segments in
+memory. Interestingly, code signing complicates the ASLR
+design and limits its protection, because shuﬄing code re-
+gions may invalidate signatures [2]. Prior work [48, 22, 42,
+34] has demonstrated several techniques for bypassing ap-
+plication vetting and memory protections.
+
+iOS sandboxes all applications using a mandatory access
+control policy to limit the abilities of exploited or malicious
+code. Sandbox policies are enforced by the Trusted BSD
+mandatory access control framework [18] using a kernel ex-
+tension called Sandbox.kext. iOS uses diﬀerent sandbox poli-
+cies (called proﬁles) for diﬀerent applications. Many system
+applications and daemons have their own proﬁle. However,
+all third-party applications are controlled by a generic sand-
+box proﬁle called container. The container sandbox proﬁle
+is also used by several system applications. In order to sup-
+port the functionality of many diﬀerent applications, it is
+the largest and most complex sandbox proﬁle.
+
+Sandbox proﬁle rules deﬁne access to system calls (e.g.,
+ﬁle read and write). To be generic, the container sandbox
+proﬁle uses conditional rules that may require capabilities.
+There are two primary types of capability considered by the
+sandbox: entitlements and sandbox extensions. Mentioned
+above, entitlements are static capabilities assigned by ap-
+plication’s developer during development. Entitlements are
+key-value pairs, which are stored in a dictionary structure
+embedded in an application’s code signature. Note that en-
+titlement keys are not cryptographic keys, and they simply
+map to values in the entitlement dictionary. Once the ap-
+plication has been signed, its entitlements cannot be mod-
+iﬁed without invalidating the signature. In contrast, sand-
+box extensions are dynamic capabilities that can be granted
+or revoked at run time. System daemons such as the tccd
+daemon, which helps enforce iOS’s user speciﬁed Privacy
+Settings, can grant sandbox extensions.
+
+Finally, while the vast majority of iOS’s access control
+policy is enforced in Sandbox.kext using sandbox proﬁles,
+there are various access control checks within system dae-
+mons. These system daemons maintain their own policies
+based on user preferences (e.g., for Privacy Settings) and
+entitlements.
+In this paper, we limit our investigation to
+the sandbox proﬁles and leave these other daemon speciﬁc
+access control policies to future work.
+
+2.2 Sandbox Proﬁle Language (SBPL)
+
+Sandbox proﬁles are written in the SandBox Proﬁle Lan-
+guage (SBPL), which is derived from Scheme. Sandbox pro-
+ﬁles are compiled from SBPL into binary blobs that are
+structured as graphs for eﬃcient queries.
+
+An SBPL sandbox proﬁle consists of a version indicator,
+a default decision, and 0 or more rules. Sandbox rules can
+allow or deny access to system calls based on capabilities
+held by the sandboxed process. A default decision (i.e., deny
+or allow) deﬁnes the decision to make if no sandbox rule
+matches the evaluated system call. The container proﬁle
+and the majority of sandbox proﬁles we have encountered are
+whitelists that deny by default. Therefore, SBPL examples
+provided in this paper assume a default deny policy.
+
+Each sandbox rule consists of a decision (i.e., allow or
+deny), an operation (e.g., file-read-data or file-write-
+create), and 0 or more ﬁlters and metaﬁlters.
+Filters: A ﬁlter considers the context of the system call
+
+705Figure 1: Overview of SandScout.
+
+and consists of a ﬁlter-type and 0 or more ﬁlter-values. A
+ﬁlter-type indicates the ﬁlter’s type (e.g., subpath, literal,
+or regex). Filter-values represent parameters for the ﬁlter-
+type (e.g., a string indicating a ﬁle path).
+Metaﬁlters: Metaﬁlters act as logical operations on ﬁlters.
+There are three types of explicit metaﬁlters: require-all
+requires all of its ﬁlters to be satisﬁed (i.e., logical AND);
+require-any requires any of its ﬁlters to be satisﬁed (i.e.,
+logical OR); and require-not requires that the ﬁlters not
+be satisﬁed (i.e., logical NOT). Metaﬁlters can be, and fre-
+quently are, nested.
+
+Some ﬁlters imply the use of metaﬁlters. The regex ﬁlter
+implies a require-any metaﬁlter applied to a list of one or
+more reqular expressions that act as its ﬁlter values. The
+require-entitlement ﬁlter implies a require-all metaﬁlter
+applied to an entitlement key and the entitlement-value ﬁl-
+ter. The entitlement-value ﬁlter may also have metaﬁlters
+applied to it, but these are explicitly stated. Note that the
+entitlements of a process are stored as key-value pairs in a
+dictionary structure, so all entitlements have both keys and
+values. Section 4.2 discusses our context free grammar for
+parsing the SBPL language.
+
+Ideally, a sandbox proﬁle should allow only those privi-
+leges a process requires. The container sandbox proﬁle pro-
+vides ﬂexibility by using metaﬁlters that only provide priv-
+ileges if a process has required capabilities. Consider the
+following example SBPL rule
+
+( allow file-read*
+( require-all
+
+( subpath " / Media/Safari " )
+( require-not
+
+( literal " / M e d i a / S a f a r i / s e c r e t . t x t " )
+
+)
+( re q ui re - en ti t le me n t
+
+" p r i v a t e . s i g n i n g - i d e n t i f i e r "
+( require-any
+
+( enti tle ment-value " mobilesafari " )
+( enti t lement-valu e " safarifetcherd " )
+
+) ) ) )
+
+capabilities called sandbox extensions, which can be granted
+and revoked at runtime. The sandbox proﬁle can include
+conditional rules that require sandbox extensions with syn-
+tax similar to the example for shown for entitlements.
+
+3. OVERVIEW
+
+Apple’s application review process is not infallible [48, 22,
+42, 34, 23, 51, 13, 1, 11]. The iOS container proﬁle is de-
+signed to protect against abuse by third-party applications.
+However, little is known about the actual policy it enforces.
+Least privilege sandbox policies are diﬃcult to deﬁne cor-
+rectly [20, 53, 44, 46, 39, 37]. Therefore, in this paper,
+we ask the overarching research question, what ﬂaws in the
+container sandbox proﬁle can third-party iOS applications
+exploit? That is, we seek to systematically identify vulner-
+abilities in the container proﬁle. Answering this question
+requires addressing the following challenges:
+
+• Sandbox policy extraction. Built-in sandbox policies
+are stored in binary form as precompiled graphs. Ap-
+ple sometimes changes the location and structure of
+these built-in proﬁles in updates to iOS. We were un-
+able to ﬁnd any sandbox decompilation tools that de-
+compiled sandbox proﬁles into SBPL.
+
+• Modeling sandbox policy semantics. The SandBox Pol-
+icy Language is not oﬃcially documented and must
+be reverse engineered. Unoﬃcial documentation of
+SBPL [32, 42], is outdated and only documents a mi-
+nority of the sandbox operations available for iOS.
+
+• Automated discovery and veriﬁcation of potential vul-
+nerabilities. We ﬁrst need to understand the mistakes
+and misconﬁgurations made by developers working on
+the Apple sandbox. Then we must deﬁne heuristics to
+detect these misconﬁgurations. Finally, we must eval-
+uate the consequences of abusing potential misconﬁg-
+urations detected by these heuristics.
+
+This rule allows the sandboxed process to read any ﬁle other
+than secret.txt in the /Media/Safari/ subpath, if that pro-
+cess has the required capabilities. In this case, the required
+entitlement key is "private.signing-identifier", and the en-
+titlement value must be either "mobilesafari" or "safar-
+ifetcherd". In other words, this rule states that the Mobile
+Safari app or the safarifetcherd daemon can read ﬁles other
+than secret.txt in the /Media/Safari/ directory.
+
+In addition to immutable entitlements, iOS uses dynamic
+
+SandScout addresses these challenges in four parts as
+shown in Figure 1. First, we created SandBlaster to auto-
+matically extract sandbox proﬁles from iOS ﬁrmware images
+and decompile them. Second, we created an SBPL to Pro-
+log compiler to automatically convert sandbox proﬁles into
+collections of Prolog facts. Third, we model security require-
+ments as Prolog queries to systematically discover facts that
+violate those requirements. Fourth, we have semi-automated
+the attack veriﬁcation process.

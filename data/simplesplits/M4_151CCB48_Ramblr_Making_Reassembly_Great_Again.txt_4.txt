@@ -1,0 +1,269 @@
+mov
+call
+
+dword ptr [esp], 0xDEADBEEF
+ecx
+
+ecx, OFFSET FLAT: encrypted_func_ptr
+ecx, OFFSET FLAT: encryption_key
+
+Listing 5: An example of pointer decryption before using the
+pointer as a jump target.
+
+binaries. Ramblr addresses this through its data consumer
+check, presented in Section VII-B.
+
+Value collisions. A frequent cause of broken reassembled
+binaries is value collision within the binary: a non-pointer
+integer happens to have a value that coincides with a location
+in a pre-deﬁned memory region. This causes symbolization
+false positives, in which the colliding immediate is incorrectly
+symbolized, and its ﬁnal value is wrongly modiﬁed in the
+reassembly process. Contrary to the argument in [25] that such
+collisions are “rare”, we ﬁnd multiple cases in our dataset.
+
+When reassembling more binaries, especially those com-
+piled with optimization enabled, value collisions are not as
+rare as Uroboros claimed. For instance, Listing 6 shows a
+
+5
+
+simple collision we found in Coreutils program factor in
+byte array primes_diff. This array is the same (and with
+the same alignment) when compiled with different ﬂags and
+optimization levels, but when compiled with -O0, -O1, and
+-O2, those binaries are not big enough, and as a result, the
+address 0x8060406 is not covered by any section in those
+binaries. A similar issue is found in Coreutils’ ubiquitus
+program ls. Without handling such cases, the binary is broken
+by reassembling.
+
+static const unsigned char
+
+primes_diff[] = {
+
+1, 2, 2, 4,
+2, 4, 2, 4, ...
+/* at 0x805da50 */
+2, 6, 4, 2
+/* at 0x805da54 */
+6, 4, 6, 8, ...
+
+};
+
+(a) Part of the primes_diff
+byte array.
+
+.rodata:
+805da50
+805da51
+805da52
+805da53
+805da54
+
+.db 2
+.db 6
+.db 4
+.db 2
+.long 0x8060406
+
+(b) Byte sequence at 0x805da54
+falls into the memory region of
+this binary when decoded as a
+pointer.
+
+Listing 6: An extract from factor compiled with GCC
+in -O3 demonstrating a value collision occurred in array
+primes_diff.
+
+A generic solution to this issue would require an analysis
+that can reason about the purpose of an immediate value in
+a binary. In general, this is not solvable, and Uroboros makes
+no attempt to compensate for this. Ramblr uses a set of best-
+effort approaches to mitigate this problem:
+
+a) We perform a primitive data type recovery to identify
+the types of these data blocks. For example, if a 4-byte
+data block is recognized as a ﬂoat constant, it should
+not be symbolized as a pointer. This is described in
+Section VI.
+b) We perform an array size recovery to identify the
+size of some more complex program data constructs, like
+byte arrays, etc. For example, if a 128-byte data block is
+identiﬁed as a single byte array, none of the values inside
+should be symbolized as a pointer. This is also described
+in Section VI.
+c) If an immediate value pointing to the middle of
+an instruction is ﬁrst determined to be symbolizable,
+all previous decisions leading to this decision must be
+rolled back. Section VI-C contains details of this decision
+process.
+
+Ideally,
+
+readability.
+
+Disassembly
+
+disassembly
+ﬁle should be easy-to-read. Uroboros displays all non-
+symbolizable data in the form of individual bytes, which
+is very difﬁcult for users to understand or edit. With the
+help of data type recognition, we are able to generate more
+natural-looking assemblies.
+
+the
+
+IV. APPROACH OVERVIEW
+
+To make our technique more approachable, we present an
+overview of the technique in this section before describing it
+in-depth throughout the rest of the paper.
+
+Ramblr works in several main steps when reassembling a
+target binary, each of which will be discussed in a subsequent
+
+6
+
+section:
+
+Disassembly and CFG Recovery. First, Ramblr recovers a
+complete CFG of the target binary, fully disassembling
+each basic block as it is identiﬁed. We discuss this in
+Section V.
+
+Content Classiﬁcation. Next, Ramblr classiﬁes the contents
+of the target binary into several types (i.e., code, pointers,
+arrays, etc). Ramblr uses a combination of advanced
+static analysis techniques, along with metadata available
+in the target binary, to accomplish this task. Our classiﬁ-
+cation process is described in Section VI.
+
+Symbolization. Using the results of the previous two steps,
+Ramblr identiﬁes symbol references in the target binary.
+These references identify the semantic meaning of a
+memory location (i.e., “the start of function X”), as
+opposed to the syntactic meaning of the address (i.e., “this
+code is at address Y”) and are used in the reassembly step
+to maintain relationships from a reference to the object it
+points to. Symbolization, with our various improvements
+over previous work, is presented in Section VII.
+
+Reassembly. With the symbols identiﬁed, reassembleable as-
+sembly code is generated for the binary. Any desired
+modiﬁcations to the binary are done on top of this
+assembly code – instructions can be added, removed, or
+replaced, and functions or data can be added. The mod-
+iﬁed assembly is then reassembled using an off-the-shelf
+assembler. The resulting binary is a functional application
+that exhibits the desired change of behavior from the
+original. We delve into this process in Section IX.
+
+Throughout the rest of the paper, we will detail, discuss,
+
+and evaluate the steps summarized above.
+
+The content classiﬁcation and symbolization steps require
+static analyses that have moderate runtime requirements. To
+address the case in which reassembly must happen extremely
+quickly, we have developed a set of workarounds that increase
+the cost of some function-
+the speed of our technique at
+these
+ality guarantees of the resulting binary. We present
+workarounds in Section VIII.
+
+Despite our advancements in the technique of reassembling
+binaries, there are still cases where Ramblr cannot guarantee
+the functionality of the resulting binary. In these cases, it will
+emit an error message and refuse to reassemble the binary.
+
+V. CFG RECOVERY AND DISASSEMBLY
+
+Before a target binary can be reassembled, it must be
+disassembled. We do this by computing a control ﬂow graph
+(CFG) of the target binary and disassembling any identiﬁed
+basic block. Aside from this, we attempt
+to identify and
+disassemble dead code, as it is important for our approach
+that as much of the code as possible is disassembled.
+
+We use the angr binary analysis framework for CFG
+recovery. If angr’s CFG recovery fails on the target binary,
+Ramblr is unable to continue and reports an error message.
+However, we did not ﬁnd such cases in our test dataset.
+
+We will brieﬂy summarize how angr’s CFG recovery
+works and the slight modiﬁcations that we made to it
+to
+improve the disassembly coverage. While we summarize the
+approach in this section, we encourage the interested reader
+
+to explore the angr authors’ full description on the design of
+their CFG recovery [21].
+
+A. Recursive CFG Recovery
+
+CFG recovery starts from the entry point of the binary, and
+recursively follows direct control ﬂow transitions or resolves
+and follows indirect control ﬂow transitions. Eventually, the
+recovery exhausts the recursively reachable basic blocks of the
+executable regions of the binary (typically the .text section
+for ELF binaries), and disassembles as many bytes as possible.
+
+B. Utilizing Meta Information
+
+angr respects certain meta information from the binary,
+which includes segment and/or section information2. angr’s
+CFG recovery assumes that non-executable memory regions
+only contain data bytes, not executable code.
+
+C. Iterative Feedback
+
+While the CFG recover and the latter steps are described
+separately in this paper, there is a backward ﬂow of information
+in our implementation. If the later Content Classiﬁcation step
+identiﬁes a code reference (i.e., a hardcoded pointer in the
+data segment of the binary that points to the code segment),
+we inject it into angr as an additional target of a fake control
+ﬂow transition, so that the recursive CFG recovery can explore
+that code block 3.
+
+VI. CONTENT CLASSIFICATION
+
+To avoid the pitfalls discussed in Section III, we leverage
+advanced static analysis techniques to classify potential sources
+of references. We detail these techniques, and their application,
+in this section, and describe how they are ultimately used for
+symbolization in Section VII.
+
+Our analyses add a reasonable runtime requirement to the
+reassembling process. In addition, they yield a certain level
+of functionality guarantee (discussed below), which makes
+it possible for reassembler to opt-out when facing binaries
+with bizarre features, rather than reassemble and break them.
+That being said, in cases when reassembly speed is absolutely
+critical, we have developed workarounds that avoid the runtime
+of the static analysis in exchange for a lower functionality
+guarantee of the resulting binary. Those are discussed in
+Section VIII.
+
+Our approach to content classiﬁcation uses two fundamen-
+
+tal analyses:
+
+Intra-function Data Dependence Analysis. We perform a
+blanket execution [8] on basic blocks in a speciﬁc func-
+tion, from which we recover data dependencies between
+variable and constant deﬁnitions. Variable deﬁnitions in-
+clude registers, stack variables, and memory cells. The
+
+2PE ﬁles do not have segments, while ELF ﬁles normally have both sections
+
+and segments, sections are not necessary for execution.
+
+3Although linear sweeping will always ﬁnd the code block eventually,
+ﬁnding the basic block as early as possible, and starting decoding the basic
+block at a correct location is still beneﬁcial with respect to reducing the number
+of overlapping or incorrectly-started blocks caused by inline data or function
+alignments.

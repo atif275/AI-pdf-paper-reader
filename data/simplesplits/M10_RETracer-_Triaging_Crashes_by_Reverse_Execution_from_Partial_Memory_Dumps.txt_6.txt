@@ -1,0 +1,277 @@
+826
+
+Software
+
+#Bugs
+
+#Modules
+
+Windows 8 (user mode)
+Windows 8.1 (user mode)
+Ofﬁce 2013
+Windows 8 (kernel mode)
+Windows 8.1 (kernel mode)
+Total
+
+52
+47
+21
+10
+10
+140
+
+33
+33
+10
+9
+9
+83
+
+#Bugs (!analyze)
+
+#Bugs (RETracer)
+
+Function
+19
+19
+8
+4
+5
+55
+
+Class
+8
+1
+2
+0
+1
+12
+
+Callee Wrong
+25
+27
+11
+6
+4
+73
+
+0
+0
+0
+0
+0
+0
+
+Function
+30
+33
+13
+7
+6
+89
+
+Class
+14
+5
+3
+0
+2
+24
+
+Callee Wrong
+7
+6
+4
+3
+2
+22
+
+1
+3
+1
+0
+0
+5
+
+Figure 3: Accuracy based on ﬁxed bugs in different code bases. The counts under Class do not include bugs that are counted under Function
+or Callee.
+
+Figure 4: Histogram of the frame levels of blamed functions.
+
+Figure 5: Histogram of the shortest distance from the crash node to
+the blamed function in the backward data ﬂow graph.
+
+function (which is at the top of the stack) for 100 out of the 140 bugs
+we studied. On the other hand, RETracer blames a function that is
+down the stack for 88 bugs. For one bug, !analyze blames the 11th
+function (with frame level 10) on the stack because it whitelists
+ntdll.dll. This function is wrong.
+In contrast, RETracer correctly
+identiﬁes the 8th function on the stack.
+
+For three bugs, RETracer blames the 7th function on the stack.
+It is correct in all three cases. RETracer blames the 16th function
+on the stack for one bug. While this is correct in the sense that the
+corrupted pointer was returned from a call in the 16th function, it
+is not correct by our criterion as the developer chose to add a check
+right before dereferencing the potentially corrupted value.
+
+5.1.2 Backward Taint Analysis
+
+Next we evaluate how well RETracer can recover concrete mem-
+
+ory addresses in its backward taint analysis.
+
+Figure 6: Histogram of the number of memory operands in the
+shortest path from the crash node to the blamed function in the
+backward data ﬂow graph.
+
+operand type
+constant
+global variable
+dynamic memory location
+call site
+
+count
+7
+16
+78
+39
+
+Figure 7: Operand types of the ﬁnal nodes of 140 taint paths.
+
+We can see that, for the majority of the 140 bugs, RETracer needs
+to track the taint in less than 11 edges. We checked the two bugs
+for which RETracer tracks the taint in 20 and 36 edges.
+!analyze
+blames the wrong function for the ﬁrst bug and the correct func-
+tion for the second bug after ignoring four functions based on its
+whitelist. For both bugs, RETracer blames the correct function.
+Interestingly, for the second bug, RETracer reversely traverses 34
+of the 36 edges in whitelisted modules to ﬁnd that the corrupted
+pointer was passed from a module not in the whitelist.
+
+In Figure 6, we show the histogram of the number of memory
+operands in the shortest path from the crash node to the blamed
+function in the backward data ﬂow graph. Since the crash node
+itself is a memory operand, the number of memory operands is at
+least one. For the majority of the 140 bugs, RETracer needs to
+propagate taint over at most four memory operands. We checked
+the two bugs for which RETracer propagates taint over eight mem-
+ory operands. For both of them, !analyze is wrong and RETracer is
+correct.
+
+Next, we examine the taint paths from crash nodes to blamed
+functions and attempt to analyze why RETracer did not extend the
+paths beyond the blamed functions. The taint propagation paths
+may end at a constant, a global variable, a dynamic memory loca-
+tion, or a call site. The last one means that the tainted value was
+returned from a callee function that RETracer did not analyze.
+
+In Figure 5, we show a histogram of the shortest distance from
+the crash node to the blamed function in the backward data ﬂow
+graph. The shortest distance is measured by the minimum number
+of edges from the crash node to any node in the blamed function.
+
+Figure 7 displays counts for the operand types of the ﬁnal nodes
+for the 140 bugs. For the seven bugs with constant operands, RETracer
+has found the actual end of the path. RETracer found the concrete
+memory address for 68 of the 78 bugs associated with dynamic
+
+827
+
+0204060801001200123456789101112131415Number of BugsFrame Level!analyzeRETracer0102030405016111621263136Number of BugsNumber of Edges010203040506070809012345678Number of BugsNumber of Tainted Memory Operandsmodules on the crash stack were blamed for the crashes. Though
+ntdll.dll is in RETracer’s whitelist, RETracer still blames it because
+the nodes in the backward data ﬂow graph were all from ntdll.dll.
+
+After some investigation, we found that the root cause of the
+crashes was due to a wide-spread malware [1] not the code of SR-
+WLock [47]. When the malware tries to unload itself, it modiﬁes
+the return address on the stack to avoid the return to itself after its
+module win64cert.dll is unloaded. When manipulating the stack, the
+malware misaligns the stack by mistake. This causes the data struc-
+ture allocated on the stack by SRWLock to not be aligned at the
+16-byte boundary. This may lead to a crash non-deterministically
+because SRWLock requires the data structure to be 16-byte aligned.
+The crash may happen on any thread that was using SRWLock
+when the malware was trying to unload itself because SRWLock
+uses a linked list to connect its data structures allocated on stacks.
+Therefore, before RETracer, millions of crashes caused by this mal-
+ware were wrongly scattered into a large number of groups and
+were treated as unsolvable. With RETracer, we were able to put
+all the crashes into one group correctly and revealed it as a top bug
+in x86-64 Internet Explorer. More importantly, the focus on SR-
+WLock led us to check stack alignment of all threads in the crash
+process and discover the root cause.
+
+5.3.2 NTFS
+
+With RETracer, we found a high impact bug in ntfs.sys in Win-
+dows 10 Preview. The root cause of the bug is that a pointer ﬁeld
+used in the crash function may be null and should be checked before
+being used for dereference. The driver ntfs.sys is the key ﬁle system
+driver in Windows. This bug affected a large number of Windows
+10’s beta users. The bug was previously ignored by !analyze be-
+cause the NTFS driver is in its whitelist. Instead, !analyze scattered
+the crashes into multiple groups by blaming the third-party drivers
+that called the NTFS driver.
+
+The NTFS driver is also in RETracer’s whitelist, but RETracer
+treated it as a regular module in this case because the backward data
+ﬂow was contained in the NTFS driver. This allowed RETracer to
+correctly put all the crashes into a single group under the crash
+function in NTFS. This raised the priority of the bug and led to the
+proper ﬁx.
+
+6. THREATS TO VALIDITY
+
+An external threat to validity is that our implementation and
+evaluation were focused on the Windows platform running on x86
+and x86-64 architectures. However, our design was general to oper-
+ating systems and machine instruction sets. So we expect RETracer
+to work on other architectures such as ARM and other operating
+systems such as Linux with reasonable engineering efforts.
+
+A construct validity threat is that we deﬁne our blamed function
+to be correct if it was modiﬁed or it was in the same class as a func-
+tion that was modiﬁed in a bug ﬁx. This deﬁnition may not truly
+reﬂect the actual correctness. The ultimate criteria should be deter-
+mined by a developer that a blamed function is correct if it helps
+isolate and ﬁx the bug by grouping related crashes based on the
+blamed function. However, it is hard to ﬁnd the relevant developers
+to verify each bug. Therefore, we used bug ﬁxes as an objective
+approximation.
+
+An internal threat to validity is that we evaluated RETracer on
+140 ﬁxed bugs. This data set may not be representative. It is possi-
+ble that we may have different results on open bugs. We made this
+choice mainly because we need the source code ﬁx as the ground
+truth. To mitigate this threat, we did an exhaustive search to ﬁnd all
+bugs that we can experiment with.
+
+Figure 8: The cumulative distribution of RETracer’s run times over
+3,000 randomly picked crashes.
+
+memory locations. For these 68 bugs and the 16 global variable
+bugs, the taint path ended because RETracer did not observe any
+further write operations to the memory location. This can happen
+if the memory location was written to by another thread or in a
+function that completed on the crash thread before the crash and
+that RETracer did not analyze. The latter is also the explanation for
+the 39 bugs associated with call sites.
+
+We examined the ten bugs for which RETracer stopped the back-
+ward taint propagation at a dynamic memory location without ﬁnd-
+ing a concrete memory address. The values of the registers for
+computing the memory addresses were missing mainly for one of
+three reasons: branches (a register may have different values for
+different branches), self dereference (e.g., MOV EAX,[EAX]), and in-
+complete memory information (a register’s value is from a memory
+location whose value is not stored in the crash report).
+
+5.2 Performance
+
+To evaluate the performance of RETracer, we randomly picked
+3,000 crashes reported to WER in one day. Our experiments were
+performed on an HP Z420 workstation with a quad-core CPU at
+3.6GHz, 16GB RAM, and an OCZ-Vector150 480GB SSD.

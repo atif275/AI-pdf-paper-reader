@@ -1,0 +1,6 @@
+Lee. Ether: malware analysis via hardware virtualiza-
+In Proceedings of the 15th ACM
+tion extensions. conference on Computer and Communications Se-
+curity (CCS), 2008. [16] N. Falliere, L. Murchu, and E. Chien. W32. stuxnet
+dossier. White paper, Symantec Corp., Security Re-
+sponse, 2011. [17] P.

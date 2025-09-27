@@ -1,0 +1,10 @@
+Wagner. Dynamic test
+
+recording for reproducing crashes. In Proceedings of the
+29th International Conference on Automated Software
+Engineering (ASE), pages 791–802, 2014. [11] Y. Chen, A. Groce, C. Zhang, W.-K. Wong, X. Fern, E. Eide,
+
+and J. Regehr. Taming compiler fuzzers. In Proceedings of
+the 34th ACM SIGPLAN Conference on Programming
+Language Design and Implementation (PLDI), pages
+197–208, 2013. [12] H.

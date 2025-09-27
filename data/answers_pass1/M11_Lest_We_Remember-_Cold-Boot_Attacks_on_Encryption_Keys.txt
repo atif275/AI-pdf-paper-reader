@@ -1,0 +1,8 @@
+```json
+{
+  "1. What problem is the paper focused on?": "The paper addresses the issue of data remanence in dynamic RAM (DRAM), which allows memory contents to persist after power loss longer than commonly assumed. This vulnerability enables attackers with physical access to extract cryptographic keys and other sensitive data from a computer's memory, compromising security systems including disk encryption.",
+  "2. What solutions/techniques are proposed?": "The paper proposes several techniques to mitigate the risks of DRAM data remanence, including new algorithms for finding cryptographic keys in memory images and for correcting errors caused by bit decay. It also discusses strategies like cooling DRAM to prolong data retention and using minimal memory footprint systems to access residual memory.",
+  "3. How did they evaluate their work?": "The authors evaluated their techniques by experimentally characterizing the extent and predictability of memory retention across different systems and temperatures. They demonstrated the effectiveness of their attacks and recovery methods on several popular disk encryption products, showing practical vulnerabilities.",
+  "4. What future research opportunities can you think of?": "Future research could explore more robust cryptographic key management solutions that minimize exposure in volatile memory, develop hardware-based countermeasures that can more effectively erase sensitive data upon power loss, and investigate the feasibility of integrating secure non-volatile memory technologies to reduce reliance on DRAM for sensitive operations."
+}
+```

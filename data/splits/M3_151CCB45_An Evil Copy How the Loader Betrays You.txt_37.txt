@@ -1,0 +1,5 @@
+S. McPhee, “Operating system integrity in OS/VS2,” IBM Syst. J.,
+
+1974. [29] B. Niu and G. Tan, “Modular control-ﬂow integrity,” in Proceedings of
+the 35th ACM SIGPLAN Conference on Programming Language Design
+and Implementation. ACM, 2014, p.

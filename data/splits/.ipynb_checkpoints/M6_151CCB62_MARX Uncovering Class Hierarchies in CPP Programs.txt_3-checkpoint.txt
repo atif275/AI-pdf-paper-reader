@@ -1,0 +1,21 @@
+1. Example hierarchy layout shown at a high-level in a) and b) shows its layout in native code. Class C inherits attributes and functions of both class A
+and B. Further, class C overrides funcA2 and funcB1 and provides its own implementation, C::funcA2 and C::funcB1. base classes represent an edge case: They provide several
+virtual functions, but no implementation on their own (pure
+virtual functions). This forces the deriving class to implement
+functions conforming to the declaration the base class provides. Figure 1 a) depicts an exemplary relation of three classes
+A, B, and C. Class C inherits the functions from classes A
+and B, i. e., one may call the functions funcA1, funcA2,
+funcB1, funcB2 on an object of class C, in addition to
+the functions class C provides itself. The same is true for the
+attributes; hence, class C allocates space for attributes varA,
+varB, and varC. Further, C overrides funcA2 and funcB1,
+i. e., it speciﬁes a more ﬁtting implementation for its class. In order to create an object of a speciﬁc class, the operator
+new can be used, amongst others. It allocates space for the
+object (whose size is mostly determined by its attributes) and
+calls a designated initialization function that initializes the
+object’s attributes with meaningful values. This function is
+called a constructor. Similarly, a destructor releases further
+resources the constructor requested previously, and is usually
+invoked through the operator delete. In the following, we explain how the aforementioned
+
+concepts are implemented on the binary level.

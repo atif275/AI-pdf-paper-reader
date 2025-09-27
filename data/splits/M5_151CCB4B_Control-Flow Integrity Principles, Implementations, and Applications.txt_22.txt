@@ -1,0 +1,1 @@
+4. Our CFI implementation of a call through a function pointer. Fig. 5. Our CFI implementation of a function return. an inﬁnite loop of the ID-check opcode bytes 3E . .

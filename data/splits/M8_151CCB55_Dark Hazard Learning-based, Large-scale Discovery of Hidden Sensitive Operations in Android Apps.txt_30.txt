@@ -1,0 +1,4 @@
+Jiang. Chex: statically vetting
+android apps for component hijacking vulnerabilities. In Proceedings of
+the 2012 ACM conference on Computer and communications security,
+pages 229–240.

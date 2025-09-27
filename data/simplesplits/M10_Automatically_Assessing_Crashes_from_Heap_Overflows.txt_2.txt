@@ -1,0 +1,216 @@
+mov [taint1], [taint2]
+
+critical func(taint)
+
+Description
+Directly call/jump into the tainted target
+Indirectly call/jump into the target with a tainted
+address
+Write a tainted value taint2 into the memory
+location with a tainted address taint1
+Read the value at a tainted address taint1 and
+write it to the tainted address taint2
+Control the arguments of security-critical func-
+tions
+
+Different from exploit generation [1], [2], [3], [4], which
+generates a concrete working exploit, we aim to estimate the
+level of difﬁculty for attackers to build a working exploit. The
+output should be a quantitative assessment that describes the
+severity of the error. For example, program developers can use
+the assessment result to prioritize the ﬁx of highly exploitable
+overﬂows, considering the limited human resources. Further,
+the assessment result can also be used by exploit generation
+tools to focus on overﬂows with high exploitability.
+Challenges in Assessment: Our approach is based on dynamic
+program analysis to address the problems. Several challenges
+must be resolved:
+
+• C1: Preserving the program execution. In the dynamic
+code analysis, the ﬁrst consideration is to continue the
+program execution after the corruption point, which is
+required by our approach to further analyze the impact
+of the overﬂow. Directly continuing the execution after a
+heap overﬂow is infeasible, as the subsequent execution
+usually crashes due to invalid memory access.
+
+• C2: Bypassing the integrity checks. It is problematic
+if a heap overﬂow overwrites the meta data of free
+heap chunks, such as the backward and forward pointers,
+which are protected by heap manager. If the overﬂow has
+to overwrite the meta data to reach one exploit point, the
+attack needs to bypass the integrity checks of heap data
+structure.
+
+• C3: Preserving the memory layout. Heap memory is
+dynamically allocated by the heap manager. The order of
+heap allocation and free signiﬁcantly affects the memory
+layout. Analysis code in the same memory space with
+the vulnerable program may change the memory layout,
+and thus affect the assessment of the exploitability. The
+analysis should be performed in a different memory space
+from the vulnerable program.
+
+III. EXPLOITABILITY METRICS
+
+As one of our main contributions, we ﬁrst propose two
+kinds of metrics to measure the severity of heap overﬂow
+crashes. The metrics should not only reﬂect
+the possible
+exploit methods an attacker may choose, but also the difﬁculty
+to build working exploit in real-world programs. Speciﬁcally,
+we deﬁne two types of metrics to assess the features of the
+crashing program: Attack Metrics and Feasibility Metrics.
+
+275A. Attack Metrics
+
+Attack metrics describe the potential risks that a heap over-
+ﬂow may introduce. Intuitively, if a heap overﬂow introduces
+more risks (e.g., corrupt more function pointers), it becomes
+easier for attackers to utilize the overﬂow.
+
+1) Exploit Point (Exp): As different exploit points have
+different attack power, we deﬁne ﬁve types of exploit
+points as shown in Table I, where taint1 and taint2
+indicates the user input data. This metric is crucial as
+more exploit points means higher exploitability of the
+error.
+
+2) Overﬂow Bytes (OB): A larger memory area corrupted
+by a heap overﬂow usually means a higher threat. And
+it also means that more exploit points may be found.
+We use the number of the overﬂowed bytes to depict
+the basic information of a heap overﬂow.
+
+3) Taint Bytes (TB): For attackers who exploit a heap
+overﬂow to execute arbitrary code usually need to ﬁll
+a proper length of payload within the input data. It is a
+common fact that a more complex payload needs more
+space to be ﬁlled with. So having more taint bytes means
+the ability to ﬁll more complicate payload.
+
+4) Taint Relation (TR): We need to conﬁrm that
+
+the
+overﬂow bytes are tainted (i.e., from user input data).
+If so, attackers could provide arbitrary payload (i.e.,
+malicious code) to ﬁll with them. We use this metric
+as the basic information of heap overﬂow.
+
+B. Feasibility Metrics
+
+Feasibility metrics depict the difﬁculties to build a real
+working exploit. We deﬁne two kinds of feasibility metrics.
+The ﬁrst one is the count of various pointers corrupted by
+heap overﬂow, and the second one is the value constraint of
+overﬂowed bytes. Intuitively, if a heap overﬂow involves more
+such elements (e.g., more pointers that will be dereferenced),
+it becomes more difﬁcult to exploit the overﬂow.
+
+1) Pointer Dereference Count (PDC) As one main chal-
+lenge faced by attackers is to ensure that all the memory
+accesses along the program path during an attack are not
+affected. Otherwise, memory dereference may lead to
+the program crash due to corrupted pointers. Based on
+the types of pointers possibly corrupted, we deﬁne the
+pointer dereference count as a four-tuple which includes
+the counts of four types of pointers:
+
+• Index Pointer (IP) where the corrupted data is
+an index pointer (offset) of a memory access, for
+example, mov eax, [ebx + esi × 5]. The
+register esi is used as the index pointer in the
+memory access and a memory access error will
+happen if esi is loaded with a large number.
+However, it is not difﬁcult for attackers to preserve
+the correctness of such memory accesses (e.g., set
+the register esi to be 0).
+
+• Base Pointer (BP) where the corrupted data is a
+base of a memory access for fetching data, for
+
+example, mov eax, [ebx + esi × 5]. The
+register ebx is used as the base pointer for memory
+access. Due to the address randomization [10], it
+is challenging to guess all the randomized pointer
+values correctly to avoid the crash.
+
+• Multilevel Pointer (MP) where the corrupted data
+is an pointer to another pointer. Compared to BP,
+where attackers can search and use any existed
+memory, it is more challenging for attackers to ﬁnd
+a proper pointer’s pointer.
+
+• Protected Pointer (PP): OS or special program log-
+ic checks or protects whether a pointer is corrupted,
+such as the Safe Unlinking of Windows [11]. This
+usually means that the exploiting process is very
+difﬁcult and attackers have to bypass the protection
+checking.
+
+Speciﬁcally, based on the real-world situation, we deﬁne
+the order of difﬁculty levels for these metrics as follows,
+with increasing difﬁculty to exploit:
+
+IP < BP < MP < PP
+
+2) Value Constraint (VC): Different applications usually
+have their own strategies to check the validation of var-
+ious input data. In this work, we only extract the value
+constraints for the data used to overwrite heap memory.
+Note that, VC does not directly affect our assessment;
+however, it plays an important role in building working
+exploits as it strictly indicates that some characters (e.g.,
+0x0, 0xA) cannot appear in the designed payload by
+attackers.
+
+IV. HCSIFTER FRAMEWORK
+
+We present the design details of our framework, HCSIFTER.
+As shown in Figure 1, HCSIFTER works in three steps:
+heap overﬂow identiﬁcation, exploit point shortlisting, and
+exploitability assessment. It tracks all heap-related operations
+with a multi-semantic taint analysis engine, which treats the
+input PoC, heap object, and recovery memory as different
+kinds of taint data. Then HCSIFTER detects cross-boundary
+heap accesses at both the instruction level and the function
+level (Section IV-A). It then identiﬁes memory objects that can
+be exploited by attackers (Section IV-B). We further analyze
+exploitable code patterns and identify second-order overﬂow
+attack techniques. In the last step, for each exploitable code
+pattern, HCSIFTER analyzes related memory operations to
+evaluate the difﬁculty level of exploitability (Section IV-C).
+
+A. Heap Overﬂow Identiﬁcation
+
+The goal of this step is to identify the location of the heap
+overﬂow vulnerability, so that we can record and recover the
+corrupted data by heap overﬂow. HCSIFTER utilizes dynamic
+taint analysis [12] to identify heap overﬂows. We ﬁrstly taint
+the base address and the size of the allocated heap blocks.
+When accessing tainted memory addresses, we check whether
+the access is out of the bound of the allocated heap blocks.
+
+276Fig. 1. The HCSIFTER framework. HCSIFTER takes as inputs the binary of the vulnerable program and the error-exhibiting input. It executes the program in
+a virtual environment to detect the heap overﬂow at run-time. Then HCSIFTER restores the memory to continue the execution. At last, it detects the exploit
+points and evaluates the exploitability.
+
+Taint Source. To label
+information of the allocated heap
+blocks as tainted, HCSIFTER hooks the heap allocation func-
+tions (e.g.,RtlAllocateHeap on Windows system).
+Taint Propagation. HCSIFTER propagates the taint value
+at the instruction level using the standard taint propagation
+mechanism. Due to taint explosion [13], HCSIFTER does not
+take control-ﬂow dependencies into account. More details on
+taint analysis can be found in [14], [15].
+Taint Checking. With the base address and the size infor-
+mation propagated by taint analysis, HCSIFTER checks every
+memory access to identify heap overﬂows. Speciﬁcally, for an
+instruction involving a pointer, it retrieves the taint value of the
+pointer operand used for the memory access. From the taint
+value, it restores the base address of the heap object and the
+allocated size. It then checks whether the pointer value falls
+into the base address and the end address of the heap object.
+
+B. Exploit Point Shortlisting

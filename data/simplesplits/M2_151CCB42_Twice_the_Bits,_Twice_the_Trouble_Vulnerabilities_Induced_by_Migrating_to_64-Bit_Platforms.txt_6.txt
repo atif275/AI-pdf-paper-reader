@@ -1,0 +1,231 @@
+9.53% (1,922)
+
+15.80% (11,167)
+
+30.03% (1,264)
+
+68.41% (810)
+
+Table 6: Number of speciﬁc patterns for 64-bit migration issues in source packages of Debian stable
+(“Jessie”, release 8.2) and 200 popular C/C++ projects hosted on GitHub, relative to their absolute usage.
+
+tively. These warnings are exclusive to 64 bit and do not
+occur on 32-bit platforms. By contrast, sign comparisons
+only slightly increase due to the 64-bit migration. However,
+in line with the examples given in Section 3.1.2 migration
+vulnerabilities often occur on 64-bit platforms due to com-
+parisons that remain signed rather than being implicitly
+converted to unsigned. Hence, the amount of warnings per
+package resolved in comparison to a 32-bit platform has to
+be taken into account as well, such that in total 15% of the
+warnings can be considered critical.
+
+Finally, we look at implicit type conversion caused by the
+migration process from 32-bit to 64-bit platforms in more de-
+tail. Table 5 shows the absolute number of warnings for basic
+types that are 4 bytes wide for Debian 32 bit (ILP32), but
+are 8 bytes wide one Debian 64 bit (LP64), hence represent-
+ing reasonable suspects for 64-bit migration vulnerabilities.
+In total we record more than 45,000 warnings of this kind,
+suggesting a huge potential for misuse. Especially, the con-
+version from size_t to int and vice versa appears to be
+problematic in practice, spawning over 21,000 warnings in
+core packages of Debian stable.
+
+4.2 Patterns of 64-bit Migration Issues
+
+Of course, not all implicit type conversions indicate a bug
+or even a vulnerability. We hence narrow down this vast
+amount of suspect locations by speciﬁcally looking for code
+patterns that may cause unintended operations on 64-bit
+platforms. To this end, we make use of techniques from
+control-ﬂow and data-ﬂow analysis to model speciﬁc patterns
+of 64-bit migration issues.
+In particular, we characterize
+patterns from the 5 categories presented in Section 3 on
+the basis of practical examples and count the occurrences
+of these in two code bases: we again consider the packages
+from Debian stable described in the previous section and
+additionally examine the 200 (at the time of writing) most
+popular C/C++ projects on GitHub.
+
+P1. New truncations. As an example for a truncation that
+exclusively happens on 64-bit systems we consider the
+faulty use of the standard library function atol. We
+count all occurrences of atol and relate these to those
+invocations that assign the return value to a variable
+of type int rather than long. In Section 5.1 we discuss
+a real-world vulnerability based on such a truncation.
+
+P2. New signedness issues. When used in the context of
+memory operations, signedness issues may cause severe
+security ﬂaws. For this class, we focus on unexpected
+sign-extensions in combination with the memory copy
+operation memcpy as discussed in Section 3.1.2. We count
+all invocations of memcpy that use a signed variable of
+type int to specify the amount of data to copy and
+compare these to the overall number of calls to memcpy.
+
+P3. Dormant integer overﬂows. Integers may under or over-
+ﬂow in various situations. For this pattern we choose a
+rather strict scenario, in which a loop is iterating over
+code based on 64-bit related data. In particular, we
+count for loops that use a loop-variable of type size_t
+and relate these to the subset of loop that additionally
+increment or decrement a variable of type (unsigned)
+int in their loop body.
+
+P4. Dormant signedness issues. For this class, we take up
+the example of the incorrect usage of the strlen func-
+tion presented earlier. To this end, we count the calls
+to strlen that do not use a string literal as parameter
+and put these in relation to occurrences that assign the
+return value of strlen to (unsigned) int. Left values of
+other types are not considered as problematic in this
+example and count for the reference quantity.
+
+P5. Unexpected behavior of library functions. Finally, we
+inspect two examples of library functions that behave
+diﬀerently than a) developers might expect or b) the
+C99 standard speciﬁcation. First, we count occurrences
+of snprintf that make use of their return value and
+put these in relation to occurrences that use the return
+value but do not check its validity. Second, we count the
+calls to ftell in relation to the absolute usage of ftell*
+functions (ftell, ftello, ftell64 and _ftelli64).
+
+The presented patterns do not provide a complete list of
+64-bit migration ﬂaws, but should convey a feeling for the
+prevalence of such ﬂaws by example. Surprisingly, these
+trivial patterns already point out a large number of potential
+issues. Table 6 summarizes our ﬁndings. 21% of all calls to
+function atol are assigned to a variable of type int instead
+of long, causing a truncation on 64-bit systems (P1). Also,
+developers frequently pass signed integers of type int to
+
+548function parameters deﬁned as size_t. In case of the memcpy
+function and its parameter for specifying the number of bytes
+to copy, roughly 10% of the calls are used incorrectly, allowing
+for the malicious use of implicit sign-extensions (P2). Our
+pattern modeling integer overﬂows induced by simple for
+loops reveals that 9.5% increment an int variable although
+the loop-counter is speciﬁed as size_t (P3). 15% of all calls
+to strlen are falsely assigned to a variable of type int rather
+than size_t (P4). Finally, the snprintf and ftell functions
+are incorrectly used in 30% and 70% of all cases, respectively
+(P5a & P5b).
+
+In summary we observe that projects included in Debian
+appear to exhibit less such patterns for 64-bit migration
+ﬂaws than the projects retrieved from GitHub—the absolute
+number however suggests a signiﬁcant potential for misuse.
+
+5. CASE STUDIES
+
+Finally, we discuss 64-bit migration vulnerabilities from
+all categories described in Section 3 in practice. We build
+general patterns for the control-ﬂow and data-ﬂow of such
+issues, look for these in popular code bases to identify poten-
+tially vulnerable program code and manually inspect these.
+This eﬀort has resulted in 6 previously unknown vulnerabili-
+ties1 in high-quality software such as Chromium, the Linux
+kernel and zlib. Additionally, we complement our study with
+two vulnerabilities disclosed in the past.
+
+In this context, we highlight the two main sources of 64-bit
+migration ﬂaws: 1) changes in integer widths, and 2) the
+increased amount of memory available on 64-bit systems.
+Table 7 summarizes our ﬁndings with respect to these two
+categories.
+
+Case Study
+
+Width Change Mem
+
+PHP
+libarchive
+zlib
+libarchive
+Chromium
+GNU C Library
+Linux Kernel
+Boost C++ Libraries
+
+CVE-2007-1884
+CVE-2013-0211
+new
+new
+new
+new
+new
+new
+
+×
+×
+×
+
+×
+×
+×
+×
+×
+×
+
+Table 7: Vulnerabilities discussed in this section.
+
+5.1 New Truncations
+
+To begin with, we brieﬂy describe two vulnerabilities re-
+lated to new truncations caused by the migration from 32 bit
+to 64-bit systems. In particular, we examine a vulnerability
+from 2007 in PHP as well as a vulnerability in the Linux
+Kernel discovered as part of our research.
+
+PHP. Esser [10] describes a vulnerability that allows code
+execution in versions of PHP earlier than 4.4.5 and 5.2.1
+(CVE-2007-1884). The vulnerability results from an inte-
+ger truncation not present on 32-bit systems. While PHP ’s
+php_sprintf_getnumber function, a function used by all printf
+variants for parsing format strings, returns integers of type
+long, its result is stored in variables of type int when pro-
+cessing argument numbers, width and precision. On systems
+using ILP32 and even LLP64 (Windows) this is not an issue
+
+as both types are of the same width. However, for LP64,
+long is eight bytes wide, introducing a truncation that can
+be exploited for arbitrary code execution by specifying a
+precision of INT_MAX characters.
+
+Linux kernel. The Linux kernel comes with its own imple-
+mentation of C standard library functions, e.g., for string
+manipulation. In contrast to corresponding implementations
+in the GNU C Library, the implementation of the Linux
+Kernel version 4.6 and before does not check for overly large
+inputs passed to the snprintf function. In particular, the
+function subtracts one pointer from another, yielding a value
+of type ptrdiff_t, but returns it as 32 bit wide integer. On
+64-bit systems ptrdiff_t is 64 bit wide such that the return
+value is truncated for large inputs. This matches the example
+given in Section 3.1.1 exactly.
+
+5.2 New Signedness Issues
+
+To demonstrate the practicability of signedness issues on
+64-bit systems, we again inspect a vulnerability discovered
+by us in zlib and one in libarchive reported in 2013. The ﬁrst
+involves a sign-extension and the second, a sign-comparison
+issue as described in Section 3.1.2.
+
+Sign-extension issue in zlib. This vulnerability resides in
+version 1.2.8 of zlib and is triggered by the gzprintf function,
+which is used to write a formatted string into a buﬀer, with a
+size previously speciﬁed using the library function gzbuffer.
+Unfortunately, the function is not ﬁt to process inputs larger
+than INT_MAX bytes. While at initialization the target size is
+speciﬁed as unsigned int, the gzvprintf function internally
+casts this value to int. Later on this value is used as second
+parameter to the vsnprintf function which is deﬁned as
+size_t and speciﬁes the number of bytes to write into the
+buﬀer at most. On LP64 and LLP64, size_t is twice as wide as
+int such that a sign extension is performed and the conversion
+yields a large unsigned value, allowing to overﬂow the buﬀer.

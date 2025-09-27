@@ -1,0 +1,195 @@
+[6] G. Campana. Fuzzgrind: un outil de fuzzing automatique. In Actes du
+7`eme symposium sur la s´ecurit´e des technologies de linformation et
+des communications (SSTIC), 2009.
+
+[7] D. Caselden, A. Bazhanyuk, M. Payer, L. Szekeres, S. McCamant, and
+D. Song. Transformation-aware exploit generation using a HI-CFG.
+Technical report, UCB/EECS-2013-85, 2013.
+
+[8] S. K. Cha, T. Avgerinos, A. Rebert, and D. Brumley. Unleashing
+Mayhem on binary code. In Proceedings of the IEEE Symposium on
+Security and Privacy, 2012.
+
+[9] Y. Chen, A. Groce, C. Zhang, W.-K. Wong, X. Fern, E. Eide,
+the
+and J. Regehr. Taming compiler fuzzers.
+ACM SIGPLAN Conference on Programming Language Design and
+Implementation (PLDI), volume 48. ACM, 2013.
+
+In Proceedings of
+
+[10] V. Chipounov, V. Kuznetsov, and G. Candea. S2E: A platform for
+In Proceedings of
+in-vivo multi-path analysis of software systems.
+the Sixteenth International Conference on Architectural Support for
+Programming Languages and Operating Systems, ASPLOS XVI, pages
+265–278. ACM, 2011.
+
+[11] DARPA. Cyber Grand Challenge. http://cybergrandchallenge.com.
+[12] DARPA. Cyber Grand Challenge Challenge Repository. https://github
+.com/CyberGrandChallenge/samples/tree/master/cqe-challenges.
+J. DeMott. Understanding how fuzzing relates to a vulnerability like
+Heartbleed. http://labs.bromium.com/2014/05/14/understanding-how-f
+uzzing-relates-to-a-vulnerability-like-heartbleed/.
+
+[13]
+
+[14] C. Details. Vulnerability distribution of CVE security vulnerabilities
+by type. http://www.cvedetails.com/vulnerabilities-by-types.php.
+[15] W. Drewry and T. Ormandy. Flayer: Exposing application internals.
+In Proceedings of the USENIX Workshop on Offensive Technologies
+(WOOT), 2007.
+
+[16] D. Engler and D. Dunbar. Under-constrained execution: Making
+In Proceedings of the
+automatic code destruction easy and scalable.
+International Symposium on Software Testing and Analysis (ISSTA).
+ACM, 2007.
+
+10
+
+11
+
+[17] V. Ganesh, T. Leek, and M. Rinard. Taint-based directed whitebox
+fuzzing. In Proceedings of the International Conference on Software
+Engineering (ICSE), 2009.
+
+[18] P. Garg. Fuzzing - mutation vs. generation. http://resources.infosecins
+
+titute.com/fuzzing-mutation-vs-generation/.
+
+[19] P. Godefroid, N. Klarlund, and K. Sen. DART: Directed automated
+In Proceedings of the ACM SIGPLAN Conference
+random testing.
+on Programming Language Design and Implementation (PLDI),
+volume 40, pages 213–223. ACM, 2005.
+
+[20] P. Godefroid, M. Y. Levin, and D. Molnar. SAGE: Whitebox fuzzing
+for security testing. Communications of the ACM, 55(3):40–44, 2012.
+
+[21]
+
+I. Haller, A. Slowinska, M. Neugschwandtner, and H. Bos. Dowsing
+for overﬂows: A guided fuzzer to ﬁnd buffer boundary violations. In
+Proceedings of the USENIX Security Symposium, 2013.
+
+[22] LegitBS. DEFCON Capture the Flag. https://legitbs.net/.
+[23] B. P. Miller, L. Fredriksen, and B. So. An empirical study of the reliabil-
+ity of UNIX utilities. Communications of the ACM, 33(12):32–44, 1990.
+[24] N. Nethercote and J. Seward. Valgrind: a framework for heavyweight
+dynamic binary instrumentation. In Proceedings of the ACM SIGPLAN
+Conference on Programming Language Design and Implementation
+(PLDI), volume 42, pages 89–100. ACM, 2007.
+
+[25] M. Neugschwandtner, P. Milani Comparetti, I. Haller, and H. Bos. The
+BORG: Nanoprobing binaries for buffer overreads. In Proceedings of
+the ACM Conference on Data and Application Security and Privacy
+(CODASPY). ACM, 2015.
+
+[26] B. S. Pak. Hybrid fuzz testing: Discovering software bugs via fuzzing
+and symbolic execution. Master’s thesis, School of Computer Science,
+Carnegie Mellon University, May 2012.
+
+[27] D. A. Ramos and D. Engler. Under-constrained symbolic execution:
+In Proceedings of the USENIX
+
+Correctness checking for real code.
+Security Symposium, 2015.
+Resources
+
+[28] Secunia.
+
+review 2015.
+//secunia.com/resources/vulnerability-review/introduction/.
+
+vulnerability
+
+http:
+
+[29] Y. Shoshitaishvili, R. Wang, C. Hauser, C. Kruegel, and G. Vigna.
+Firmalice - automatic detection of authentication bypass vulnerabilities
+in binary ﬁrmware. In Proceedings of the Symposium on Network and
+Distributed System Security (NDSS), 2015.
+
+[30] T. Wang, T. Wei, G. Gu, and W. Zou. TaintScope: A checksum-aware
+directed fuzzing tool for automatic software vulnerability detection. In
+Proceedings of the IEEE Symposium on Security and Privacy, 2010.
+[31] M. Zalewski. American Fuzzy Lop. http://lcamtuf.coredump.cx/afl/.
+
+APPENDIX A
+EXPLOIT SPECIFICATION FOR CASE STUDY
+
+For the curious reader, we reproduce the exact crashing
+input, speciﬁed in the Cyber Grand Challenge Proof of
+Vulnerability format in Listing 13.
+
+1 <?xml version="1.0" standalone="no" ?>
+2 <!DOCTYPE pov SYSTEM "/usr/share/cgc-docs/replay.dtd">
+3 <pov><cbid>2b03cf01_01</cbid><replay>
+4
+
+<read><length>1</length><assign><var>stdout0</var><slice
+
+5
+
+6
+
+7
+
+8
+
+9
+
+begin="0" /></assign></read> <read><length>7</length></read>
+
+<write><var>
+
+stdout0</var></write><write><data>\x00\x00\x00\x00\x00\x00\x00
+
+\x9c6\x00\x00\x18\x04\x00\x00\x18\x27\x00\x00</data></write>
+
+<read><length>1</length><assign><var>stdout8</var><slice
+
+begin="0" /></assign></read> <read><length>7</length></read>
+
+<write><var>stdout8</var></write><write><data
+
+>\x00\x00\x00\x00\x00\x00\x00\x9c6\x00\x00\x19\x04\x00\x00\
+
+x14\x00\x00\x00</data></write><read><length>37</length></read>
+
+<read><length>1</length><assign><var>stdout16</var><slice
+
+begin="0" /></assign></read> <read><length>7</length></read>
+
+<write><var>stdout16</var></write><write
+
+><data>\x00\xf8\xff\xff\xec\x00d\x96X\x0c\x00\x06\x08\x00\x00\
+
+x10\x00\x00\x00</data></write><read><length>37</length></read>
+
+<read><length>1</length><assign><var>stdout24</var><slice
+
+begin="0" /></assign></read> <read><length>7</length></read>
+
+<write><var>stdout24</var></
+
+write><write><data>\x00\x00\x00\x00\x00\x00\xfb\x96X\x0c\x00\
+
+x02\x08\x00\x00\x18\x27\x00\x00</data></write></replay> </pov>
+
+Listing 13. A Proof of Vulnerability for the case study application.
+
+This input can be run on a Cyber Grand Challenge
+
+machine by executing the command shown in Listing 14.
+
+1 cb−t e s t −−debug −−s h o u l d c o r e −−cb . / NRFIN 00017
+
+−−xml
+
+. / POV FROM LISTING . xml −−d i r e c t o r y .
+
+Listing 14. The command to test the provided Proof of Vulnerability.
+
+16

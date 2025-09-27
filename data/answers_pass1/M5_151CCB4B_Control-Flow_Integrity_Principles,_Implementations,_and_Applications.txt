@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper focuses on the problem of software attacks that exploit machine-code execution vulnerabilities, such as buffer overflows, to arbitrarily control program behavior. It emphasizes the need for enforcing control-flow integrity (CFI) to prevent these attacks.",
+  "2": "The paper proposes the enforcement of control-flow integrity (CFI) using techniques like software rewriting to ensure that program execution adheres to a predetermined control-flow graph (CFG). This enforcement is practical and compatible with existing software, and it includes implementing protected shadow call stacks and access control for memory regions.",
+  "3": "The authors evaluated their work by implementing CFI on the x86 architecture and testing it with various experiments, including performance benchmarks on SPEC2000 and analysis of known security exploits. They demonstrated that CFI effectively prevents many common attacks and incurs a reasonable performance overhead.",
+  "4": "Future research opportunities could include exploring CFI implementations on other hardware architectures, enhancing the efficiency and scalability of CFI techniques, and integrating CFI with other security mechanisms to provide layered defenses. Additionally, investigating automated tools for generating and optimizing control-flow graphs could further improve the deployability and effectiveness of CFI."
+}
+```

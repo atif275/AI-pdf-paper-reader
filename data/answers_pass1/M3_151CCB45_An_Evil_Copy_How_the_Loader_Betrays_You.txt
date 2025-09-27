@@ -1,0 +1,8 @@
+```json
+{
+  "1": "The paper addresses the security vulnerabilities introduced by dynamic loading in systems, particularly focusing on how the loader's handling of external constant variables during process instantiation can lead to security breaches. These variables, assumed to be 'read-only', are relocated to writable memory segments, creating a new attack vector termed COREV (Copy Relocation Violation).",
+  "2": "The authors propose three mitigation strategies to address the COREV issue: 1) Detection of unsafe copy relocations through binary analysis to prevent execution of compromised programs, 2) Recompilation of dynamic executables with the -fPIC flag to eliminate the need for copy relocations, and 3) Modification of the toolchain to preserve memory protection information from the source code through to the loader, ensuring correct permissions are maintained.",
+  "3": "The evaluation of the proposed solutions involved analyzing all Ubuntu 16.04 LTS packages, identifying packages with unexpected copy relocations that change memory permissions. The study found a significant number of packages and libraries affected by COREV, demonstrating the broad impact and effectiveness of the proposed mitigation strategies.",
+  "4": "Future research could explore the development of more sophisticated tools for detecting and mitigating COREV in a wider range of operating systems and software environments. Additionally, investigating the integration of memory protection information preservation into more compilers and linkers could further reduce the risk of COREV vulnerabilities. Another area could be the automatic correction of detected unsafe relocations at runtime, enhancing system security without requiring recompilation."
+}
+```
